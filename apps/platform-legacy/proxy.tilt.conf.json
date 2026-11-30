@@ -5,6 +5,7 @@
     "changeOrigin": true,
     "logLevel": "debug",
     "pathRewrite": {
+      "^/testpath/api/v1/capabilities": "/v1/capabilities",
       "^/testpath/api/v1/search": "/v1/search",
       "^/testpath/api/v1/groups": "/v1/groups",
       "^/testpath/api/v1/concepts": "/v1/concepts",
