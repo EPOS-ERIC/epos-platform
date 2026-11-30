@@ -1,12 +1,12 @@
-docker_compose('docker/compose.dev.yaml')
+docker_compose('docker/local/docker-compose.yaml')
 docker_prune_settings(disable=False, max_age_mins=1, num_builds=1)
 
-docker_build('epos-otel-lgtm-dev:local', 'docker', dockerfile='docker/Dockerfile.lgtm.dev', only=['Dockerfile.lgtm.dev'])
+docker_build('epos-otel-lgtm-dev:local', 'docker/local', dockerfile='docker/local/Dockerfile.lgtm.local', only=['Dockerfile.lgtm.local'])
 
 docker_build(
     'epos-gateway-dev:local',
     '.',
-    dockerfile='services/gateway/Dockerfile.dev',
+    dockerfile='services/gateway/Dockerfile.local',
     only=[
         'services/gateway',
         'packages/go/apperror',
@@ -14,7 +14,7 @@ docker_build(
         'packages/go/observability',
 		'packages/protobuf',
         'packages/scripts/epos-banner.sh',
-        'docker/gateway-config.dev.yaml',
+        'docker/local/gateway-config.yaml',
     ],
 	ignore=[
         'services/gateway/.hypothesis',
@@ -26,7 +26,7 @@ docker_build(
         sync('packages/go/observability', '/workspace/packages/go/observability'),
         sync('packages/protobuf', '/workspace/packages/protobuf'),
         sync('packages/scripts/epos-banner.sh', '/usr/local/bin/epos-banner.sh'),
-        sync('docker/gateway-config.dev.yaml', '/workspace/docker/gateway-config.dev.yaml'),
+        sync('docker/local/gateway-config.yaml', '/workspace/docker/local/gateway-config.yaml'),
         restart_container(),
     ],
 )
@@ -34,7 +34,7 @@ docker_build(
 docker_build(
     'epos-metadata-lifecycle-dev:local',
     '.',
-    dockerfile='services/metadata-lifecycle/Dockerfile.dev',
+    dockerfile='services/metadata-lifecycle/Dockerfile.local',
     only=[
         'services/metadata-lifecycle',
         'packages/go/apperror',
@@ -64,7 +64,7 @@ docker_build(
 docker_build(
     'epos-sharing-dev:local',
     '.',
-    dockerfile='services/sharing/Dockerfile.dev',
+    dockerfile='services/sharing/Dockerfile.local',
     only=[
         'services/sharing',
         'packages/go/apperror',
@@ -91,7 +91,7 @@ docker_build(
 docker_build(
     'epos-converter-dev:local',
     '.',
-    dockerfile='services/converter/Dockerfile.dev',
+    dockerfile='services/converter/Dockerfile.local',
     only=[
         'services/converter',
         'packages/go/apperror',
@@ -118,7 +118,7 @@ docker_build(
 docker_build(
     'epos-data-retriever-dev:local',
     '.',
-    dockerfile='services/data-retriever/Dockerfile.dev',
+    dockerfile='services/data-retriever/Dockerfile.local',
     only=[
         'services/data-retriever',
         'packages/go/apperror',
@@ -145,7 +145,7 @@ docker_build(
 docker_build(
     'epos-oss-aai-dev:local',
     '.',
-    dockerfile='services/oss-aai-service/Dockerfile.dev',
+    dockerfile='services/oss-aai-service/Dockerfile.local',
     only=[
         'services/oss-aai-service',
         'packages/go/logging',
@@ -167,7 +167,7 @@ docker_build(
 docker_build(
     'epos-platform-legacy-dev:local',
     '.',
-    dockerfile='apps/platform-legacy/Dockerfile.dev',
+    dockerfile='apps/platform-legacy/Dockerfile.local',
     only=[
         'apps/platform-legacy',
         'packages/scripts/epos-banner.sh',
@@ -186,7 +186,7 @@ docker_build(
 docker_build(
     'epos-backoffice-dev:local',
     '.',
-    dockerfile='apps/backoffice/Dockerfile.dev',
+    dockerfile='apps/backoffice/Dockerfile.local',
     only=[
         'apps/backoffice',
         'packages/scripts/epos-banner.sh',

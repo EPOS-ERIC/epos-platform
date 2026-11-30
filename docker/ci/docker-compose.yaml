@@ -1,3 +1,5 @@
+name: docker
+
 services:
   converter-db:
     image: postgres:18-alpine
@@ -196,6 +198,8 @@ services:
 
   gateway-service:
     image: epos-gateway:latest
+    volumes:
+      - ./gateway-config.yaml:/etc/gateway/config.yaml:ro
     depends_on:
       metadata-lifecycle:
         condition: service_healthy

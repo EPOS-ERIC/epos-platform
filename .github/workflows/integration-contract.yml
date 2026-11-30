@@ -13,8 +13,8 @@ on:
       - "packages/go/middleware/**"
       - "packages/scripts/epos-banner.sh"
       - "packages/scripts/metadatone.sh"
-      - "docker/compose.ci.yaml"
-      - "docker/gateway-config.yaml"
+      - "docker/ci/docker-compose.yaml"
+      - "docker/ci/gateway-config.yaml"
       - "Makefile"
       - ".github/workflows/integration-contract.yml"
   push:
@@ -31,8 +31,8 @@ on:
       - "packages/go/middleware/**"
       - "packages/scripts/epos-banner.sh"
       - "packages/scripts/metadatone.sh"
-      - "docker/compose.ci.yaml"
-      - "docker/gateway-config.yaml"
+      - "docker/ci/docker-compose.yaml"
+      - "docker/ci/gateway-config.yaml"
       - "Makefile"
       - ".github/workflows/integration-contract.yml"
 
@@ -83,7 +83,7 @@ jobs:
             fi
             sleep 5
           done
-          docker compose -f docker/compose.ci.yaml logs
+          docker compose -f docker/ci/docker-compose.yaml logs
           exit 1
 
       - name: Run integration tests
@@ -93,13 +93,13 @@ jobs:
       - name: Show integration logs on failure
         if: failure()
         shell: bash
-        run: docker compose -f docker/compose.ci.yaml logs --no-color
+        run: docker compose -f docker/ci/docker-compose.yaml logs --no-color
 
       - name: Show compose state on failure
         if: failure()
         shell: bash
         run: |
-          docker compose -f docker/compose.ci.yaml ps -a
-          for id in $(docker compose -f docker/compose.ci.yaml ps -q); do
+          docker compose -f docker/ci/docker-compose.yaml ps -a
+          for id in $(docker compose -f docker/ci/docker-compose.yaml ps -q); do
             docker inspect "$id" --format '{{.Name}} {{if .State.Health}}{{json .State.Health}}{{else}}no-healthcheck{{end}}'
           done
