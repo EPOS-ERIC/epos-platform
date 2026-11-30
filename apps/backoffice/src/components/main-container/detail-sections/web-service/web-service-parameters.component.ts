@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetEnumOptionForm, DatasetWebServiceParameterForm } from '../../../../models/dataset-detail-form';
@@ -18,7 +19,7 @@ interface ParameterListItem {
 
 @Component({
   selector: 'app-web-service-parameters',
-  imports: [AllowedValuesEditorComponent, AppIconComponent, DefaultValuesEditorComponent, FormsModule, ScalarParametersEditorComponent],
+  imports: [AllowedValuesEditorComponent, AppIconComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule, ScalarParametersEditorComponent],
   templateUrl: './web-service-parameters.component.html',
   styleUrl: './web-service-parameters.component.css'
 })

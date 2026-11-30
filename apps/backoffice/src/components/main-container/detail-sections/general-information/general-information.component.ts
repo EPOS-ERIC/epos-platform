@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import type { DatasetDetailForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 
 @Component({
   selector: 'app-general-information',
-  imports: [FormsModule, KeywordChipsComponent],
+  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent],
   templateUrl: './general-information.component.html',
   styleUrl: './general-information.component.css'
 })

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 import type { DatasetEnumOptionForm, DatasetWebServiceScalarParameterForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
@@ -12,7 +13,7 @@ type ScalarParameterKind = DatasetWebServiceScalarParameterForm['kind'];
 // (= parameters used inside of the Template parameters; do not have 'location', 'explode' and 'multiple_values' (but they have enum for options) properties)
 @Component({
   selector: 'app-scalar-parameters-editor',
-  imports: [AllowedValuesEditorComponent, DefaultValuesEditorComponent, FormsModule],
+  imports: [AllowedValuesEditorComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule],
   templateUrl: './scalar-parameters-editor.component.html',
   styleUrl: './scalar-parameters-editor.component.css'
 })

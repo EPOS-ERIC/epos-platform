@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 import type { DatasetDistributionCommonForm, DatasetDistributionForm, DatasetWebServiceForm } from '../../../../models/dataset-detail-form';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
@@ -9,7 +10,7 @@ type DistributionComparisonStatus = 'unchanged' | 'changed' | 'added' | 'removed
 
 @Component({
   selector: 'app-distribution',
-  imports: [FormsModule, WebServiceComponent],
+  imports: [FieldInfoComponent, FormsModule, WebServiceComponent],
   templateUrl: './distribution.component.html',
   styleUrl: './distribution.component.css'
 })

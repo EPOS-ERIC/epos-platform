@@ -1,5 +1,6 @@
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { catchError, finalize, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -8,7 +9,7 @@ import { ApiService } from '../../../../services/api.service';
 
 @Component({
   selector: 'app-contact-points',
-  imports: [FormsModule],
+  imports: [FieldInfoComponent, FormsModule],
   templateUrl: './contact-points.component.html',
   styleUrl: './contact-points.component.css'
 })

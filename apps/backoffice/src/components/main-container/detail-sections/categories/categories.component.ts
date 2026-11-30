@@ -5,10 +5,11 @@ import { catchError, finalize, of, Subscription } from 'rxjs';
 
 import type { Category, ResourceVersionReference } from '../../../../../generated/backofficeSchemas';
 import { ApiService } from '../../../../services/api.service';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 @Component({
   selector: 'app-categories',
-  imports: [FormsModule],
+  imports: [FieldInfoComponent, FormsModule],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css'
 })

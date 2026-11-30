@@ -7,6 +7,7 @@ import { WebServiceParametersComponent } from './web-service-parameters.componen
 import { ScalarParametersEditorComponent } from './scalar-parameters-editor.component';
 import { DistributionConversionsComponent } from '../distribution/distribution-conversions.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import type {
   DatasetWebServiceConfigurationForm,
@@ -24,7 +25,7 @@ type ParameterCollection =
 
 @Component({
   selector: 'app-web-service',
-  imports: [FormsModule, NgTemplateOutlet, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
+  imports: [FieldInfoComponent, FormsModule, NgTemplateOutlet, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
   templateUrl: './web-service.component.html',
   styleUrl: './web-service.component.css'
 })

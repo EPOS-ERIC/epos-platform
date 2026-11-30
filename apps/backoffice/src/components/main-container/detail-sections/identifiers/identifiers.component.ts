@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 import type { DatasetPersistentIdentifierForm } from '../../../../models/dataset-detail-form';
 
 @Component({
   selector: 'app-identifiers',
-  imports: [FormsModule],
+  imports: [FieldInfoComponent, FormsModule],
   templateUrl: './identifiers.component.html',
   styleUrl: './identifiers.component.css'
 })

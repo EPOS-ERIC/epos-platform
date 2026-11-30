@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetEnumOptionForm } from '../../../../models/dataset-detail-form';
 
 @Component({
   selector: 'app-allowed-values-editor',
-  imports: [AppIconComponent, FormsModule],
+  imports: [AppIconComponent, FieldInfoComponent, FormsModule],
   templateUrl: './allowed-values-editor.component.html',
   styleUrl: './allowed-values-editor.component.css'
 })

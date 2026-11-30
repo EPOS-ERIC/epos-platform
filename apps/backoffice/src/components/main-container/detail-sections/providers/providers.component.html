@@ -36,7 +36,7 @@
       </div>
 
       <label class="detail-field">
-        <span class="detail-label">Search {{ pluralLabel.toLowerCase() }}</span>
+        <span class="detail-label">Search {{ pluralLabel.toLowerCase() }} <app-field-info field="search" /></span>
         <input class="app-input" type="text" [ngModel]="searchTerm()" (ngModelChange)="onSearchChange($event)" [ngModelOptions]="{ standalone: true }" placeholder="Search by name" />
       </label>
 

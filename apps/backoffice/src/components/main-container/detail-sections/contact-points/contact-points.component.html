@@ -45,7 +45,7 @@
 
         <div class="contact-points-toolbar">
           <label class="contact-points-control contact-points-control--search">
-            <span class="detail-label">Search contact points</span>
+            <span class="detail-label">Search contact points <app-field-info field="search" /></span>
             <input class="app-input" type="text" [ngModel]="searchTerm()" (ngModelChange)="onSearchChange($event)" [ngModelOptions]="{ standalone: true }" placeholder="Search by email" />
           </label>
         </div>

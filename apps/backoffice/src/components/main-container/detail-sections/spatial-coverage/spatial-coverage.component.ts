@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { wktToGeoJSON, type WktGeoJsonGeometry } from '@terraformer/wkt';
 import * as L from 'leaflet';
 
@@ -7,7 +8,7 @@ import type { DatasetSpatialForm } from '../../../../models/dataset-detail-form'
 
 @Component({
   selector: 'app-spatial-coverage',
-  imports: [FormsModule],
+  imports: [FieldInfoComponent, FormsModule],
   templateUrl: './spatial-coverage.component.html',
   styleUrl: './spatial-coverage.component.css'
 })

@@ -1,7 +1,7 @@
 <section class="allowed-values">
   <header class="allowed-values-header">
     <div>
-      <span class="allowed-values-title">Allowed values</span>
+      <span class="allowed-values-title">Allowed values <app-field-info field="allowedValues" /></span>
       <span class="allowed-values-count">{{ filteredValues().length === values.length ? values.length : filteredValues().length + ' / ' + values.length }}</span>
     </div>
 
@@ -81,7 +81,7 @@
       </div>
 
       <label class="allowed-values-dialog-field">
-        <span class="allowed-values-dialog-label">Options</span>
+        <span class="allowed-values-dialog-label">Options <app-field-info field="bulkOptions" /></span>
         <textarea
           class="app-input allowed-values-textarea"
           [class.app-input--invalid]="bulkValuesError"
