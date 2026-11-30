@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import { Component, Injector, Input } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
 import { MenuItem, MenuService } from './menu.service';
 import { DialogService } from 'components/dialog/dialog.service';
@@ -8,6 +9,7 @@ import { LocalStoragePersister } from 'services/model/persisters/localStoragePer
 import { Tracker } from 'utility/tracker/tracker.service';
 import { TrackerAction, TrackerCategory } from 'utility/tracker/tracker.enum';
 import { environment } from 'environments/environment';
+import { NotificationService } from 'services/notification.service';
 
 /**
  * The header component that is displayed in the app.
@@ -52,7 +54,27 @@ export class MenuComponent {
 
       switch (node.action) {
         case 'feedback':
-          this.injector.get(DialogService).openFeedbackDialog();
+          this.injector.get(HttpClient).get<Partial<Record<'issue_tracker', Record<'open_new', string>>>>('api/v1/capabilities').subscribe({
+            next: capabilities => {
+              const issueUrl = capabilities.issue_tracker?.open_new;
+              if (issueUrl) {
+                const dialogService = this.injector.get(DialogService);
+                dialogService.openConfirmationDialog(
+                  'Would you like to report an issue?', true, 'Open an issue',
+                ).then(confirmed => {
+                  if (confirmed) {
+                    window.location.assign(issueUrl);
+                  }
+                });
+                dialogService.dialog.getDialogById('confirm')?.updateSize('400px');
+              } else {
+                this.injector.get(NotificationService).sendNotification('Feedback is not configured for this instance.', 'Close', NotificationService.TYPE_INFO);
+              }
+            },
+            error: () => {
+              this.injector.get(NotificationService).sendNotification('Unable to load the feedback link. Please try again.', 'Close', NotificationService.TYPE_ERROR);
+            },
+          });
           break;
 
         case 'startGuidedTour':
