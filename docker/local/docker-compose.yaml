@@ -1,3 +1,5 @@
+name: local
+
 services:
   data-retriever-db:
     image: postgres:18-alpine
