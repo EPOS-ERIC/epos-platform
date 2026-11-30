@@ -1,6 +1,7 @@
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { catchError, finalize, of } from 'rxjs';
 
 import type { DatasetProviderForm } from '../../../../models/dataset-detail-form';
@@ -8,7 +9,7 @@ import { ApiService } from '../../../../services/api.service';
 
 @Component({
   selector: 'app-providers',
-  imports: [FormsModule],
+  imports: [FieldInfoComponent, FormsModule],
   templateUrl: './providers.component.html',
   styleUrl: './providers.component.css'
 })

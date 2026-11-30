@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetGeologicalTemporalForm, DatasetTemporalForm } from '../../../../models/dataset-detail-form';
 
 @Component({
   selector: 'app-temporal-coverage',
-  imports: [AppIconComponent, FormsModule],
+  imports: [AppIconComponent, FieldInfoComponent, FormsModule],
   templateUrl: './temporal-coverage.component.html',
   styleUrl: './temporal-coverage.component.css'
 })

@@ -17,11 +17,11 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface-2);
-  overflow: hidden;
 }
 
 .spatial-map-panel {
   isolation: isolate;
+  overflow: hidden;
 }
 
 .spatial-map {

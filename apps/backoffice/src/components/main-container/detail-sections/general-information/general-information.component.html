@@ -11,7 +11,7 @@
   @if (model) {
     <fieldset class="detail-fieldset detail-form-grid" [disabled]="disabled">
       <label class="detail-field">
-        <span class="detail-label">Title *</span>
+        <span class="detail-label">Title * <app-field-info field="title" /></span>
         <input class="app-input" [class.app-input--invalid]="requiredFieldMessage(model.title, 'Title')" [attr.aria-invalid]="requiredFieldMessage(model.title, 'Title') ? true : null" type="text" [(ngModel)]="model.title" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
         @if (requiredFieldMessage(model.title, 'Title'); as error) {
           <span class="app-field-error" role="alert">{{ error }}</span>
@@ -19,7 +19,7 @@
       </label>
 
     <label class="detail-field detail-field--full">
-      <span class="detail-label">Description *</span>
+       <span class="detail-label">Description * <app-field-info field="description" /></span>
       <textarea class="app-input detail-textarea" [class.app-input--invalid]="requiredFieldMessage(model.description, 'Description')" [attr.aria-invalid]="requiredFieldMessage(model.description, 'Description') ? true : null" rows="4" [(ngModel)]="model.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
       @if (requiredFieldMessage(model.description, 'Description'); as error) {
         <span class="app-field-error" role="alert">{{ error }}</span>
@@ -27,7 +27,7 @@
     </label>
 
     <div class="detail-field">
-      <span class="detail-label">Keywords</span>
+      <span class="detail-label">Keywords <app-field-info field="keywords" /></span>
       @if (!disabled) {
         <span class="keyword-hint app-muted">Press <kbd>Enter</kbd> to add a keyword.</span>
       }
@@ -35,7 +35,7 @@
     </div>
 
     <label class="detail-field">
-      <span class="detail-label">Accrual periodicity</span>
+      <span class="detail-label">Accrual periodicity <app-field-info field="periodicity" /></span>
       <select class="app-input" [(ngModel)]="model.accrualPeriodicity" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
         <option value="">Not specified</option>
         @for (periodicity of accrualPeriodicities; track periodicity) {
@@ -45,7 +45,7 @@
     </label>
 
     <label class="detail-field detail-field--full">
-      <span class="detail-label">Quality annotation</span>
+      <span class="detail-label">Quality annotation <app-field-info field="qualityUrl" /></span>
       <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(model.qualityAnnotation, 'Quality annotation')" [attr.aria-invalid]="httpUrlValidationMessage(model.qualityAnnotation, 'Quality annotation') ? true : null" type="url" [(ngModel)]="model.qualityAnnotation" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
       @if (httpUrlValidationMessage(model.qualityAnnotation, 'Quality annotation'); as error) {
         <span class="app-field-error" role="alert">{{ error }}</span>
@@ -53,7 +53,7 @@
     </label>
 
     <label class="detail-field">
-      <span class="detail-label">Access Right</span>
+      <span class="detail-label">Access Right <app-field-info field="accessRight" /></span>
       <select class="app-input" [(ngModel)]="model.accessRight" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
         <option value="">Not specified</option>
         @for (type of datasetAccessRight; track type) {
@@ -63,17 +63,17 @@
     </label>
 
     <label class="detail-field detail-field--full">
-      <span class="detail-label">Conforms to</span>
+      <span class="detail-label">Conforms to <app-field-info field="conformsTo" /></span>
       <input class="app-input" type="text" [(ngModel)]="model.conformsTo" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
     </label>
 
     <label class="detail-field detail-field--full">
-      <span class="detail-label">Provenance</span>
+      <span class="detail-label">Provenance <app-field-info field="provenance" /></span>
       <textarea class="app-input detail-textarea" rows="3" [(ngModel)]="model.provenance" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea>
     </label>
 
     <label class="detail-field">
-      <span class="detail-label">Type</span>
+      <span class="detail-label">Type <app-field-info field="datasetType" /></span>
       <select class="app-input" [(ngModel)]="model.type" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
         <option value="">Not specified</option>
         @for (type of datasetTypes; track type) {
@@ -83,27 +83,27 @@
     </label>
 
     <label class="detail-field">
-      <span class="detail-label">Version</span>
+      <span class="detail-label">Version <app-field-info field="version" /></span>
       <input class="app-input" type="text" [(ngModel)]="model.version" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
     </label>
 
     <label class="detail-field">
-      <span class="detail-label">Spatial resolution (metres)</span>
+      <span class="detail-label">Spatial resolution (metres) <app-field-info field="spatialResolution" /></span>
       <input class="app-input" type="number" min="0" step="any" [(ngModel)]="model.spatialResolutionInMeters" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
     </label>
 
     <label class="detail-field">
-      <span class="detail-label">Temporal resolution (seconds)</span>
+      <span class="detail-label">Temporal resolution (seconds) <app-field-info field="temporalResolution" /></span>
       <input class="app-input" type="number" min="0" step="any" [(ngModel)]="model.temporalResolution" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
     </label>
 
     <label class="detail-field">
-      <span class="detail-label">Created</span>
+      <span class="detail-label">Created <app-field-info field="created" /></span>
       <input class="app-input" type="datetime-local" [(ngModel)]="model.created" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
     </label>
 
       <label class="detail-field">
-        <span class="detail-label">Updated</span>
+        <span class="detail-label">Updated <app-field-info field="updated" /></span>
       <input class="app-input" type="datetime-local" [(ngModel)]="model.updated" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
       </label>
     </fieldset>

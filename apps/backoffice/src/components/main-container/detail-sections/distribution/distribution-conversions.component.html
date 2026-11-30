@@ -119,7 +119,7 @@
         <fieldset class="detail-fieldset">
           <div class="detail-form-grid">
             <label class="detail-field">
-              <span class="detail-label">Input format *</span>
+              <span class="detail-label">Input format * <app-field-info field="inputFormat" /></span>
               <select class="app-input" [(ngModel)]="requestInputFormat" [ngModelOptions]="{ standalone: true }" required>
                 <option value="" disabled>Select native format</option>
                 @for (format of nativeFormats; track format) {
@@ -129,7 +129,7 @@
             </label>
 
             <div class="detail-field">
-              <span class="detail-label">Visualizations *</span>
+              <span class="detail-label">Visualizations * <app-field-info field="visualizations" /></span>
               <div class="conversion-visualizations">
                 @for (visualization of visualizationOptions; track visualization) {
                   <label>
@@ -145,7 +145,7 @@
             </div>
 
             <label class="detail-field detail-field--full">
-              <span class="detail-label">Message *</span>
+              <span class="detail-label">Message * <app-field-info field="message" /></span>
               <textarea class="app-input detail-textarea" rows="4" [(ngModel)]="requestMessage" [ngModelOptions]="{ standalone: true }" required></textarea>
             </label>
           </div>
@@ -182,7 +182,7 @@
 
       <div class="association-form">
         <label class="detail-field">
-          <span class="detail-label">Input format *</span>
+          <span class="detail-label">Input format * <app-field-info field="inputFormat" /></span>
           <select class="app-input" [(ngModel)]="associationInputFormat" [ngModelOptions]="{ standalone: true }" required>
             <option value="" disabled>Select native format</option>
             @for (format of nativeFormats; track format) {
@@ -191,7 +191,7 @@
           </select>
         </label>
         <label class="detail-field">
-          <span class="detail-label">Output MIME type *</span>
+          <span class="detail-label">Output MIME type * <app-field-info field="outputFormat" /></span>
           <input class="app-input" placeholder="application/json" [(ngModel)]="associationOutputFormat" [ngModelOptions]="{ standalone: true }" required />
         </label>
       </div>

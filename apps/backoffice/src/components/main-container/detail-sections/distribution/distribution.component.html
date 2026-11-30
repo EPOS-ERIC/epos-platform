@@ -6,6 +6,7 @@
     </div>
     @if (!comparisonMode && !disabled) {
       <div class="distribution-actions">
+        <app-field-info field="distributionType" />
         <label>
           <span class="visually-hidden">Distribution type</span>
           <select class="app-input" [(ngModel)]="newDistributionKind" [ngModelOptions]="{ standalone: true }" [disabled]="disabled">
@@ -67,7 +68,18 @@
                 <!-- Render distribution fields but not "type" (= no need to expose it as an input field) -->
                 @if (field !== 'type') {
                   <label class="detail-field" [class.detail-field--full]="field === 'description'">
-                    <span class="detail-label">{{ distributionFieldLabel(field) }}{{ field === 'title' || field === 'description' ? ' *' : '' }}</span>
+                    <span class="detail-label">
+                      {{ distributionFieldLabel(field) }}{{ field === 'title' || field === 'description' ? ' *' : '' }}
+                      @if (field === 'title') {
+                        <app-field-info field="title" />
+                      } @else if (field === 'description') {
+                        <app-field-info field="description" />
+                      } @else if (field === 'license') {
+                        <app-field-info field="license" />
+                      } @else if (field === 'byteSize') {
+                        <app-field-info field="byteSize" />
+                      }
+                    </span>
                     @if (field === 'description') {
                       <textarea class="app-input detail-textarea" [class.app-input--invalid]="requiredFieldMessage(distribution.description, 'Description')" [attr.aria-invalid]="requiredFieldMessage(distribution.description, 'Description') ? true : null" rows="3" [(ngModel)]="distribution[field]" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
                       @if (requiredFieldMessage(distribution.description, 'Description'); as error) {
@@ -105,7 +117,7 @@
               <fieldset class="detail-fieldset" [disabled]="disabled">
                 <div class="detail-form-grid">
                   <label class="detail-field detail-field--full">
-                    <span class="detail-label">URL *</span>
+                    <span class="detail-label">URL * <app-field-info field="downloadUrl" /></span>
                     <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(distribution.downloadableFile.url, 'Downloadable file URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(distribution.downloadableFile.url, 'Downloadable file URL', true) ? true : null" type="url" [(ngModel)]="distribution.downloadableFile.url" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
                     @if (httpUrlValidationMessage(distribution.downloadableFile.url, 'Downloadable file URL', true); as error) {
                       <span class="app-field-error" role="alert">{{ error }}</span>
@@ -113,7 +125,7 @@
                   </label>
 
                   <label class="detail-field">
-                    <span class="detail-label">Format *</span>
+                    <span class="detail-label">Format * <app-field-info field="format" /></span>
                     <input class="app-input" type="text" [(ngModel)]="distribution.downloadableFile.format" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
                   </label>
                 </div>

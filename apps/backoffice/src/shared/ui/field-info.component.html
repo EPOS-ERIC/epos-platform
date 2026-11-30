@@ -1,0 +1,19 @@
+<span
+  class="field-info-trigger"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="'Information: ' + text"
+  [attr.aria-describedby]="tooltipId"
+  (click)="toggle($event)"
+  (keydown.enter)="toggle($event)"
+  (keydown.space)="toggle($event)"
+><app-icon name="info" [size]="16" /></span>
+<span
+  class="field-info-tooltip"
+  [class.field-info-tooltip--pinned]="pinned"
+  [class.field-info-tooltip--bottom]="placement === 'bottom'"
+  [attr.aria-label]="text"
+  [attr.data-tooltip]="text"
+  [id]="tooltipId"
+  role="tooltip"
+></span>

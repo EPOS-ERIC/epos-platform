@@ -137,13 +137,13 @@
                   <div class="parameter-detail-panel">
                     <div class="detail-form-grid">
                         <label class="detail-field">
-                          <span class="detail-label">Name *</span>
+                          <span class="detail-label">Name * <app-field-info field="parameterName" /></span>
                           <input #parameterNameInput class="app-input" type="text" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, parameterNameInput)" required />
                         </label>
 
                         @if (parameter.kind !== 'TEMPLATE') {
                           <label class="detail-field">
-                            <span class="detail-label">Semantic role</span>
+                            <span class="detail-label">Semantic role <app-field-info field="semanticRole" /></span>
                             <select class="app-input" [(ngModel)]="parameter.role" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
                               @for (role of parameterRoles(); track role) {
                                 <option [ngValue]="role">{{ enumLabel(role) }}</option>
@@ -153,17 +153,17 @@
                         }
 
                         <label class="detail-field detail-field--full">
-                          <span class="detail-label">Label *</span>
+                          <span class="detail-label">Label * <app-field-info field="label" /></span>
                           <input class="app-input" type="text" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
                         </label>
 
                         <label class="detail-field detail-field--full">
-                          <span class="detail-label">Description</span>
+                          <span class="detail-label">Description <app-field-info field="description" /></span>
                           <textarea class="app-input" rows="2" [(ngModel)]="parameter.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea>
                         </label>
 
                         <label class="detail-field">
-                          <span class="detail-label">Location</span>
+                          <span class="detail-label">Location <app-field-info field="location" /></span>
                           <select class="app-input" [(ngModel)]="parameter.location" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onLocationChange(parameter)">
                             @for (location of parameterLocations; track location) {
                               <option [ngValue]="location">{{ location }}</option>
@@ -172,7 +172,7 @@
                         </label>
 
                         <label class="detail-field">
-                          <span class="detail-label">Position</span>
+                          <span class="detail-label">Position <app-field-info field="position" /></span>
                           <input
                             class="app-input"
                             type="number"
@@ -187,7 +187,7 @@
                         </label>
 
                         <label class="detail-field">
-                          <span class="detail-label">Required</span>
+                          <span class="detail-label">Required <app-field-info field="required" /></span>
                           <span class="parameter-switch-control">
                             <input
                               type="checkbox"
@@ -202,7 +202,7 @@
                         </label>
 
                         <label class="detail-field">
-                          <span class="detail-label">Read only</span>
+                          <span class="detail-label">Read only <app-field-info field="readOnly" /></span>
                           <span class="parameter-switch-control">
                             <input
                               type="checkbox"
@@ -218,7 +218,7 @@
 
                         @if ('multipleValues' in parameter) {
                           <label class="detail-field">
-                            <span class="detail-label">Multiple values</span>
+                            <span class="detail-label">Multiple values <app-field-info field="multiple" /></span>
                             <span class="parameter-switch-control">
                               <input type="checkbox" role="switch" [(ngModel)]="parameter.multipleValues" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onMultipleValuesChange(parameter)" />
                               <span class="parameter-switch-track" aria-hidden="true"></span>
@@ -226,7 +226,7 @@
                             </span>
                           </label>
                           <label class="detail-field">
-                            <span class="detail-label">Explode</span>
+                            <span class="detail-label">Explode <app-field-info field="explode" /></span>
                             <span class="parameter-switch-control">
                               <input
                                 type="checkbox"
@@ -248,7 +248,7 @@
                           <div class="detail-form-grid distribution-parameter-grid">
                             <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
                             <label class="detail-field">
-                              <span class="detail-label">Pattern</span>
+                              <span class="detail-label">Pattern <app-field-info field="pattern" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.pattern" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                           </div>
@@ -257,7 +257,7 @@
                         @case ('BOOLEAN') {
                           <div class="detail-form-grid distribution-parameter-grid">
                             <label class="detail-field">
-                              <span class="detail-label">Default</span>
+                              <span class="detail-label">Default <app-field-info field="defaultValue" /></span>
                               <select class="app-input" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
                                 <option [ngValue]="null">No default</option>
                                 <option [ngValue]="true">True</option>
@@ -269,11 +269,11 @@
                         @case ('INTEGER') {
                           <div class="detail-form-grid distribution-parameter-grid">
                             <label class="detail-field">
-                              <span class="detail-label">Minimum</span>
+                              <span class="detail-label">Minimum <app-field-info field="minimum" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <label class="detail-field">
-                              <span class="detail-label">Maximum</span>
+                              <span class="detail-label">Maximum <app-field-info field="maximum" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
@@ -283,11 +283,11 @@
                         @case ('FLOAT') {
                           <div class="detail-form-grid distribution-parameter-grid">
                             <label class="detail-field">
-                              <span class="detail-label">Minimum</span>
+                              <span class="detail-label">Minimum <app-field-info field="minimum" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <label class="detail-field">
-                              <span class="detail-label">Maximum</span>
+                              <span class="detail-label">Maximum <app-field-info field="maximum" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
@@ -297,19 +297,19 @@
                         @case ('DATETIME') {
                           <div class="detail-form-grid distribution-parameter-grid">
                             <label class="detail-field">
-                              <span class="detail-label">Minimum</span>
+                              <span class="detail-label">Minimum <app-field-info field="minimum" /></span>
                               <input class="app-input" type="datetime-local" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <label class="detail-field">
-                              <span class="detail-label">Maximum</span>
+                              <span class="detail-label">Maximum <app-field-info field="maximum" /></span>
                               <input class="app-input" type="datetime-local" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <label class="detail-field detail-field--full">
-                              <span class="detail-label">Default</span>
+                              <span class="detail-label">Default <app-field-info field="defaultValue" /></span>
                               <input class="app-input" type="datetime-local" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                             <label class="detail-field detail-field--full">
-                              <span class="detail-label">Layout</span>
+                              <span class="detail-label">Layout <app-field-info field="layout" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.layout" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                           </div>
@@ -317,7 +317,7 @@
                         @case ('TEMPLATE') {
                           <div class="detail-form-grid distribution-parameter-grid">
                             <label class="detail-field detail-field--full">
-                              <span class="detail-label">Template *</span>
+                              <span class="detail-label">Template * <app-field-info field="parameterTemplate" /></span>
                               <textarea class="app-input detail-textarea" rows="3" [(ngModel)]="parameter.template" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
                             </label>
                           </div>
@@ -358,7 +358,7 @@
         </div>
 
         <label class="detail-field">
-          <span class="detail-label">Parameter type</span>
+          <span class="detail-label">Parameter type <app-field-info field="parameterType" /></span>
           <select
             class="app-input"
             [class.app-input--invalid]="parameterKindRequired"

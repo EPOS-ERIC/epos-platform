@@ -1,6 +1,7 @@
 import { Component, DestroyRef, HostListener, Input, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EMPTY, Subscription, catchError, finalize, forkJoin, map } from 'rxjs';
 
@@ -22,7 +23,7 @@ type ConversionRow = {
 
 @Component({
   selector: 'app-distribution-conversions',
-  imports: [FormsModule],
+  imports: [FieldInfoComponent, FormsModule],
   templateUrl: './distribution-conversions.component.html',
   styleUrl: './distribution-conversions.component.css'
 })

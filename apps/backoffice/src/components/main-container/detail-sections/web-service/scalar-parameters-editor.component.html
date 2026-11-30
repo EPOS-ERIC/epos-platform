@@ -28,47 +28,47 @@
 
         <fieldset [disabled]="disabled">
           <div class="scalar-grid">
-            <label><span>Name *</span><input #scalarNameInput class="app-input" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, scalarNameInput)" required /></label>
-            <label><span>Label *</span><input class="app-input" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
-            <label class="scalar-full"><span>Description</span><textarea class="app-input" rows="2" [(ngModel)]="parameter.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea></label>
-            <label><span>Semantic role</span><select class="app-input" [(ngModel)]="parameter.role" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">@for (role of roles(); track role) { <option [ngValue]="role">{{ enumLabel(role) }}</option> }</select></label>
-            <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.required" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Required</label>
-            <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.readOnly" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Read only</label>
+            <label><span>Name * <app-field-info field="parameterName" /></span><input #scalarNameInput class="app-input" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, scalarNameInput)" required /></label>
+            <label><span>Label * <app-field-info field="label" /></span><input class="app-input" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
+            <label class="scalar-full"><span>Description <app-field-info field="description" /></span><textarea class="app-input" rows="2" [(ngModel)]="parameter.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea></label>
+            <label><span>Semantic role <app-field-info field="semanticRole" /></span><select class="app-input" [(ngModel)]="parameter.role" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">@for (role of roles(); track role) { <option [ngValue]="role">{{ enumLabel(role) }}</option> }</select></label>
+            <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.required" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Required <app-field-info field="required" /></label>
+            <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.readOnly" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Read only <app-field-info field="readOnly" /></label>
           </div>
 
           @switch (parameter.kind) {
             @case ('STRING') {
               <div class="scalar-grid scalar-kind-fields">
                 <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
-                <label><span>Pattern</span><input class="app-input" [(ngModel)]="parameter.pattern" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Pattern <app-field-info field="pattern" /></span><input class="app-input" [(ngModel)]="parameter.pattern" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
               </div>
               <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
             }
             @case ('BOOLEAN') {
-              <label class="scalar-standalone-field"><span>Default</span><select class="app-input" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"><option [ngValue]="null">No default</option><option [ngValue]="true">True</option><option [ngValue]="false">False</option></select></label>
+              <label class="scalar-standalone-field"><span>Default <app-field-info field="defaultValue" /></span><select class="app-input" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"><option [ngValue]="null">No default</option><option [ngValue]="true">True</option><option [ngValue]="false">False</option></select></label>
             }
             @case ('INTEGER') {
               <div class="scalar-grid scalar-kind-fields">
-                <label><span>Minimum</span><input class="app-input" type="number" step="1" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Maximum</span><input class="app-input" type="number" step="1" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Minimum <app-field-info field="minimum" /></span><input class="app-input" type="number" step="1" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Maximum <app-field-info field="maximum" /></span><input class="app-input" type="number" step="1" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
                 <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
               </div>
               <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
             }
             @case ('FLOAT') {
               <div class="scalar-grid scalar-kind-fields">
-                <label><span>Minimum</span><input class="app-input" type="number" step="any" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Maximum</span><input class="app-input" type="number" step="any" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Minimum <app-field-info field="minimum" /></span><input class="app-input" type="number" step="any" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Maximum <app-field-info field="maximum" /></span><input class="app-input" type="number" step="any" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
                 <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
               </div>
               <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
             }
             @case ('DATETIME') {
               <div class="scalar-grid scalar-kind-fields">
-                <label><span>Minimum</span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Maximum</span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Default</span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Layout</span><input class="app-input" [(ngModel)]="parameter.layout" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Minimum <app-field-info field="minimum" /></span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Maximum <app-field-info field="maximum" /></span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Default <app-field-info field="defaultValue" /></span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Layout <app-field-info field="layout" /></span><input class="app-input" [(ngModel)]="parameter.layout" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
               </div>
             }
           }

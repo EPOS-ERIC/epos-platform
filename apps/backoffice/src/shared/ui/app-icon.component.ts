@@ -15,6 +15,7 @@ export type IconName =
   | 'menu-open'
   | 'menu-close'
   | 'inbox'
+  | 'info'
   | 'database'
   | 'settings'
   | 'building'

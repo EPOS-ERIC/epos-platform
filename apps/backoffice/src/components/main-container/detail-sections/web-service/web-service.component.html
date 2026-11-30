@@ -6,7 +6,7 @@
       <div class="detail-form-grid">
         @if (model.configuration.type !== 'DYNAMIC') {
           <label class="detail-field">
-            <span class="detail-label">Web service type</span>
+            <span class="detail-label">Web service type <app-field-info field="serviceType" /></span>
             <select class="app-input web-service-type-select" [ngModel]="model.configuration.type" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onConfigurationTypeChange($event)">
               @for (type of types; track type) { <option [ngValue]="type">{{ type }}</option> }
             </select>
@@ -14,7 +14,7 @@
         }
 
         <div class="detail-field detail-field--full">
-          <span class="detail-label">Dynamic web service</span>
+          <span class="detail-label">Dynamic web service <app-field-info field="dynamicService" /></span>
           <div class="web-service-choice-row">
             <label><input type="checkbox" [checked]="model.configuration.type === 'DYNAMIC'" (change)="toggleDynamic($any($event.target).checked)" /> Enabled</label>
           </div>
@@ -25,7 +25,7 @@
           }
         </div>
         <div class="detail-field detail-field--full">
-          <span class="detail-label">Visible on</span>
+          <span class="detail-label">Visible on <app-field-info field="visibleOn" /></span>
           <div class="web-service-choice-row">
             @for (option of visibleOnOptions; track option) {
               <label><input type="checkbox" [checked]="model.visibleOn.includes(option)" (change)="toggleVisibleOn(option, $any($event.target).checked)" /> {{ option }}</label>
@@ -34,7 +34,7 @@
         </div>
 
         <div class="detail-field detail-field--full">
-          <span class="detail-label">Keywords</span>
+          <span class="detail-label">Keywords <app-field-info field="keywords" /></span>
           @if (!disabled) {
             <span class="keyword-hint app-muted">Press <kbd>Enter</kbd> to add a keyword.</span>
           }
@@ -55,27 +55,27 @@
         <fieldset class="detail-fieldset" [disabled]="disabled">
           <div class="detail-form-grid">
             <label class="detail-field detail-field--full">
-              <span class="detail-label">GetFeature template URL *</span>
+              <span class="detail-label">GetFeature template URL * <app-field-info field="templateUrl" /></span>
               <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(model.configuration.getFeatureTemplateUrl, 'GetFeature template URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(model.configuration.getFeatureTemplateUrl, 'GetFeature template URL', true) ? true : null" type="url" [(ngModel)]="model.configuration.getFeatureTemplateUrl" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
               @if (httpUrlValidationMessage(model.configuration.getFeatureTemplateUrl, 'GetFeature template URL', true); as error) {
                 <span class="app-field-error" role="alert">{{ error }}</span>
               }
             </label>
-            <label class="detail-field"><span class="detail-label">Version</span><select class="app-input" [(ngModel)]="model.configuration.version" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"><option value="1.1.0">1.1.0</option><option value="2.0.0">2.0.0</option></select></label>
-            <label class="detail-field"><span class="detail-label">Feature types *</span><input class="app-input" [ngModel]="joinValues(model.configuration.featureTypes)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="model.configuration.featureTypes = splitValues($event); emitModelChange()" placeholder="roads, stations" /></label>
-            <label class="detail-field"><span class="detail-label">Default feature type *</span><input class="app-input" [(ngModel)]="model.configuration.defaultFeatureType" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-            <label class="detail-field"><span class="detail-label">Output formats *</span><input class="app-input" [ngModel]="joinValues(model.configuration.outputFormats)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="model.configuration.outputFormats = splitValues($event); emitModelChange()" placeholder="application/geo+json" /></label>
-            <label class="detail-field"><span class="detail-label">Default output format *</span><input class="app-input" [(ngModel)]="model.configuration.defaultOutputFormat" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-            <label class="detail-field"><span class="detail-label">Result limit</span><input class="app-input" type="number" min="1" [(ngModel)]="model.configuration.resultLimit" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-            <label class="detail-field"><span class="detail-label">Result limit editable</span><input type="checkbox" [(ngModel)]="model.configuration.resultLimitEditable" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+            <label class="detail-field"><span class="detail-label">Version <app-field-info field="version" /></span><select class="app-input" [(ngModel)]="model.configuration.version" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"><option value="1.1.0">1.1.0</option><option value="2.0.0">2.0.0</option></select></label>
+            <label class="detail-field"><span class="detail-label">Feature types * <app-field-info field="featureTypes" /></span><input class="app-input" [ngModel]="joinValues(model.configuration.featureTypes)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="model.configuration.featureTypes = splitValues($event); emitModelChange()" placeholder="roads, stations" /></label>
+            <label class="detail-field"><span class="detail-label">Default feature type * <app-field-info field="defaultFeatureType" /></span><input class="app-input" [(ngModel)]="model.configuration.defaultFeatureType" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+            <label class="detail-field"><span class="detail-label">Output formats * <app-field-info field="outputFormats" /></span><input class="app-input" [ngModel]="joinValues(model.configuration.outputFormats)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="model.configuration.outputFormats = splitValues($event); emitModelChange()" placeholder="application/geo+json" /></label>
+            <label class="detail-field"><span class="detail-label">Default output format * <app-field-info field="defaultOutputFormat" /></span><input class="app-input" [(ngModel)]="model.configuration.defaultOutputFormat" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+            <label class="detail-field"><span class="detail-label">Result limit <app-field-info field="resultLimit" /></span><input class="app-input" type="number" min="1" [(ngModel)]="model.configuration.resultLimit" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+            <label class="detail-field"><span class="detail-label">Result limit editable <app-field-info field="resultLimitEditable" /></span><input type="checkbox" [(ngModel)]="model.configuration.resultLimitEditable" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
           </div>
         </fieldset>
       }
       @case ('WMS') {
         <ng-container *ngTemplateOutlet="layerConfiguration; context: { configuration: model.configuration }"></ng-container>
         <fieldset class="detail-fieldset" [disabled]="disabled"><div class="detail-form-grid">
-          <label class="detail-field web-service-checkbox-field"><span class="detail-label">Transparency editable</span><input type="checkbox" [(ngModel)]="model.configuration.transparencyEditable" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-          <label class="detail-field web-service-checkbox-field"><span class="detail-label">Default transparency</span><input type="checkbox" [(ngModel)]="model.configuration.defaultTransparency" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+          <label class="detail-field web-service-checkbox-field"><span class="detail-label">Transparency editable <app-field-info field="transparencyEditable" /></span><input type="checkbox" [(ngModel)]="model.configuration.transparencyEditable" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+          <label class="detail-field web-service-checkbox-field"><span class="detail-label">Default transparency <app-field-info field="defaultTransparency" /></span><input type="checkbox" [(ngModel)]="model.configuration.defaultTransparency" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
         </div></fieldset>
       }
       @case ('WMTS') {
@@ -153,7 +153,7 @@
   @if (model; as webService) {
     <fieldset id="webservice-documentation" class="detail-fieldset" [disabled]="disabled">
       <label class="detail-field detail-field--full">
-        <span class="detail-label">Documentation URI</span>
+        <span class="detail-label">Documentation URI <app-field-info field="documentationUrl" /></span>
         <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(webService.documentationUri, 'Documentation URI')" [attr.aria-invalid]="httpUrlValidationMessage(webService.documentationUri, 'Documentation URI') ? true : null" type="url" [(ngModel)]="webService.documentationUri" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
         @if (httpUrlValidationMessage(webService.documentationUri, 'Documentation URI'); as error) {
           <span class="app-field-error" role="alert">{{ error }}</span>
@@ -167,20 +167,20 @@
   <fieldset class="detail-fieldset" [disabled]="disabled">
     <div class="detail-form-grid">
       <label class="detail-field">
-        <span class="detail-label">Template URL *</span>
+        <span class="detail-label">Template URL * <app-field-info field="templateUrl" /></span>
         <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(configuration.templateUrl, 'Template URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(configuration.templateUrl, 'Template URL', true) ? true : null" type="text" [(ngModel)]="configuration.templateUrl" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
         @if (httpUrlValidationMessage(configuration.templateUrl, 'Template URL', true); as error) {
           <span class="app-field-error" role="alert">{{ error }}</span>
         }
       </label>
       <label class="detail-field">
-        <span class="detail-label">Method</span>
+        <span class="detail-label">Method <app-field-info field="method" /></span>
         <select class="app-input" [(ngModel)]="configuration.method" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
           @for (method of methods; track method) { <option [ngValue]="method">{{ method }}</option> }
         </select>
       </label>
       <label class="detail-field">
-        <span class="detail-label">Format *</span>
+        <span class="detail-label">Format * <app-field-info field="format" /></span>
         <input class="app-input" type="text" [(ngModel)]="configuration.format" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
       </label>
     </div>
@@ -196,15 +196,15 @@
       <fieldset class="detail-fieldset" [disabled]="disabled">
         <div class="detail-form-grid">
           <label class="detail-field">
-            <span class="detail-label">Content type</span>
+            <span class="detail-label">Content type <app-field-info field="contentType" /></span>
             <input class="app-input" [(ngModel)]="configuration.bodyContentType" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" placeholder="application/json" />
           </label>
           <label class="detail-field detail-field--full">
-            <span class="detail-label">Body template</span>
+            <span class="detail-label">Body template <app-field-info field="bodyTemplate" /></span>
             <textarea class="app-input detail-textarea" rows="4" [(ngModel)]="configuration.bodyTemplate" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea>
           </label>
           <label class="detail-field">
-            <span class="detail-label">Body required</span>
+            <span class="detail-label">Body required <app-field-info field="bodyRequired" /></span>
             <input type="checkbox" [(ngModel)]="configuration.bodyRequired" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
           </label>
         </div>
@@ -218,13 +218,13 @@
   <fieldset class="detail-fieldset" [disabled]="disabled">
     <div class="detail-form-grid">
       <label class="detail-field detail-field--full">
-        <span class="detail-label">Capabilities URL *</span>
+        <span class="detail-label">Capabilities URL * <app-field-info field="capabilitiesUrl" /></span>
         <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(configuration.capabilitiesUrl, 'Capabilities URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(configuration.capabilitiesUrl, 'Capabilities URL', true) ? true : null" type="url" [(ngModel)]="configuration.capabilitiesUrl" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
         @if (httpUrlValidationMessage(configuration.capabilitiesUrl, 'Capabilities URL', true); as error) {
           <span class="app-field-error" role="alert">{{ error }}</span>
         }
       </label>
-      <label class="detail-field"><span class="detail-label">Default layer *</span><input class="app-input" [(ngModel)]="configuration.defaultLayer" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
+      <label class="detail-field"><span class="detail-label">Default layer * <app-field-info field="defaultLayer" /></span><input class="app-input" [(ngModel)]="configuration.defaultLayer" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
     </div>
     <section class="layer-editor">
       <header class="layer-editor-header">
@@ -246,9 +246,9 @@
               }
             </header>
             <div class="detail-form-grid">
-              <label class="detail-field"><span class="detail-label">Layer name *</span><input class="app-input" [(ngModel)]="layer.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-              <label class="detail-field"><span class="detail-label">Default style</span><input class="app-input" [(ngModel)]="layer.defaultStyle" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-              <label class="detail-field detail-field--full"><span class="detail-label">Styles</span><input class="app-input" [ngModel]="joinValues(layer.styles)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="layer.styles = splitValues($event); emitModelChange()" /></label>
+              <label class="detail-field"><span class="detail-label">Layer name * <app-field-info field="layerName" /></span><input class="app-input" [(ngModel)]="layer.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+              <label class="detail-field"><span class="detail-label">Default style <app-field-info field="defaultStyle" /></span><input class="app-input" [(ngModel)]="layer.defaultStyle" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+              <label class="detail-field detail-field--full"><span class="detail-label">Styles <app-field-info field="styles" /></span><input class="app-input" [ngModel]="joinValues(layer.styles)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="layer.styles = splitValues($event); emitModelChange()" /></label>
             </div>
           </section>
         }

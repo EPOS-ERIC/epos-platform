@@ -7,6 +7,7 @@ import type {
   SoftwareSourceCodeResourceMetadata
 } from '../../../../../generated/backofficeSchemas';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
+import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { ProvidersComponent } from '../providers/providers.component';
 
@@ -15,7 +16,7 @@ type SoftwareMetadata = SoftwareApplicationResourceMetadata | SoftwareSourceCode
 
 @Component({
   selector: 'app-software-general-information',
-  imports: [FormsModule, KeywordChipsComponent, ProvidersComponent],
+  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent, ProvidersComponent],
   templateUrl: './software-general-information.component.html',
   styleUrl: './software-general-information.component.css'
 })
