@@ -176,4 +176,20 @@ describe('ResourceActionsService', () => {
       }]
     });
   });
+
+  it('keeps client validation errors visible with navigable issues', () => {
+    const issues = [{
+      label: 'Quality annotation',
+      message: 'Quality annotation must be an absolute HTTP(S) URL with a host.',
+      target: 'metadata.quality_annotation'
+    }];
+
+    service.setValidationError('Fix invalid URLs before saving.', issues);
+
+    expect(service.error()).toBe('Fix invalid URLs before saving.');
+    expect(toastService.error).toHaveBeenCalledWith('Fix invalid URLs before saving.', {
+      duration: null,
+      issues
+    });
+  });
 });

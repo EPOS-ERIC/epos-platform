@@ -22,18 +22,20 @@ describe('GlobalOrganizationsComponent', () => {
     getCanonicalOrganizations: vi.fn(() => of(organizations)),
     triggerMetadataSync: vi.fn(() => of(undefined))
   };
-  const organizationManagement = signal<'local' | 'remote_sync'>('local');
+  const metadataSyncManagement = signal<'local' | 'remote_sync'>('local');
+  const metadataSyncBaseUrl = signal<string | null>(null);
   const toastService = { info: vi.fn(), error: vi.fn() };
   const currentUserStore = { hasGlobalPermission: vi.fn(() => true) };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    organizationManagement.set('local');
+    metadataSyncManagement.set('local');
+    metadataSyncBaseUrl.set(null);
     TestBed.configureTestingModule({
       imports: [GlobalOrganizationsComponent],
       providers: [
         { provide: ApiService, useValue: apiService },
-        { provide: CapabilitiesService, useValue: { organizationManagement } },
+        { provide: CapabilitiesService, useValue: { metadataSyncManagement, metadataSyncBaseUrl } },
         { provide: CurrentUserStore, useValue: currentUserStore },
         { provide: ToastService, useValue: toastService }
       ]
@@ -41,12 +43,14 @@ describe('GlobalOrganizationsComponent', () => {
   });
 
   it('disables local management and schedules remote synchronization', () => {
-    organizationManagement.set('remote_sync');
+    metadataSyncManagement.set('remote_sync');
+    metadataSyncBaseUrl.set('https://metadata.example.org');
     const fixture = TestBed.createComponent(GlobalOrganizationsComponent);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector<HTMLButtonElement>('.organization-actions button')?.disabled).toBe(true);
+    expect(element.querySelector<HTMLAnchorElement>('a[href="https://metadata.example.org"]')).not.toBeNull();
     clickButton(element, 'Sync metadata');
 
     expect(apiService.triggerMetadataSync).toHaveBeenCalledOnce();

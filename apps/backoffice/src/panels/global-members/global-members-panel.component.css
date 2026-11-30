@@ -191,6 +191,38 @@ tbody tr:hover {
   background: var(--surface);
 }
 
+.user-api-token {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.user-api-token h3,
+.user-api-token p {
+  margin: 0;
+}
+
+.user-api-token p {
+  margin-top: 4px;
+}
+
+.user-api-token .users-message {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.user-api-token-revoke {
+  border-color: #fecaca;
+  background: transparent;
+  color: #b91c1c;
+}
+
 .global-access-heading h3,
 .global-access-heading p,
 .global-access-group h4 {
@@ -457,5 +489,13 @@ tbody tr:hover {
   .membership-notification-options,
   .global-access-options {
     grid-template-columns: 1fr;
+  }
+
+  .user-api-token {
+    grid-template-columns: 1fr;
+  }
+
+  .user-api-token-revoke {
+    width: 100%;
   }
 }

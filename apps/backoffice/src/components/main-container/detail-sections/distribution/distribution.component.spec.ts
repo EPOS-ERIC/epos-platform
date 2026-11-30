@@ -6,6 +6,29 @@ import { ApiService } from '../../../../services/api.service';
 import { DistributionComponent } from './distribution.component';
 
 describe('DistributionComponent', () => {
+  it('highlights blank required title and description fields', () => {
+    const fixture = TestBed.createComponent(DistributionComponent);
+    fixture.componentRef.setInput('model', [{
+      kind: 'downloadable-file',
+      type: 'DOWNLOADABLE_FILE',
+      title: '',
+      description: ' ',
+      license: '',
+      byteSize: '',
+      downloadableFile: { url: 'https://example.org/file', format: 'text/csv' }
+    } satisfies DatasetDistributionForm]);
+    fixture.detectChanges();
+
+    const commonFields = fixture.nativeElement.querySelector('fieldset.detail-fieldset .detail-form-grid') as HTMLElement;
+    const fields = Array.from<HTMLElement>(commonFields.querySelectorAll(':scope > .detail-field'));
+    const title = fields.find((field) => field.querySelector('.detail-label')?.textContent?.trim() === 'Title *');
+    const description = fields.find((field) => field.querySelector('.detail-label')?.textContent?.trim() === 'Description *');
+    expect(title?.querySelector('.app-input--invalid')).not.toBeNull();
+    expect(title?.querySelector('.app-field-error')?.textContent).toContain('Title is required.');
+    expect(description?.querySelector('.app-input--invalid')).not.toBeNull();
+    expect(description?.querySelector('.app-field-error')?.textContent).toContain('Description is required.');
+  });
+
   it('adds the first distribution from an empty dataset', () => {
     const fixture = TestBed.createComponent(DistributionComponent);
     const emissions: DatasetDistributionForm[][] = [];
@@ -22,9 +45,6 @@ describe('DistributionComponent', () => {
       type: 'WEB_SERVICE',
       webService: {
         keywords: [],
-        accessRights: '',
-        license: '',
-        categories: [],
         configuration: { method: 'GET', type: 'HTTP' }
       }
     });
@@ -127,7 +147,6 @@ describe('DistributionComponent', () => {
         label: 'First parameter',
         name: 'first',
         description: '',
-        property: '',
         location: 'QUERY',
         explode: false,
         required: false,
@@ -141,7 +160,6 @@ describe('DistributionComponent', () => {
         label: 'Second parameter',
         name: 'second',
         description: '',
-        property: 'searchable-property',
         location: 'QUERY',
         explode: false,
         required: false,
@@ -196,7 +214,6 @@ describe('DistributionComponent', () => {
       label: 'Renamed parameter',
       name: 'renamed',
       description: '',
-      property: '',
       location: 'QUERY',
       explode: false,
       required: false,

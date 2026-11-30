@@ -4,6 +4,35 @@ import type { DatasetWebServiceParameterForm } from '../../../../models/dataset-
 import { WebServiceParametersComponent } from './web-service-parameters.component';
 
 describe('WebServiceParametersComponent', () => {
+  it('places Semantic role beside Name', async () => {
+    await TestBed.configureTestingModule({
+      imports: [WebServiceParametersComponent]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(WebServiceParametersComponent);
+    fixture.componentRef.setInput('model', [{
+      kind: 'STRING',
+      id: 'parameter-id',
+      position: 0,
+      label: 'Parameter',
+      name: 'parameter',
+      description: '',
+      location: 'QUERY',
+      role: 'FORMAT',
+      explode: false,
+      required: false,
+      multipleValues: false,
+      readOnly: false,
+      defaultValue: [],
+      allowedValues: [],
+      pattern: ''
+    } satisfies DatasetWebServiceParameterForm]);
+    fixture.detectChanges();
+
+    const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.parameter-editor-fields .detail-label'))
+      .map((label) => label.textContent?.trim());
+    expect(labels.slice(0, 3)).toEqual(['Name *', 'Semantic role', 'Label *']);
+  });
+
   it('keeps the mirrored, collapsible parameter list navigable when detail fields are read only', async () => {
     await TestBed.configureTestingModule({
       imports: [WebServiceParametersComponent]
@@ -17,7 +46,6 @@ describe('WebServiceParametersComponent', () => {
         label: 'First parameter',
         name: 'first',
         description: '',
-        property: 'firstProperty',
         location: 'QUERY',
         explode: false,
         required: false,
@@ -34,7 +62,6 @@ describe('WebServiceParametersComponent', () => {
         label: 'Second parameter',
         name: 'second',
         description: '',
-        property: 'secondProperty',
         location: 'QUERY',
         explode: false,
         required: false,
@@ -67,7 +94,7 @@ describe('WebServiceParametersComponent', () => {
     expect(fixture.nativeElement.querySelector('.parameter-editor-fields')?.disabled).toBe(true);
 
     const searchInput = fixture.nativeElement.querySelector('.parameter-search-input') as HTMLInputElement;
-    searchInput.value = 'firstProperty';
+    searchInput.value = 'first';
     searchInput.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     fixture.detectChanges();
@@ -284,7 +311,6 @@ describe('WebServiceParametersComponent', () => {
       label: 'Value',
       name: 'value',
       description: '',
-      property: '',
       location: 'QUERY',
       explode: false,
       required: false,
@@ -320,7 +346,6 @@ describe('WebServiceParametersComponent', () => {
       label: 'Template',
       name: 'template',
       description: '',
-      property: '',
       location: 'QUERY',
       explode: false,
       required: false,
@@ -345,7 +370,6 @@ function createStringParameter(label: string, name: string, position: number): D
     label,
     name,
     description: '',
-    property: '',
     location: 'QUERY',
     explode: false,
     required: false,

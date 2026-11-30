@@ -4,6 +4,7 @@ import type {
   SoftwareApplicationResourceMetadata,
   SoftwareSourceCodeResourceMetadata
 } from '../../generated/backofficeSchemas';
+import { httpUrlValidationIssue, type FormValidationIssue } from '../shared/http-url';
 
 type SoftwareDetailForm =
   | SoftwareApplicationResourceMetadata
@@ -22,10 +23,10 @@ export function toSoftwareApplicationSaveRequest(
       keywords: form.keywords,
       license: undefinedIfBlank(form.license),
       version: undefinedIfBlank(form.version),
-      download_url: undefinedIfBlank(form.download_url),
+      download_url: normalizedOptionalUrl(form.download_url),
       requirements: undefinedIfBlank(form.requirements),
       operating_system: undefinedIfBlank(form.operating_system),
-      main_entity_of_page: undefinedIfBlank(form.main_entity_of_page),
+      main_entity_of_page: normalizedOptionalUrl(form.main_entity_of_page),
       creators: form.creators.filter((creator) => hasIdentifierValue(creator.id)).map((creator) => creator.id),
       identifiers: form.identifiers
         .filter((identifier) => hasIdentifierValue(identifier.type) && hasIdentifierValue(identifier.value))
@@ -51,12 +52,12 @@ export function toSoftwareSourceCodeSaveRequest(
       name: form.name || 'Untitled software source code',
       description: form.description,
       keywords: form.keywords,
-      repository: undefinedIfBlank(form.repository),
+      repository: normalizedOptionalUrl(form.repository),
       programming_language: undefinedIfBlank(form.programming_language),
       license: undefinedIfBlank(form.license),
       software_requirements: undefinedIfBlank(form.software_requirements),
       runtime_platform: undefinedIfBlank(form.runtime_platform),
-      main_entity_of_page: undefinedIfBlank(form.main_entity_of_page),
+      main_entity_of_page: normalizedOptionalUrl(form.main_entity_of_page),
       version: undefinedIfBlank(form.version),
       creators: form.creators.filter((creator) => hasIdentifierValue(creator.id)).map((creator) => creator.id),
       identifiers: form.identifiers
@@ -76,12 +77,34 @@ export function isSoftwareDescriptionValid(form: SoftwareDetailForm): boolean {
   return Boolean(form.description.trim());
 }
 
+export function softwareApplicationUrlValidationIssues(
+  form: SoftwareApplicationResourceMetadata
+): FormValidationIssue[] {
+  return [
+    httpUrlValidationIssue(form.main_entity_of_page, 'Webpage', 'metadata.main_entity_of_page'),
+    httpUrlValidationIssue(form.download_url, 'Download URL', 'metadata.download_url')
+  ].filter((issue): issue is FormValidationIssue => issue !== null);
+}
+
+export function softwareSourceCodeUrlValidationIssues(
+  form: SoftwareSourceCodeResourceMetadata
+): FormValidationIssue[] {
+  return [
+    httpUrlValidationIssue(form.main_entity_of_page, 'Webpage', 'metadata.main_entity_of_page'),
+    httpUrlValidationIssue(form.repository, 'Repository', 'metadata.repository')
+  ].filter((issue): issue is FormValidationIssue => issue !== null);
+}
+
 function undefinedIfBlank(value: string | null | undefined): string | undefined {
   if (value == null) {
     return undefined;
   }
 
   return hasIdentifierValue(value) ? value : undefined;
+}
+
+function normalizedOptionalUrl(value: string | null | undefined): string | undefined {
+  return value?.trim() || undefined;
 }
 
 function hasIdentifierValue(value: string | number | null | undefined): value is string {

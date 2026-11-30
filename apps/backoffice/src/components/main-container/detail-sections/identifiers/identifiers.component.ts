@@ -22,6 +22,14 @@ export class IdentifiersComponent {
     this.modelChange.emit(this.model);
   }
 
+  protected isIncomplete(identifier: DatasetPersistentIdentifierForm): boolean {
+    return Boolean(identifier.type.trim()) !== Boolean(identifier.value.trim());
+  }
+
+  protected isMissing(identifier: DatasetPersistentIdentifierForm, field: 'type' | 'value'): boolean {
+    return this.isIncomplete(identifier) && !identifier[field].trim();
+  }
+
   protected addItem(): void {
     if (this.disabled) {
       return;

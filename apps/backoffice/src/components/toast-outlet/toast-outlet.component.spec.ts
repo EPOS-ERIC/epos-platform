@@ -25,7 +25,11 @@ describe('ToastOutletComponent', () => {
     expect(toastTargetAnchor('metadata.spatial_coverage')).toBe('spatial-coverage');
     expect(toastTargetAnchor('metadata.distributions.0.web_service.parameters.0.name')).toBe('webservice-parameters');
     expect(toastTargetAnchor('metadata.distributions.0.web_service.documentation_uri')).toBe('webservice-documentation');
+    expect(toastTargetAnchor('metadata.distributions.0.web_service.capabilities_url')).toBe('web-service');
+    expect(toastTargetAnchor('metadata.distributions.0.downloadable_file.url')).toBe('distributions');
     expect(toastTargetAnchor('metadata.distributions.0.web_service.spatial_coverage')).toBe('web-service');
+    expect(toastTargetAnchor('metadata.quality_annotation')).toBe('general-information');
+    expect(toastTargetAnchor('metadata.repository')).toBe('general-information');
     expect(toastTargetAnchor('metadata.description')).toBe('general-information');
     expect(toastTargetAnchor('request')).toBeNull();
   });

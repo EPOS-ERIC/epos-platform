@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import type { User } from '../../../generated/backofficeSchemas';
@@ -53,7 +54,10 @@ describe('MembershipsPageComponent', () => {
     setGroupUserNotificationSubscription: vi.fn(),
     requestGroupRole: vi.fn(),
     withdrawGroupMembershipRequest: vi.fn(),
-    leaveOwnGroupMembership: vi.fn()
+    leaveOwnGroupMembership: vi.fn(),
+    issueUserAPIToken: vi.fn(),
+    rotateUserAPIToken: vi.fn(),
+    revokeSelfUserAPIToken: vi.fn()
   };
   const dialog = { confirm: vi.fn() };
   const toast = { success: vi.fn() };
@@ -86,6 +90,9 @@ describe('MembershipsPageComponent', () => {
     }));
     apiService.withdrawGroupMembershipRequest.mockReturnValue(of(undefined));
     apiService.leaveOwnGroupMembership.mockReturnValue(of(undefined));
+    apiService.issueUserAPIToken.mockReturnValue(of({ token: 'epos_pat_secret' }));
+    apiService.rotateUserAPIToken.mockReturnValue(of({ token: 'epos_pat_replacement' }));
+    apiService.revokeSelfUserAPIToken.mockReturnValue(of(undefined));
     dialog.confirm.mockResolvedValue(true);
     TestBed.configureTestingModule({
       imports: [MembershipsPageComponent],
@@ -123,8 +130,57 @@ describe('MembershipsPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('EDITOR');
     expect((fixture.nativeElement.querySelector('.membership-group-logo') as HTMLImageElement).src).toContain('1375500a-fc04-5831-a7f5-39ea5fcb0445.svg');
 
-    (fixture.nativeElement.querySelector('.memberships-page-header button') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.request-membership-button') as HTMLButtonElement).click();
     expect(open).toHaveBeenCalledOnce();
+  });
+
+  it('opens token management and clears the issued secret when the dialog closes', () => {
+    const fixture = TestBed.createComponent(MembershipsPageComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.api-token-dialog')).toBeNull();
+    (fixture.nativeElement.querySelector('.manage-api-token-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.api-token-actions .app-button--primary') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(apiService.issueUserAPIToken).toHaveBeenCalledOnce();
+    expect(fixture.nativeElement.querySelector('.api-token-secret code')?.textContent).toContain('epos_pat_secret');
+
+    (fixture.nativeElement.querySelector('.api-token-dialog .app-dialog-header .app-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.api-token-dialog')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.api-token-secret')).toBeNull();
+  });
+
+  it('offers rotation when API token creation reports an existing token', () => {
+    apiService.issueUserAPIToken.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    const fixture = TestBed.createComponent(MembershipsPageComponent);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.manage-api-token-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.api-token-actions .app-button--primary') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.api-token-message')?.textContent).toContain('already exists');
+  });
+
+  it('rotates and revokes the current API token after confirmation', async () => {
+    const fixture = TestBed.createComponent(MembershipsPageComponent);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.manage-api-token-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const buttons = fixture.nativeElement.querySelectorAll('.api-token-actions button') as NodeListOf<HTMLButtonElement>;
+
+    buttons[1].click();
+    await vi.waitFor(() => expect(apiService.rotateUserAPIToken).toHaveBeenCalledOnce());
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.api-token-secret code')?.textContent).toContain('epos_pat_replacement');
+
+    buttons[2].click();
+    await vi.waitFor(() => expect(apiService.revokeSelfUserAPIToken).toHaveBeenCalledOnce());
+    expect(toast.success).toHaveBeenCalledWith('API token revoked.');
   });
 
   it('shows inherited permission details from the permission catalog', () => {

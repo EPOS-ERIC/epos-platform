@@ -45,6 +45,22 @@ describe('SoftwareGeneralInformationComponent', () => {
 
     expect(metadata.creators).toEqual([{ id: 'creator-id', name: 'Creator Organization' }]);
   });
+
+  it('highlights an invalid URL and shows the validation detail inline', () => {
+    const fixture = TestBed.createComponent(SoftwareGeneralInformationComponent);
+    fixture.componentRef.setInput('model', {
+      ...applicationMetadata(),
+      main_entity_of_page: 'example.org'
+    });
+    fixture.detectChanges();
+
+    const webpageField = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.detail-field'))
+      .find((field) => field.querySelector('.detail-label')?.textContent?.trim() === 'Webpage');
+    expect(webpageField?.querySelector('input')?.classList.contains('app-input--invalid')).toBe(true);
+    expect(webpageField?.querySelector('.app-field-error')?.textContent).toContain(
+      'Webpage must be an absolute HTTP(S) URL with a host.'
+    );
+  });
 });
 
 function applicationMetadata(creators = [{ id: 'creator-id', name: 'Creator Organization' }]): SoftwareApplicationResourceMetadata {

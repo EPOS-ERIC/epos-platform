@@ -6,6 +6,7 @@ import type {
   SoftwareApplicationResourceMetadata,
   SoftwareSourceCodeResourceMetadata
 } from '../../../../../generated/backofficeSchemas';
+import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { ProvidersComponent } from '../providers/providers.component';
 
@@ -19,6 +20,7 @@ type SoftwareMetadata = SoftwareApplicationResourceMetadata | SoftwareSourceCode
   styleUrl: './software-general-information.component.css'
 })
 export class SoftwareGeneralInformationComponent {
+  protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
   @Input() model: SoftwareMetadata | null = null;
   @Input() disabled = false;
   @Input() resourceType: SoftwareResourceType = 'software-application';

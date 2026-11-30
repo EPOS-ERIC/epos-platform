@@ -36,7 +36,7 @@ describe('AuthService', () => {
     capabilitiesService.initialize.mockResolvedValue({
       authentication: { root_url: 'https://auth.example.org/' },
       notifications: { email_enabled: true },
-      organizations: { management: 'local' }
+      metadata_sync: { management: 'local' }
     });
     oauthService.loadDiscoveryDocumentAndTryLogin.mockResolvedValue(undefined);
     TestBed.configureTestingModule({

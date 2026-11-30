@@ -69,9 +69,15 @@
                   <label class="detail-field" [class.detail-field--full]="field === 'description'">
                     <span class="detail-label">{{ distributionFieldLabel(field) }}{{ field === 'title' || field === 'description' ? ' *' : '' }}</span>
                     @if (field === 'description') {
-                      <textarea class="app-input detail-textarea" rows="3" [(ngModel)]="distribution[field]" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
+                      <textarea class="app-input detail-textarea" [class.app-input--invalid]="requiredFieldMessage(distribution.description, 'Description')" [attr.aria-invalid]="requiredFieldMessage(distribution.description, 'Description') ? true : null" rows="3" [(ngModel)]="distribution[field]" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
+                      @if (requiredFieldMessage(distribution.description, 'Description'); as error) {
+                        <span class="app-field-error" role="alert">{{ error }}</span>
+                      }
                     } @else {
-                      <input class="app-input" [type]="field === 'byteSize' ? 'number' : 'text'" [(ngModel)]="distribution[field]" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" [required]="field === 'title'" />
+                      <input class="app-input" [class.app-input--invalid]="field === 'title' && requiredFieldMessage(distribution.title, 'Title')" [attr.aria-invalid]="field === 'title' && requiredFieldMessage(distribution.title, 'Title') ? true : null" [type]="field === 'byteSize' ? 'number' : 'text'" [(ngModel)]="distribution[field]" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" [required]="field === 'title'" />
+                      @if (field === 'title' && requiredFieldMessage(distribution.title, 'Title'); as error) {
+                        <span class="app-field-error" role="alert">{{ error }}</span>
+                      }
                     }
                   </label>
                 }
@@ -100,7 +106,10 @@
                 <div class="detail-form-grid">
                   <label class="detail-field detail-field--full">
                     <span class="detail-label">URL *</span>
-                    <input class="app-input" type="text" [(ngModel)]="distribution.downloadableFile.url" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
+                    <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(distribution.downloadableFile.url, 'Downloadable file URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(distribution.downloadableFile.url, 'Downloadable file URL', true) ? true : null" type="url" [(ngModel)]="distribution.downloadableFile.url" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
+                    @if (httpUrlValidationMessage(distribution.downloadableFile.url, 'Downloadable file URL', true); as error) {
+                      <span class="app-field-error" role="alert">{{ error }}</span>
+                    }
                   </label>
 
                   <label class="detail-field">

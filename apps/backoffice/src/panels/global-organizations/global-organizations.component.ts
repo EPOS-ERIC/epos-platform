@@ -7,6 +7,7 @@ import type { CanonicalOrganization, CreateOrganizationRequest, ReplaceOrganizat
 import { ApiService } from '../../services/api.service';
 import { CapabilitiesService } from '../../services/capabilities.service';
 import { ToastService } from '../../services/toast.service';
+import { isAbsoluteHttpUrl } from '../../shared/http-url';
 import { ListPaginationComponent } from '../../shared/ui/list-pagination.component';
 import { CurrentUserStore } from '../../stores/current-user.store';
 
@@ -60,7 +61,8 @@ export class GlobalOrganizationsComponent {
   protected readonly deletingOrganizationId = signal('');
   protected readonly deleteError = signal('');
   protected readonly syncing = signal(false);
-  protected readonly isRemoteSync = computed(() => this.capabilitiesService.organizationManagement() === 'remote_sync');
+  protected readonly isRemoteSync = computed(() => this.capabilitiesService.metadataSyncManagement() === 'remote_sync');
+  protected readonly metadataSyncBaseUrl = this.capabilitiesService.metadataSyncBaseUrl;
   protected readonly canSync = computed(() =>
     this.currentUserStore.hasGlobalPermission('global.organization.manage')
       && this.currentUserStore.hasGlobalPermission('global.contact_point.manage')
@@ -156,6 +158,15 @@ export class GlobalOrganizationsComponent {
     const name = this.organizationForm.name.trim();
 
     if (!name || this.editorSaving() || this.isRemoteSync()) {
+      return;
+    }
+
+    const invalidUrl = [
+      ['Website URL', this.organizationForm.pageUrl],
+      ['Logo URL', this.organizationForm.logoUrl]
+    ].find(([, value]) => value.trim() && !isAbsoluteHttpUrl(value));
+    if (invalidUrl) {
+      this.editorError.set(`${invalidUrl[0]} must be an absolute HTTP(S) URL with a host.`);
       return;
     }
 

@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { FormsModule } from '@angular/forms';
 
 import type { DatasetDistributionCommonForm, DatasetDistributionForm, DatasetWebServiceForm } from '../../../../models/dataset-detail-form';
+import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import { WebServiceComponent } from '../web-service/web-service.component';
 
 type DistributionComparisonStatus = 'unchanged' | 'changed' | 'added' | 'removed';
@@ -13,6 +14,7 @@ type DistributionComparisonStatus = 'unchanged' | 'changed' | 'added' | 'removed
   styleUrl: './distribution.component.css'
 })
 export class DistributionComponent implements OnChanges {
+  protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
   @Input() model: DatasetDistributionForm[] = [];
   @Input() comparisonModel: DatasetDistributionForm[] = [];
   @Input() groupId = '';
@@ -111,6 +113,10 @@ export class DistributionComponent implements OnChanges {
 
   protected emitModelChange(): void {
     this.modelChange.emit(this.model);
+  }
+
+  protected requiredFieldMessage(value: string, label: string): string | null {
+    return value.trim() ? null : `${label} is required.`;
   }
 
   protected addDistribution(): void {
@@ -221,9 +227,6 @@ export class DistributionComponent implements OnChanges {
         provider: { id: '', name: '' },
         contactPoints: [],
         keywords: [],
-        accessRights: '',
-        license: '',
-        categories: [],
         configuration: {
           type: 'HTTP',
           templateUrl: '',

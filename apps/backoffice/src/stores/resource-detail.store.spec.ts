@@ -58,6 +58,7 @@ describe('ResourceDetailStore', () => {
     deleting: signal(false),
     clearError: vi.fn(() => actionError.set('')),
     setError: vi.fn((message: string) => actionError.set(message)),
+    setValidationError: vi.fn((message: string) => actionError.set(message)),
     sidebarActions: vi.fn(() => []),
     save: vi.fn(),
     submit: vi.fn(),
@@ -177,6 +178,38 @@ describe('ResourceDetailStore', () => {
         distributions: [{ title: '', description: undefined }]
       }
     });
+  });
+
+  it('blocks invalid metadata URLs and exposes targeted validation issues', () => {
+    store.load(context('dataset', 'dataset-id'));
+    const form = structuredClone(store.datasetForm()!);
+    form.qualityAnnotation = 'ftp://example.org/quality';
+    store.setDatasetForm(form);
+
+    store.save();
+
+    expect(resourceActions.setValidationError).toHaveBeenCalledWith('Fix invalid fields before saving.', [{
+      label: 'Quality annotation',
+      message: 'Quality annotation must be an absolute HTTP(S) URL with a host.',
+      target: 'metadata.quality_annotation'
+    }]);
+    expect(resourceActions.save).not.toHaveBeenCalled();
+  });
+
+  it('blocks blank dataset title and description with targeted validation issues', () => {
+    store.load(context('dataset', 'dataset-id'));
+    const form = structuredClone(store.datasetForm()!);
+    form.title = ' ';
+    form.description = '';
+    store.setDatasetForm(form);
+
+    store.save();
+
+    expect(resourceActions.setValidationError).toHaveBeenCalledWith('Fix invalid fields before saving.', [
+      { label: 'Title', message: 'Title is required.', target: 'metadata.title' },
+      { label: 'Description', message: 'Description is required.', target: 'metadata.description' }
+    ]);
+    expect(resourceActions.save).not.toHaveBeenCalled();
   });
 
   it('cancels the first request when a second load starts', () => {

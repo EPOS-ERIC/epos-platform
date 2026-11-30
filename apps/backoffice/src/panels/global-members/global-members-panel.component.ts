@@ -52,16 +52,23 @@ export class GlobalMembersPanelComponent implements OnInit {
   protected readonly canManagePermissions = computed(() =>
     this.currentUserStore.hasGlobalPermission('global.permission.manage')
   );
+  protected readonly canManageAdmins = computed(() =>
+    this.currentUserStore.hasGlobalPermission('global.admin.manage')
+  );
   protected readonly canManageNotifications = computed(() =>
     this.capabilitiesService.emailNotificationsEnabled()
       && this.currentUserStore.hasGlobalPermission('global.notification.manage')
   );
   protected readonly canChangeUserStatus = computed(() => {
     const currentUser = this.currentUserStore.user();
-    return currentUser?.status === 'ACTIVE' && currentUser.global_roles.includes('ADMIN');
+    return currentUser?.status === 'ACTIVE'
+      && this.currentUserStore.hasGlobalPermission('global.user.block');
   });
+  protected readonly canRevokeUserAPITokens = computed(() =>
+    this.currentUserStore.hasGlobalPermission('global.user_api_token.revoke')
+  );
   protected readonly canManageMembers = computed(() =>
-    this.canManageMemberships() || this.canManageRoles() || this.canManagePermissions() || this.canManageNotifications() || this.canChangeUserStatus()
+    this.canManageMemberships() || this.canManageRoles() || this.canManagePermissions() || this.canManageAdmins() || this.canManageNotifications() || this.canChangeUserStatus()
   );
   protected readonly users = signal<UserListItem[]>([]);
   protected readonly usersLoading = signal(true);
@@ -75,6 +82,8 @@ export class GlobalMembersPanelComponent implements OnInit {
   protected readonly membershipError = signal('');
   protected readonly globalAccessMutation = signal('');
   protected readonly globalAccessError = signal('');
+  protected readonly apiTokenMutation = signal(false);
+  protected readonly apiTokenError = signal('');
   protected readonly membershipMutation = signal('');
   protected readonly removingMembershipGroupId = signal('');
   protected readonly notificationTopics = signal<GlobalNotificationTopic[]>([]);
@@ -122,6 +131,7 @@ export class GlobalMembersPanelComponent implements OnInit {
     this.selectedUser.set(null);
     this.membershipError.set('');
     this.globalAccessError.set('');
+    this.apiTokenError.set('');
     this.selectedUserLoading.set(true);
 
     this.notificationError.set('');
@@ -201,12 +211,13 @@ export class GlobalMembersPanelComponent implements OnInit {
   }
 
   protected closeUserMemberships(): void {
-    if (this.globalAccessMutation() || this.membershipMutation() || this.notificationMutation() || this.removingMembershipGroupId()) return;
+    if (this.globalAccessMutation() || this.membershipMutation() || this.notificationMutation() || this.removingMembershipGroupId() || this.apiTokenMutation()) return;
 
     this.selectedUserSummary.set(null);
     this.selectedUser.set(null);
     this.membershipError.set('');
     this.globalAccessError.set('');
+    this.apiTokenError.set('');
     this.notificationTopics.set([]);
     this.groupNotificationTopics.set([]);
     this.notificationSubscriptions.set([]);
@@ -320,7 +331,7 @@ export class GlobalMembersPanelComponent implements OnInit {
 
   protected toggleGlobalRole(): void {
     const user = this.selectedUser();
-    if (!this.canChangeUserStatus() || !user || this.globalAccessMutation()) return;
+    if (!this.canManageAdmins() || !user || this.globalAccessMutation()) return;
 
     const enabled = !user.global_roles.includes('ADMIN');
     this.runGlobalAccessMutation(
@@ -329,6 +340,32 @@ export class GlobalMembersPanelComponent implements OnInit {
       enabled ? 'Global administrator role assigned.' : 'Global administrator role removed.',
       true
     );
+  }
+
+  protected async revokeUserAPIToken(): Promise<void> {
+    const user = this.selectedUser();
+    if (!this.canRevokeUserAPITokens() || !user || this.apiTokenMutation()) return;
+
+    const confirmed = await this.dialog.confirm({
+      eyebrow: 'API Token',
+      title: `Revoke ${this.userName(user)}'s API token?`,
+      message: 'Any application using this token will lose access immediately. This action succeeds even if no token exists.',
+      confirmLabel: 'Revoke Token',
+      destructive: true
+    });
+    if (!confirmed) return;
+
+    this.apiTokenMutation.set(true);
+    this.apiTokenError.set('');
+    this.apiService.revokeUserAPIToken(user.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.apiTokenMutation.set(false)),
+      catchError((error) => {
+        console.error('Failed to revoke user API token', error);
+        this.apiTokenError.set('Failed to revoke this user API token.');
+        return EMPTY;
+      })
+    ).subscribe(() => this.toast.success('User API token revoked.'));
   }
 
   protected toggleGlobalPermission(permission: GlobalPermission): void {

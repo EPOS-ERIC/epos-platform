@@ -51,7 +51,8 @@ describe('GlobalMembersPanelComponent', () => {
     setUserNotificationSubscription: vi.fn(),
     setGroupUserNotificationSubscription: vi.fn(),
     blockUser: vi.fn(),
-    unblockUser: vi.fn()
+    unblockUser: vi.fn(),
+    revokeUserAPIToken: vi.fn()
   };
   const dialog = { confirm: vi.fn(), prompt: vi.fn() };
   const toast = { success: vi.fn() };
@@ -100,6 +101,7 @@ describe('GlobalMembersPanelComponent', () => {
     apiService.setGroupUserNotificationSubscription.mockReturnValue(of(undefined));
     apiService.blockUser.mockReturnValue(of(undefined));
     apiService.unblockUser.mockReturnValue(of(undefined));
+    apiService.revokeUserAPIToken.mockReturnValue(of(undefined));
     dialog.confirm.mockResolvedValue(true);
     dialog.prompt.mockResolvedValue('Policy violation');
     TestBed.configureTestingModule({
@@ -176,7 +178,11 @@ describe('GlobalMembersPanelComponent', () => {
     );
   });
 
-  it('blocks an active user with a required reason as an active global administrator', async () => {
+  it('blocks an active user with a required reason when delegated the user block permission', async () => {
+    currentAdmin.set({ ...user, id: 'manager-id', global_roles: [] });
+    currentUserStore.hasGlobalPermission.mockImplementation((permission: string) =>
+      permission === 'global.user.block'
+    );
     apiService.getUsers.mockReturnValue(of([userSummary]));
     const fixture = TestBed.createComponent(GlobalMembersPanelComponent);
     fixture.detectChanges();
@@ -193,7 +199,11 @@ describe('GlobalMembersPanelComponent', () => {
     expect(fixture.nativeElement.querySelector('.status-pill')?.textContent).toContain('BLOCKED');
   });
 
-  it('unblocks a blocked user after confirmation as an active global administrator', async () => {
+  it('unblocks a blocked user after confirmation when delegated the user block permission', async () => {
+    currentAdmin.set({ ...user, id: 'manager-id', global_roles: [] });
+    currentUserStore.hasGlobalPermission.mockImplementation((permission: string) =>
+      permission === 'global.user.block'
+    );
     apiService.getUsers.mockReturnValue(of([{ ...userSummary, status: 'BLOCKED' }]));
     const fixture = TestBed.createComponent(GlobalMembersPanelComponent);
     fixture.detectChanges();
@@ -207,8 +217,9 @@ describe('GlobalMembersPanelComponent', () => {
     expect(toast.success).toHaveBeenCalledWith('User unblocked.');
   });
 
-  it('does not expose block actions to users without an active global administrator role', () => {
+  it('does not expose block actions without the user block permission', () => {
     currentAdmin.set({ ...user, id: 'manager-id', global_roles: [] });
+    currentUserStore.hasGlobalPermission.mockReturnValue(false);
     apiService.getUsers.mockReturnValue(of([userSummary]));
     const fixture = TestBed.createComponent(GlobalMembersPanelComponent);
     fixture.detectChanges();
@@ -216,7 +227,29 @@ describe('GlobalMembersPanelComponent', () => {
     expect(fixture.nativeElement.querySelector('.user-status-button')).toBeNull();
   });
 
+  it('revokes a user API token when the manager has token revocation and directory access', async () => {
+    currentAdmin.set({ ...user, id: 'manager-id', global_roles: [] });
+    currentUserStore.hasGlobalPermission.mockImplementation((permission: string) =>
+      permission === 'global.membership.manage' || permission === 'global.user_api_token.revoke'
+    );
+    apiService.getUsers.mockReturnValue(of([userSummary]));
+    const fixture = TestBed.createComponent(GlobalMembersPanelComponent);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.users-card tbody .app-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.user-api-token-revoke') as HTMLButtonElement).click();
+
+    await vi.waitFor(() => expect(apiService.revokeUserAPIToken).toHaveBeenCalledWith('user-id'));
+    expect(dialog.confirm).toHaveBeenCalledWith(expect.objectContaining({ destructive: true }));
+    expect(toast.success).toHaveBeenCalledWith('User API token revoked.');
+  });
+
   it('assigns and removes the global administrator role', () => {
+    currentAdmin.set({ ...user, id: 'manager-id', global_roles: [] });
+    currentUserStore.hasGlobalPermission.mockImplementation((permission: string) =>
+      permission === 'global.admin.manage' || permission === 'global.notification.manage'
+    );
     const permission = 'global.resource.publish' as const;
     const topic = {
       key: 'global.resource.submitted' as const,

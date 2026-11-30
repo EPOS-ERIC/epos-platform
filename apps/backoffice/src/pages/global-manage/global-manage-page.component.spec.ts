@@ -12,6 +12,8 @@ import { GlobalManagePageComponent } from './global-manage-page.component';
 describe('GlobalManagePageComponent', () => {
   const currentUserStore = { hasGlobalPermission: vi.fn() };
   const emailNotificationsEnabled = signal(true);
+  const metadataSyncManagement = signal<'local' | 'remote_sync'>('local');
+  const metadataSyncBaseUrl = signal<string | null>(null);
   const apiService = {
     getContactPoints: vi.fn(() => of([])),
     getGroups: vi.fn(() => of([])),
@@ -27,7 +29,7 @@ describe('GlobalManagePageComponent', () => {
       imports: [GlobalManagePageComponent],
       providers: [
         { provide: CurrentUserStore, useValue: currentUserStore },
-        { provide: CapabilitiesService, useValue: { emailNotificationsEnabled } },
+        { provide: CapabilitiesService, useValue: { emailNotificationsEnabled, metadataSyncManagement, metadataSyncBaseUrl } },
         { provide: ApiService, useValue: apiService },
         provideRouter([])
       ]
