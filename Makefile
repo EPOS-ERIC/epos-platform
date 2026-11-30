@@ -18,7 +18,7 @@ down:
 	tilt down $(TILT_CONTEXT_ARG)
 
 clean: down
-	docker volume rm -f docker_data-retriever-db-data docker_oss-aai-data docker_metadata-lifecycle-db-data docker_sharing-db-data docker_platform-legacy-node-modules docker_platform-converter-db-data docker_platform-converter-plugins
+	docker volume rm -f local_data-retriever-db-data local_oss-aai-data local_metadata-lifecycle-db-data local_sharing-db-data local_platform-legacy-node-modules local_converter-db-data local_converter-plugins
 
 populate:
 	./packages/scripts/populatescript.sh
@@ -32,7 +32,7 @@ ci:
 ci-images:
 	+$(MAKE) -j ci-gateway-image ci-metadata-lifecycle-image ci-data-retriever-image ci-converter-image ci-sharing-image ci-oss-aai-image
 ci-start:
-	docker compose -f docker/compose.ci.yaml up -d --wait gateway-service metadata-lifecycle data-retriever converter sharing oss-aai-service
+	docker compose -f docker/ci/docker-compose.yaml up -d --wait gateway-service metadata-lifecycle data-retriever converter sharing oss-aai-service
 ci-gateway-image:
 	+$(MAKE) -C $(GATEWAY_DIR) docker
 ci-metadata-lifecycle-image:

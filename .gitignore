@@ -12,6 +12,7 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.*.example
+docker/local/gateway-config.yaml
 
 ### Logs / temp / caches ###
 *.log

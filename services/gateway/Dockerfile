@@ -5,7 +5,6 @@ RUN apk upgrade --no-cache
 WORKDIR /app
 
 COPY services/gateway/gateway /usr/local/bin/gateway
-COPY docker/gateway-config.yaml /etc/gateway/config.yaml
 COPY packages/scripts/epos-banner.sh /usr/local/bin/epos-banner.sh
 
 ENV EPOS_SERVICE_NAME="Gateway" \
