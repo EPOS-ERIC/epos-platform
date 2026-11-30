@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import type { ContactPoint } from '../../../generated/backofficeSchemas';
 import { ApiService } from '../../services/api.service';
+import { CapabilitiesService } from '../../services/capabilities.service';
 import { GlobalContactPointsPanelComponent } from './global-contact-points-panel.component';
 
 describe('GlobalContactPointsPanelComponent', () => {
@@ -17,13 +19,20 @@ describe('GlobalContactPointsPanelComponent', () => {
     replaceContactPoint: vi.fn(),
     deleteContactPoint: vi.fn()
   };
+  const metadataSyncManagement = signal<'local' | 'remote_sync'>('local');
+  const metadataSyncBaseUrl = signal<string | null>(null);
 
   beforeEach(() => {
     vi.clearAllMocks();
+    metadataSyncManagement.set('local');
+    metadataSyncBaseUrl.set(null);
     apiService.getContactPoints.mockReturnValue(of([contactPoint]));
     TestBed.configureTestingModule({
       imports: [GlobalContactPointsPanelComponent],
-      providers: [{ provide: ApiService, useValue: apiService }]
+      providers: [
+        { provide: ApiService, useValue: apiService },
+        { provide: CapabilitiesService, useValue: { metadataSyncManagement, metadataSyncBaseUrl } }
+      ]
     });
   });
 
@@ -130,6 +139,19 @@ describe('GlobalContactPointsPanelComponent', () => {
 
     expect(apiService.deleteContactPoint).toHaveBeenCalledWith(contactPoint.id);
     expect(fixture.nativeElement.textContent).not.toContain(contactPoint.email);
+  });
+
+  it('disables local contact point management in remote sync mode', () => {
+    metadataSyncManagement.set('remote_sync');
+    metadataSyncBaseUrl.set('https://metadata.example.org');
+    const fixture = TestBed.createComponent(GlobalContactPointsPanelComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.textContent).toContain('managed by the configured remote metadata source');
+    expect(element.querySelector('.add-contact-point-button')).toBeNull();
+    expect(element.querySelector('.contact-point-actions')).toBeNull();
+    expect(element.querySelector<HTMLAnchorElement>('a[href="https://metadata.example.org"]')).not.toBeNull();
   });
 
   function clickButton(element: HTMLElement, label: string): void {

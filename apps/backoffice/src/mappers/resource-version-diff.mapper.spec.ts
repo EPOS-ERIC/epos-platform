@@ -99,16 +99,16 @@ describe('mapResourceVersionDiff', () => {
     const left = version({
       metadata: metadata({
         parameters: [
-          { resource_id: 'parameter-a', name: 'Alpha', property: 'old:property' },
-          { resource_id: 'parameter-b', name: 'Beta', property: 'stable:property' }
+          { resource_id: 'parameter-a', name: 'Alpha', description: 'Old description' },
+          { resource_id: 'parameter-b', name: 'Beta', description: 'Stable description' }
         ]
       })
     });
     const right = version({
       metadata: metadata({
         parameters: [
-          { resource_id: 'parameter-b', name: 'Beta', property: 'stable:property' },
-          { resource_id: 'parameter-a', name: 'Renamed Alpha', property: 'new:property' }
+          { resource_id: 'parameter-b', name: 'Beta', description: 'Stable description' },
+          { resource_id: 'parameter-a', name: 'Renamed Alpha', description: 'New description' }
         ]
       })
     });
@@ -120,13 +120,13 @@ describe('mapResourceVersionDiff', () => {
       right: { kind: 'value', value: 'Renamed Alpha' },
       changed: true
     });
-    expect(row(rows, 'Parameters > Parameter 1 (Alpha / Renamed Alpha) > Property')).toMatchObject({
-      left: { kind: 'value', value: 'old:property' },
-      right: { kind: 'value', value: 'new:property' },
+    expect(row(rows, 'Parameters > Parameter 1 (Alpha / Renamed Alpha) > Description')).toMatchObject({
+      left: { kind: 'value', value: 'Old description' },
+      right: { kind: 'value', value: 'New description' },
       changed: true
     });
     expect(row(rows, 'Parameters > Parameter 2 (Beta) > Name').changed).toBe(false);
-    expect(row(rows, 'Parameters > Parameter 2 (Beta) > Property').changed).toBe(false);
+    expect(row(rows, 'Parameters > Parameter 2 (Beta) > Description').changed).toBe(false);
   });
 
   it('matches reordered catalog references by their stable ids', () => {

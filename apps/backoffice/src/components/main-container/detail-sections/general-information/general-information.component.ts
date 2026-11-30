@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import type { DatasetDetailForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
+import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 
 @Component({
@@ -13,10 +14,25 @@ import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.compo
 })
 export class GeneralInformationComponent {
   protected readonly enumLabel = enumLabel;
+  protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
   protected readonly accrualPeriodicities: readonly Exclude<DatasetDetailForm['accrualPeriodicity'], ''>[] = [
     'TRIENNIAL', 'BIENNIAL', 'ANNUAL', 'SEMIANNUAL', 'THREE_TIMES_A_YEAR', 'QUARTERLY',
     'BIMONTHLY', 'MONTHLY', 'SEMIMONTHLY', 'BIWEEKLY', 'THREE_TIMES_A_MONTH', 'WEEKLY',
     'SEMIWEEKLY', 'THREE_TIMES_A_WEEK', 'DAILY', 'CONTINUOUS', 'IRREGULAR'
+  ];
+  protected readonly datasetTypes: readonly Exclude<DatasetDetailForm['type'], ''>[] = [
+    'RELEASE', 'SCHEMA', 'APROF', 'CODE_LIST', 'CORE_COMP', 'DIRECTORY', 'DOMAIN_MODEL',
+    'DSCRP_SERV', 'GEOSPATIAL', 'GLOSSARY', 'HVD', 'IEPD', 'OP_DATPRO', 'STATISTICAL',
+    'STYLES', 'SYNTAX_ECD_SCHEME', 'SYNTHETIC_DATA', 'TAXONOMY', 'TEST_DATA', 'ENVIRONMENTAL'
+  ];
+  protected readonly datasetAccessRight: readonly Exclude<DatasetDetailForm['accessRight'], ''>[] = [
+    "NON_PUBLIC",
+    "NORMAL",
+    "OP_DATPRO",
+    "PUBLIC",
+    "RESTRICTED",
+    "CONFIDENTIAL",
+    "SENSITIVE"
   ];
   @Input() model: DatasetDetailForm | null = null;
   @Input() disabled = false;
@@ -26,6 +42,10 @@ export class GeneralInformationComponent {
     if (this.model) {
       this.modelChange.emit(this.model);
     }
+  }
+
+  protected requiredFieldMessage(value: string, label: string): string | null {
+    return value.trim() ? null : `${label} is required.`;
   }
 
   protected updateKeywords(keywords: string[]): void {

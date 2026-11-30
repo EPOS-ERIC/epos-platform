@@ -9,6 +9,7 @@ import type {
   ReplaceContactPointRequest
 } from '../../../generated/backofficeSchemas';
 import { ApiService } from '../../services/api.service';
+import { CapabilitiesService } from '../../services/capabilities.service';
 import { AppIconComponent } from '../../shared/ui/app-icon.component';
 import { ListPaginationComponent } from '../../shared/ui/list-pagination.component';
 
@@ -26,6 +27,7 @@ const emptyContactPointForm = (): ContactPointForm => ({ email: '' });
 })
 export class GlobalContactPointsPanelComponent {
   private readonly apiService = inject(ApiService);
+  private readonly capabilitiesService = inject(CapabilitiesService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly contactPoints = signal<ContactPoint[]>([]);
@@ -42,6 +44,8 @@ export class GlobalContactPointsPanelComponent {
   protected readonly pendingDelete = signal<ContactPoint | null>(null);
   protected readonly deletingContactPointId = signal('');
   protected readonly deleteError = signal('');
+  protected readonly isRemoteSync = computed(() => this.capabilitiesService.metadataSyncManagement() === 'remote_sync');
+  protected readonly metadataSyncBaseUrl = this.capabilitiesService.metadataSyncBaseUrl;
   protected contactPointForm = emptyContactPointForm();
 
   protected readonly filteredContactPoints = computed(() => {
@@ -71,6 +75,8 @@ export class GlobalContactPointsPanelComponent {
   }
 
   protected openCreateEditor(): void {
+    if (this.isRemoteSync()) return;
+
     this.editingContactPoint.set(null);
     this.contactPointForm = emptyContactPointForm();
     this.editorError.set('');
@@ -78,6 +84,8 @@ export class GlobalContactPointsPanelComponent {
   }
 
   protected openEditEditor(contactPoint: ContactPoint): void {
+    if (this.isRemoteSync()) return;
+
     this.editingContactPoint.set(contactPoint);
     this.contactPointForm = { email: contactPoint.email };
     this.editorError.set('');
@@ -107,7 +115,7 @@ export class GlobalContactPointsPanelComponent {
 
   protected saveContactPoint(): void {
     const email = this.contactPointForm.email.trim();
-    if (!email || this.editorSaving()) return;
+    if (!email || this.editorSaving() || this.isRemoteSync()) return;
 
     const editing = this.editingContactPoint();
     const payload = { email };
@@ -141,6 +149,8 @@ export class GlobalContactPointsPanelComponent {
   }
 
   protected openDeleteDialog(contactPoint: ContactPoint): void {
+    if (this.isRemoteSync()) return;
+
     this.pendingDelete.set(contactPoint);
     this.deleteError.set('');
   }
@@ -153,7 +163,7 @@ export class GlobalContactPointsPanelComponent {
 
   protected deleteContactPoint(): void {
     const contactPoint = this.pendingDelete();
-    if (!contactPoint || this.deletingContactPointId()) return;
+    if (!contactPoint || this.deletingContactPointId() || this.isRemoteSync()) return;
 
     this.deletingContactPointId.set(contactPoint.id);
     this.deleteError.set('');

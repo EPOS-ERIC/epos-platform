@@ -293,6 +293,13 @@ app-navigation-sidebar .sidebar.is-collapsed .nav-item {
   box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.18);
 }
 
+.app-field-error {
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .app-dialog-backdrop {
   position: fixed;
   inset: 0;

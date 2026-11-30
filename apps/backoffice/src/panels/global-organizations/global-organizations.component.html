@@ -5,6 +5,9 @@
       <h2>Organizations</h2>
       <p class="subtitle app-muted">
         {{ isRemoteSync() ? 'Organizations are managed by the configured remote metadata source.' : 'Create and manage canonical organizations used across platform resources.' }}
+        @if (isRemoteSync() && metadataSyncBaseUrl(); as baseUrl) {
+          <a [href]="baseUrl" target="_blank" rel="noopener noreferrer">View source</a>
+        }
       </p>
     </div>
 

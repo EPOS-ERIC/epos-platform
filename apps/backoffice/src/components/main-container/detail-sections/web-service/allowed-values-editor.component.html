@@ -7,13 +7,13 @@
 
     @if (!disabled) {
       <div class="allowed-values-add">
-        <button type="button" class="allowed-values-add-main" (click)="addOption()">Add option</button>
+        <button type="button" class="allowed-values-add-main" (click)="addOption()">Add value</button>
         <button type="button" class="allowed-values-add-toggle" aria-label="More add options" [attr.aria-expanded]="addMenuOpen" (click)="toggleAddMenu()">
           <app-icon name="chevron-down" [size]="14" />
         </button>
         @if (addMenuOpen) {
           <div class="allowed-values-add-menu">
-            <button type="button" (click)="openBulkDialog()">Add multiple options</button>
+            <button type="button" (click)="openBulkDialog()">Add multiple values</button>
           </div>
         }
       </div>
@@ -24,7 +24,7 @@
     <app-icon class="allowed-values-search-icon" name="search" [size]="15" />
     <input
       type="search"
-      placeholder="Search options"
+      placeholder="Search values"
       aria-label="Search allowed values"
       [ngModel]="searchQuery"
       [ngModelOptions]="{ standalone: true }"

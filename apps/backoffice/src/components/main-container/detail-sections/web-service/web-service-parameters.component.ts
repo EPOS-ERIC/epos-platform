@@ -145,11 +145,6 @@ export class WebServiceParametersComponent implements OnChanges {
       return `name:${name}`;
     }
 
-    const property = parameter.property.trim().toLocaleLowerCase();
-    if (property) {
-      return `property:${property}`;
-    }
-
     return parameter.id.trim() ? `id:${parameter.id}` : `position:${parameter.position}`;
   }
 
@@ -381,8 +376,7 @@ export class WebServiceParametersComponent implements OnChanges {
       .filter(({ parameter }) => !query || [
         parameter.kind,
         parameter.label,
-        parameter.name,
-        parameter.property
+        parameter.name
       ].some((value) => value.toLocaleLowerCase().includes(query)));
   }
 
@@ -402,7 +396,6 @@ export class WebServiceParametersComponent implements OnChanges {
       name: '',
       label: '',
       description: '',
-      property: '',
       required: false,
       location: 'QUERY' as const,
       role: '' as const,

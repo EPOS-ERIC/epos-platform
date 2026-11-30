@@ -11,7 +11,8 @@ export class CapabilitiesService {
 
   readonly capabilities = signal<Capabilities | null>(null);
   readonly emailNotificationsEnabled = computed(() => this.capabilities()?.notifications.email_enabled ?? false);
-  readonly organizationManagement = computed(() => this.capabilities()?.metadata_sync.management ?? null);
+  readonly metadataSyncManagement = computed(() => this.capabilities()?.metadata_sync.management ?? null);
+  readonly metadataSyncBaseUrl = computed(() => this.capabilities()?.metadata_sync.base_url ?? null);
   readonly issueTracker = computed(() => this.capabilities()?.issue_tracker ?? null);
 
   initialize(): Promise<Capabilities> {

@@ -36,6 +36,71 @@
   margin-bottom: 0;
 }
 
+.account-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.api-token-dialog {
+  width: min(720px, 100%);
+}
+
+.api-token-dialog-body {
+  display: grid;
+  gap: 14px;
+}
+
+.api-token-actions,
+.api-token-secret-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.api-token-revoke {
+  border-color: #fecaca;
+  background: transparent;
+  color: #b91c1c;
+}
+
+.api-token-message,
+.api-token-secret {
+  padding: 13px 14px;
+  border-radius: 10px;
+}
+
+.api-token-message--error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.api-token-secret {
+  display: grid;
+  gap: 12px;
+  border: 1px solid color-mix(in srgb, var(--olive-600) 30%, var(--line));
+  background: var(--olive-100);
+}
+
+.api-token-secret p {
+  margin: 3px 0 0;
+  color: var(--text-muted);
+}
+
+.api-token-secret code {
+  display: block;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 0.82rem;
+  user-select: all;
+}
+
 .membership-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -370,6 +435,9 @@
   }
 
   .memberships-page-header .app-button,
+  .account-header-actions,
+  .api-token-actions,
+  .api-token-actions .app-button,
   .membership-grid {
     width: 100%;
   }

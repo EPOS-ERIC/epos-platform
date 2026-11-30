@@ -35,7 +35,10 @@
 
         <label class="detail-field detail-field--full">
           <span class="detail-label">Webpage</span>
-          <input class="app-input" type="text" [(ngModel)]="model.main_entity_of_page" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(model.main_entity_of_page, 'Webpage')" [attr.aria-invalid]="httpUrlValidationMessage(model.main_entity_of_page, 'Webpage') ? true : null" type="url" [(ngModel)]="model.main_entity_of_page" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          @if (httpUrlValidationMessage(model.main_entity_of_page, 'Webpage'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <label class="detail-field">
@@ -50,7 +53,10 @@
 
         <label class="detail-field detail-field--full">
           <span class="detail-label">Download URL</span>
-          <input class="app-input" type="text" [(ngModel)]="model.download_url" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(model.download_url, 'Download URL')" [attr.aria-invalid]="httpUrlValidationMessage(model.download_url, 'Download URL') ? true : null" type="url" [(ngModel)]="model.download_url" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          @if (httpUrlValidationMessage(model.download_url, 'Download URL'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <label class="detail-field">
@@ -103,7 +109,10 @@
 
         <label class="detail-field detail-field--full">
           <span class="detail-label">Webpage</span>
-          <input class="app-input" type="text" [(ngModel)]="model.main_entity_of_page" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(model.main_entity_of_page, 'Webpage')" [attr.aria-invalid]="httpUrlValidationMessage(model.main_entity_of_page, 'Webpage') ? true : null" type="url" [(ngModel)]="model.main_entity_of_page" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          @if (httpUrlValidationMessage(model.main_entity_of_page, 'Webpage'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <label class="detail-field">
@@ -117,8 +126,11 @@
         </label>
 
         <label class="detail-field detail-field--full">
-          <span class="detail-label">Download URL</span>
-          <input class="app-input" type="text" [(ngModel)]="model.repository" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          <span class="detail-label">Repository</span>
+          <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(model.repository, 'Repository')" [attr.aria-invalid]="httpUrlValidationMessage(model.repository, 'Repository') ? true : null" type="url" [(ngModel)]="model.repository" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          @if (httpUrlValidationMessage(model.repository, 'Repository'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <label class="detail-field">

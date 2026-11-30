@@ -49,6 +49,7 @@ import type {
   SoftwareApplicationResourceMetadata,
   SoftwareSourceCodeResourceMetadata,
   User,
+  UserAPIToken,
   UserListItem,
   WebServiceVisibleOn,
   MembershipRole,
@@ -643,6 +644,31 @@ export class ApiService {
       headers: { Authorization: `Bearer ${this.bearerToken}` }
     });
   }
+
+  public issueUserAPIToken(): Observable<UserAPIToken> {
+    return this.http.post<UserAPIToken>(`${this.baseUrl}/users/self/api-token`, undefined, {
+      headers: { Authorization: `Bearer ${this.bearerToken}` }
+    });
+  }
+
+  public rotateUserAPIToken(): Observable<UserAPIToken> {
+    return this.http.post<UserAPIToken>(`${this.baseUrl}/users/self/api-token/rotate`, undefined, {
+      headers: { Authorization: `Bearer ${this.bearerToken}` }
+    });
+  }
+
+  public revokeSelfUserAPIToken(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/users/self/api-token`, {
+      headers: { Authorization: `Bearer ${this.bearerToken}` }
+    });
+  }
+
+  public revokeUserAPIToken(userId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/users/${encodeURIComponent(userId)}/api-token`, {
+      headers: { Authorization: `Bearer ${this.bearerToken}` }
+    });
+  }
+
   // Grant or revoke global role
   public setGlobalRole(userId: string, role: GlobalRole, enabled: boolean): Observable<void> {
     const url = `${this.baseUrl}/users/${encodeURIComponent(userId)}/global-roles/${encodeURIComponent(role)}`;

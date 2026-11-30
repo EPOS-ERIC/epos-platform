@@ -12,12 +12,16 @@ import type {
   VersioningStatus
 } from '../../generated/backofficeSchemas';
 import {
+  datasetRequiredFieldValidationIssues,
+  datasetUrlValidationIssues,
   temporalWarningKind,
   temporalWarningMessage,
   toDatasetDetailForm,
   toDatasetSaveRequest
 } from '../mappers/dataset-detail-form.mapper';
 import {
+  softwareApplicationUrlValidationIssues,
+  softwareSourceCodeUrlValidationIssues,
   toSoftwareApplicationSaveRequest,
   toSoftwareSourceCodeSaveRequest
 } from '../mappers/software-detail-form.mapper';
@@ -555,6 +559,11 @@ export class ResourceDetailStore {
     }
 
     this.resourceActions.clearError();
+    const validationIssues = this.saveValidationIssues();
+    if (validationIssues.length) {
+      this.resourceActions.setValidationError('Fix invalid fields before saving.', validationIssues);
+      return;
+    }
     const saveContext = this.buildSaveContext();
     if (!saveContext) {
       return;
@@ -565,6 +574,22 @@ export class ResourceDetailStore {
         this.applySavedVersion(saveContext.resourceType, savedVersion);
       }
     });
+  }
+
+  private saveValidationIssues() {
+    const datasetForm = this.datasetForm();
+    if (datasetForm) {
+      return [
+        ...datasetRequiredFieldValidationIssues(datasetForm),
+        ...datasetUrlValidationIssues(datasetForm)
+      ];
+    }
+
+    const applicationForm = this.softwareApplicationForm();
+    if (applicationForm) return softwareApplicationUrlValidationIssues(applicationForm);
+
+    const sourceCodeForm = this.softwareSourceCodeForm();
+    return sourceCodeForm ? softwareSourceCodeUrlValidationIssues(sourceCodeForm) : [];
   }
 
   submit(): void {

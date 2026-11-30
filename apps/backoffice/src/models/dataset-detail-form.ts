@@ -1,5 +1,7 @@
 import type {
+  DatasetAccessRight,
   DatasetAccrualPeriodicity,
+  DatasetType,
   ParameterLocation,
   ParameterRole,
   WebServiceMethod,
@@ -89,7 +91,6 @@ export type DatasetWebServiceScalarParameterForm = DatasetWebServiceScalarParame
 
 export type DatasetWebServiceParameterCommonForm = DatasetWebServiceScalarParameterCommonForm & {
   id: string;
-  property: string;
   location: ParameterLocation;
   role?: ParameterRole | '';
   explode: boolean;
@@ -210,9 +211,6 @@ export type DatasetWebServiceForm = {
   provider: DatasetWebServiceProviderForm;
   contactPoints: DatasetWebServiceContactPointForm[];
   keywords: string[];
-  accessRights: string;
-  license: string;
-  categories: DatasetCategoryForm[];
   configuration: DatasetWebServiceConfigurationForm;
 };
 
@@ -249,10 +247,11 @@ export type DatasetDetailForm = {
   description: string;
   keywords: string[];
   accrualPeriodicity: Exclude<DatasetAccrualPeriodicity, null> | '';
+  accessRight: Exclude<DatasetAccessRight, null> | '';
   qualityAnnotation: string;
   conformsTo: string;
   provenance: string;
-  type: string;
+  type: Exclude<DatasetType, null> | '';
   version: string;
   spatialResolutionInMeters: string;
   temporalResolution: string;

@@ -15,6 +15,8 @@ export const GLOBAL_MANAGEMENT_PERMISSIONS = [
   'global.membership.manage',
   'global.role.manage',
   'global.permission.manage',
+  'global.admin.manage',
+  'global.user.block',
   'global.notification.manage',
   'global.organization.manage',
   'global.converter.manage'

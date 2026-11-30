@@ -6,7 +6,9 @@ import type {
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
 import {
+  datasetRequiredFieldValidationIssues,
   distributionValidationError,
+  datasetUrlValidationIssues,
   geologicalTemporalValidationError,
   hasBodyOnUnsupportedMethod,
   hasIncompleteWebServiceBody,
@@ -28,10 +30,10 @@ function datasetMetadata(): DatasetResourceMetadata {
     description: 'Dataset description',
     keywords: ['seismic', 'catalogue'],
     accrual_periodicity: null,
-    quality_annotation: 'reviewed',
+    quality_annotation: 'https://example.test/quality',
     conforms_to: 'EPOS-DCAT-AP',
     provenance: 'Imported and reviewed',
-    type: 'Seismic catalogue',
+    type: 'GEOSPATIAL',
     version: '2.1',
     spatial_resolution_in_meters: 250,
     temporal_resolution: 60,
@@ -51,9 +53,6 @@ function datasetMetadata(): DatasetResourceMetadata {
           documentation_uri: 'https://example.test/docs',
           contact_points: ['contact-id'],
           keywords: ['web service'],
-          access_rights: 'RESTRICTED',
-          license: 'CC-BY-4.0',
-          categories: [{ id: 'service-category-id', name: 'Service category' }],
           type: 'HTTP',
           template_url: 'https://example.test/{value}',
           method: 'POST',
@@ -89,7 +88,6 @@ function datasetMetadata(): DatasetResourceMetadata {
               label: 'Value',
               description: 'Numeric value',
               required: true,
-              property: 'schema:value',
               location: 'QUERY',
               explode: true,
               multiple_values: true,
@@ -108,7 +106,6 @@ function datasetMetadata(): DatasetResourceMetadata {
               label: 'Filter',
               description: null,
               required: false,
-              property: null,
               location: 'HEADER',
               explode: false,
               read_only: true,
@@ -167,6 +164,7 @@ function emptyDatasetForm(): DatasetDetailForm {
     description: '',
     keywords: [],
     accrualPeriodicity: '',
+    accessRight: '',
     qualityAnnotation: '',
     conformsTo: '',
     provenance: '',
@@ -200,7 +198,6 @@ function parameter(
     label: 'Value',
     description: '',
     required,
-    property: '',
     location: 'QUERY',
     explode: false,
     multipleValues: false,
@@ -240,7 +237,6 @@ function coordinateParameter(
     label: role === 'LONGITUDE' ? 'Longitude' : 'Latitude',
     description: '',
     required: true,
-    property: '',
     location: 'QUERY',
     role,
     explode: false,
@@ -273,9 +269,6 @@ function formWithParameters(
           provider: { id: '', name: '' },
           contactPoints: [],
           keywords: [],
-          accessRights: '',
-          license: '',
-          categories: [],
           configuration: {
             type: 'HTTP',
             templateUrl: 'https://example.test/{value}',
@@ -302,10 +295,10 @@ describe('toDatasetDetailForm', () => {
       description: 'Dataset description',
       keywords: ['seismic', 'catalogue'],
       accrualPeriodicity: '',
-      qualityAnnotation: 'reviewed',
+      qualityAnnotation: 'https://example.test/quality',
       conformsTo: 'EPOS-DCAT-AP',
       provenance: 'Imported and reviewed',
-      type: 'Seismic catalogue',
+      type: 'GEOSPATIAL',
       version: '2.1',
       spatialResolutionInMeters: '250',
       temporalResolution: '60',
@@ -324,9 +317,6 @@ describe('toDatasetDetailForm', () => {
         visibleOn: ['GRAPH', 'MAP'],
         documentationUri: 'https://example.test/docs',
         keywords: ['web service'],
-        accessRights: 'RESTRICTED',
-        license: 'CC-BY-4.0',
-        categories: [{ id: 'service-category-id', name: 'Service category' }],
         configuration: {
           type: 'HTTP',
           method: 'POST',
@@ -351,7 +341,6 @@ describe('toDatasetDetailForm', () => {
             resourceId: 'parameter-resource-id',
             position: 8,
             name: 'value',
-            property: 'schema:value',
             location: 'QUERY',
             explode: true,
             multipleValues: true,
@@ -462,9 +451,6 @@ describe('toDatasetSaveRequest', () => {
         resource_id: 'service-resource-id',
         visible_on: ['GRAPH', 'MAP'],
         keywords: ['web service'],
-        access_rights: 'RESTRICTED',
-        license: 'CC-BY-4.0',
-        categories: ['service-category-id'],
         method: 'POST',
         type: 'HTTP',
         body_required: false,
@@ -488,7 +474,6 @@ describe('toDatasetSaveRequest', () => {
             position: 0,
             name: 'value',
             description: 'Numeric value',
-            property: 'schema:value',
             location: 'QUERY',
             explode: true,
             multiple_values: true,
@@ -498,7 +483,6 @@ describe('toDatasetSaveRequest', () => {
             kind: 'TEMPLATE',
             resource_id: 'template-resource-id',
             position: 1,
-            property: undefined,
             template: '{code}:{enabled}',
             parameters: [
               { kind: 'STRING', resource_id: 'code-parameter-resource-id', position: 0, enum: [{ value: 'A', label: 'Alpha' }, { value: 'B', label: undefined }], pattern: '[A-Z]' },
@@ -516,7 +500,7 @@ describe('toDatasetSaveRequest', () => {
     expect(request.metadata).toMatchObject({
       conforms_to: 'EPOS-DCAT-AP',
       provenance: 'Imported and reviewed',
-      type: 'Seismic catalogue',
+      type: 'GEOSPATIAL',
       version: '2.1',
       spatial_resolution_in_meters: 250,
       temporal_resolution: 60,
@@ -531,7 +515,6 @@ describe('toDatasetSaveRequest', () => {
       id: 'service-id',
       resource_id: 'service-resource-id',
       keywords: [],
-      categories: [],
     };
     const webServices: DatasetWebService[] = [
       {
@@ -663,7 +646,6 @@ describe('toDatasetSaveRequest', () => {
       label: 'Value',
       description: '',
       required: false,
-      property: '',
       location: 'QUERY',
       explode: false,
       multipleValues: true,
@@ -775,6 +757,65 @@ describe('distributionValidationError', () => {
       type: 'DYNAMIC',
       parameters: [{ role: 'LONGITUDE' }, { role: 'LATITUDE' }],
     });
+  });
+});
+
+describe('datasetRequiredFieldValidationIssues', () => {
+  it('returns targeted issues for blank distribution titles and descriptions', () => {
+    const form = emptyDatasetForm();
+    form.title = 'Dataset';
+    form.description = 'Dataset description';
+    form.distributions = [{
+      kind: 'downloadable-file',
+      title: ' ',
+      description: '',
+      license: '',
+      byteSize: '',
+      type: 'DOWNLOADABLE_FILE',
+      downloadableFile: { url: 'https://example.org/file', format: 'text/csv' }
+    }];
+
+    expect(datasetRequiredFieldValidationIssues(form)).toEqual([
+      expect.objectContaining({ target: 'metadata.distributions.0.title' }),
+      expect.objectContaining({ target: 'metadata.distributions.0.description' })
+    ]);
+  });
+});
+
+describe('datasetUrlValidationIssues', () => {
+  it('returns targeted issues for invalid metadata and distribution URLs', () => {
+    const form = emptyDatasetForm();
+    form.qualityAnnotation = 'ftp://example.org/quality';
+    form.distributions = [{
+      kind: 'downloadable-file',
+      title: 'Download',
+      description: '',
+      license: '',
+      byteSize: '',
+      type: 'DOWNLOADABLE_FILE',
+      downloadableFile: { url: '/relative/file', format: 'text/csv' }
+    }];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([
+      expect.objectContaining({ target: 'metadata.quality_annotation' }),
+      expect.objectContaining({ target: 'metadata.distributions.0.downloadable_file.url' })
+    ]);
+  });
+
+  it('validates HTTP template URLs while allowing path placeholders', () => {
+    const form = formWithParameters([]);
+    const distribution = form.distributions[0];
+    if (distribution.kind !== 'web-service') throw new Error('Expected a web service');
+    const configuration = distribution.webService.configuration;
+    if (configuration.type !== 'HTTP') throw new Error('Expected HTTP configuration');
+
+    configuration.templateUrl = 'example.org/items/{itemId}';
+    expect(datasetUrlValidationIssues(form)).toEqual([
+      expect.objectContaining({ target: 'metadata.distributions.0.web_service.template_url' })
+    ]);
+
+    configuration.templateUrl = 'https://example.org/items/{itemId}';
+    expect(datasetUrlValidationIssues(form)).toEqual([]);
   });
 });
 

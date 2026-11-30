@@ -22,13 +22,17 @@
               <div class="identifier-fields">
                 <label class="detail-field">
                   <span class="detail-label">Type</span>
-                  <input class="app-input" type="text" [(ngModel)]="identifier.type" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" placeholder="e.g. DOI" />
+                  <input class="app-input" [class.app-input--invalid]="isMissing(identifier, 'type')" [attr.aria-invalid]="isMissing(identifier, 'type') || null" type="text" [(ngModel)]="identifier.type" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" placeholder="e.g. DOI" />
                 </label>
 
                 <label class="detail-field">
                   <span class="detail-label">Identifier value</span>
-                  <input class="app-input" type="text" [(ngModel)]="identifier.value" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" placeholder="Enter identifier" />
+                  <input class="app-input" [class.app-input--invalid]="isMissing(identifier, 'value')" [attr.aria-invalid]="isMissing(identifier, 'value') || null" type="text" [(ngModel)]="identifier.value" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" placeholder="Enter identifier" />
                 </label>
+
+                @if (isIncomplete(identifier)) {
+                  <span class="app-field-error detail-field--full identifier-incomplete-message" role="alert">Complete both fields. This identifier will not be saved.</span>
+                }
               </div>
 
               @if (!disabled) {

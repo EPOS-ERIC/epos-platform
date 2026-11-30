@@ -5,12 +5,15 @@
       <h2>My Memberships</h2>
       <p class="subtitle app-muted">Review your group access, assigned roles and pending requests.</p>
     </div>
-    <button
-      type="button"
-      class="app-button app-button--primary"
-      (click)="requestDialog.open()"
-      [disabled]="requestDialog.groupsLoading() || !requestDialog.groups().length"
-    >Request membership</button>
+    <div class="account-header-actions">
+      <button type="button" class="app-button app-button--ghost manage-api-token-button" (click)="openAPITokenDialog()">Manage API Token</button>
+      <button
+        type="button"
+        class="app-button app-button--primary request-membership-button"
+        (click)="requestDialog.open()"
+        [disabled]="requestDialog.groupsLoading() || !requestDialog.groups().length"
+      >Request membership</button>
+    </div>
   </header>
 
   @if (membershipActionError()) {
@@ -183,6 +186,55 @@
     }
   }
 </section>
+
+@if (apiTokenDialogOpen()) {
+  <div class="app-dialog-backdrop" (click)="closeAPITokenDialog()">
+    <section class="app-dialog app-card api-token-dialog" role="dialog" aria-modal="true" aria-labelledby="api-token-title" aria-describedby="api-token-description" (click)="$event.stopPropagation()">
+      <header class="app-dialog-header">
+        <div>
+          <p class="eyebrow app-badge app-badge--primary">Developer Access</p>
+          <h2 id="api-token-title">Manage API Token</h2>
+          <p id="api-token-description" class="subtitle app-muted">Create a non-expiring token for scripts and API clients. It uses your current permissions and cannot manage tokens.</p>
+        </div>
+        <button type="button" class="app-button app-button--ghost" [disabled]="!!apiTokenMutation()" (click)="closeAPITokenDialog()">Close</button>
+      </header>
+
+      <div class="app-dialog-body api-token-dialog-body">
+        <div class="api-token-actions">
+          <button type="button" class="app-button app-button--primary" [disabled]="!!apiTokenMutation()" (click)="issueAPIToken()">
+            {{ apiTokenMutation() === 'issue' ? 'Creating...' : 'Create Token' }}
+          </button>
+          <button type="button" class="app-button app-button--ghost" [disabled]="!!apiTokenMutation()" (click)="rotateAPIToken()">
+            {{ apiTokenMutation() === 'rotate' ? 'Rotating...' : 'Rotate' }}
+          </button>
+          <button type="button" class="app-button api-token-revoke" [disabled]="!!apiTokenMutation()" (click)="revokeAPIToken()">
+            {{ apiTokenMutation() === 'revoke' ? 'Revoking...' : 'Revoke' }}
+          </button>
+        </div>
+
+        @if (apiTokenError()) {
+          <div class="api-token-message api-token-message--error" role="alert">{{ apiTokenError() }}</div>
+        }
+
+        @if (apiTokenSecret(); as token) {
+          <div class="api-token-secret" role="status">
+            <div>
+              <strong>Copy this token now</strong>
+              <p>This secret will not be shown again after you close it.</p>
+            </div>
+            <code>{{ token }}</code>
+            <div class="api-token-secret-actions">
+              <button type="button" class="app-button app-button--primary" (click)="copyAPIToken()">
+                {{ apiTokenCopied() ? 'Copied' : 'Copy Token' }}
+              </button>
+              <button type="button" class="app-button app-button--ghost" (click)="dismissAPITokenSecret()">Hide Token</button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}
 
 @if (roleRequestMembership(); as membership) {
   <div class="app-dialog-backdrop" (click)="closeRoleRequestDialog()">

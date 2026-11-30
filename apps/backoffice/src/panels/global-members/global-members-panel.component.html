@@ -86,7 +86,7 @@
           <h2 id="membership-dialog-title">{{ userName(userSummary) }}</h2>
           <p class="subtitle app-muted">{{ userSummary.email }}</p>
         </div>
-        <button type="button" class="app-button app-button--ghost" (click)="closeUserMemberships()" [disabled]="!!globalAccessMutation() || !!membershipMutation() || !!notificationMutation() || !!removingMembershipGroupId()">Close</button>
+        <button type="button" class="app-button app-button--ghost" (click)="closeUserMemberships()" [disabled]="!!globalAccessMutation() || !!membershipMutation() || !!notificationMutation() || !!removingMembershipGroupId() || apiTokenMutation()">Close</button>
       </div>
 
       @if (membershipError()) {
@@ -96,7 +96,7 @@
       @if (selectedUserLoading()) {
         <div class="users-message">Loading memberships...</div>
       } @else if (selectedUser(); as user) {
-        @if (canChangeUserStatus() || canManagePermissions()) {
+        @if (canManageAdmins() || canManagePermissions()) {
           <section class="global-access">
             <div class="global-access-heading">
               <h3>Global Access</h3>
@@ -107,7 +107,7 @@
               <div class="notification-message users-message--error">{{ globalAccessError() }}</div>
             }
 
-            @if (canChangeUserStatus()) {
+            @if (canManageAdmins()) {
               <div class="global-access-group">
                 <h4>Roles</h4>
                 <label class="global-access-option">
@@ -158,6 +158,21 @@
                   }
                 </fieldset>
               </details>
+            }
+          </section>
+        }
+
+        @if (canRevokeUserAPITokens()) {
+          <section class="user-api-token">
+            <div>
+              <h3>API Token</h3>
+              <p class="app-muted">Invalidate this user's current API token. The operation is safe if no token exists.</p>
+            </div>
+            <button type="button" class="app-button user-api-token-revoke" [disabled]="apiTokenMutation()" (click)="revokeUserAPIToken()">
+              {{ apiTokenMutation() ? 'Revoking...' : 'Revoke Token' }}
+            </button>
+            @if (apiTokenError()) {
+              <div class="users-message users-message--error" role="alert">{{ apiTokenError() }}</div>
             }
           </section>
         }

@@ -48,6 +48,11 @@ export class ResourceActionsService {
     this.errorState.set(message);
   }
 
+  setValidationError(message: string, issues: readonly ToastIssue[]): void {
+    this.errorState.set(message);
+    this.toastService.error(message, { duration: null, issues });
+  }
+
   sidebarActions(status: VersioningStatus | null, permissions: readonly GroupPermission[]): ResourceActionItem[] {
     const pending = this.pendingActionState();
     const capabilities = resourceCapabilities(status, permissions);

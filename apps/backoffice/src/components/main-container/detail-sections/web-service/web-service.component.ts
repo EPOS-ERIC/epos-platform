@@ -2,19 +2,18 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContactPointsComponent } from '../contact-points/contact-points.component';
-import { CategoriesComponent } from '../categories/categories.component';
 import { ProvidersComponent } from '../providers/providers.component';
 import { WebServiceParametersComponent } from './web-service-parameters.component';
 import { ScalarParametersEditorComponent } from './scalar-parameters-editor.component';
 import { DistributionConversionsComponent } from '../distribution/distribution-conversions.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
+import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import type {
   DatasetWebServiceConfigurationForm,
   DatasetWebServiceForm,
   DatasetWebServiceParameterForm,
   DatasetWebServiceScalarParameterForm,
-  DatasetProviderForm,
-  DatasetCategoryForm
+  DatasetProviderForm
 } from '../../../../models/dataset-detail-form';
 
 type ParameterCollection =
@@ -25,11 +24,12 @@ type ParameterCollection =
 
 @Component({
   selector: 'app-web-service',
-  imports: [FormsModule, NgTemplateOutlet, CategoriesComponent, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
+  imports: [FormsModule, NgTemplateOutlet, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
   templateUrl: './web-service.component.html',
   styleUrl: './web-service.component.css'
 })
 export class WebServiceComponent {
+  protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
   @Input() model: DatasetWebServiceForm | null = null;
   @Input() distributionId = '';
   @Input() groupId = '';
@@ -43,7 +43,7 @@ export class WebServiceComponent {
   @Output() comparisonSelectedParameterResourceIdChange = new EventEmitter<string>();
 
   protected readonly methods = ['GET', 'POST', 'PUT', 'DELETE'] as const;
-  protected readonly types: readonly DatasetWebServiceConfigurationForm['type'][] = ['HTTP', 'DYNAMIC', 'WFS', 'WMS', 'WMTS'];
+  protected readonly types: readonly DatasetWebServiceConfigurationForm['type'][] = ['HTTP', 'WFS', 'WMS', 'WMTS'];
   protected readonly visibleOnOptions: readonly DatasetWebServiceForm['visibleOn'][number][] = ['GRAPH', 'TABLE', 'MAP'];
 
   protected emitModelChange(): void {
@@ -74,14 +74,17 @@ export class WebServiceComponent {
     this.emitModelChange();
   }
 
-  protected onCategoriesChange(categories: DatasetCategoryForm[]): void {
-    if (!this.model) return;
-    this.model.categories = categories;
+  protected onConfigurationTypeChange(type: DatasetWebServiceConfigurationForm['type']): void {
+    if (!this.model || this.model.configuration.type === type) return;
+    this.model.configuration = this.emptyConfiguration(type);
     this.emitModelChange();
   }
 
-  protected onConfigurationTypeChange(type: DatasetWebServiceConfigurationForm['type']): void {
-    if (!this.model || this.model.configuration.type === type) return;
+  protected toggleDynamic(checked: boolean): void {
+    if (!this.model) return;
+
+    const type = checked ? 'DYNAMIC' : 'HTTP';
+    if (this.model.configuration.type === type) return;
     this.model.configuration = this.emptyConfiguration(type);
     this.emitModelChange();
   }

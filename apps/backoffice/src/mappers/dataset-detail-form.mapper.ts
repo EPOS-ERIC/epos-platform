@@ -34,6 +34,7 @@ import type {
   DatasetWebServiceProviderForm,
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
+import { httpUrlValidationIssue, type FormValidationIssue } from '../shared/http-url';
 
 export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetDetailForm {
   const temporalCoverage = metadata.temporal_coverage;
@@ -45,6 +46,7 @@ export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetD
     keywords: [...metadata.keywords],
     accrualPeriodicity: metadata.accrual_periodicity ?? '',
     qualityAnnotation: metadata.quality_annotation ?? '',
+    accessRight: metadata.access_right ?? '',
     conformsTo: metadata.conforms_to ?? '',
     provenance: metadata.provenance ?? '',
     type: metadata.type ?? '',
@@ -99,14 +101,14 @@ export function toDatasetSaveRequest(
       description: form.description.trim(),
       keywords: [...form.keywords],
       accrual_periodicity: form.accrualPeriodicity || undefined,
-      quality_annotation: undefinedIfBlank(form.qualityAnnotation),
+      quality_annotation: normalizedOptionalUrl(form.qualityAnnotation),
       conforms_to: undefinedIfBlank(form.conformsTo),
       provenance: undefinedIfBlank(form.provenance),
-      type: undefinedIfBlank(form.type),
+      type: form.type || undefined,
       version: undefinedIfBlank(form.version),
       spatial_resolution_in_meters: toNumberOrNull(form.spatialResolutionInMeters),
       temporal_resolution: toNumberOrNull(form.temporalResolution),
-      access_right: preservedMetadata.access_right ?? undefined,
+      access_right: form.accessRight || undefined,
       distributions: form.distributions.map(buildDistributionDraft),
       spatial_coverage: buildSpatialCoverageDraft(form.spatial),
       ...(form.temporalMode === 'geological'
@@ -184,6 +186,93 @@ export function hasBodyOnUnsupportedMethod(form: DatasetDetailForm): boolean {
 
     return hasBody && (configuration.method === 'GET' || configuration.method === 'DELETE');
   });
+}
+
+export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
+  const issues: FormValidationIssue[] = [];
+  const qualityAnnotationIssue = httpUrlValidationIssue(
+    form.qualityAnnotation,
+    'Quality annotation',
+    'metadata.quality_annotation'
+  );
+  if (qualityAnnotationIssue) issues.push(qualityAnnotationIssue);
+
+  form.distributions.forEach((distribution, index) => {
+    const targetPrefix = `metadata.distributions.${index}`;
+    if (distribution.kind === 'downloadable-file') {
+      const issue = httpUrlValidationIssue(
+        distribution.downloadableFile.url,
+        `Distribution ${index + 1} downloadable file URL`,
+        `${targetPrefix}.downloadable_file.url`,
+        true
+      );
+      if (issue) issues.push(issue);
+      return;
+    }
+
+    const documentationIssue = httpUrlValidationIssue(
+      distribution.webService.documentationUri,
+      `Distribution ${index + 1} documentation URL`,
+      `${targetPrefix}.web_service.documentation_uri`
+    );
+    if (documentationIssue) issues.push(documentationIssue);
+
+    const configuration = distribution.webService.configuration;
+    if (configuration.type === 'HTTP' || configuration.type === 'DYNAMIC') {
+      const issue = httpUrlValidationIssue(
+        configuration.templateUrl,
+        `Distribution ${index + 1} template URL`,
+        `${targetPrefix}.web_service.template_url`,
+        true
+      );
+      if (issue) issues.push(issue);
+    } else if (configuration.type === 'WFS') {
+      const issue = httpUrlValidationIssue(
+        configuration.getFeatureTemplateUrl,
+        `Distribution ${index + 1} WFS GetFeature URL`,
+        `${targetPrefix}.web_service.get_feature_template_url`,
+        true
+      );
+      if (issue) issues.push(issue);
+    } else if (configuration.type === 'WMS' || configuration.type === 'WMTS') {
+      const issue = httpUrlValidationIssue(
+        configuration.capabilitiesUrl,
+        `Distribution ${index + 1} ${configuration.type} capabilities URL`,
+        `${targetPrefix}.web_service.capabilities_url`,
+        true
+      );
+      if (issue) issues.push(issue);
+    }
+  });
+
+  return issues;
+}
+
+export function datasetRequiredFieldValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
+  const issues: FormValidationIssue[] = [];
+  if (!form.title.trim()) {
+    issues.push({ label: 'Title', message: 'Title is required.', target: 'metadata.title' });
+  }
+  if (!form.description.trim()) {
+    issues.push({ label: 'Description', message: 'Description is required.', target: 'metadata.description' });
+  }
+  form.distributions.forEach((distribution, index) => {
+    if (!distribution.title.trim()) {
+      issues.push({
+        label: `Distribution ${index + 1} title`,
+        message: `Distribution ${index + 1} title is required.`,
+        target: `metadata.distributions.${index}.title`
+      });
+    }
+    if (!distribution.description.trim()) {
+      issues.push({
+        label: `Distribution ${index + 1} description`,
+        message: `Distribution ${index + 1} description is required.`,
+        target: `metadata.distributions.${index}.description`
+      });
+    }
+  });
+  return issues;
 }
 
 export function distributionValidationError(form: DatasetDetailForm): string | null {
@@ -406,9 +495,6 @@ function buildDistributionForm(distribution: Distribution): DatasetDistributionF
           ? webService.contact_points.map((contactPoint) => contactPoint)
           : [],
         keywords: [...(webService.keywords ?? [])],
-        accessRights: webService.access_rights ?? '',
-        license: webService.license ?? '',
-        categories: (webService.categories ?? []).map(({ id, name }) => ({ id, name })),
         configuration: buildWebServiceConfigurationForm(webService),
       },
     };
@@ -511,7 +597,6 @@ function buildWebServiceParameterForm(parameter: Parameter): DatasetWebServicePa
     label: parameter.label,
     description: parameter.description ?? '',
     required: parameter.required,
-    property: parameter.property ?? '',
     location: parameter.location,
     role: parameter.role ?? ('' as const),
     explode: parameter.explode,
@@ -625,7 +710,6 @@ function buildEmptyWebServiceParameterForm(): DatasetWebServiceParameterForm {
     label: '',
     description: '',
     required: false,
-    property: '',
     location: 'QUERY',
     role: '',
     explode: false,
@@ -657,7 +741,10 @@ function buildDistributionDraft(distribution: DatasetDistributionForm): Distribu
   return {
     ...base,
     type: 'DOWNLOADABLE_FILE',
-    downloadable_file: distribution.downloadableFile,
+    downloadable_file: {
+      ...distribution.downloadableFile,
+      url: distribution.downloadableFile.url.trim()
+    },
   } satisfies DownloadableFileDistributionDraft;
 }
 
@@ -668,14 +755,9 @@ function buildWebServiceDraft(
     resource_id: webService.resourceId,
     visible_on: webService.visibleOn.length ? webService.visibleOn : undefined,
     provider: hasIdentifierValue(webService.provider.id) ? webService.provider.id : undefined,
-    documentation_uri: undefinedIfBlank(webService.documentationUri),
+    documentation_uri: normalizedOptionalUrl(webService.documentationUri),
     contact_points: webService.contactPoints.filter(hasIdentifierValue),
     keywords: webService.keywords.filter(hasIdentifierValue),
-    access_rights: undefinedIfBlank(webService.accessRights),
-    license: undefinedIfBlank(webService.license),
-    categories: webService.categories
-      .filter((category) => hasIdentifierValue(category.id))
-      .map((category) => category.id),
   };
 
   return {
@@ -717,7 +799,7 @@ function buildWebServiceConfigurationDraft(
     case 'WFS':
       return {
         type: 'WFS',
-        get_feature_template_url: configuration.getFeatureTemplateUrl,
+        get_feature_template_url: configuration.getFeatureTemplateUrl.trim(),
         version: configuration.version,
         feature_types: configuration.featureTypes.filter(hasIdentifierValue),
         default_feature_type: configuration.defaultFeatureType,
@@ -730,7 +812,7 @@ function buildWebServiceConfigurationDraft(
     case 'WMS':
       return {
         type: 'WMS',
-        capabilities_url: configuration.capabilitiesUrl,
+        capabilities_url: configuration.capabilitiesUrl.trim(),
         default_layer: configuration.defaultLayer,
         layers: configuration.layers.map((layer) => {
           const styles = layer.styles.includes(layer.defaultStyle)
@@ -751,7 +833,7 @@ function buildWebServiceConfigurationDraft(
     case 'WMTS':
       return {
         type: 'WMTS',
-        capabilities_url: configuration.capabilitiesUrl,
+        capabilities_url: configuration.capabilitiesUrl.trim(),
         default_layer: configuration.defaultLayer,
         layers: configuration.layers.map((layer) => ({
           resource_id: layer.resourceId,
@@ -782,7 +864,6 @@ function buildWebServiceParameterDraft(
     label: parameter.label,
     description: undefinedIfBlank(parameter.description),
     required: parameter.required,
-    property: undefinedIfBlank(parameter.property),
     location: parameter.location,
     role: parameter.role || undefined,
     explode: parameter.explode,
@@ -925,7 +1006,6 @@ function isEmptyWebServiceParameter(parameter: DatasetWebServiceParameterForm): 
     parameter.name,
     parameter.label,
     parameter.description,
-    parameter.property,
   ].every((value) => !hasIdentifierValue(value));
 
   switch (parameter.kind) {
@@ -1078,6 +1158,10 @@ function undefinedIfBlank(value: string | null | undefined): string | undefined 
   }
 
   return hasIdentifierValue(value) ? value : undefined;
+}
+
+function normalizedOptionalUrl(value: string | null | undefined): string | undefined {
+  return value?.trim() || undefined;
 }
 
 function hasIdentifierValue(value: string | number | null | undefined): value is string {

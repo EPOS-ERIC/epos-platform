@@ -5,6 +5,8 @@ import type {
 import { describe, expect, it } from 'vitest';
 import {
   isSoftwareDescriptionValid,
+  softwareApplicationUrlValidationIssues,
+  softwareSourceCodeUrlValidationIssues,
   toSoftwareApplicationSaveRequest,
   toSoftwareSourceCodeSaveRequest
 } from './software-detail-form.mapper';
@@ -116,5 +118,24 @@ describe('isSoftwareDescriptionValid', () => {
     sourceCode.description = '';
     expect(isSoftwareDescriptionValid(application)).toBe(false);
     expect(isSoftwareDescriptionValid(sourceCode)).toBe(false);
+  });
+});
+
+describe('software URL validation', () => {
+  it('accepts blank or absolute HTTP(S) URLs and rejects other schemes and relative values', () => {
+    const application = applicationForm();
+    application.main_entity_of_page = 'https://example.org/application';
+    application.download_url = 'ftp://example.org/download';
+    const sourceCode = sourceCodeForm();
+    sourceCode.repository = '/relative/repository';
+
+    expect(softwareApplicationUrlValidationIssues(application)).toEqual([expect.objectContaining({
+      label: 'Download URL',
+      target: 'metadata.download_url'
+    })]);
+    expect(softwareSourceCodeUrlValidationIssues(sourceCode)).toEqual([expect.objectContaining({
+      label: 'Repository',
+      target: 'metadata.repository'
+    })]);
   });
 });

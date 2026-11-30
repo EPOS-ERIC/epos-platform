@@ -1,5 +1,6 @@
+import { DOCUMENT, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, EMPTY, finalize, forkJoin, from, map, of, switchMap } from 'rxjs';
@@ -35,6 +36,7 @@ export class MembershipsPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(DialogService);
   private readonly toast = inject(ToastService);
+  private readonly document = inject(DOCUMENT);
   protected readonly requestDialog = inject(MembershipRequestDialogService);
   protected readonly emailNotificationsEnabled = this.capabilitiesService.emailNotificationsEnabled;
   protected readonly user = this.currentUserStore.user;
@@ -53,6 +55,11 @@ export class MembershipsPageComponent {
   protected readonly notificationsLoading = signal(false);
   protected readonly notificationMutation = signal('');
   protected readonly notificationError = signal('');
+  protected readonly apiTokenDialogOpen = signal(false);
+  protected readonly apiTokenMutation = signal<'issue' | 'rotate' | 'revoke' | ''>('');
+  protected readonly apiTokenError = signal('');
+  protected readonly apiTokenSecret = signal('');
+  protected readonly apiTokenCopied = signal(false);
   protected readonly requestableRoles: readonly RequestableRole[] = ['EDITOR', 'REVIEWER'];
   private loadedNotificationUserId = '';
   protected readonly roleRequestMembership = computed(() => {
@@ -192,6 +199,86 @@ export class MembershipsPageComponent {
     return membership.role_requests.some((request) => request.role === role && request.status === 'PENDING');
   }
 
+  protected openAPITokenDialog(): void {
+    this.apiTokenError.set('');
+    this.apiTokenDialogOpen.set(true);
+  }
+
+  protected closeAPITokenDialog(): void {
+    if (this.apiTokenMutation()) return;
+
+    this.dismissAPITokenSecret();
+    this.apiTokenError.set('');
+    this.apiTokenDialogOpen.set(false);
+  }
+
+  protected issueAPIToken(): void {
+    if (this.apiTokenMutation()) return;
+
+    this.runAPITokenIssue('issue');
+  }
+
+  protected async rotateAPIToken(): Promise<void> {
+    if (this.apiTokenMutation()) return;
+
+    const confirmed = await this.dialog.confirm({
+      eyebrow: 'API Token',
+      title: 'Rotate your API token?',
+      message: 'Your current API token will stop working immediately. The replacement secret will only be shown once.',
+      confirmLabel: 'Rotate Token',
+      destructive: true
+    });
+    if (!confirmed) return;
+
+    this.runAPITokenIssue('rotate');
+  }
+
+  protected async revokeAPIToken(): Promise<void> {
+    if (this.apiTokenMutation()) return;
+
+    const confirmed = await this.dialog.confirm({
+      eyebrow: 'API Token',
+      title: 'Revoke your API token?',
+      message: 'Any application using this token will lose access immediately.',
+      confirmLabel: 'Revoke Token',
+      destructive: true
+    });
+    if (!confirmed) return;
+
+    this.apiTokenMutation.set('revoke');
+    this.apiTokenError.set('');
+    this.dismissAPITokenSecret();
+    this.apiService.revokeSelfUserAPIToken().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.apiTokenMutation.set('')),
+      catchError((error) => {
+        console.error('Failed to revoke API token', error);
+        this.apiTokenError.set('Failed to revoke your API token.');
+        return EMPTY;
+      })
+    ).subscribe(() => this.toast.success('API token revoked.'));
+  }
+
+  protected copyAPIToken(): void {
+    const token = this.apiTokenSecret();
+    const clipboard = this.document.defaultView?.navigator.clipboard;
+    if (!token || !clipboard) {
+      this.apiTokenError.set('Clipboard access is unavailable. Select and copy the token manually.');
+      return;
+    }
+
+    void clipboard.writeText(token).then(() => {
+      this.apiTokenCopied.set(true);
+    }).catch(() => {
+      this.apiTokenError.set('Could not copy the token. Select and copy it manually.');
+    });
+  }
+
+  protected dismissAPITokenSecret(): void {
+    this.apiTokenSecret.set('');
+    this.apiTokenCopied.set(false);
+  }
+
   protected submitRoleRequests(): void {
     const membership = this.roleRequestMembership();
     if (!membership || this.roleRequestSaving()) return;
@@ -236,6 +323,31 @@ export class MembershipsPageComponent {
     this.roleRequestGroupId.set('');
     this.selectedRoles.set([]);
     this.roleRequestError.set('');
+  }
+
+  private runAPITokenIssue(action: 'issue' | 'rotate'): void {
+    this.apiTokenMutation.set(action);
+    this.apiTokenError.set('');
+    this.dismissAPITokenSecret();
+    const request = action === 'issue'
+      ? this.apiService.issueUserAPIToken()
+      : this.apiService.rotateUserAPIToken();
+
+    request.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.apiTokenMutation.set('')),
+      catchError((error) => {
+        console.error(`Failed to ${action} API token`, error);
+        if (error instanceof HttpErrorResponse && error.status === 409) {
+          this.apiTokenError.set('An API token already exists. Rotate it to receive a new secret.');
+        } else if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.apiTokenError.set('No API token exists yet. Create one first.');
+        } else {
+          this.apiTokenError.set(`Failed to ${action === 'issue' ? 'create' : 'rotate'} your API token.`);
+        }
+        return EMPTY;
+      })
+    ).subscribe(({ token }) => this.apiTokenSecret.set(token));
   }
 
   private loadNotificationSettings(userId: string): void {
