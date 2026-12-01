@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 import type { DatasetDistributionCommonForm, DatasetDistributionForm, DatasetWebServiceForm } from '../../../../models/dataset-detail-form';
+import { DialogService } from '../../../../services/dialog.service';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import { WebServiceComponent } from '../web-service/web-service.component';
 
@@ -16,6 +17,7 @@ type DistributionComparisonStatus = 'unchanged' | 'changed' | 'added' | 'removed
   styleUrl: './distribution.component.css'
 })
 export class DistributionComponent implements OnChanges {
+  private readonly dialog = inject(DialogService);
   protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
   @Input() model: DatasetDistributionForm[] = [];
   @Input() comparisonModel: DatasetDistributionForm[] = [];
@@ -132,12 +134,24 @@ export class DistributionComponent implements OnChanges {
     this.modelChange.emit(model);
   }
 
-  protected deleteSelectedDistribution(): void {
+  protected async deleteSelectedDistribution(): Promise<void> {
     if (this.disabled || this.readonlyView || this.comparisonMode || !this.model.length) {
       return;
     }
 
     const selectedIndex = Math.min(this.distributionTabs, this.model.length - 1);
+    const distribution = this.model[selectedIndex];
+    const confirmed = await this.dialog.confirm({
+      eyebrow: 'Confirm Delete',
+      title: 'Delete this distribution?',
+      message: `${distribution.title || 'The selected distribution'} and its configuration will be removed from this draft.`,
+      confirmLabel: 'Delete distribution',
+      destructive: true
+    });
+    if (!confirmed || this.disabled || this.readonlyView || this.comparisonMode) {
+      return;
+    }
+
     const model = this.model.filter((_, index) => index !== selectedIndex);
     this.distributionTabs = Math.max(0, Math.min(selectedIndex, model.length - 1));
     this.modelChange.emit(model);
