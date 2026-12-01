@@ -61,6 +61,26 @@ describe('DistributionComponent', () => {
     expect(emissions).toHaveLength(0);
   });
 
+  it('renders distribution fields as static values in readonlyView', () => {
+    const fixture = TestBed.createComponent(DistributionComponent);
+    fixture.componentRef.setInput('model', [{
+      kind: 'downloadable-file',
+      type: 'DOWNLOADABLE_FILE',
+      title: 'CSV export',
+      description: 'Static distribution details',
+      license: 'CC-BY',
+      byteSize: '1024',
+      downloadableFile: { url: 'https://example.org/file.csv', format: 'text/csv' }
+    } satisfies DatasetDistributionForm]);
+    fixture.componentRef.setInput('readonlyView', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('input, select, textarea')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('CSV export');
+    expect(fixture.nativeElement.textContent).toContain('https://example.org/file.csv');
+    expect(fixture.nativeElement.querySelector('.tab-button')?.disabled).toBe(false);
+  });
+
   it('creates a downloadable file distribution when selected', () => {
     const fixture = TestBed.createComponent(DistributionComponent);
     const emissions: DatasetDistributionForm[][] = [];

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 import type { DatasetDistributionCommonForm, DatasetDistributionForm, DatasetWebServiceForm } from '../../../../models/dataset-detail-form';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
@@ -10,7 +11,7 @@ type DistributionComparisonStatus = 'unchanged' | 'changed' | 'added' | 'removed
 
 @Component({
   selector: 'app-distribution',
-  imports: [FieldInfoComponent, FormsModule, WebServiceComponent],
+  imports: [FieldInfoComponent, FormsModule, ReadonlyFieldComponent, WebServiceComponent],
   templateUrl: './distribution.component.html',
   styleUrl: './distribution.component.css'
 })
@@ -20,6 +21,7 @@ export class DistributionComponent implements OnChanges {
   @Input() comparisonModel: DatasetDistributionForm[] = [];
   @Input() groupId = '';
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() comparisonMode = false;
   @Input() comparisonSide: 'left' | 'right' = 'left';
   @Input() comparisonSelectedParameterResourceId: string | null = null;
@@ -121,7 +123,7 @@ export class DistributionComponent implements OnChanges {
   }
 
   protected addDistribution(): void {
-    if (this.disabled) {
+    if (this.disabled || this.readonlyView) {
       return;
     }
 
@@ -131,7 +133,7 @@ export class DistributionComponent implements OnChanges {
   }
 
   protected deleteSelectedDistribution(): void {
-    if (this.disabled || this.comparisonMode || !this.model.length) {
+    if (this.disabled || this.readonlyView || this.comparisonMode || !this.model.length) {
       return;
     }
 

@@ -25,7 +25,7 @@
                     {{ filteredParameterCount() === model.length ? model.length : filteredParameterCount() + ' / ' + model.length }}
                   </span>
                 </div>
-                @if (!disabled) {
+                @if (!disabled && !readonlyView) {
                   <button type="button" class="app-button app-button--primary parameter-add-button" (click)="openAddParameterDialog()">Add</button>
                 }
               }
@@ -75,7 +75,7 @@
                     (drop)="dropParameter($event, item.globalIndex)"
                     (click)="selectParameter(item.globalIndex)"
                   >
-                    @if (!disabled && !comparisonMode) {
+                    @if (!disabled && !readonlyView && !comparisonMode) {
                       <span
                         class="parameter-drag-handle"
                         draggable="true"
@@ -128,12 +128,78 @@
                     <h3>{{ parameter.label || 'Unnamed parameter' }}</h3>
                     <p>{{ parameter.name || 'No name configured' }}<span aria-hidden="true"> · </span>{{ parameter.location }}</p>
                   </div>
-                  @if (!disabled) {
+                  @if (!disabled && !readonlyView) {
                     <button type="button" class="app-button app-button--ghost parameter-remove-button" (click)="removeParameter(selectedParameterGlobalIndex())">Remove</button>
                   }
                 </header>
 
                 <fieldset class="detail-fieldset parameter-editor-fields" [disabled]="disabled">
+                  @if (readonlyView) {
+                    <div class="parameter-detail-panel">
+                      <div class="detail-form-grid">
+                        <app-readonly-field label="Name" [value]="parameter.name" info="parameterName" />
+                        @if (parameter.kind !== 'TEMPLATE') {
+                          <app-readonly-field label="Semantic role" [value]="enumLabel(parameter.role)" info="semanticRole" />
+                        }
+                        <app-readonly-field label="Label" [value]="parameter.label" info="label" [full]="true" />
+                        <app-readonly-field label="Description" [value]="parameter.description" info="description" [full]="true" [multiline]="true" />
+                        <app-readonly-field label="Location" [value]="parameter.location" info="location" />
+                        <app-readonly-field label="Position" [value]="parameter.position + 1" info="position" />
+                        <app-readonly-field label="Required" [value]="parameter.required" info="required" />
+                        <app-readonly-field label="Read only" [value]="parameter.readOnly" info="readOnly" />
+                        @if ('multipleValues' in parameter) {
+                          <app-readonly-field label="Multiple values" [value]="parameter.multipleValues" info="multiple" />
+                          <app-readonly-field label="Explode" [value]="parameter.explode" info="explode" />
+                        }
+                      </div>
+
+                      @switch (parameter.kind) {
+                        @case ('STRING') {
+                          <div class="detail-form-grid distribution-parameter-grid">
+                            <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="true" />
+                            <app-readonly-field label="Pattern" [value]="parameter.pattern" info="pattern" />
+                          </div>
+                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="true" />
+                        }
+                        @case ('BOOLEAN') {
+                          <div class="detail-form-grid distribution-parameter-grid">
+                            <app-readonly-field label="Default" [value]="parameter.defaultValue" info="defaultValue" />
+                          </div>
+                        }
+                        @case ('INTEGER') {
+                          <div class="detail-form-grid distribution-parameter-grid">
+                            <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
+                            <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
+                            <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="true" />
+                          </div>
+                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="true" />
+                        }
+                        @case ('FLOAT') {
+                          <div class="detail-form-grid distribution-parameter-grid">
+                            <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
+                            <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
+                            <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="true" />
+                          </div>
+                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="true" />
+                        }
+                        @case ('DATETIME') {
+                          <div class="detail-form-grid distribution-parameter-grid">
+                            <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
+                            <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
+                            <app-readonly-field label="Default" [value]="parameter.defaultValue" info="defaultValue" [full]="true" />
+                            <app-readonly-field label="Layout" [value]="parameter.layout" info="layout" [full]="true" />
+                          </div>
+                        }
+                        @case ('TEMPLATE') {
+                          <div class="detail-form-grid distribution-parameter-grid">
+                            <app-readonly-field label="Template" [value]="parameter.template" info="parameterTemplate" [full]="true" [multiline]="true" />
+                          </div>
+                          <p class="subtitle app-muted">Template parameters do not support Multiple values or Explode.</p>
+                          <app-scalar-parameters-editor [model]="parameter.parameters" [disabled]="disabled" [readonlyView]="true" [dynamic]="dynamic" />
+                        }
+                      }
+                    </div>
+                  } @else {
                   <div class="parameter-detail-panel">
                     <div class="detail-form-grid">
                         <label class="detail-field">
@@ -246,13 +312,13 @@
                       @switch (parameter.kind) {
                         @case ('STRING') {
                           <div class="detail-form-grid distribution-parameter-grid">
-                            <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
+                             <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
                             <label class="detail-field">
                               <span class="detail-label">Pattern <app-field-info field="pattern" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.pattern" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
                           </div>
-                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
+                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="updateAllowedValues(parameter, $event)" />
                         }
                         @case ('BOOLEAN') {
                           <div class="detail-form-grid distribution-parameter-grid">
@@ -276,9 +342,9 @@
                               <span class="detail-label">Maximum <app-field-info field="maximum" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
-                            <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
+                            <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
                           </div>
-                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
+                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="updateAllowedValues(parameter, $event)" />
                         }
                         @case ('FLOAT') {
                           <div class="detail-form-grid distribution-parameter-grid">
@@ -290,9 +356,9 @@
                               <span class="detail-label">Maximum <app-field-info field="maximum" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>
-                            <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
+                            <app-default-values-editor class="detail-field--full" [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
                           </div>
-                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
+                          <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="updateAllowedValues(parameter, $event)" />
                         }
                         @case ('DATETIME') {
                           <div class="detail-form-grid distribution-parameter-grid">
@@ -322,10 +388,11 @@
                             </label>
                           </div>
                           <p class="subtitle app-muted">Template parameters do not support Multiple values or Explode.</p>
-                          <app-scalar-parameters-editor [model]="parameter.parameters" [disabled]="disabled" [dynamic]="dynamic" (modelChange)="parameter.parameters = $event; emitModelChange()" />
+                          <app-scalar-parameters-editor [model]="parameter.parameters" [disabled]="disabled" [readonlyView]="readonlyView" [dynamic]="dynamic" (modelChange)="parameter.parameters = $event; emitModelChange()" />
                         }
                       }
                   </div>
+                  }
                 </fieldset>
               </div>
             </section>
@@ -338,7 +405,7 @@
       </div>
     } @else {
       <div class="detail-empty">No parameters available.</div>
-      @if (!disabled) {
+      @if (!disabled && !readonlyView) {
         <div class="parameter-toolbar parameter-toolbar--bottom">
           <button type="button" class="app-button app-button--primary" (click)="openAddParameterDialog()">Add parameter</button>
         </div>
@@ -346,7 +413,7 @@
     }
   </div>
 
-  @if (addParameterDialogOpen) {
+  @if (addParameterDialogOpen && !readonlyView) {
     <div class="resource-dialog-backdrop" (click)="closeAddParameterDialog()">
       <section class="resource-dialog app-card parameter-dialog" (click)="$event.stopPropagation()">
         <div class="detail-section-header">

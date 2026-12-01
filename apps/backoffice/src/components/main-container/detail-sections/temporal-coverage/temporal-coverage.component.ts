@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetGeologicalTemporalForm, DatasetTemporalForm } from '../../../../models/dataset-detail-form';
 
 @Component({
   selector: 'app-temporal-coverage',
-  imports: [AppIconComponent, FieldInfoComponent, FormsModule],
+  imports: [AppIconComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
   templateUrl: './temporal-coverage.component.html',
   styleUrl: './temporal-coverage.component.css'
 })
@@ -17,6 +18,7 @@ export class TemporalCoverageComponent {
   @Input() mode: 'calendar' | 'geological' = 'calendar';
   @Input() allowGeological = false;
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() embedded = false;
   @Input() warningKind: 'none' | 'warning' | 'error' = 'none';
   @Input() warningMessage = '';

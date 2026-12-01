@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetEnumOptionForm, DatasetWebServiceParameterForm } from '../../../../models/dataset-detail-form';
@@ -19,7 +20,7 @@ interface ParameterListItem {
 
 @Component({
   selector: 'app-web-service-parameters',
-  imports: [AllowedValuesEditorComponent, AppIconComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule, ScalarParametersEditorComponent],
+  imports: [AllowedValuesEditorComponent, AppIconComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent, ScalarParametersEditorComponent],
   templateUrl: './web-service-parameters.component.html',
   styleUrl: './web-service-parameters.component.css'
 })
@@ -29,6 +30,7 @@ export class WebServiceParametersComponent implements OnChanges {
   @Input() comparisonModel: DatasetWebServiceParameterForm[] = [];
   @Input() sectionTitle = 'Parameters';
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() comparisonMode = false;
   @Input() comparisonSide: 'left' | 'right' = 'left';
   @Input() comparisonSelectedParameterResourceId: string | null = null;
@@ -216,7 +218,7 @@ export class WebServiceParametersComponent implements OnChanges {
   }
 
   protected startParameterDrag(event: DragEvent, globalIndex: number): void {
-    if (this.disabled || this.comparisonMode) {
+    if (this.disabled || this.readonlyView || this.comparisonMode) {
       event.preventDefault();
       return;
     }
@@ -228,7 +230,7 @@ export class WebServiceParametersComponent implements OnChanges {
   }
 
   protected dragParameterOver(event: DragEvent, globalIndex: number): void {
-    if (this.draggedParameterIndex === null || this.disabled || this.comparisonMode) return;
+    if (this.draggedParameterIndex === null || this.disabled || this.readonlyView || this.comparisonMode) return;
 
     event.preventDefault();
     this.dragOverParameterIndex = globalIndex;
@@ -238,7 +240,7 @@ export class WebServiceParametersComponent implements OnChanges {
   protected dropParameter(event: DragEvent, targetIndex: number): void {
     event.preventDefault();
     const sourceIndex = this.draggedParameterIndex;
-    if (sourceIndex === null || sourceIndex === targetIndex || this.disabled || this.comparisonMode) {
+    if (sourceIndex === null || sourceIndex === targetIndex || this.disabled || this.readonlyView || this.comparisonMode) {
       this.endParameterDrag();
       return;
     }
@@ -268,7 +270,7 @@ export class WebServiceParametersComponent implements OnChanges {
   }
 
   protected openAddParameterDialog(): void {
-    if (this.disabled) {
+    if (this.disabled || this.readonlyView) {
       return;
     }
 
@@ -283,7 +285,7 @@ export class WebServiceParametersComponent implements OnChanges {
   }
 
   protected confirmAddParameter(): void {
-    if (this.disabled || !this.isParameterKind(this.selectedParameterKind)) {
+    if (this.disabled || this.readonlyView || !this.isParameterKind(this.selectedParameterKind)) {
       this.parameterKindRequired = true;
       return;
     }
@@ -298,7 +300,7 @@ export class WebServiceParametersComponent implements OnChanges {
   }
 
   protected removeParameter(index: number): void {
-    if (this.disabled || index < 0 || index >= this.model.length) {
+    if (this.disabled || this.readonlyView || index < 0 || index >= this.model.length) {
       return;
     }
 

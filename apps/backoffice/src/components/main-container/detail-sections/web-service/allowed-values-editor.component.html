@@ -5,7 +5,7 @@
       <span class="allowed-values-count">{{ filteredValues().length === values.length ? values.length : filteredValues().length + ' / ' + values.length }}</span>
     </div>
 
-    @if (!disabled) {
+    @if (!disabled && !readonlyView) {
       <div class="allowed-values-add">
         <button type="button" class="allowed-values-add-main" (click)="addOption()">Add value</button>
         <button type="button" class="allowed-values-add-toggle" aria-label="More add options" [attr.aria-expanded]="addMenuOpen" (click)="toggleAddMenu()">
@@ -35,6 +35,10 @@
   <div class="allowed-values-list">
     @for (item of filteredValues(); track item.index) {
       <div class="allowed-value-row">
+        @if (readonlyView) {
+          <app-readonly-field label="Value" [value]="item.option.value" />
+          <app-readonly-field label="Label" [value]="item.option.label" />
+        } @else {
         <input
           #optionInput
           class="app-input allowed-value-input"
@@ -58,6 +62,7 @@
         @if (!disabled) {
           <button type="button" class="allowed-value-remove" (click)="removeValue(item.index)">Remove</button>
         }
+        }
       </div>
     } @empty {
       <p class="allowed-values-empty">{{ values.length ? 'No options match your search.' : 'No allowed values configured.' }}</p>
@@ -69,7 +74,7 @@
   }
 </section>
 
-@if (bulkDialogOpen) {
+@if (bulkDialogOpen && !readonlyView) {
   <div class="resource-dialog-backdrop" (click)="closeBulkDialog()">
     <section class="resource-dialog app-card allowed-values-dialog" (click)="$event.stopPropagation()">
       <div class="allowed-values-dialog-header">

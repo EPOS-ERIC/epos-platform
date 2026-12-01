@@ -14,6 +14,20 @@
     </div>
   }
 
+  @if (readonlyView) {
+    <div class="detail-form-grid readonly-detail-grid">
+      @if (allowGeological) {
+        <app-readonly-field label="Coverage type" [value]="mode === 'geological' ? 'Geological ages' : 'Calendar dates'" info="coverageType" [full]="true" />
+      }
+      @if (mode === 'geological') {
+        <app-readonly-field label="Start age (MYA)" [value]="geologicalModel.startMya" info="startAge" />
+        <app-readonly-field label="End age (MYA)" [value]="geologicalModel.endMya" info="endAge" />
+      } @else {
+        <app-readonly-field label="Start time" [value]="model.start" info="startTime" />
+        <app-readonly-field label="End time" [value]="model.end" info="endTime" />
+      }
+    </div>
+  } @else {
   <fieldset class="detail-fieldset detail-form-grid" [disabled]="disabled">
     @if (allowGeological) {
       <label class="detail-field detail-field--full">
@@ -47,6 +61,7 @@
       </label>
     }
   </fieldset>
+  }
   
   @if (warningKind !== 'none') {
     <div class="temporal-warning" [class.temporal-warning--error]="warningKind === 'error'" [class.temporal-warning--warning]="warningKind === 'warning'">

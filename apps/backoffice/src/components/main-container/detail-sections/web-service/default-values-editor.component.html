@@ -1,5 +1,8 @@
 <section class="default-values-editor">
   <span class="default-values-title">Default values <app-field-info field="defaultValue" /></span>
+  @if (readonlyView) {
+    <app-readonly-field label="Default values" [value]="values" info="defaultValue" />
+  } @else {
   <div class="default-values-list">
     @for (value of displayedValues(); track $index) {
       <div class="default-value-row">
@@ -22,5 +25,6 @@
   </div>
   @if (!disabled && allowMultiple) {
     <button type="button" class="default-value-add" (click)="addValue()">+ Add default value</button>
+  }
   }
 </section>

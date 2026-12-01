@@ -20,10 +20,14 @@
     </div>
 
     <div class="spatial-editor">
+      @if (readonlyView) {
+        <app-readonly-field label="WKT geometry" [value]="model" info="wkt" [multiline]="true" />
+      } @else {
       <label class="detail-field">
         <span class="detail-label">WKT geometry <app-field-info field="wkt" /></span>
         <textarea class="app-input spatial-wkt-input" [class.app-input--invalid]="validationError()" rows="7" [ngModel]="model ?? ''" (ngModelChange)="onWktChange($event)" [ngModelOptions]="{ standalone: true }" placeholder="POINT (12.5 41.9)"></textarea>
       </label>
+      }
 
       <p class="spatial-help">Supports <a style="text-decoration: underline;" target="_blank" href="https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry">WKT</a> points, lines, polygons, multi-geometries and geometry collections. Coordinates use longitude latitude order.</p>
 

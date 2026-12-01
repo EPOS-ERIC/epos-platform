@@ -25,7 +25,7 @@
               <th scope="col">Conversion</th>
               <th scope="col">Runtime</th>
               <th scope="col">Availability</th>
-              @if (canManageConversions()) {
+              @if (canManageConversions() && !readonlyView) {
                 <th scope="col">Actions</th>
               }
             </tr>
@@ -62,7 +62,7 @@
                     {{ row.plugin.installed ? 'Installed' : 'Not installed' }}
                   </span>
                 </td>
-                @if (canManageConversions()) {
+                @if (canManageConversions() && !readonlyView) {
                   <td>
                     <button type="button" class="app-button conversion-relation-remove" (click)="openRemovalDialog(row)">Remove</button>
                   </td>
@@ -76,7 +76,7 @@
       <p class="detail-empty">No conversions are associated with this distribution.</p>
     }
 
-    @if (canManageConversions()) {
+    @if (canManageConversions() && !readonlyView) {
       <section class="available-plugins" aria-labelledby="available-plugins-title">
         <div>
           <h4 id="available-plugins-title">Available plugins</h4>
@@ -109,7 +109,7 @@
           <p class="detail-empty">No conversion plugins are available.</p>
         }
       </section>
-    } @else if (!disabled) {
+    } @else if (!disabled && !readonlyView && !canManageConversions()) {
       <section class="conversion-request" aria-labelledby="conversion-request-title">
         <div>
           <h4 id="conversion-request-title">Request new conversion</h4>
@@ -164,7 +164,7 @@
   </div>
 </details>
 
-@if (associationPlugin(); as plugin) {
+@if (!readonlyView && associationPlugin(); as plugin) {
   <div class="association-backdrop" (click)="closeAssociationDialog()">
     <section class="association-dialog app-card" role="dialog" aria-modal="true" aria-labelledby="association-dialog-title" (click)="$event.stopPropagation()">
       <div class="association-dialog-header">
@@ -206,7 +206,7 @@
   </div>
 }
 
-@if (pendingRemoval(); as row) {
+@if (!readonlyView && pendingRemoval(); as row) {
   <div class="association-backdrop" (click)="closeRemovalDialog()">
     <section class="association-dialog relation-delete-dialog app-card" role="alertdialog" aria-modal="true" aria-labelledby="remove-relation-title" (click)="$event.stopPropagation()">
       <p class="association-eyebrow">Remove conversion relation</p>

@@ -1,0 +1,7 @@
+<span class="detail-label">
+  {{ label }}
+  @if (info) {
+    <app-field-info [field]="info" />
+  }
+</span>
+<div class="readonly-field-value" [class.readonly-field-value--empty]="displayValue === 'Not specified'" [class.readonly-field-value--multiline]="multiline">{{ displayValue }}</div>
