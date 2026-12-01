@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 
 import type { DatasetDistributionForm } from '../../../../models/dataset-detail-form';
 import { ApiService } from '../../../../services/api.service';
+import { DialogService } from '../../../../services/dialog.service';
 import { DistributionComponent } from './distribution.component';
 
 describe('DistributionComponent', () => {
@@ -100,7 +101,9 @@ describe('DistributionComponent', () => {
     });
   });
 
-  it('deletes the selected distribution and selects the adjacent one', () => {
+  it('deletes the selected distribution after confirmation and selects the adjacent one', async () => {
+    const confirm = vi.fn().mockResolvedValue(true);
+    TestBed.overrideProvider(DialogService, { useValue: { confirm } });
     const fixture = TestBed.createComponent(DistributionComponent);
     const emissions: DatasetDistributionForm[][] = [];
     const model: DatasetDistributionForm[] = [
@@ -131,11 +134,42 @@ describe('DistributionComponent', () => {
     tabs[1].click();
     fixture.detectChanges();
     (fixture.nativeElement.querySelector('.distribution-delete-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
 
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Delete this distribution?',
+      confirmLabel: 'Delete distribution',
+      destructive: true
+    }));
     expect(emissions).toEqual([[model[0]]]);
     fixture.componentRef.setInput('model', emissions[0]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.tab-button.active')?.textContent?.trim()).toBe('First');
+  });
+
+  it('keeps the selected distribution when deletion is cancelled', async () => {
+    const confirm = vi.fn().mockResolvedValue(false);
+    TestBed.overrideProvider(DialogService, { useValue: { confirm } });
+    const fixture = TestBed.createComponent(DistributionComponent);
+    const model: DatasetDistributionForm[] = [{
+      kind: 'downloadable-file',
+      type: 'DOWNLOADABLE_FILE',
+      title: 'CSV export',
+      description: 'Export distribution',
+      license: '',
+      byteSize: '',
+      downloadableFile: { url: 'https://example.test/export', format: 'text/csv' }
+    }];
+    const emissions: DatasetDistributionForm[][] = [];
+    fixture.componentInstance.modelChange.subscribe((value) => emissions.push(value));
+    fixture.componentRef.setInput('model', model);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.distribution-delete-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(emissions).toEqual([]);
   });
 
   it('keeps distribution and parameter navigation enabled in read-only mode', () => {
