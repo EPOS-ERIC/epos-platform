@@ -13,6 +13,7 @@ import type { DatasetPersistentIdentifierForm } from '../../../../models/dataset
 export class IdentifiersComponent {
   @Input() model: DatasetPersistentIdentifierForm[] = [];
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() neutralAppearance = false;
   @Input() anchor = 'persistent-identifiers';
   @Input() title = 'Identifiers';

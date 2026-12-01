@@ -4,7 +4,7 @@
       <strong>Scalar parameters</strong>
       <span>{{ model.length }}</span>
     </div>
-    @if (!disabled) {
+    @if (!disabled && !readonlyView) {
       <div class="scalar-editor-add">
         <select class="app-input" [(ngModel)]="selectedKind" [ngModelOptions]="{ standalone: true }">
           @for (kind of kinds; track kind) {
@@ -21,12 +21,59 @@
       <details class="scalar-item" [attr.data-comparison-resource-id]="parameter.resourceId ?? null" [open]="$first">
         <summary>
           <span><b>{{ parameter.kind }}</b> {{ parameter.label || parameter.name || 'Unnamed parameter' }}</span>
-          @if (!disabled) {
+          @if (!disabled && !readonlyView) {
             <button type="button" class="scalar-remove" (click)="$event.preventDefault(); removeParameter($index)">Remove</button>
           }
         </summary>
 
         <fieldset [disabled]="disabled">
+          @if (readonlyView) {
+            <div class="scalar-grid">
+              <app-readonly-field label="Name" [value]="parameter.name" info="parameterName" />
+              <app-readonly-field label="Label" [value]="parameter.label" info="label" />
+              <app-readonly-field label="Description" [value]="parameter.description" info="description" [full]="true" [multiline]="true" />
+              <app-readonly-field label="Semantic role" [value]="enumLabel(parameter.role)" info="semanticRole" />
+              <app-readonly-field label="Required" [value]="parameter.required" info="required" />
+              <app-readonly-field label="Read only" [value]="parameter.readOnly" info="readOnly" />
+            </div>
+
+            @switch (parameter.kind) {
+              @case ('STRING') {
+                <div class="scalar-grid scalar-kind-fields">
+                  <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" [readonlyView]="true" />
+                  <app-readonly-field label="Pattern" [value]="parameter.pattern" info="pattern" />
+                </div>
+                <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="true" />
+              }
+              @case ('BOOLEAN') {
+                <app-readonly-field label="Default" [value]="parameter.defaultValue" info="defaultValue" />
+              }
+              @case ('INTEGER') {
+                <div class="scalar-grid scalar-kind-fields">
+                  <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
+                  <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
+                  <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" [readonlyView]="true" />
+                </div>
+                <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="true" />
+              }
+              @case ('FLOAT') {
+                <div class="scalar-grid scalar-kind-fields">
+                  <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
+                  <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
+                  <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" [readonlyView]="true" />
+                </div>
+                <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="true" />
+              }
+              @case ('DATETIME') {
+                <div class="scalar-grid scalar-kind-fields">
+                  <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
+                  <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
+                  <app-readonly-field label="Default" [value]="parameter.defaultValue" info="defaultValue" />
+                  <app-readonly-field label="Layout" [value]="parameter.layout" info="layout" />
+                </div>
+              }
+            }
+          } @else {
           <div class="scalar-grid">
             <label><span>Name * <app-field-info field="parameterName" /></span><input #scalarNameInput class="app-input" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, scalarNameInput)" required /></label>
             <label><span>Label * <app-field-info field="label" /></span><input class="app-input" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
@@ -39,10 +86,10 @@
           @switch (parameter.kind) {
             @case ('STRING') {
               <div class="scalar-grid scalar-kind-fields">
-                <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
+                <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
                 <label><span>Pattern <app-field-info field="pattern" /></span><input class="app-input" [(ngModel)]="parameter.pattern" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
               </div>
-              <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
+              <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="updateAllowedValues(parameter, $event)" />
             }
             @case ('BOOLEAN') {
               <label class="scalar-standalone-field"><span>Default <app-field-info field="defaultValue" /></span><select class="app-input" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"><option [ngValue]="null">No default</option><option [ngValue]="true">True</option><option [ngValue]="false">False</option></select></label>
@@ -51,17 +98,17 @@
               <div class="scalar-grid scalar-kind-fields">
                 <label><span>Minimum <app-field-info field="minimum" /></span><input class="app-input" type="number" step="1" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
                 <label><span>Maximum <app-field-info field="maximum" /></span><input class="app-input" type="number" step="1" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
+                <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
               </div>
-              <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
+              <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="updateAllowedValues(parameter, $event)" />
             }
             @case ('FLOAT') {
               <div class="scalar-grid scalar-kind-fields">
                 <label><span>Minimum <app-field-info field="minimum" /></span><input class="app-input" type="number" step="any" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
                 <label><span>Maximum <app-field-info field="maximum" /></span><input class="app-input" type="number" step="any" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
+                <app-default-values-editor class="scalar-full" [values]="parameter.defaultValue" [kind]="parameter.kind" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
               </div>
-              <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" (valuesChange)="updateAllowedValues(parameter, $event)" />
+              <app-allowed-values-editor [values]="parameter.allowedValues" [kind]="parameter.kind" [defaultValue]="parameter.defaultValue" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="updateAllowedValues(parameter, $event)" />
             }
             @case ('DATETIME') {
               <div class="scalar-grid scalar-kind-fields">
@@ -71,6 +118,7 @@
                 <label><span>Layout <app-field-info field="layout" /></span><input class="app-input" [(ngModel)]="parameter.layout" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
               </div>
             }
+          }
           }
         </fieldset>
       </details>

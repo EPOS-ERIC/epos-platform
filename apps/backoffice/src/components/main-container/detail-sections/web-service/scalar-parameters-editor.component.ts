@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 import type { DatasetEnumOptionForm, DatasetWebServiceScalarParameterForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
@@ -13,7 +14,7 @@ type ScalarParameterKind = DatasetWebServiceScalarParameterForm['kind'];
 // (= parameters used inside of the Template parameters; do not have 'location', 'explode' and 'multiple_values' (but they have enum for options) properties)
 @Component({
   selector: 'app-scalar-parameters-editor',
-  imports: [AllowedValuesEditorComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule],
+  imports: [AllowedValuesEditorComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
   templateUrl: './scalar-parameters-editor.component.html',
   styleUrl: './scalar-parameters-editor.component.css'
 })
@@ -21,6 +22,7 @@ export class ScalarParametersEditorComponent {
   protected readonly enumLabel = enumLabel;
   @Input() model: DatasetWebServiceScalarParameterForm[] = [];
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() dynamic = false;
   @Output() modelChange = new EventEmitter<DatasetWebServiceScalarParameterForm[]>();
 
@@ -57,13 +59,13 @@ export class ScalarParametersEditorComponent {
   }
 
   protected addParameter(): void {
-    if (!this.disabled) {
+    if (!this.disabled && !this.readonlyView) {
       this.modelChange.emit([...this.model, this.createParameter(this.selectedKind)]);
     }
   }
 
   protected removeParameter(index: number): void {
-    if (!this.disabled) {
+    if (!this.disabled && !this.readonlyView) {
       this.modelChange.emit(this.model.filter((_, currentIndex) => currentIndex !== index));
     }
   }

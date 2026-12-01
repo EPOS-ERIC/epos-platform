@@ -66,6 +66,7 @@ export class DistributionConversionsComponent {
   protected associationOutputFormat = '';
 
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() nativeFormats: string[] = [];
 
   @Input()
@@ -105,6 +106,7 @@ export class DistributionConversionsComponent {
   }
 
   protected openAssociationDialog(plugin: DistributionConversionPlugin): void {
+    if (this.readonlyView) return;
     this.associationPlugin.set(plugin);
     this.associationInputFormat = this.nativeFormats.length === 1 ? this.nativeFormats[0] : '';
     this.associationOutputFormat = '';
@@ -120,7 +122,8 @@ export class DistributionConversionsComponent {
   }
 
   protected canAssociate(): boolean {
-    return this.canManageConversions()
+    return !this.readonlyView
+      && this.canManageConversions()
       && !this.associationSubmitting()
       && Boolean(this.currentDistributionId)
       && Boolean(this.associationPlugin())
@@ -161,6 +164,7 @@ export class DistributionConversionsComponent {
   }
 
   protected openRemovalDialog(row: ConversionRow): void {
+    if (this.readonlyView) return;
     this.pendingRemoval.set(row);
     this.deletionError.set('');
   }
@@ -173,7 +177,7 @@ export class DistributionConversionsComponent {
 
   protected removeRelation(): void {
     const row = this.pendingRemoval();
-    if (!row || !this.canManageConversions() || this.deletionSubmitting()) return;
+    if (!row || this.readonlyView || !this.canManageConversions() || this.deletionSubmitting()) return;
 
     this.deletionSubmitting.set(true);
     this.deletionError.set('');
@@ -202,6 +206,7 @@ export class DistributionConversionsComponent {
 
   protected canSubmitRequest(): boolean {
     return !this.disabled
+      && !this.readonlyView
       && !this.requestSubmitting()
       && Boolean(this.requestInputFormat.trim())
       && Boolean(this.requestVisualizations.length)

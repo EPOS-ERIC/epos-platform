@@ -1,0 +1,24 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.readonly-field-value {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.readonly-field-value--empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.readonly-field-value--multiline {
+  white-space: pre-wrap;
+}

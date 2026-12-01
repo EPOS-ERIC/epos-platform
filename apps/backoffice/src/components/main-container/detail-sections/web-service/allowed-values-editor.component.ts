@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetEnumOptionForm } from '../../../../models/dataset-detail-form';
 
 @Component({
   selector: 'app-allowed-values-editor',
-  imports: [AppIconComponent, FieldInfoComponent, FormsModule],
+  imports: [AppIconComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
   templateUrl: './allowed-values-editor.component.html',
   styleUrl: './allowed-values-editor.component.css'
 })
@@ -16,6 +17,7 @@ export class AllowedValuesEditorComponent {
   @Input() kind: 'STRING' | 'INTEGER' | 'FLOAT' = 'STRING';
   @Input() defaultValue: string[] = [];
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Output() valuesChange = new EventEmitter<DatasetEnumOptionForm[]>();
 
   protected searchQuery = '';
@@ -51,6 +53,7 @@ export class AllowedValuesEditorComponent {
   }
 
   protected updateValue(index: number, value: string, input: HTMLInputElement): void {
+    if (this.readonlyView) return;
     if (value.trim() && this.values.some(
       (option, currentIndex) => currentIndex !== index && this.optionKey(option.value) === this.optionKey(value)
     )) {
@@ -62,11 +65,12 @@ export class AllowedValuesEditorComponent {
   }
 
   protected updateLabel(index: number, label: string): void {
+    if (this.readonlyView) return;
     this.valuesChange.emit(this.values.map((option, currentIndex) => currentIndex === index ? { ...option, label } : option));
   }
 
   protected removeValue(index: number): void {
-    if (this.disabled) {
+    if (this.disabled || this.readonlyView) {
       return;
     }
 
@@ -74,7 +78,7 @@ export class AllowedValuesEditorComponent {
   }
 
   protected addOption(): void {
-    if (this.disabled) {
+    if (this.disabled || this.readonlyView) {
       return;
     }
 
@@ -83,13 +87,13 @@ export class AllowedValuesEditorComponent {
   }
 
   protected toggleAddMenu(): void {
-    if (!this.disabled) {
+    if (!this.disabled && !this.readonlyView) {
       this.addMenuOpen = !this.addMenuOpen;
     }
   }
 
   protected openBulkDialog(): void {
-    if (this.disabled) {
+    if (this.disabled || this.readonlyView) {
       return;
     }
 

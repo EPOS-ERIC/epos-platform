@@ -6,10 +6,11 @@ import { enumLabel } from '../../../../shared/enum-label';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 @Component({
   selector: 'app-general-information',
-  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent],
+  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent, ReadonlyFieldComponent],
   templateUrl: './general-information.component.html',
   styleUrl: './general-information.component.css'
 })
@@ -37,6 +38,7 @@ export class GeneralInformationComponent {
   ];
   @Input() model: DatasetDetailForm | null = null;
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Output() modelChange = new EventEmitter<DatasetDetailForm>();
 
   protected emitModelChange(): void {

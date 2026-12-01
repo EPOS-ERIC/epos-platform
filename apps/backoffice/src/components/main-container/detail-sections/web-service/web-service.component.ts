@@ -8,6 +8,7 @@ import { ScalarParametersEditorComponent } from './scalar-parameters-editor.comp
 import { DistributionConversionsComponent } from '../distribution/distribution-conversions.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import type {
   DatasetWebServiceConfigurationForm,
@@ -25,7 +26,7 @@ type ParameterCollection =
 
 @Component({
   selector: 'app-web-service',
-  imports: [FieldInfoComponent, FormsModule, NgTemplateOutlet, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
+  imports: [FieldInfoComponent, FormsModule, NgTemplateOutlet, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ReadonlyFieldComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
   templateUrl: './web-service.component.html',
   styleUrl: './web-service.component.css'
 })
@@ -37,6 +38,7 @@ export class WebServiceComponent {
   @Input() nativeFormats: string[] = [];
   @Input() comparisonModel: DatasetWebServiceForm | null = null;
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() comparisonMode = false;
   @Input() comparisonSide: 'left' | 'right' = 'left';
   @Input() comparisonSelectedParameterResourceId: string | null = null;
@@ -131,6 +133,7 @@ export class WebServiceComponent {
   }
 
   protected addLayer(): void {
+    if (this.readonlyView) return;
     const configuration = this.model?.configuration;
     if (configuration?.type === 'WMS' || configuration?.type === 'WMTS') {
       configuration.layers.push({ name: '', defaultStyle: '', styles: [] });
@@ -139,6 +142,7 @@ export class WebServiceComponent {
   }
 
   protected removeLayer(index: number): void {
+    if (this.readonlyView) return;
     const configuration = this.model?.configuration;
     if (configuration?.type === 'WMS' || configuration?.type === 'WMTS') {
       configuration.layers.splice(index, 1);

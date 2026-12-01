@@ -147,6 +147,30 @@ describe('WebServiceParametersComponent', () => {
     expect(fixture.nativeElement.querySelector('.webservice-parameters--comparison')).not.toBeNull();
   });
 
+  it('keeps search and selection while rendering readonlyView details statically', async () => {
+    await TestBed.configureTestingModule({
+      imports: [WebServiceParametersComponent]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(WebServiceParametersComponent);
+    const first = createStringParameter('First parameter', 'first', 0);
+    const second = createStringParameter('Second parameter', 'second', 1);
+    if (second.kind !== 'STRING') throw new Error('Expected a string parameter');
+    second.pattern = '[a-z]+';
+    fixture.componentRef.setInput('model', [first, second]);
+    fixture.componentRef.setInput('readonlyView', true);
+    fixture.detectChanges();
+
+    const items = fixture.nativeElement.querySelectorAll('.parameter-list-item') as NodeListOf<HTMLButtonElement>;
+    items[1].click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.parameter-editor h3')?.textContent).toContain('Second parameter');
+    expect(fixture.nativeElement.querySelector('.parameter-editor-fields input:not([type="search"]), .parameter-editor-fields select, .parameter-editor-fields textarea')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('[a-z]+');
+    expect(fixture.nativeElement.querySelector('.parameter-search-input')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.parameter-add-button, .parameter-remove-button, .parameter-drag-handle')).toBeNull();
+  });
+
   it('uses a custom title for typed parameter collections', async () => {
     await TestBed.configureTestingModule({
       imports: [WebServiceParametersComponent]

@@ -8,6 +8,7 @@ import type {
 } from '../../../../../generated/backofficeSchemas';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { ProvidersComponent } from '../providers/providers.component';
 
@@ -16,7 +17,7 @@ type SoftwareMetadata = SoftwareApplicationResourceMetadata | SoftwareSourceCode
 
 @Component({
   selector: 'app-software-general-information',
-  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent, ProvidersComponent],
+  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent, ProvidersComponent, ReadonlyFieldComponent],
   templateUrl: './software-general-information.component.html',
   styleUrl: './software-general-information.component.css'
 })
@@ -24,6 +25,7 @@ export class SoftwareGeneralInformationComponent {
   protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
   @Input() model: SoftwareMetadata | null = null;
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() resourceType: SoftwareResourceType = 'software-application';
   @Output() modelChange = new EventEmitter<SoftwareMetadata>();
 

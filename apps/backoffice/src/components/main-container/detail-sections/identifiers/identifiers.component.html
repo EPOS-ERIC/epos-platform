@@ -7,6 +7,27 @@
 
   </div>
 
+  @if (readonlyView) {
+    @if (model.length) {
+      <ul class="identifiers-readonly-list">
+        @for (identifier of model; track identifier.resourceId ?? $index) {
+          <li class="identifier-item" [attr.data-comparison-resource-id]="identifier.resourceId ?? null">
+            <span class="identifier-number" aria-hidden="true">{{ $index + 1 }}</span>
+            <div class="identifier-readonly-value">
+              <span class="detail-label">Type <app-field-info field="identifierType" [placement]="$first ? 'bottom' : 'top'" /></span>
+              <strong>{{ identifier.type || 'Not specified' }}</strong>
+            </div>
+            <div class="identifier-readonly-value">
+              <span class="detail-label">Identifier value <app-field-info field="identifierValue" [placement]="$first ? 'bottom' : 'top'" /></span>
+              <span>{{ identifier.value || 'Not specified' }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="detail-empty">No identifiers added.</div>
+    }
+  } @else {
   <fieldset class="detail-fieldset" [disabled]="disabled">
     <div class="identifiers-box">
       <div class="identifiers-box-header">
@@ -51,4 +72,5 @@
       </div>
     }
   </fieldset>
+  }
 </section>

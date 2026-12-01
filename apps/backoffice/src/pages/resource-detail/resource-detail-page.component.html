@@ -59,11 +59,13 @@
       <app-general-information
         [model]="form"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.setDatasetForm($event)"
       />
       <app-spatial-coverage
         [model]="form.spatial"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.updateDatasetSpatial($event)"
       />
       <app-temporal-coverage
@@ -72,6 +74,7 @@
         [mode]="form.temporalMode"
         [allowGeological]="true"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.updateDatasetTemporal($event)"
         (geologicalModelChange)="store.updateDatasetGeologicalTemporal($event)"
         (modeChange)="store.updateDatasetTemporalMode($event)"
@@ -81,6 +84,7 @@
       <app-identifiers
         [model]="form.persistentIdentifiers"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         title="Persistent Identifiers"
         subtitle="Type and identifier value pairs."
       />
@@ -88,23 +92,27 @@
         [model]="form.contactPoints"
         [editable]="store.canEdit()"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.updateDatasetContactPoints($event)"
       />
       <app-providers
         [model]="form.providers"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.updateDatasetProviders($any($event))"
       />
       <app-categories
         [groupId]="version.group_id"
         [model]="form.categories"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.updateDatasetCategories($event)"
       />
       <app-distribution
         [model]="form.distributions"
         [groupId]="version.group_id"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="store.updateDatasetDistributions($event)"
       />
     </div>
@@ -162,12 +170,14 @@
       <app-software-general-information
         [model]="form"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         resourceType="software-application"
         (modelChange)="store.updateSoftwareApplicationForm($event)"
       />
       <app-identifiers
         [model]="form.identifiers"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         title="Persistent Identifiers"
         subtitle="Type and identifier value pairs."
       />
@@ -175,12 +185,14 @@
         [model]="form.contact_points ?? []"
         [editable]="store.canEdit()"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="updateSoftwareApplicationContactPoints($event)"
       />
       <app-categories
         [groupId]="version.group_id"
         [model]="form.categories"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="updateSoftwareApplicationCategories($event)"
       />
     </div>
@@ -238,12 +250,14 @@
       <app-software-general-information
         [model]="form"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         resourceType="software-source-code"
         (modelChange)="store.updateSoftwareSourceCodeForm($event)"
       />
       <app-identifiers
         [model]="form.identifiers"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         title="Persistent Identifiers"
         subtitle="Type and identifier value pairs."
       />
@@ -251,12 +265,14 @@
         [model]="form.contact_points ?? []"
         [editable]="store.canEdit()"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="updateSoftwareSourceCodeContactPoints($event)"
       />
       <app-categories
         [groupId]="version.group_id"
         [model]="form.categories"
         [disabled]="!store.canEdit()"
+        [readonlyView]="!store.canEdit()"
         (modelChange)="updateSoftwareSourceCodeCategories($event)"
       />
     </div>

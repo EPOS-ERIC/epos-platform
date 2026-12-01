@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 import { wktToGeoJSON, type WktGeoJsonGeometry } from '@terraformer/wkt';
 import * as L from 'leaflet';
 
@@ -8,13 +9,14 @@ import type { DatasetSpatialForm } from '../../../../models/dataset-detail-form'
 
 @Component({
   selector: 'app-spatial-coverage',
-  imports: [FieldInfoComponent, FormsModule],
+  imports: [FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
   templateUrl: './spatial-coverage.component.html',
   styleUrl: './spatial-coverage.component.css'
 })
 export class SpatialCoverageComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() model: DatasetSpatialForm = null;
   @Input() disabled = false;
+  @Input() readonlyView = false;
   @Input() embedded = false;
   @Output() modelChange = new EventEmitter<DatasetSpatialForm>();
 

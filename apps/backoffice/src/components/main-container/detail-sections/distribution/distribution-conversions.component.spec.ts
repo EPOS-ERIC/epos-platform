@@ -51,6 +51,28 @@ describe('DistributionConversionsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Not installed');
   });
 
+  it('hides all conversion mutation actions in readonlyView for converter managers', () => {
+    TestBed.overrideProvider(CurrentUserStore, {
+      useValue: { hasGlobalPermission: () => true }
+    });
+    TestBed.overrideProvider(ApiService, {
+      useValue: {
+        listDistributionConversionRelations: () => of(plugins),
+        listConversionPlugins: () => of([])
+      }
+    });
+    const fixture = TestBed.createComponent(DistributionConversionsComponent);
+    fixture.componentRef.setInput('distributionId', 'distribution-id');
+    fixture.componentRef.setInput('readonlyView', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('geo-converter');
+    expect(fixture.nativeElement.textContent).not.toContain('Available plugins');
+    expect(fixture.nativeElement.textContent).not.toContain('Request new conversion');
+    expect(fixture.nativeElement.querySelector('.conversion-relation-remove')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.association-dialog')).toBeNull();
+  });
+
   it('shows loading and then an empty state', () => {
     const response = new Subject<DistributionConversionPlugin[]>();
     TestBed.overrideProvider(ApiService, {

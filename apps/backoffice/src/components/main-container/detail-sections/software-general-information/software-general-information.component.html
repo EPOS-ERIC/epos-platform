@@ -13,6 +13,26 @@
   </div>
 
   @if (applicationModel(); as model) {
+    @if (readonlyView) {
+      <div class="detail-form-grid readonly-detail-grid">
+        <app-readonly-field label="Title" [value]="model.name" info="title" />
+        <app-readonly-field label="Description" [value]="model.description" info="description" [full]="true" [multiline]="true" />
+        <div class="detail-field">
+          <span class="detail-label">Keywords <app-field-info field="keywords" /></span>
+          <app-keyword-chips [keywords]="model.keywords" [disabled]="true" />
+        </div>
+        <app-readonly-field label="Webpage" [value]="model.main_entity_of_page" info="webpage" [full]="true" />
+        <app-readonly-field label="License" [value]="model.license" info="license" />
+        <app-readonly-field label="Version" [value]="model.version" info="version" />
+        <app-readonly-field label="Download URL" [value]="model.download_url" info="downloadUrl" [full]="true" />
+        <app-readonly-field label="Operating System" [value]="model.operating_system" info="operatingSystem" />
+        <app-readonly-field label="Requirements" [value]="model.requirements" info="requirements" [full]="true" />
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-header"><div><h3>Creators</h3></div></div>
+        <app-providers [model]="model.creators" [disabled]="true" [embedded]="true" singularLabel="Creator" pluralLabel="Creators" />
+      </div>
+    } @else {
     <fieldset class="detail-fieldset" [disabled]="disabled">
       <div class="detail-form-grid">
         <label class="detail-field">
@@ -86,7 +106,29 @@
         />
       </div>
     </fieldset>
+    }
   } @else if (sourceCodeModel(); as model) {
+    @if (readonlyView) {
+      <div class="detail-form-grid readonly-detail-grid">
+        <app-readonly-field label="Title" [value]="model.name" info="title" />
+        <app-readonly-field label="Description" [value]="model.description" info="description" [full]="true" [multiline]="true" />
+        <div class="detail-field">
+          <span class="detail-label">Keywords <app-field-info field="keywords" /></span>
+          <app-keyword-chips [keywords]="model.keywords" [disabled]="true" />
+        </div>
+        <app-readonly-field label="Webpage" [value]="model.main_entity_of_page" info="webpage" [full]="true" />
+        <app-readonly-field label="License" [value]="model.license" info="license" />
+        <app-readonly-field label="Version" [value]="model.version" info="version" />
+        <app-readonly-field label="Repository" [value]="model.repository" info="repositoryUrl" [full]="true" />
+        <app-readonly-field label="Programming Languages" [value]="model.programming_language" info="programmingLanguages" />
+        <app-readonly-field label="Software Requirements" [value]="model.software_requirements" info="softwareRequirements" [full]="true" />
+        <app-readonly-field label="Runtime Platform" [value]="model.runtime_platform" info="runtimePlatform" />
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-header"><div><h3>Creators</h3></div></div>
+        <app-providers [model]="model.creators" [disabled]="true" [embedded]="true" singularLabel="Creator" pluralLabel="Creators" />
+      </div>
+    } @else {
     <fieldset class="detail-fieldset" [disabled]="disabled">
       <div class="detail-form-grid">
         <label class="detail-field">
@@ -165,5 +207,6 @@
         />
       </div>
     </fieldset>
+    }
   }
 </section>
