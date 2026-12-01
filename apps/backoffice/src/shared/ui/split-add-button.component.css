@@ -1,0 +1,77 @@
+.split-add {
+  position: relative;
+  display: flex;
+}
+
+.split-add-main,
+.split-add-toggle {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.split-add-main {
+  padding: 6px 10px;
+  border-radius: 8px 0 0 8px;
+}
+
+.split-add-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.split-add-main:hover,
+.split-add-toggle:hover {
+  background: var(--surface-2);
+}
+
+:host(.split-add--dark) .split-add-main,
+:host(.split-add--dark) .split-add-toggle {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+:host(.split-add--dark) .split-add-main:hover,
+:host(.split-add--dark) .split-add-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.split-add-menu {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 190px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+}
+
+.split-add-menu button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.split-add-menu button:hover {
+  background: var(--surface-2);
+}

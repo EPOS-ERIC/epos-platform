@@ -9,6 +9,8 @@ import { DistributionConversionsComponent } from '../distribution/distribution-c
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
+import { BulkValuesDialogComponent } from '../../../../shared/ui/bulk-values-dialog.component';
+import { SplitAddButtonComponent } from '../../../../shared/ui/split-add-button.component';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import type {
   DatasetWebServiceConfigurationForm,
@@ -26,7 +28,19 @@ type ParameterCollection =
 
 @Component({
   selector: 'app-web-service',
-  imports: [FieldInfoComponent, FormsModule, NgTemplateOutlet, ContactPointsComponent, DistributionConversionsComponent, KeywordChipsComponent, ProvidersComponent, ReadonlyFieldComponent, ScalarParametersEditorComponent, WebServiceParametersComponent],
+  imports: [BulkValuesDialogComponent, 
+            FieldInfoComponent,
+            FormsModule, 
+            NgTemplateOutlet, 
+            ContactPointsComponent, 
+            DistributionConversionsComponent, 
+            KeywordChipsComponent, 
+            ProvidersComponent, 
+            ReadonlyFieldComponent, 
+            ScalarParametersEditorComponent, 
+            SplitAddButtonComponent, 
+            WebServiceParametersComponent
+  ],
   templateUrl: './web-service.component.html',
   styleUrl: './web-service.component.css'
 })
@@ -48,6 +62,8 @@ export class WebServiceComponent {
   protected readonly methods = ['GET', 'POST', 'PUT', 'DELETE'] as const;
   protected readonly types: readonly DatasetWebServiceConfigurationForm['type'][] = ['HTTP', 'WFS', 'WMS', 'WMTS'];
   protected readonly visibleOnOptions: readonly DatasetWebServiceForm['visibleOn'][number][] = ['GRAPH', 'TABLE', 'MAP'];
+  protected layerBulkDialogOpen = false;
+  protected layerBulkError = '';
 
   protected emitModelChange(): void {
     this.modelChange.emit(this.model as DatasetWebServiceForm);
@@ -133,7 +149,7 @@ export class WebServiceComponent {
   }
 
   protected addLayer(): void {
-    if (this.readonlyView) return;
+    if (this.disabled || this.readonlyView || this.comparisonMode) return;
     const configuration = this.model?.configuration;
     if (configuration?.type === 'WMS' || configuration?.type === 'WMTS') {
       configuration.layers.push({ name: '', defaultStyle: '', styles: [] });
@@ -141,8 +157,46 @@ export class WebServiceComponent {
     }
   }
 
+  protected openLayerBulkDialog(): void {
+    if (this.disabled || this.readonlyView || this.comparisonMode) return;
+    this.layerBulkError = '';
+    this.layerBulkDialogOpen = true;
+  }
+
+  protected closeLayerBulkDialog(): void {
+    this.layerBulkDialogOpen = false;
+    this.layerBulkError = '';
+  }
+
+  protected addMultipleLayers(values: string): void {
+    if (this.disabled || this.readonlyView || this.comparisonMode) return;
+    const configuration = this.model?.configuration;
+    if (configuration?.type !== 'WMS' && configuration?.type !== 'WMTS') return;
+
+    const names = values.split(/[\r\n,]+/).map((value) => value.trim()).filter(Boolean);
+    if (!names.length) {
+      this.layerBulkError = 'Enter at least one layer name.';
+      return;
+    }
+
+    const knownNames = new Set(configuration.layers.map((layer) => layer.name.trim()).filter(Boolean));
+    const duplicate = names.find((name) => {
+      if (knownNames.has(name)) return true;
+      knownNames.add(name);
+      return false;
+    });
+    if (duplicate) {
+      this.layerBulkError = `The layer "${duplicate}" already exists.`;
+      return;
+    }
+
+    configuration.layers.push(...names.map((name) => ({ name, defaultStyle: '', styles: [] })));
+    this.emitModelChange();
+    this.closeLayerBulkDialog();
+  }
+
   protected removeLayer(index: number): void {
-    if (this.readonlyView) return;
+    if (this.disabled || this.readonlyView || this.comparisonMode) return;
     const configuration = this.model?.configuration;
     if (configuration?.type === 'WMS' || configuration?.type === 'WMTS') {
       configuration.layers.splice(index, 1);

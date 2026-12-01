@@ -1,0 +1,11 @@
+<div class="split-add">
+  <button type="button" class="split-add-main" (click)="runPrimaryAction()">{{ primaryLabel }}</button>
+  <button type="button" class="split-add-toggle" [attr.aria-label]="menuAriaLabel" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
+    <app-icon name="chevron-down" [size]="14" />
+  </button>
+  @if (menuOpen) {
+    <div class="split-add-menu">
+      <button type="button" (click)="runOptionAction()">{{ optionLabel }}</button>
+    </div>
+  }
+</div>

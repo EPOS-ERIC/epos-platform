@@ -307,7 +307,7 @@
           <span class="layer-editor-count">{{ configuration.layers.length }}</span>
         </div>
         @if (!disabled && !readonlyView) {
-          <button type="button" class="app-button app-button--ghost layer-add-button" (click)="addLayer()">+ Add layer</button>
+          <app-split-add-button primaryLabel="+ Add layer" optionLabel="Add multiple layers" menuAriaLabel="More layer options" (primaryAction)="addLayer()" (optionAction)="openLayerBulkDialog()" />
         }
       </header>
       <div class="layer-list">
@@ -331,3 +331,18 @@
   </fieldset>
   }
 </ng-template>
+
+@if (layerBulkDialogOpen && !readonlyView) {
+  <app-bulk-values-dialog
+    eyebrow="Web service layers"
+    title="Add multiple layers"
+    description="Enter comma-separated layer names or place each name on a new line."
+    label="Layer names"
+    placeholder="Layer one, Layer two&#10;Layer three"
+    confirmLabel="Add layers"
+    [error]="layerBulkError"
+    (cancel)="closeLayerBulkDialog()"
+    (valuesChange)="layerBulkError = ''"
+    (valuesSubmit)="addMultipleLayers($event)"
+  />
+}

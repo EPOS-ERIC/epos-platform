@@ -27,9 +27,9 @@ describe('AllowedValuesEditorComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.allowed-value-row').length).toBe(1);
     expect(fixture.nativeElement.querySelector('.allowed-value-input')?.value).toBe('Second option');
 
-    (fixture.nativeElement.querySelector('.allowed-values-add-toggle') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.split-add-toggle') as HTMLButtonElement).click();
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.allowed-values-add-menu button') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.split-add-menu button') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     const textarea = fixture.nativeElement.querySelector('.allowed-values-textarea') as HTMLTextAreaElement;
@@ -69,9 +69,9 @@ describe('AllowedValuesEditorComponent', () => {
     expect(emittedValues).toHaveLength(0);
     expect(secondOption.value).toBe('Second option');
 
-    (fixture.nativeElement.querySelector('.allowed-values-add-toggle') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.split-add-toggle') as HTMLButtonElement).click();
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.allowed-values-add-menu button') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.split-add-menu button') as HTMLButtonElement).click();
     fixture.detectChanges();
     const textarea = fixture.nativeElement.querySelector('.allowed-values-textarea') as HTMLTextAreaElement;
     textarea.value = 'Third option, Third option';

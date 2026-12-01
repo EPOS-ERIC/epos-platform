@@ -2,13 +2,15 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
+import { BulkValuesDialogComponent } from '../../../../shared/ui/bulk-values-dialog.component';
 
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
+import { SplitAddButtonComponent } from '../../../../shared/ui/split-add-button.component';
 import type { DatasetEnumOptionForm } from '../../../../models/dataset-detail-form';
 
 @Component({
   selector: 'app-allowed-values-editor',
-  imports: [AppIconComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
+  imports: [AppIconComponent, BulkValuesDialogComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent, SplitAddButtonComponent],
   templateUrl: './allowed-values-editor.component.html',
   styleUrl: './allowed-values-editor.component.css'
 })
@@ -21,9 +23,7 @@ export class AllowedValuesEditorComponent {
   @Output() valuesChange = new EventEmitter<DatasetEnumOptionForm[]>();
 
   protected searchQuery = '';
-  protected addMenuOpen = false;
   protected bulkDialogOpen = false;
-  protected bulkValues = '';
   protected bulkValuesError = '';
 
   protected filteredValues(): Array<{ option: DatasetEnumOptionForm; index: number }> {
@@ -82,14 +82,7 @@ export class AllowedValuesEditorComponent {
       return;
     }
 
-    this.addMenuOpen = false;
     this.valuesChange.emit([...this.values, { value: '', label: '' }]);
-  }
-
-  protected toggleAddMenu(): void {
-    if (!this.disabled && !this.readonlyView) {
-      this.addMenuOpen = !this.addMenuOpen;
-    }
   }
 
   protected openBulkDialog(): void {
@@ -97,8 +90,6 @@ export class AllowedValuesEditorComponent {
       return;
     }
 
-    this.addMenuOpen = false;
-    this.bulkValues = '';
     this.bulkValuesError = '';
     this.bulkDialogOpen = true;
   }
@@ -108,8 +99,8 @@ export class AllowedValuesEditorComponent {
     this.bulkValuesError = '';
   }
 
-  protected addMultipleOptions(): void {
-    const parsedValues = this.bulkValues
+  protected addMultipleOptions(values: string): void {
+    const parsedValues = values
       .split(/[\r\n,]+/)
       .map((value) => value.trim())
       .filter(Boolean);

@@ -1,0 +1,40 @@
+<div class="resource-dialog-backdrop" (click)="cancel.emit()">
+  <section class="resource-dialog app-card bulk-values-dialog allowed-values-dialog" (click)="$event.stopPropagation()">
+    <div class="bulk-values-dialog-header allowed-values-dialog-header">
+      <div>
+        @if (eyebrow) {
+          <p class="eyebrow app-badge app-badge--primary">{{ eyebrow }}</p>
+        }
+        <h2>{{ title }}</h2>
+        <p class="subtitle app-muted">{{ description }}</p>
+      </div>
+    </div>
+
+    <label class="bulk-values-dialog-field allowed-values-dialog-field">
+      <span class="bulk-values-dialog-label allowed-values-dialog-label">
+        {{ label }}
+        @if (info) {
+          <app-field-info [field]="info" />
+        }
+      </span>
+      <textarea
+        class="app-input bulk-values-textarea allowed-values-textarea"
+        [class.app-input--invalid]="error"
+        rows="8"
+        [(ngModel)]="values"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="valuesChange.emit()"
+        [placeholder]="placeholder"
+      ></textarea>
+    </label>
+
+    @if (error) {
+      <div class="bulk-values-error allowed-values-error" role="alert">{{ error }}</div>
+    }
+
+    <div class="resource-dialog-actions">
+      <button type="button" class="app-button app-button--ghost" (click)="cancel.emit()">Cancel</button>
+      <button type="button" class="app-button app-button--primary" (click)="valuesSubmit.emit(values)">{{ confirmLabel }}</button>
+    </div>
+  </section>
+</div>
