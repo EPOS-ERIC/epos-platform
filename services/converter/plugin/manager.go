@@ -237,6 +237,7 @@ func (m *Manager) Execute(ctx context.Context, id uuid.UUID, args []string, inpu
 	out := &limitedWriter{w: &buffer, remaining: m.max}
 	cmd.Stdin = input
 	cmd.Stdout = out
+	// TODO: Capture and log plugin stderr and log it
 
 	if err := cmd.Run(); err != nil {
 		switch {
