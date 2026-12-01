@@ -1,0 +1,15 @@
+*.json
+*.png
+*.jpg
+*.xml
+target/
+.classpath
+.project
+.settings/
+.factorypath
+.vscode/
+!pom.xml
+!**/testdata/**/*.json
+!**/testdata/**/*.png
+!**/testdata/**/*.jpg
+!**/testdata/**/*.xml
