@@ -6,17 +6,7 @@
     </div>
 
     @if (!disabled && !readonlyView) {
-      <div class="allowed-values-add">
-        <button type="button" class="allowed-values-add-main" (click)="addOption()">Add value</button>
-        <button type="button" class="allowed-values-add-toggle" aria-label="More add options" [attr.aria-expanded]="addMenuOpen" (click)="toggleAddMenu()">
-          <app-icon name="chevron-down" [size]="14" />
-        </button>
-        @if (addMenuOpen) {
-          <div class="allowed-values-add-menu">
-            <button type="button" (click)="openBulkDialog()">Add multiple values</button>
-          </div>
-        }
-      </div>
+      <app-split-add-button primaryLabel="Add value" optionLabel="Add multiple values" [dark]="true" (primaryAction)="addOption()" (optionAction)="openBulkDialog()" />
     }
   </header>
 
@@ -75,37 +65,17 @@
 </section>
 
 @if (bulkDialogOpen && !readonlyView) {
-  <div class="resource-dialog-backdrop" (click)="closeBulkDialog()">
-    <section class="resource-dialog app-card allowed-values-dialog" (click)="$event.stopPropagation()">
-      <div class="allowed-values-dialog-header">
-        <div>
-          <p class="eyebrow app-badge app-badge--primary">Allowed values</p>
-          <h2>Add multiple options</h2>
-          <p class="subtitle app-muted">Enter comma-separated values or place each value on a new line.</p>
-        </div>
-      </div>
-
-      <label class="allowed-values-dialog-field">
-        <span class="allowed-values-dialog-label">Options <app-field-info field="bulkOptions" /></span>
-        <textarea
-          class="app-input allowed-values-textarea"
-          [class.app-input--invalid]="bulkValuesError"
-          rows="8"
-          [(ngModel)]="bulkValues"
-          [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="bulkValuesError = ''"
-          placeholder="Option one, Option two&#10;Option three"
-        ></textarea>
-      </label>
-
-      @if (bulkValuesError) {
-        <div class="allowed-values-error" role="alert">{{ bulkValuesError }}</div>
-      }
-
-      <div class="resource-dialog-actions">
-        <button type="button" class="app-button app-button--ghost" (click)="closeBulkDialog()">Cancel</button>
-        <button type="button" class="app-button app-button--primary" (click)="addMultipleOptions()">Add options</button>
-      </div>
-    </section>
-  </div>
+  <app-bulk-values-dialog
+    eyebrow="Allowed values"
+    title="Add multiple values"
+    description="Enter comma-separated values or place each value on a new line."
+    label="Values"
+    info="bulkOptions"
+    placeholder="Value one, Value two&#10;Value three"
+    confirmLabel="Add values"
+    [error]="bulkValuesError"
+    (cancel)="closeBulkDialog()"
+    (valuesChange)="bulkValuesError = ''"
+    (valuesSubmit)="addMultipleOptions($event)"
+  />
 }

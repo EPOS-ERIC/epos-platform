@@ -29,72 +29,6 @@
   font-size: 0.75rem;
 }
 
-.allowed-values-add {
-  position: relative;
-  display: flex;
-}
-
-.allowed-values-add-main,
-.allowed-values-add-toggle {
-  min-height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.allowed-values-add-main {
-  padding: 6px 10px;
-  border-radius: 8px 0 0 8px;
-}
-
-.allowed-values-add-toggle {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  padding: 0;
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
-}
-
-.allowed-values-add-main:hover,
-.allowed-values-add-toggle:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.allowed-values-add-menu {
-  position: absolute;
-  z-index: 3;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 190px;
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
-}
-
-.allowed-values-add-menu button {
-  width: 100%;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.8rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.allowed-values-add-menu button:hover {
-  background: var(--surface-2);
-}
-
 .allowed-values-search {
   position: relative;
   padding: 10px 12px;
@@ -184,48 +118,5 @@
   background: rgba(154, 52, 18, 0.24);
   color: #ffedd5;
   font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.allowed-values-dialog {
-  width: min(560px, 100%);
-}
-
-.allowed-values-dialog-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 18px;
-}
-
-.allowed-values-dialog-header h2 {
-  margin: 0.2rem 0 0.35rem;
-  color: var(--text-strong);
-}
-
-.allowed-values-dialog-header p {
-  margin-top: 0;
-}
-
-.allowed-values-dialog-field {
-  display: grid;
-  gap: 8px;
-}
-
-.allowed-values-dialog-label {
-  color: var(--text);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.allowed-values-textarea {
-  min-height: 180px;
-  resize: vertical;
-}
-
-.allowed-values-error {
-  margin-top: 8px;
-  color: #b91c1c;
-  font-size: 0.82rem;
   font-weight: 700;
 }

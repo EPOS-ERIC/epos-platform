@@ -1,0 +1,42 @@
+.bulk-values-dialog {
+  width: min(560px, 100%);
+}
+
+.bulk-values-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.bulk-values-dialog-header h2 {
+  margin: 0.2rem 0 0.35rem;
+  color: var(--text-strong);
+}
+
+.bulk-values-dialog-header p {
+  margin-top: 0;
+}
+
+.bulk-values-dialog-field {
+  display: grid;
+  gap: 8px;
+}
+
+.bulk-values-dialog-label {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.bulk-values-textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.bulk-values-error {
+  margin-top: 8px;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

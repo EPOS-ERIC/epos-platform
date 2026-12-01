@@ -40,7 +40,7 @@
 
 .layer-editor {
   margin-top: 16px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
@@ -69,12 +69,6 @@
 .layer-editor-count {
   margin-left: 7px;
   color: var(--text-muted);
-  font-size: 0.76rem;
-}
-
-.layer-add-button {
-  min-height: 32px;
-  padding: 5px 10px;
   font-size: 0.76rem;
 }
 
