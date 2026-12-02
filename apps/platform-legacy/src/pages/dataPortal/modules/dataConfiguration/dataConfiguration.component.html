@@ -46,7 +46,8 @@
         </div>
       </div>
       <div class="form-field" *ngFor="let paramDef of otherParameters"
-        [style.display]="paramDef.readOnlyValue === 'true' || paramDef.property === PARAMETER_OUTPUT_FORMAT_PROPERTY ? 'none' : 'block'">
+        [style.display]="paramDef.readOnlyValue === 'true' || paramDef.property === PARAMETER_OUTPUT_FORMAT_PROPERTY
+          || (paramDef.name === WMS_STYLE_PARAMETER && wmsStyles.length < 2) ? 'none' : 'block'">
         <ng-container *ngIf="paramDef.type !== PARAMETER_TYPE_ENUM.BOOLEAN; else checkboxField">
           <mat-form-field matTooltip="{{ !paramDef.optional ? '*' : '' }} {{ paramDef.label }}"
             matTooltipPosition="right">
@@ -54,7 +55,8 @@
             <ng-container *ngIf="paramDef.hasAllowedValues; else elseBlock">
               <mat-select [multiple]="paramDef.multipleValue === 'true'" [ngModel]="currentValues[paramDef.name]"
                 [appParameterValidator]="paramDef" [name]="paramDef.name" [required]="!paramDef.optional"
-                disableOptionCentering (opened)="onSelectOpened(paramDef)" (closed)="onSelectClosed(paramDef)">
+                disableOptionCentering (opened)="onSelectOpened(paramDef)" (closed)="onSelectClosed(paramDef)"
+                (selectionChange)="onParameterSelectionChange(paramDef, $event.value)">
                 <!-- shows all allowedValues -->
                 <app-select-check-all [name]="paramDef.name" [values]="paramDef.allowedValues" [form]="form"
                   *ngIf="paramDef.multipleValue === 'true'"></app-select-check-all>
@@ -66,9 +68,9 @@
                     (keydown)="$event.stopPropagation()" />
                 </mat-option>
 
-                <mat-option *ngFor="let allowedValue of filteredAllowedValues[paramDef.name] || paramDef.allowedValues"
+                <mat-option *ngFor="let allowedValue of filteredAllowedValues[paramDef.name] || getAllowedValues(paramDef)"
                   [value]="allowedValue">
-                  {{ allowedValue === '' ? '--EMPTY--' : allowedValue }}
+                  {{ allowedValue === '' ? (paramDef.name === WMS_STYLE_PARAMETER ? 'Default' : '--EMPTY--') : allowedValue }}
                 </mat-option>
               </mat-select>
             </ng-container>

@@ -427,6 +427,9 @@ export class DetailsDialogComponent implements OnInit, AfterViewInit, OnDestroy 
           tableData.push(this.makeKeyValue(label, String(value)));
         }
       });
+      if (datasetMetadata.dataSources?.length > 0) {
+        tableData.push(this.makeKeyValue('Data Sources', datasetMetadata.dataSources));
+      }
     }
 
     // 6. Spatial

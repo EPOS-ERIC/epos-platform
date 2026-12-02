@@ -107,7 +107,8 @@ export class WmsFeatureDisplayItemGenerator implements FeatureDisplayItemGenerat
       parameters.set('j', clickEvent.containerPoint.round().y.toString()); // backwards compatible y
       parameters.set('layers', layer.options.get('layers'));
       parameters.set('query_layers', layer.options.get('layers'));
-      parameters.set('styles', layer.options.get('styles') ? layer.options.get('styles') : null);
+      const style = layer.options.get<string>('styles');
+      parameters.set('styles', layer.options.get('customLayerOptionCapabilitiesUrl') != null ? style ?? '' : style || null);
       parameters.set('bbox', bounds.asArray().reverse().join(','));
       parameters.set('width', mapSize.widthPx.toString());
       parameters.set('height', mapSize.heightPx.toString());

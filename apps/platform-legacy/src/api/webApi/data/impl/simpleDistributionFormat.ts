@@ -4,6 +4,9 @@ import { Confirm } from 'api/webApi/utility/preconditions';
 import { DistributionFormatType } from '../distributionFormatType';
 
 export class SimpleDistributionFormat implements DistributionFormat {
+  public static readonly WMS_LAYER_PARAMETER = 'customLayerOptionWmsLayer';
+  public static readonly WMS_STYLE_PARAMETER = 'customLayerOptionWmsStyle';
+
   public readonly isDownloadable: boolean;
   public readonly isMappable: boolean;
   public readonly isGraphable: boolean;
@@ -39,6 +42,18 @@ export class SimpleDistributionFormat implements DistributionFormat {
     return new SimpleDistributionFormat(label, format, originalFormat, url, type);
   }
 
+  public static getWmsSelection(format: DistributionFormat, values: Array<ParameterValue>) {
+    const access = format.resourceAccess;
+    const requestedLayer = values.find(value => value.name === this.WMS_LAYER_PARAMETER)?.value;
+    const layer = access?.layers?.find(option => option.name === requestedLayer)
+      ?? access?.layers?.find(option => option.name === access.defaultLayer);
+    const requestedStyle = values.find(value => value.name === this.WMS_STYLE_PARAMETER)?.value;
+    const style = requestedStyle !== undefined && layer?.styles.includes(requestedStyle)
+      ? requestedStyle
+      : layer?.defaultStyle ?? access?.defaultStyle ?? '';
+    return { layerName: layer?.name ?? access?.defaultLayer, styles: layer?.styles ?? [], style };
+  }
+
   public static getOperationParameters(
     format: DistributionFormat,
     values: Array<ParameterValue>,
@@ -46,8 +61,12 @@ export class SimpleDistributionFormat implements DistributionFormat {
   ): URLSearchParams {
     const access = format.resourceAccess!;
     const result = new URL(access.capabilitiesUrl!).searchParams;
+    const managedParameters = ['service', 'request', 'version'];
+    if (access.type === 'WMS' && operation === 'tile') {
+      managedParameters.push('layers', 'styles');
+    }
     Array.from(result.keys()).forEach(key => {
-      if (['service', 'request', 'version'].includes(key.toLowerCase())) {
+      if (managedParameters.includes(key.toLowerCase())) {
         result.delete(key);
       }
     });

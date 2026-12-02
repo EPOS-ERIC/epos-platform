@@ -5,6 +5,7 @@ import { environment } from 'environments/environment';
 import moment from 'moment-es6';
 import { PoliciesService } from 'services/policiesService.service';
 import { InformationsService } from 'services/informationsService.service';
+import { CapabilitiesService } from 'services/capabilities.service';
 
 
 @Component({
@@ -41,6 +42,7 @@ export class PoliciesComponent implements OnInit, OnDestroy {
     private readonly informationsService: InformationsService,
     private readonly formBuilder: UntypedFormBuilder,
     private readonly http: HttpClient,
+    public readonly capabilities: CapabilitiesService,
   ) {
   }
 
