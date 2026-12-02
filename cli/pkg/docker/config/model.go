@@ -75,6 +75,7 @@ type Gateway struct {
 	Mailgun      Mailgun             `yaml:"mailgun"`
 	MetadataSync common.MetadataSync `yaml:"metadata_sync"`
 	IssueTracker common.IssueTracker `yaml:"issue_tracker"`
+	Branding     common.Branding     `yaml:"branding"`
 }
 
 type Mailgun struct {

@@ -19,6 +19,13 @@ type Config struct {
 	MetadataSync   MetadataSync   `yaml:"metadata_sync"`
 	Authentication Authentication `yaml:"authentication"`
 	IssueTracker   IssueTracker   `yaml:"issue_tracker"`
+	Branding       Branding       `yaml:"branding"`
+}
+
+type Branding struct {
+	LogoURL      string `yaml:"logo_url"`
+	LogoLightURL string `yaml:"logo_light_url"`
+	FaviconURL   string `yaml:"favicon_url"`
 }
 
 type IssueTracker struct {
@@ -115,6 +122,23 @@ func Load(cfgPath string) (*Config, error) {
 
 // Validate validates the configuration
 func (c *Config) Validate() error {
+	if c.Branding.LogoURL == "" && (c.Branding.LogoLightURL != "" || c.Branding.FaviconURL != "") {
+		return fmt.Errorf("branding.logo_url is required when branding is configured")
+	}
+	for name, value := range map[string]string{
+		"logo_url":       c.Branding.LogoURL,
+		"logo_light_url": c.Branding.LogoLightURL,
+		"favicon_url":    c.Branding.FaviconURL,
+	} {
+		if value == "" {
+			continue
+		}
+		uri, err := url.Parse(value)
+		if err != nil || uri.Scheme != "https" || uri.Host == "" || uri.User != nil {
+			return fmt.Errorf("branding.%s must be an HTTPS URL without credentials", name)
+		}
+	}
+
 	c.IssueTracker.ParsedURL = nil
 	c.IssueTracker.ParsedOpenNew = nil
 	if c.IssueTracker.URL != "" || c.IssueTracker.OpenNew != "" {

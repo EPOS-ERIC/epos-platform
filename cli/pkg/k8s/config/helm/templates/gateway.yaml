@@ -17,6 +17,10 @@ data:
     issue_tracker:
       url: {{ .Values.components.gateway.issue_tracker.url | quote }}
       open_new: {{ .Values.components.gateway.issue_tracker.open_new | quote }}
+    branding:
+      logo_url: {{ .Values.components.gateway.branding.logo_url | quote }}
+      logo_light_url: {{ .Values.components.gateway.branding.logo_light_url | quote }}
+      favicon_url: {{ .Values.components.gateway.branding.favicon_url | quote }}
     services:
       metadata-lifecycle:
         url: "metadata-lifecycle:5000"

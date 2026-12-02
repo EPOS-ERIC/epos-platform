@@ -30,6 +30,7 @@ func TestConfigValidate(t *testing.T) {
 		name   string
 		change func()
 	}{
+		{"branding without logo", func() { cfg.Components.Gateway.Branding.FaviconURL = "https://example.org/icon.png" }},
 		{"missing name", func() { cfg.Name = "" }},
 		{"missing domain", func() { cfg.Domain = "" }},
 		{"invalid protocol", func() { cfg.Protocol = "ftp" }},

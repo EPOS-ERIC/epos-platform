@@ -930,6 +930,8 @@ type Capabilities struct {
 	MetadataSync   CapabilitiesMetadataSync   `json:"metadata_sync"`
 	Authentication CapabilitiesAuthentication `json:"authentication"`
 	Notifications  CapabilitiesNotifications  `json:"notifications"`
+	// Deployment branding, absent when bundled open-source branding is used.
+	Branding OptCapabilitiesBranding `json:"branding"`
 	// Issue tracker for feedback and issues, when configured.
 	IssueTracker OptCapabilitiesIssueTracker `json:"issue_tracker"`
 }
@@ -947,6 +949,11 @@ func (s *Capabilities) GetAuthentication() CapabilitiesAuthentication {
 // GetNotifications returns the value of Notifications.
 func (s *Capabilities) GetNotifications() CapabilitiesNotifications {
 	return s.Notifications
+}
+
+// GetBranding returns the value of Branding.
+func (s *Capabilities) GetBranding() OptCapabilitiesBranding {
+	return s.Branding
 }
 
 // GetIssueTracker returns the value of IssueTracker.
@@ -969,6 +976,11 @@ func (s *Capabilities) SetNotifications(val CapabilitiesNotifications) {
 	s.Notifications = val
 }
 
+// SetBranding sets the value of Branding.
+func (s *Capabilities) SetBranding(val OptCapabilitiesBranding) {
+	s.Branding = val
+}
+
 // SetIssueTracker sets the value of IssueTracker.
 func (s *Capabilities) SetIssueTracker(val OptCapabilitiesIssueTracker) {
 	s.IssueTracker = val
@@ -987,6 +999,46 @@ func (s *CapabilitiesAuthentication) GetRootURL() string {
 // SetRootURL sets the value of RootURL.
 func (s *CapabilitiesAuthentication) SetRootURL(val string) {
 	s.RootURL = val
+}
+
+// Deployment branding, absent when bundled open-source branding is used.
+type CapabilitiesBranding struct {
+	// Browser-accessible HTTPS URL for the standard logo.
+	LogoURL string `json:"logo_url"`
+	// Optional logo for dark backgrounds; defaults to logo_url.
+	LogoLightURL OptString `json:"logo_light_url"`
+	// Optional icon URL; defaults to logo_url.
+	FaviconURL OptString `json:"favicon_url"`
+}
+
+// GetLogoURL returns the value of LogoURL.
+func (s *CapabilitiesBranding) GetLogoURL() string {
+	return s.LogoURL
+}
+
+// GetLogoLightURL returns the value of LogoLightURL.
+func (s *CapabilitiesBranding) GetLogoLightURL() OptString {
+	return s.LogoLightURL
+}
+
+// GetFaviconURL returns the value of FaviconURL.
+func (s *CapabilitiesBranding) GetFaviconURL() OptString {
+	return s.FaviconURL
+}
+
+// SetLogoURL sets the value of LogoURL.
+func (s *CapabilitiesBranding) SetLogoURL(val string) {
+	s.LogoURL = val
+}
+
+// SetLogoLightURL sets the value of LogoLightURL.
+func (s *CapabilitiesBranding) SetLogoLightURL(val OptString) {
+	s.LogoLightURL = val
+}
+
+// SetFaviconURL sets the value of FaviconURL.
+func (s *CapabilitiesBranding) SetFaviconURL(val OptString) {
+	s.FaviconURL = val
 }
 
 // Issue tracker for feedback and issues, when configured.
@@ -10916,6 +10968,52 @@ func (o OptBool) Get() (v bool, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBool) Or(d bool) bool {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCapabilitiesBranding returns new OptCapabilitiesBranding with value set to v.
+func NewOptCapabilitiesBranding(v CapabilitiesBranding) OptCapabilitiesBranding {
+	return OptCapabilitiesBranding{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCapabilitiesBranding is optional CapabilitiesBranding.
+type OptCapabilitiesBranding struct {
+	Value CapabilitiesBranding
+	Set   bool
+}
+
+// IsSet returns true if OptCapabilitiesBranding was set.
+func (o OptCapabilitiesBranding) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCapabilitiesBranding) Reset() {
+	var v CapabilitiesBranding
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCapabilitiesBranding) SetTo(v CapabilitiesBranding) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCapabilitiesBranding) Get() (v CapabilitiesBranding, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCapabilitiesBranding) Or(d CapabilitiesBranding) CapabilitiesBranding {
 	if v, ok := o.Get(); ok {
 		return v
 	}

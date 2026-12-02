@@ -9,6 +9,7 @@ import (
 
 func TestDockerEnvConfig_Render(t *testing.T) {
 	cfg := newConfig(t)
+	cfg.Components.Gateway.Branding.LogoURL = "https://example.org/logo.png"
 	files, err := cfg.Render()
 	if err != nil {
 		t.Fatal(err)
@@ -18,6 +19,9 @@ func TestDockerEnvConfig_Render(t *testing.T) {
 	}
 	if !strings.Contains(files["docker-compose.yaml"], `root_url: "http://localhost:35000"`) {
 		t.Error("public AAI root URL missing from Gateway configuration")
+	}
+	if !strings.Contains(files["docker-compose.yaml"], `logo_url: "https://example.org/logo.png"`) {
+		t.Error("branding logo missing from Gateway configuration")
 	}
 	if strings.Contains(files["docker-compose.yaml"], "      metadata_sync:") {
 		t.Error("disabled metadata sync rendered in gateway config")

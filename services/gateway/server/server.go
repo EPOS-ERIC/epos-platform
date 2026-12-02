@@ -51,6 +51,9 @@ func Run(cfg config.Config, log *slog.Logger, metadataLifecycleClient *clients.M
 		EmailEnabled:        cfg.Notifications.Mailgun.Enable,
 		IssueTrackerURL:     cfg.IssueTracker.ParsedURL,
 		IssueTrackerOpenNew: cfg.IssueTracker.ParsedOpenNew,
+		LogoURL:             cfg.Branding.LogoURL,
+		LogoLightURL:        cfg.Branding.LogoLightURL,
+		FaviconURL:          cfg.Branding.FaviconURL,
 	}
 
 	var worker *metadatasync.Worker
