@@ -23,10 +23,12 @@ const (
 )
 
 type ListCategoriesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	GroupId          string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	Name             *string                `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	ParentCategoryId *string                `protobuf:"bytes,3,opt,name=parent_category_id,json=parentCategoryId,proto3,oneof" json:"parent_category_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListCategoriesRequest) Reset() {
@@ -62,6 +64,20 @@ func (*ListCategoriesRequest) Descriptor() ([]byte, []int) {
 func (x *ListCategoriesRequest) GetGroupId() string {
 	if x != nil {
 		return x.GroupId
+	}
+	return ""
+}
+
+func (x *ListCategoriesRequest) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *ListCategoriesRequest) GetParentCategoryId() string {
+	if x != nil && x.ParentCategoryId != nil {
+		return *x.ParentCategoryId
 	}
 	return ""
 }
@@ -582,9 +598,13 @@ var File_scientific_metadata_v1_category_proto protoreflect.FileDescriptor
 
 const file_scientific_metadata_v1_category_proto_rawDesc = "" +
 	"\n" +
-	"%scientific_metadata/v1/category.proto\x12\x16scientific_metadata.v1\x1a\x1bbuf/validate/validate.proto\x1a(scientific_metadata/v1/annotations.proto\"<\n" +
+	"%scientific_metadata/v1/category.proto\x12\x16scientific_metadata.v1\x1a\x1bbuf/validate/validate.proto\x1a(scientific_metadata/v1/annotations.proto\"\xb2\x01\n" +
 	"\x15ListCategoriesRequest\x12#\n" +
-	"\bgroup_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\agroupId\"\xc3\x01\n" +
+	"\bgroup_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\agroupId\x12\x17\n" +
+	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12;\n" +
+	"\x12parent_category_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x01R\x10parentCategoryId\x88\x01\x01B\a\n" +
+	"\x05_nameB\x15\n" +
+	"\x13_parent_category_id\"\xc3\x01\n" +
 	"\x11CanonicalCategory\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x12#\n" +
 	"\bgroup_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\agroupId\x12;\n" +
@@ -683,6 +703,7 @@ func file_scientific_metadata_v1_category_proto_init() {
 		return
 	}
 	file_scientific_metadata_v1_annotations_proto_init()
+	file_scientific_metadata_v1_category_proto_msgTypes[0].OneofWrappers = []any{}
 	file_scientific_metadata_v1_category_proto_msgTypes[1].OneofWrappers = []any{}
 	file_scientific_metadata_v1_category_proto_msgTypes[5].OneofWrappers = []any{}
 	file_scientific_metadata_v1_category_proto_msgTypes[7].OneofWrappers = []any{}

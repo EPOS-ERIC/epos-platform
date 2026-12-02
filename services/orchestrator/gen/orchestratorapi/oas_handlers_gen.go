@@ -10215,6 +10215,14 @@ func (s *Server) handleListGroupCategoriesRequest(args [1]string, argsEscaped bo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
+					Name: "name",
+					In:   "query",
+				}: params.Name,
+				{
+					Name: "parentCategoryId",
+					In:   "query",
+				}: params.ParentCategoryId,
+				{
 					Name: "groupId",
 					In:   "path",
 				}: params.GroupId,

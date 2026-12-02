@@ -12,7 +12,7 @@ import (
 )
 
 type Store interface {
-	List(context.Context, uuid.UUID) ([]domain.Category, error)
+	List(context.Context, uuid.UUID, *string, *uuid.UUID) ([]domain.Category, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (domain.Category, error)
 	Create(context.Context, uuid.UUID, domain.CategoryInput) (domain.Category, error)
 	Replace(context.Context, uuid.UUID, uuid.UUID, domain.CategoryInput) (domain.Category, error)
@@ -46,12 +46,12 @@ func New(log *slog.Logger, store Store, authorizer Authorizer) *Service {
 	}
 }
 
-func (s *Service) List(ctx context.Context, groupID uuid.UUID) ([]domain.Category, error) {
+func (s *Service) List(ctx context.Context, groupID uuid.UUID, name *string, parentCategoryID *uuid.UUID) ([]domain.Category, error) {
 	if groupID == uuid.Nil {
 		return nil, apperror.Default(apperror.CodeValidationFailed)
 	}
 
-	items, err := s.store.List(ctx, groupID)
+	items, err := s.store.List(ctx, groupID, name, parentCategoryID)
 	if err != nil {
 		return nil, fmt.Errorf("list categories: %w", err)
 	}

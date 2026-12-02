@@ -1411,6 +1411,15 @@ paths:
       tags: [Groups]
       summary: List group categories
       operationId: listGroupCategories
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema: { type: string }
+        - name: parentCategoryId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
       responses:
         "200":
           description: Categories returned

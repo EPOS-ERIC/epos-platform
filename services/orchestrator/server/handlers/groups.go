@@ -118,7 +118,15 @@ func (h *ogenHandler) ReplaceGroup(ctx context.Context, q *orchestratorapi.Repla
 }
 
 func (h *ogenHandler) ListGroupCategories(ctx context.Context, q orchestratorapi.ListGroupCategoriesParams) ([]orchestratorapi.Category, error) {
-	v, err := h.scientificMetadataClient.ListCategories(ctx, &scientificmetadatav1.ListCategoriesRequest{GroupId: q.GroupId.String()})
+	request := &scientificmetadatav1.ListCategoriesRequest{GroupId: q.GroupId.String()}
+	if q.Name.IsSet() {
+		request.Name = &q.Name.Value
+	}
+	if q.ParentCategoryId.IsSet() {
+		parentCategoryID := q.ParentCategoryId.Value.String()
+		request.ParentCategoryId = &parentCategoryID
+	}
+	v, err := h.scientificMetadataClient.ListCategories(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("list categories: %w", err)
 	}

@@ -10,6 +10,14 @@ FROM
     categories
 WHERE
     group_id = sqlc.arg(group_id)
+    AND (
+        sqlc.narg(name)::text IS NULL
+        OR strpos(lower(name), lower(sqlc.narg(name)::text)) > 0
+    )
+    AND (
+        sqlc.narg(parent_category_id)::uuid IS NULL
+        OR parent_category_id = sqlc.narg(parent_category_id)::uuid
+    )
 ORDER BY
     parent_category_id NULLS FIRST,
     lower(trim(name)),

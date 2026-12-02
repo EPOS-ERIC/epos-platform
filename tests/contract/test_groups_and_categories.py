@@ -237,6 +237,42 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertIsNone(categories_by_id[root_id]["parent_category_id"])
         self.assertEqual(categories_by_id[child_id]["parent_category_id"], root_id)
 
+        name_filter_response = self.orchestrator.get(
+            "/groups/{groupId}/categories",
+            groupId=group_id,
+            params={"name": "CHILD-"},
+        )
+        self.assertEqual(name_filter_response.status_code, 200)
+        self.assertEqual(
+            [category["id"] for category in name_filter_response.json()],
+            [child_id],
+        )
+
+        parent_filter_response = self.orchestrator.get(
+            "/groups/{groupId}/categories",
+            groupId=group_id,
+            params={"parentCategoryId": root_id},
+        )
+        self.assertEqual(parent_filter_response.status_code, 200)
+        self.assertEqual(
+            [category["id"] for category in parent_filter_response.json()],
+            [child_id],
+        )
+
+        combined_filter_response = self.orchestrator.get(
+            "/groups/{groupId}/categories",
+            groupId=group_id,
+            params={
+                "name": "CHILD-",
+                "parentCategoryId": root_id,
+            },
+        )
+        self.assertEqual(combined_filter_response.status_code, 200)
+        self.assertEqual(
+            [category["id"] for category in combined_filter_response.json()],
+            [child_id],
+        )
+
         for category_id, name, parent_id in (
             (root_id, root_name, None),
             (child_id, child_name, root_id),

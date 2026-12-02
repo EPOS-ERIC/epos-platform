@@ -4596,11 +4596,31 @@ func decodeListDistributionConversionRelationsParams(args [1]string, argsEscaped
 
 // ListGroupCategoriesParams is parameters of listGroupCategories operation.
 type ListGroupCategoriesParams struct {
+	Name             OptString `json:",omitempty,omitzero"`
+	ParentCategoryId OptUUID   `json:",omitempty,omitzero"`
 	// Group identifier.
 	GroupId uuid.UUID
 }
 
 func unpackListGroupCategoriesParams(packed middleware.Parameters) (params ListGroupCategoriesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "name",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Name = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "parentCategoryId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ParentCategoryId = v.(OptUUID)
+		}
+	}
 	{
 		key := middleware.ParameterKey{
 			Name: "groupId",
@@ -4612,6 +4632,89 @@ func unpackListGroupCategoriesParams(packed middleware.Parameters) (params ListG
 }
 
 func decodeListGroupCategoriesParams(args [1]string, argsEscaped bool, r *http.Request) (params ListGroupCategoriesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: name.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "name",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotNameVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotNameVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Name.SetTo(paramsDotNameVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "name",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: parentCategoryId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "parentCategoryId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotParentCategoryIdVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotParentCategoryIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ParentCategoryId.SetTo(paramsDotParentCategoryIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "parentCategoryId",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	// Decode path: groupId.
 	if err := func() error {
 		param := args[0]
