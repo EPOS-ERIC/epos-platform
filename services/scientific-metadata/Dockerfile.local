@@ -1,0 +1,21 @@
+FROM golang:1.27-alpine
+
+RUN apk add --no-cache git make
+
+WORKDIR /workspace/services/scientific-metadata
+
+COPY packages/scripts/epos-banner.sh /usr/local/bin/epos-banner.sh
+
+RUN go install github.com/grpc-ecosystem/grpc-health-probe@v0.4.42
+COPY . /workspace
+
+EXPOSE 5000
+
+ENV EPOS_SERVICE_NAME="Scientific Metadata" \
+    EPOS_PORT="5000"
+
+RUN adduser -D -u 1000 appuser && mkdir -p /go/pkg/mod /home/appuser/.cache/go-build && chown -R 1000:1000 /workspace /go/pkg/mod /home/appuser/.cache
+USER 1000
+
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/epos-banner.sh"]
+CMD ["make", "dev"]

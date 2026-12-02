@@ -10,7 +10,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
         self.assertEqual(problem.get("target"), target, problem)
 
     def create_response(self, group_id: str, distribution: dict):
-        return self.gateway.post(
+        return self.orchestrator.post(
             "/groups/{groupId}/resources", groupId=group_id,
             json={"resource_type": "dataset", "metadata": {
                 "title": f"error-target-{uuid4().hex}", "description": "Error target regression",
@@ -19,8 +19,8 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
         )
 
     def test_parameter_schema_and_template_targets(self) -> None:
-        """Regression: schema and template errors must use flat Gateway fields, not domain schema paths."""
-        group_id = create_group(self.gateway, f"error-target-{uuid4().hex}")
+        """Regression: schema and template errors must use flat Orchestrator fields, not domain schema paths."""
+        group_id = create_group(self.orchestrator, f"error-target-{uuid4().hex}")
         cases = (
             (parameter(pattern="["), "parameters[0].pattern"),
             (parameter("X-Example", location="HEADER", default="bad\nvalue"), "parameters[0].default"),
@@ -40,7 +40,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
 
     def test_sorted_parameter_role_targets_original_index(self) -> None:
         """Regression: role validation must not report an index from the sorted parameter list."""
-        group_id = create_group(self.gateway, f"error-target-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"error-target-{uuid4().hex}")
         distribution = web_distribution([
             parameter("invalid", position=10, role="START_DATE"),
             parameter("valid", position=0),
@@ -76,7 +76,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
 
     def test_wms_template_default_target(self) -> None:
         """Regression: missing WMS template defaults must not include a nonexistent schema field."""
-        group_id = create_group(self.gateway, f"error-target-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"error-target-{uuid4().hex}")
         distribution = {
             "title": "WMS", "description": "WMS default target", "type": "WEB_SERVICE",
             "web_service": {
@@ -98,7 +98,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
 
     def test_http_required_default_targets(self) -> None:
         """Regression: reject HTTP metadata that leaves required inputs without defaults."""
-        group_id = create_group(self.gateway, f"error-target-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"error-target-{uuid4().hex}")
         cases = (
             (web_distribution([parameter(required=True)]), "parameters[0].default"),
             (web_distribution([parameter(
@@ -118,7 +118,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
 
     def test_required_template_default_rendering(self) -> None:
         """Regression: saving required templates that fail with defaults must identify the template and reason."""
-        group_id = create_group(self.gateway, f"error-target-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"error-target-{uuid4().hex}")
         cases = (
             (web_distribution([parameter(
                 "filter", "TEMPLATE", required=True, template="{{.value}}", parameters=[child()],
@@ -180,7 +180,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
 
     def test_invalid_template_url_rejected_on_write(self) -> None:
         """Regression: invalid stored URLs must not fail later against an unrelated access request."""
-        group_id = create_group(self.gateway, f"error-target-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"error-target-{uuid4().hex}")
         distribution = web_distribution(template_url="/relative")
         self.assert_target(
             self.create_response(group_id, distribution),
@@ -199,7 +199,7 @@ class DistributionErrorTargetsContractTest(DistributionContractTestCase):
             with self.subTest(field=field):
                 body = {"type": "DYNAMIC", "longitude": 0, "latitude": 0, "parameters": []}
                 body[field] = value
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/distributions/{distributionId}/prepare", distributionId=saved["id"], json=body,
                 )
                 self.assert_target(response, field)

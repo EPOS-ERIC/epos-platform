@@ -88,7 +88,7 @@ class WMTSMetadataContractTest(DistributionContractTestCase):
         self.assertNotIn("available_formats", actual)
 
         for endpoint in ("prepare", "access"):
-            response = self.gateway.post(
+            response = self.orchestrator.post(
                 "/distributions/{distributionId}/" + endpoint,
                 distributionId=saved_distribution["id"],
                 json={"type": "HTTP", "parameters": []},
@@ -167,7 +167,7 @@ class WMTSMetadataContractTest(DistributionContractTestCase):
             for method in ("POST", "PUT"):
                 with self.subTest(configuration=candidate_configuration, method=method):
                     response = (
-                        self.gateway.post(
+                        self.orchestrator.post(
                             "/groups/{groupId}/resources",
                             groupId=detail["group_id"],
                             json={"resource_type": "dataset", "metadata": metadata},
@@ -189,15 +189,15 @@ class WMTSMetadataContractTest(DistributionContractTestCase):
 
         for action in ("submit", "publish"):
             self.transition(detail, action)
-        group = create_group(self.gateway, f"wmts-copy-{uuid4().hex}")
-        copied = self.gateway.post(
+        group = create_group(self.orchestrator, f"wmts-copy-{uuid4().hex}")
+        copied = self.orchestrator.post(
             "/groups/{groupId}/resources/{resourceType}/{id}/copy",
             groupId=group,
             resourceType="dataset",
             id=detail["resource_id"],
         )
         self.assertEqual(copied.status_code, 201)
-        drafted = self.gateway.post(
+        drafted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset",
             id=detail["resource_id"],

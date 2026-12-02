@@ -12,7 +12,7 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.*.example
-docker/local/gateway-config.yaml
+docker/local/orchestrator-config.yaml
 
 ### Logs / temp / caches ###
 *.log

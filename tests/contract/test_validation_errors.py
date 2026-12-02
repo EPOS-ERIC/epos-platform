@@ -4,29 +4,29 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group, concept_id
 
 
 class ValidationErrorsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, suffix: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Validation",
             surname=f"User {suffix}",
             email=f"validation-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -36,7 +36,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         self.assertEqual(profile.status_code, 200)
         return client, profile.json()["id"]
 
-    def accept_membership(self, client: GatewayClient, group_id: str) -> str:
+    def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         requested = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -45,7 +45,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         self.assertEqual(requested.status_code, 201)
         user_id = requested.json()["user"]["id"]
 
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -56,7 +56,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         return user_id
 
     def create_category(self, group_id: str, suffix: str) -> str:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json={"name": f"validation-category-{suffix}"},
@@ -65,7 +65,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         return response.json()["id"]
 
     def get_version(self, resource_id: str, status: str) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType="dataset",
             id=resource_id,
@@ -78,7 +78,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         return matches[0]
 
     def create_draft(self, group_id: str, suffix: str) -> tuple[str, dict[str, Any]]:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={
@@ -95,7 +95,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
     def create_submitted_version(self, group_id: str, suffix: str) -> tuple[str, str]:
         resource_id, draft = self.create_draft(group_id, f"submitted-{suffix}")
-        submitted = self.gateway.post(
+        submitted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType="dataset",
             id=resource_id,
@@ -115,8 +115,8 @@ class ValidationErrorsContractTest(unittest.TestCase):
         """Verify representative JSON body and path validation errors."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"validation-{suffix}")
-        membership_group_id = create_group(self.gateway, f"membership-{suffix}")
+        group_id = create_group(self.orchestrator, f"validation-{suffix}")
+        membership_group_id = create_group(self.orchestrator, f"membership-{suffix}")
         category_id = self.create_category(group_id, suffix)
         ordinary, ordinary_id = self.create_user(suffix)
         self.assertEqual(self.accept_membership(ordinary, group_id), ordinary_id)
@@ -128,7 +128,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         for field in ("spatial_resolution_in_meters", "temporal_resolution"):
             with self.subTest(operation="createResource", case=f"negative {field}"):
                 self.assert_bad_request(
-                    self.gateway.post(
+                    self.orchestrator.post(
                         "/groups/{groupId}/resources",
                         groupId=group_id,
                         json={
@@ -146,7 +146,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
         )
         with self.subTest(operation="createResource", case="foreign dataset category"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups/{groupId}/resources",
                     groupId=group_id,
                     json={
@@ -162,7 +162,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
         with self.subTest(operation="createGroup", case="wrong media type"):
             self.assert_unsupported_media_type(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups",
                     data="name=invalid",
                     headers={"Content-Type": "text/plain"},
@@ -170,31 +170,31 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createGroup", case="missing field"):
             self.assert_bad_request(
-                self.gateway.post(
-                    "/groups", json={"concept_id": concept_id(self.gateway, "Data")}
+                self.orchestrator.post(
+                    "/groups", json={"concept_id": concept_id(self.orchestrator, "Data")}
                 )
             )
         with self.subTest(operation="createGroup", case="unknown field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups",
                     json={
                         "name": f"validation-unknown-{suffix}",
-                        "concept_id": concept_id(self.gateway, "Data"),
+                        "concept_id": concept_id(self.orchestrator, "Data"),
                         "unexpected": True,
                     },
                 )
             )
         with self.subTest(operation="createGroup", case="blank name"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups",
-                    json={"name": " ", "concept_id": concept_id(self.gateway, "Data")},
+                    json={"name": " ", "concept_id": concept_id(self.orchestrator, "Data")},
                 )
             )
         with self.subTest(operation="createGroup", case="invalid concept UUID"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups",
                     json={
                         "name": f"validation-enum-{suffix}",
@@ -205,7 +205,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
         with self.subTest(operation="createGroupCategory", case="malformed UUID"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups/{groupId}/categories",
                     groupId="not-a-uuid",
                     json={"name": f"validation-path-{suffix}"},
@@ -213,7 +213,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createGroupCategory", case="missing field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups/{groupId}/categories",
                     groupId=group_id,
                     json={},
@@ -221,7 +221,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createGroupCategory", case="unknown field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups/{groupId}/categories",
                     groupId=group_id,
                     json={
@@ -232,7 +232,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createGroupCategory", case="blank name"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/groups/{groupId}/categories",
                     groupId=group_id,
                     json={"name": " "},
@@ -241,7 +241,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
         with self.subTest(operation="replaceGroupCategory", case="missing field"):
             self.assert_bad_request(
-                self.gateway.put(
+                self.orchestrator.put(
                     "/groups/{groupId}/categories/{categoryId}",
                     groupId=group_id,
                     categoryId=category_id,
@@ -250,7 +250,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="replaceGroupCategory", case="blank name"):
             self.assert_bad_request(
-                self.gateway.put(
+                self.orchestrator.put(
                     "/groups/{groupId}/categories/{categoryId}",
                     groupId=group_id,
                     categoryId=category_id,
@@ -260,18 +260,18 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
         with self.subTest(operation="createOrganization", case="unknown field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/organizations",
                     json={"name": f"validation-org-{suffix}", "unexpected": True},
                 )
             )
         with self.subTest(operation="createOrganization", case="blank name"):
             self.assert_bad_request(
-                self.gateway.post("/organizations", json={"name": " "})
+                self.orchestrator.post("/organizations", json={"name": " "})
             )
         with self.subTest(operation="createOrganization", case="invalid email"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/organizations",
                     json={
                         "name": f"validation-email-{suffix}",
@@ -281,7 +281,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createOrganization", case="invalid URI"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/organizations",
                     json={
                         "name": f"validation-uri-{suffix}",
@@ -291,7 +291,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createOrganization", case="malformed UUID"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/organizations",
                     json={
                         "name": f"validation-parent-{suffix}",
@@ -302,14 +302,14 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
         with self.subTest(operation="createContactPoint", case="missing field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/contact-points",
                     json={},
                 )
             )
         with self.subTest(operation="createContactPoint", case="unknown field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/contact-points",
                     json={
                         "email": f"unknown-{suffix}@example.org",
@@ -319,14 +319,14 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="createContactPoint", case="blank email"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/contact-points",
                     json={"email": " "},
                 )
             )
         with self.subTest(operation="createContactPoint", case="invalid email"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/contact-points",
                     json={"email": "not-an-email"},
                 )
@@ -346,7 +346,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             payload = dict(valid_draft_payload)
             payload.pop("revision")
             self.assert_bad_request(
-                self.gateway.put(
+                self.orchestrator.put(
                     "/resources/{id}/versions/{versionId}/draft",
                     id=draft_resource_id,
                     versionId=draft["id"],
@@ -359,7 +359,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             payload = dict(valid_draft_payload)
             payload["unexpected"] = True
             self.assert_bad_request(
-                self.gateway.put(
+                self.orchestrator.put(
                     "/resources/{id}/versions/{versionId}/draft",
                     id=draft_resource_id,
                     versionId=draft["id"],
@@ -372,7 +372,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             payload = dict(valid_draft_payload)
             payload["resource_type"] = "invalid"
             self.assert_bad_request(
-                self.gateway.put(
+                self.orchestrator.put(
                     "/resources/{id}/versions/{versionId}/draft",
                     id=draft_resource_id,
                     versionId=draft["id"],
@@ -388,7 +388,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
                 "description": "Valid replacement description",
             }
             self.assert_bad_request(
-                self.gateway.put(
+                self.orchestrator.put(
                     "/resources/{id}/versions/{versionId}/draft",
                     id=draft_resource_id,
                     versionId=draft["id"],
@@ -398,7 +398,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
 
         with self.subTest(operation="rejectResourceVersion", case="missing note"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/resources/{resourceType}/{id}/versions/{versionId}/reject",
                     resourceType="dataset",
                     id=submitted_resource_id,
@@ -408,7 +408,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="rejectResourceVersion", case="empty note"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/resources/{resourceType}/{id}/versions/{versionId}/reject",
                     resourceType="dataset",
                     id=submitted_resource_id,
@@ -418,7 +418,7 @@ class ValidationErrorsContractTest(unittest.TestCase):
             )
         with self.subTest(operation="rejectResourceVersion", case="unknown field"):
             self.assert_bad_request(
-                self.gateway.post(
+                self.orchestrator.post(
                     "/resources/{resourceType}/{id}/versions/{versionId}/reject",
                     resourceType="dataset",
                     id=submitted_resource_id,
@@ -490,4 +490,4 @@ class ValidationErrorsContractTest(unittest.TestCase):
         ]
         for params in cases:
             with self.subTest(params=params):
-                self.assert_bad_request(self.gateway.get("/search", params=params))
+                self.assert_bad_request(self.orchestrator.get("/search", params=params))

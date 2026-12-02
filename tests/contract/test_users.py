@@ -3,12 +3,12 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 
 
 class UserContractTest(unittest.TestCase):
-    def test_regression_provisions_new_aai_user_on_first_gateway_request(self) -> None:
-        """Regression: shared not_found must trigger metadata-lifecycle user provisioning."""
+    def test_regression_provisions_new_aai_user_on_first_orchestrator_request(self) -> None:
+        """Regression: shared not_found must trigger scientific-metadata user provisioning."""
 
         suffix = str(uuid4())
         email = f"contract-user-{suffix}@example.org"
@@ -24,12 +24,12 @@ class UserContractTest(unittest.TestCase):
             password=credentials.password,
         )
 
-        gateway = GatewayClient(
+        orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             token,
         )
-        response = gateway.get(
+        response = orchestrator.get(
             "/users/{id}",
             id="self",
         )

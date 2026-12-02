@@ -1,7 +1,7 @@
-GATEWAY_DIR := services/gateway
-METADATA_LIFECYCLE_DIR := services/metadata-lifecycle
-SHARING_DIR := services/sharing
-DATA_RETRIEVER_DIR := services/data-retriever
+ORCHESTRATOR_DIR := services/orchestrator
+SCIENTIFIC_METADATA_DIR := services/scientific-metadata
+PORTAL_CONFIGURATOR_DIR := services/portal-configurator
+DATA_ACCESSOR_DIR := services/data-accessor
 CONVERTER_DIR := services/converter
 OSS_AAI_SERVICE_DIR := services/oss-aai-service
 CLI_DIR := cli
@@ -18,7 +18,7 @@ down:
 	tilt down $(TILT_CONTEXT_ARG)
 
 clean: down
-	docker volume rm -f local_data-retriever-db-data local_oss-aai-data local_metadata-lifecycle-db-data local_sharing-db-data local_platform-legacy-node-modules local_converter-db-data local_converter-plugins
+	docker volume rm -f local_data-accessor-db-data local_oss-aai-data local_scientific-metadata-db-data local_portal-configurator-db-data local_platform-legacy-node-modules local_converter-db-data local_converter-plugins
 
 populate:
 	./packages/scripts/populatescript.sh
@@ -30,34 +30,34 @@ ci:
 	+$(MAKE) ci-images
 	$(MAKE) ci-start
 ci-images:
-	+$(MAKE) -j ci-gateway-image ci-metadata-lifecycle-image ci-data-retriever-image ci-converter-image ci-sharing-image ci-oss-aai-image
+	+$(MAKE) -j ci-orchestrator-image ci-scientific-metadata-image ci-data-accessor-image ci-converter-image ci-portal-configurator-image ci-oss-aai-image
 ci-start:
-	docker compose -f docker/ci/docker-compose.yaml up -d --wait gateway-service metadata-lifecycle data-retriever converter sharing oss-aai-service
-ci-gateway-image:
-	+$(MAKE) -C $(GATEWAY_DIR) docker
-ci-metadata-lifecycle-image:
-	+$(MAKE) -C $(METADATA_LIFECYCLE_DIR) docker
-ci-data-retriever-image:
-	+$(MAKE) -C $(DATA_RETRIEVER_DIR) docker
+	docker compose -f docker/ci/docker-compose.yaml up -d --wait orchestrator-service scientific-metadata-service data-accessor-service converter-service portal-configurator-service oss-aai-service
+ci-orchestrator-image:
+	+$(MAKE) -C $(ORCHESTRATOR_DIR) docker
+ci-scientific-metadata-image:
+	+$(MAKE) -C $(SCIENTIFIC_METADATA_DIR) docker
+ci-data-accessor-image:
+	+$(MAKE) -C $(DATA_ACCESSOR_DIR) docker
 ci-converter-image:
 	+$(MAKE) -C $(CONVERTER_DIR) docker
-ci-sharing-image:
-	+$(MAKE) -C $(SHARING_DIR) docker
+ci-portal-configurator-image:
+	+$(MAKE) -C $(PORTAL_CONFIGURATOR_DIR) docker
 ci-oss-aai-image:
 	+$(MAKE) -C $(OSS_AAI_SERVICE_DIR) docker
 
 test-backend:
-	+$(MAKE) -j test-gateway test-metadata-lifecycle test-sharing test-data-retriever test-converter test-oss-aai-service test-cli
+	+$(MAKE) -j test-orchestrator test-scientific-metadata test-portal-configurator test-data-accessor test-converter test-oss-aai-service test-cli
 test-frontend:
 	+$(MAKE) -j test-backoffice test-platform-legacy
-test-gateway:
-	$(MAKE) -C $(GATEWAY_DIR) test
-test-metadata-lifecycle:
-	$(MAKE) -C $(METADATA_LIFECYCLE_DIR) test
-test-sharing:
-	$(MAKE) -C $(SHARING_DIR) test
-test-data-retriever:
-	$(MAKE) -C $(DATA_RETRIEVER_DIR) test
+test-orchestrator:
+	$(MAKE) -C $(ORCHESTRATOR_DIR) test
+test-scientific-metadata:
+	$(MAKE) -C $(SCIENTIFIC_METADATA_DIR) test
+test-portal-configurator:
+	$(MAKE) -C $(PORTAL_CONFIGURATOR_DIR) test
+test-data-accessor:
+	$(MAKE) -C $(DATA_ACCESSOR_DIR) test
 test-converter:
 	$(MAKE) -C $(CONVERTER_DIR) test
 test-oss-aai-service:
@@ -70,34 +70,34 @@ test-platform-legacy:
 	$(MAKE) -C $(PLATFORM_LEGACY_DIR) test
 
 lint:
-	+$(MAKE) -j lint-gateway lint-data-retriever lint-converter lint-oss-aai-service lint-metadata-lifecycle lint-sharing lint-cli lint-platform-legacy
-lint-gateway:
-	$(MAKE) -C $(GATEWAY_DIR) lint
-lint-data-retriever:
-	$(MAKE) -C $(DATA_RETRIEVER_DIR) lint
+	+$(MAKE) -j lint-orchestrator lint-data-accessor lint-converter lint-oss-aai-service lint-scientific-metadata lint-portal-configurator lint-cli lint-platform-legacy
+lint-orchestrator:
+	$(MAKE) -C $(ORCHESTRATOR_DIR) lint
+lint-data-accessor:
+	$(MAKE) -C $(DATA_ACCESSOR_DIR) lint
 lint-converter:
 	$(MAKE) -C $(CONVERTER_DIR) lint
 lint-oss-aai-service:
 	$(MAKE) -C $(OSS_AAI_SERVICE_DIR) lint
-lint-metadata-lifecycle:
-	$(MAKE) -C $(METADATA_LIFECYCLE_DIR) lint
-lint-sharing:
-	$(MAKE) -C $(SHARING_DIR) lint
+lint-scientific-metadata:
+	$(MAKE) -C $(SCIENTIFIC_METADATA_DIR) lint
+lint-portal-configurator:
+	$(MAKE) -C $(PORTAL_CONFIGURATOR_DIR) lint
 lint-cli:
 	$(MAKE) -C $(CLI_DIR) lint
 lint-platform-legacy:
 	$(MAKE) -C $(PLATFORM_LEGACY_DIR) lint
 
 generate:
-	+$(MAKE) -j generate-gateway generate-metadata-lifecycle generate-data-retriever generate-converter generate-protobuf generate-sharing generate-cli
-generate-gateway:
-	$(MAKE) -C $(GATEWAY_DIR) generate
-generate-metadata-lifecycle:
-	$(MAKE) -C $(METADATA_LIFECYCLE_DIR) generate
-generate-sharing:
-	$(MAKE) -C $(SHARING_DIR) generate
-generate-data-retriever:
-	$(MAKE) -C $(DATA_RETRIEVER_DIR) generate
+	+$(MAKE) -j generate-orchestrator generate-scientific-metadata generate-data-accessor generate-converter generate-protobuf generate-portal-configurator generate-cli
+generate-orchestrator:
+	$(MAKE) -C $(ORCHESTRATOR_DIR) generate
+generate-scientific-metadata:
+	$(MAKE) -C $(SCIENTIFIC_METADATA_DIR) generate
+generate-portal-configurator:
+	$(MAKE) -C $(PORTAL_CONFIGURATOR_DIR) generate
+generate-data-accessor:
+	$(MAKE) -C $(DATA_ACCESSOR_DIR) generate
 generate-converter:
 	$(MAKE) -C $(CONVERTER_DIR) generate
 generate-protobuf:
@@ -112,7 +112,7 @@ test-integration:
 		--add-host host.docker.internal:host-gateway \
 		-v "$(CURDIR):/work:ro" \
 		-w /work/tests/contract \
-		-e GATEWAY_API_URL=http://host.docker.internal:33000/v1 \
+		-e ORCHESTRATOR_API_URL=http://host.docker.internal:33000/v1 \
 		-e AAI_URL=http://host.docker.internal:35000 \
 		--entrypoint python \
 		ghcr.io/schemathesis/schemathesis:latest \
@@ -125,4 +125,4 @@ get-dev-token:
 		-d username=admin@admin.org \
 		-d password=adminadmin
 
-.PHONY: up ci ci-images ci-start ci-gateway-image ci-metadata-lifecycle-image ci-data-retriever-image ci-converter-image ci-sharing-image ci-oss-aai-image down populate populate-metadatone clean test test-gateway test-metadata-lifecycle test-sharing test-data-retriever test-converter test-oss-aai-service test-cli test-backoffice test-platform-legacy lint lint-gateway lint-data-retriever lint-converter lint-oss-aai-service lint-metadata-lifecycle lint-sharing lint-cli lint-platform-legacy test-integration get-dev-token generate generate-gateway generate-metadata-lifecycle generate-sharing generate-data-retriever generate-converter generate-protobuf generate-cli
+.PHONY: up ci ci-images ci-start ci-orchestrator-image ci-scientific-metadata-image ci-data-accessor-image ci-converter-image ci-portal-configurator-image ci-oss-aai-image down populate populate-metadatone clean test test-orchestrator test-scientific-metadata test-portal-configurator test-data-accessor test-converter test-oss-aai-service test-cli test-backoffice test-platform-legacy lint lint-orchestrator lint-data-accessor lint-converter lint-oss-aai-service lint-scientific-metadata lint-portal-configurator lint-cli lint-platform-legacy test-integration get-dev-token generate generate-orchestrator generate-scientific-metadata generate-portal-configurator generate-data-accessor generate-converter generate-protobuf generate-cli

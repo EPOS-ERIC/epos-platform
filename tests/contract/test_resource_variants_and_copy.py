@@ -5,7 +5,7 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from distribution_fixtures import child, parameter, web_distribution
 from fixtures import create_group
 
@@ -13,22 +13,22 @@ from fixtures import create_group
 class ResourceVariantsAndCopyContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Variants",
             surname=f"{label.title()} {suffix}",
             email=f"variants-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -38,7 +38,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return client, response.json()["id"]
 
-    def add_membership(self, client: GatewayClient, group_id: str, role: str) -> str:
+    def add_membership(self, client: OrchestratorClient, group_id: str, role: str) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -46,14 +46,14 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         )
         self.assertEqual(request.status_code, 201)
         user_id = request.json()["user"]["id"]
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
             decision="accept",
         )
         self.assertEqual(accepted.status_code, 200)
-        assigned = self.gateway.put(
+        assigned = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=user_id,
@@ -63,7 +63,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         return user_id
 
     def create_contact_point(self, suffix: str) -> str:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/contact-points",
             json={"email": f"variants-{suffix}@example.org"},
         )
@@ -71,7 +71,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         return response.json()["id"]
 
     def create_organization(self, suffix: str) -> str:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/organizations",
             json={
                 "name": f"Variants Organization {suffix}",
@@ -89,7 +89,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         return response.json()["id"]
 
     def create_category(self, group_id: str, name: str) -> str:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json={"name": name},
@@ -98,7 +98,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         return response.json()["id"]
 
     def versions(self, resource_type: str, resource_id: str) -> list[dict[str, Any]]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType=resource_type,
             id=resource_id,
@@ -120,7 +120,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
     def details(
         self, resource_type: str, resource_id: str, version_id: str
     ) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType=resource_type,
             id=resource_id,
@@ -132,7 +132,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
     def create_and_publish(
         self, group_id: str, resource_type: str, metadata: dict[str, Any]
     ) -> str:
-        created = self.gateway.post(
+        created = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={"resource_type": resource_type, "metadata": metadata},
@@ -140,14 +140,14 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         resource_id = created.json()["id"]
         draft = self.version(resource_type, resource_id, "DRAFT")
-        submitted = self.gateway.post(
+        submitted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType=resource_type,
             id=resource_id,
             versionId=draft["id"],
         )
         self.assertEqual(submitted.status_code, 200)
-        published = self.gateway.post(
+        published = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/publish",
             resourceType=resource_type,
             id=resource_id,
@@ -218,7 +218,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         """Catch clone assigning body parameters both service and body owners."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"body-parameter-{suffix}")
+        group_id = create_group(self.orchestrator, f"body-parameter-{suffix}")
         category_id = self.create_category(group_id, f"service-{suffix}")
         metadata = {
             "title": f"Dataset {suffix}",
@@ -253,7 +253,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         source_service = source_distribution["web_service"]
         source_parameter = source_service["body_parameters"][0]
 
-        drafted = self.gateway.post(
+        drafted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset",
             id=resource_id,
@@ -294,7 +294,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             [category_id],
         )
 
-        copied = self.gateway.post(
+        copied = self.orchestrator.post(
             "/groups/{groupId}/resources/{resourceType}/{id}/copy",
             groupId=group_id,
             resourceType="dataset",
@@ -312,13 +312,13 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
     def test_dataset_data_source_replacement(self) -> None:
         """Catch lost dataset sources and invalid URLs across draft replacement."""
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"data-source-{suffix}")
+        group_id = create_group(self.orchestrator, f"data-source-{suffix}")
         metadata = {
             "title": f"Dataset {suffix}",
             "description": "Dataset sources",
             "data_source": ["https://example.org/one", "http://example.org/two"],
         }
-        created = self.gateway.post(
+        created = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={"resource_type": "dataset", "metadata": metadata},
@@ -332,7 +332,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         )
 
         invalid = dict(metadata, data_source=["https://example.org/one", "not-a-url"])
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=draft["id"],
@@ -342,7 +342,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         self.assertIn("data_source[1]", response.json().get("target", ""))
 
         replacement = dict(metadata, data_source=["https://example.org/replaced"])
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=draft["id"],
@@ -355,7 +355,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
 
         replacement = dict(metadata)
         replacement.pop("data_source")
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=draft["id"],
@@ -369,8 +369,8 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         """Verify resource variants, copied ownership, and publication drafts."""
 
         suffix = uuid4().hex
-        source_group_id = create_group(self.gateway, f"variants-source-{suffix}")
-        target_group_id = create_group(self.gateway, f"variants-target-{suffix}")
+        source_group_id = create_group(self.orchestrator, f"variants-source-{suffix}")
+        target_group_id = create_group(self.orchestrator, f"variants-target-{suffix}")
         contact_point_id = self.create_contact_point(suffix)
         organization_id = self.create_organization(suffix)
         source_category_id = self.create_category(source_group_id, f"source-{suffix}")
@@ -450,7 +450,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             for resource_type, metadata, _, _ in specs
         }
 
-        mismatch = self.gateway.post(
+        mismatch = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=source_group_id,
             json={

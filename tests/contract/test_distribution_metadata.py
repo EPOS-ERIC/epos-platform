@@ -94,7 +94,7 @@ class DistributionMetadataContractTest(DistributionContractTestCase):
             for method in ("POST", "PUT"):
                 with self.subTest(case=name, method=method):
                     if method == "POST":
-                        response = self.gateway.post(
+                        response = self.orchestrator.post(
                             "/groups/{groupId}/resources", groupId=detail["group_id"],
                             json={"resource_type": "dataset", "metadata": metadata},
                         )

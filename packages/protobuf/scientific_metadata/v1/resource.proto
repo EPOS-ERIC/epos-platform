@@ -1,0 +1,1078 @@
+syntax = "proto3";
+
+package scientific_metadata.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "scientific_metadata/v1/annotations.proto";
+import "scientific_metadata/v1/common.proto";
+
+option go_package = "github.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1;scientificmetadatav1";
+
+message CreateResourceRequest {
+  string group_id = 1 [(buf.validate.field).string.uuid = true];
+  oneof metadata {
+    option (buf.validate.oneof).required = true;
+    DatasetInput dataset = 2;
+    SoftwareApplicationInput software_application = 3;
+    SoftwareSourceCodeInput software_source_code = 4;
+  }
+}
+
+message CreateResourceResponse {
+  ResourceRecord resource = 1;
+}
+
+message GetResourceVersionRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message GetResourceVersionResponse {
+  ResourceVersion resource = 1;
+}
+
+message PrepareDistributionDownloadRequest {
+  string distribution_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetDistributionFormatsRequest {
+  string distribution_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetDistributionFormatsResponse {
+  repeated string formats = 1;
+}
+
+message RequestDistributionConversionRequest {
+  string distribution_id = 1 [(buf.validate.field).string.uuid = true];
+  string input_format = 2 [(buf.validate.field).string.min_len = 1];
+  repeated WebServiceVisibleOn visualizations = 3 [
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.items.enum.defined_only = true
+  ];
+  string message = 4 [(buf.validate.field).string.min_len = 1];
+}
+
+message RequestDistributionConversionResponse {
+  repeated Notification notifications = 1;
+}
+
+message CheckDistributionReadRequest {
+  string distribution_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message CheckDistributionReadResponse {}
+
+message PrepareDistributionDownloadResponse {
+  string resource_id = 1 [(buf.validate.field).string.uuid = true];
+  string version_id = 2 [(buf.validate.field).string.uuid = true];
+  string url = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.uri = true
+  ];
+}
+
+message DistributionAccessParameterInput {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    DistributionAccessScalarValue scalar = 2;
+    DistributionAccessArrayValue array = 3;
+  }
+}
+
+message DistributionAccessScalarValue {
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    string string_value = 1;
+    bool boolean_value = 2;
+    int64 integer_value = 3;
+    double float_value = 4 [(buf.validate.field).double.finite = true];
+  }
+}
+
+message DistributionAccessArrayValue {
+  repeated DistributionAccessScalarValue values = 1 [(buf.validate.field).repeated.min_items = 1];
+}
+
+message PrepareDistributionAccessRequest {
+  string distribution_id = 1 [(buf.validate.field).string.uuid = true];
+  optional string output_format = 2 [(buf.validate.field).string.min_len = 1];
+  oneof input {
+    option (buf.validate.oneof).required = true;
+    HTTPDistributionAccessInput http = 3;
+    WFSDistributionAccessInput wfs = 4;
+    DynamicDistributionAccessInput dynamic = 5;
+  }
+}
+
+message HTTPDistributionAccessInput {
+  repeated DistributionAccessParameterInput parameters = 1;
+}
+
+message WFSDistributionAccessInput {
+  optional string feature_type = 1 [(buf.validate.field).string.min_len = 1];
+  optional int64 result_limit = 2 [(buf.validate.field).int64.gt = 0];
+  WFSBoundingBox bbox = 3;
+  repeated DistributionAccessParameterInput parameters = 4;
+}
+
+message DynamicDistributionAccessInput {
+  double longitude = 1 [(buf.validate.field).double.finite = true];
+  double latitude = 2 [(buf.validate.field).double.finite = true];
+  repeated DistributionAccessParameterInput parameters = 3;
+}
+
+message WFSBoundingBox {
+  double west = 1 [(buf.validate.field).double.finite = true];
+  double south = 2 [(buf.validate.field).double.finite = true];
+  double east = 3 [(buf.validate.field).double.finite = true];
+  double north = 4 [(buf.validate.field).double.finite = true];
+}
+
+message PrepareDistributionAccessResponse {
+  string resource_id = 1 [(buf.validate.field).string.uuid = true];
+  string version_id = 2 [(buf.validate.field).string.uuid = true];
+  WebServiceMethod method = 3 [(buf.validate.field).enum.defined_only = true];
+  string url = 4 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.uri = true
+  ];
+  map<string, string> headers = 5;
+  optional bytes body = 6;
+}
+
+message ListMonitoringDistributionsRequest {}
+
+message MonitoringContactPoint {
+  string id = 1;
+  string email = 2;
+}
+
+message MonitoringRequest {
+  string method = 1;
+  string url = 2;
+  map<string, string> headers = 3;
+  optional bytes body = 4;
+}
+
+message MonitoringDistribution {
+  string version_id = 1;
+  string resource_id = 2;
+  string name = 3;
+  MonitoringRequest request = 4;
+  repeated MonitoringContactPoint contact_points = 5;
+}
+
+message MonitoringGroup {
+  string id = 1;
+  string name = 2;
+  repeated MonitoringDistribution distributions = 3;
+}
+
+message MonitoringConcept {
+  string concept_id = 1;
+  string concept = 2;
+  repeated MonitoringGroup groups = 3;
+}
+
+message ListMonitoringDistributionsResponse {
+  repeated MonitoringConcept concepts = 1;
+}
+
+message ListResourceVersionsRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message ResourceVersionSummary {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string id = 3 [(buf.validate.field).string.uuid = true];
+  int32 revision = 4 [(buf.validate.field).int32.gte = 1];
+  VersioningStatus status = 5 [(buf.validate.field).enum.defined_only = true];
+  string name = 6 [(buf.validate.field).string.min_len = 1];
+  string created_by = 7 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  optional string submitted_by = 10 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp submitted_at = 11;
+  optional string published_by = 12 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp published_at = 13;
+  optional string archived_by = 14 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp archived_at = 15;
+  optional string rejected_by = 16 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp rejected_at = 17;
+  optional string rejection_note = 18 [(buf.validate.field).string.min_len = 1];
+}
+
+message ListResourceVersionsResponse {
+  repeated ResourceVersionSummary versions = 1;
+}
+
+message ResourceVersion {
+  string resource_id = 1 [(buf.validate.field).string.uuid = true];
+  string id = 2 [(buf.validate.field).string.uuid = true];
+  int32 revision = 3 [(buf.validate.field).int32.gte = 0];
+  VersioningStatus status = 4 [(buf.validate.field).enum.defined_only = true];
+  string created_by = 5 [(buf.validate.field).string.min_len = 1];
+  string group_id = 6 [(buf.validate.field).string.uuid = true];
+  string group_name = 7 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  oneof metadata {
+    DatasetResourceMetadata dataset = 10;
+    SoftwareApplicationResourceMetadata software_application = 11;
+    SoftwareSourceCodeResourceMetadata software_source_code = 12;
+  }
+  optional string rejection_note = 13 [(buf.validate.field).string.min_len = 1];
+  optional string rejected_by = 14 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp rejected_at = 15;
+}
+
+enum DatasetAccessRight {
+  DATASET_ACCESS_RIGHT_UNSPECIFIED = 0;
+  DATASET_ACCESS_RIGHT_NON_PUBLIC = 1;
+  DATASET_ACCESS_RIGHT_NORMAL = 2;
+  DATASET_ACCESS_RIGHT_OP_DATPRO = 3;
+  DATASET_ACCESS_RIGHT_PUBLIC = 4;
+  DATASET_ACCESS_RIGHT_RESTRICTED = 5;
+  DATASET_ACCESS_RIGHT_CONFIDENTIAL = 6;
+  DATASET_ACCESS_RIGHT_SENSITIVE = 7;
+}
+
+enum DatasetAccrualPeriodicity {
+  DATASET_ACCRUAL_PERIODICITY_UNSPECIFIED = 0;
+  DATASET_ACCRUAL_PERIODICITY_TRIENNIAL = 1;
+  DATASET_ACCRUAL_PERIODICITY_BIENNIAL = 2;
+  DATASET_ACCRUAL_PERIODICITY_ANNUAL = 3;
+  DATASET_ACCRUAL_PERIODICITY_SEMIANNUAL = 4;
+  DATASET_ACCRUAL_PERIODICITY_THREE_TIMES_A_YEAR = 5;
+  DATASET_ACCRUAL_PERIODICITY_QUARTERLY = 6;
+  DATASET_ACCRUAL_PERIODICITY_BIMONTHLY = 7;
+  DATASET_ACCRUAL_PERIODICITY_MONTHLY = 8;
+  DATASET_ACCRUAL_PERIODICITY_SEMIMONTHLY = 9;
+  DATASET_ACCRUAL_PERIODICITY_BIWEEKLY = 10;
+  DATASET_ACCRUAL_PERIODICITY_THREE_TIMES_A_MONTH = 11;
+  DATASET_ACCRUAL_PERIODICITY_WEEKLY = 12;
+  DATASET_ACCRUAL_PERIODICITY_SEMIWEEKLY = 13;
+  DATASET_ACCRUAL_PERIODICITY_THREE_TIMES_A_WEEK = 14;
+  DATASET_ACCRUAL_PERIODICITY_DAILY = 15;
+  DATASET_ACCRUAL_PERIODICITY_CONTINUOUS = 16;
+  DATASET_ACCRUAL_PERIODICITY_IRREGULAR = 17;
+}
+
+enum DatasetType {
+  DATASET_TYPE_UNSPECIFIED = 0;
+  DATASET_TYPE_RELEASE = 1;
+  DATASET_TYPE_SCHEMA = 2;
+  DATASET_TYPE_APROF = 3;
+  DATASET_TYPE_CODE_LIST = 4;
+  DATASET_TYPE_CORE_COMP = 5;
+  DATASET_TYPE_DIRECTORY = 6;
+  DATASET_TYPE_DOMAIN_MODEL = 7;
+  DATASET_TYPE_DSCRP_SERV = 8;
+  DATASET_TYPE_GEOSPATIAL = 9;
+  DATASET_TYPE_GLOSSARY = 10;
+  DATASET_TYPE_HVD = 11;
+  DATASET_TYPE_IEPD = 12;
+  DATASET_TYPE_OP_DATPRO = 13;
+  DATASET_TYPE_STATISTICAL = 14;
+  DATASET_TYPE_STYLES = 15;
+  DATASET_TYPE_SYNTAX_ECD_SCHEME = 16;
+  DATASET_TYPE_SYNTHETIC_DATA = 17;
+  DATASET_TYPE_TAXONOMY = 18;
+  DATASET_TYPE_TEST_DATA = 19;
+  DATASET_TYPE_ENVIRONMENTAL = 20;
+}
+
+enum DistributionType {
+  DISTRIBUTION_TYPE_UNSPECIFIED = 0;
+  DISTRIBUTION_TYPE_WEB_SERVICE = 1;
+  DISTRIBUTION_TYPE_DOWNLOADABLE_FILE = 2;
+}
+
+message DatasetResourceMetadata {
+  string title = 2 [(buf.validate.field).string.min_len = 1];
+  string description = 3 [(buf.validate.field).string.min_len = 1];
+  repeated string keywords = 4 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+  optional DatasetAccrualPeriodicity accrual_periodicity = 5 [(buf.validate.field).enum.defined_only = true];
+  optional string quality_annotation = 6 [(buf.validate.field).string.uri = true];
+  optional DatasetAccessRight access_right = 7 [(buf.validate.field).enum.defined_only = true];
+  repeated Distribution distributions = 8;
+  optional string spatial_coverage = 9 [(buf.validate.field).string.min_len = 1];
+  oneof temporal_range {
+    Temporal temporal_coverage = 10;
+    GeologicalTemporalCoverage geological_temporal_coverage = 17;
+  }
+  repeated VersionedIdentifier persistent_identifiers = 11;
+  repeated string contact_points = 12 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated EntityReference providers = 13;
+  repeated EntityReference categories = 14;
+  google.protobuf.Timestamp created = 15;
+  google.protobuf.Timestamp updated = 16;
+  optional string conforms_to = 18;
+  optional string provenance = 19;
+  optional DatasetType type = 20 [(buf.validate.field).enum.defined_only = true];
+  optional string version = 21;
+  optional double spatial_resolution_in_meters = 22;
+  optional double temporal_resolution = 23;
+  repeated string data_source = 24 [(buf.validate.field).repeated.items.string.uri = true];
+}
+
+message SoftwareApplicationResourceMetadata {
+  string name = 2 [(buf.validate.field).string.min_len = 1];
+  string description = 3 [(buf.validate.field).string.min_len = 1];
+  optional string main_entity_of_page = 4 [(buf.validate.field).string.uri = true];
+  optional string license = 5 [(buf.validate.field).string.min_len = 1];
+  optional string version = 6 [(buf.validate.field).string.min_len = 1];
+  repeated string keywords = 7 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+  optional string download_url = 8 [(buf.validate.field).string.uri = true];
+  optional string requirements = 9 [(buf.validate.field).string.min_len = 1];
+  optional string operating_system = 10 [(buf.validate.field).string.min_len = 1];
+  repeated EntityReference creators = 11;
+  repeated VersionedIdentifier identifiers = 12;
+  repeated EntityReference categories = 13;
+  repeated string contact_points = 14 [(buf.validate.field).repeated.items.string.uuid = true];
+}
+
+message SoftwareSourceCodeResourceMetadata {
+  string name = 2 [(buf.validate.field).string.min_len = 1];
+  string description = 3 [(buf.validate.field).string.min_len = 1];
+  optional string programming_language = 4 [(buf.validate.field).string.min_len = 1];
+  repeated string keywords = 5 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+  optional string repository = 6 [(buf.validate.field).string.uri = true];
+  optional string license = 7 [(buf.validate.field).string.min_len = 1];
+  optional string software_requirements = 8 [(buf.validate.field).string.min_len = 1];
+  optional string runtime_platform = 9 [(buf.validate.field).string.min_len = 1];
+  optional string main_entity_of_page = 10 [(buf.validate.field).string.uri = true];
+  optional string version = 11 [(buf.validate.field).string.min_len = 1];
+  repeated EntityReference creators = 12;
+  repeated VersionedIdentifier identifiers = 13;
+  repeated EntityReference categories = 14;
+  repeated string contact_points = 15 [(buf.validate.field).repeated.items.string.uuid = true];
+}
+
+message ResourceRecord {
+  string resource_id = 1 [(buf.validate.field).string.uuid = true];
+  string version_id = 2 [(buf.validate.field).string.uuid = true];
+  int32 revision = 3 [(buf.validate.field).int32.gte = 0];
+  VersioningStatus status = 4 [(buf.validate.field).enum.defined_only = true];
+}
+
+message VersionedIdentifier {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string type = 3 [(buf.validate.field).string.min_len = 1];
+  string value = 4 [(buf.validate.field).string.min_len = 1];
+}
+
+message VersionedIdentifierInput {
+  optional string resource_id = 1 [(buf.validate.field).string.uuid = true];
+  string type = 2 [(buf.validate.field).string.min_len = 1];
+  string value = 3 [(buf.validate.field).string.min_len = 1];
+}
+
+message Temporal {
+  google.protobuf.Timestamp start = 1;
+  google.protobuf.Timestamp end = 2;
+}
+
+message GeologicalTemporalCoverage {
+  optional double start_mya = 1;
+  optional double end_mya = 2;
+}
+
+message DatasetInput {
+  string title = 1 [(buf.validate.field).string.min_len = 1];
+  string description = 2 [(buf.validate.field).string.min_len = 1];
+  repeated string keywords = 3 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+  optional DatasetAccrualPeriodicity accrual_periodicity = 4 [(buf.validate.field).enum.defined_only = true];
+  optional string quality_annotation = 5 [(buf.validate.field).string.uri = true];
+  optional DatasetAccessRight access_right = 6 [(buf.validate.field).enum.defined_only = true];
+  repeated DistributionInput distributions = 7;
+  optional string spatial_coverage = 8 [(buf.validate.field).string.min_len = 1];
+  oneof temporal_range {
+    Temporal temporal_coverage = 9;
+    GeologicalTemporalCoverage geological_temporal_coverage = 16;
+  }
+  repeated VersionedIdentifierInput persistent_identifiers = 10;
+  repeated string contact_points = 11 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated string providers = 12 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated string categories = 13 [(buf.validate.field).repeated.items.string.uuid = true];
+  google.protobuf.Timestamp created = 14;
+  google.protobuf.Timestamp updated = 15;
+  optional string conforms_to = 17;
+  optional string provenance = 18;
+  optional DatasetType type = 19 [(buf.validate.field).enum.defined_only = true];
+  optional string version = 20;
+  optional double spatial_resolution_in_meters = 21;
+  optional double temporal_resolution = 22;
+  repeated string data_source = 23 [(buf.validate.field).repeated.items.string.uri = true];
+}
+
+message DistributionInput {
+  string title = 1 [(buf.validate.field).string.min_len = 1];
+  string description = 2 [(buf.validate.field).string.min_len = 1];
+  optional string license = 3 [(buf.validate.field).string.min_len = 1];
+  DistributionType type = 4 [(buf.validate.field).enum.defined_only = true];
+  optional int64 byte_size = 7 [(buf.validate.field).int64.gte = 1];
+  oneof delivery {
+    option (buf.validate.oneof).required = true;
+    WebServiceInput web_service = 8;
+    DownloadableFile downloadable_file = 9;
+  }
+  optional string resource_id = 10 [(buf.validate.field).string.uuid = true];
+}
+
+message Distribution {
+  string title = 1 [(buf.validate.field).string.min_len = 1];
+  string description = 2 [(buf.validate.field).string.min_len = 1];
+  optional string license = 3 [(buf.validate.field).string.min_len = 1];
+  DistributionType type = 4 [(buf.validate.field).enum.defined_only = true];
+  optional int64 byte_size = 7 [(buf.validate.field).int64.gte = 1];
+  oneof delivery {
+    WebService web_service = 8;
+    DownloadableFile downloadable_file = 9;
+  }
+  string id = 10 [(buf.validate.field).string.uuid = true];
+  string resource_id = 12 [(buf.validate.field).string.uuid = true];
+}
+
+message NativeFormat {
+  string output_format = 1 [(buf.validate.field).string.min_len = 1];
+  string label = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+enum WebServiceMethod {
+  WEB_SERVICE_METHOD_UNSPECIFIED = 0;
+  WEB_SERVICE_METHOD_GET = 1;
+  WEB_SERVICE_METHOD_POST = 2;
+  WEB_SERVICE_METHOD_PUT = 3;
+  WEB_SERVICE_METHOD_DELETE = 4;
+}
+
+enum WebServiceType {
+  WEB_SERVICE_TYPE_UNSPECIFIED = 0;
+  WEB_SERVICE_TYPE_WMS = 1;
+  WEB_SERVICE_TYPE_WMTS = 2;
+  WEB_SERVICE_TYPE_WFS = 3;
+  WEB_SERVICE_TYPE_HTTP = 4;
+  WEB_SERVICE_TYPE_DYNAMIC = 5;
+}
+
+enum WebServiceVisibleOn {
+  WEB_SERVICE_VISIBLE_ON_UNSPECIFIED = 0;
+  WEB_SERVICE_VISIBLE_ON_GRAPH = 1;
+  WEB_SERVICE_VISIBLE_ON_TABLE = 2;
+  WEB_SERVICE_VISIBLE_ON_MAP = 3;
+}
+
+enum WebServiceParameterLocation {
+  WEB_SERVICE_PARAMETER_LOCATION_UNSPECIFIED = 0;
+  WEB_SERVICE_PARAMETER_LOCATION_PATH = 1;
+  WEB_SERVICE_PARAMETER_LOCATION_QUERY = 2;
+  WEB_SERVICE_PARAMETER_LOCATION_HEADER = 3;
+}
+
+enum WebServiceParameterRole {
+  WEB_SERVICE_PARAMETER_ROLE_UNSPECIFIED = 0;
+  WEB_SERVICE_PARAMETER_ROLE_FORMAT = 1;
+  WEB_SERVICE_PARAMETER_ROLE_START_DATE = 2;
+  WEB_SERVICE_PARAMETER_ROLE_END_DATE = 3;
+  WEB_SERVICE_PARAMETER_ROLE_MIN_LON = 4;
+  WEB_SERVICE_PARAMETER_ROLE_MAX_LON = 5;
+  WEB_SERVICE_PARAMETER_ROLE_MIN_LAT = 6;
+  WEB_SERVICE_PARAMETER_ROLE_MAX_LAT = 7;
+  WEB_SERVICE_PARAMETER_ROLE_LONGITUDE = 8;
+  WEB_SERVICE_PARAMETER_ROLE_LATITUDE = 9;
+}
+
+message WebServiceInput {
+  oneof service {
+    option (buf.validate.oneof).required = true;
+    HTTPWebServiceInput http = 1;
+    DynamicWebServiceInput dynamic = 2;
+    WFSWebServiceInput wfs = 3;
+    WMSWebServiceInput wms = 4;
+    WMTSWebServiceInput wmts = 5;
+  }
+}
+
+message WebServiceCommonInput {
+  optional string provider_id = 1 [(buf.validate.field).string.uuid = true];
+  optional string documentation_uri = 2 [(buf.validate.field).string.uri = true];
+  repeated string contact_points = 3 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated WebServiceVisibleOn visible_on = 4 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  optional string resource_id = 5 [(buf.validate.field).string.uuid = true];
+  repeated string keywords = 6 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+}
+
+message WebService {
+  oneof service {
+    option (buf.validate.oneof).required = true;
+    HTTPWebService http = 1;
+    DynamicWebService dynamic = 2;
+    WFSWebService wfs = 3;
+    WMSWebService wms = 4;
+    WMTSWebService wmts = 5;
+  }
+}
+
+message WebServiceCommon {
+  optional string documentation_uri = 1 [(buf.validate.field).string.uri = true];
+  repeated string contact_points = 2 [(buf.validate.field).repeated.items.string.uuid = true];
+  string id = 3 [(buf.validate.field).string.uuid = true];
+  EntityReference provider_reference = 4;
+  repeated WebServiceVisibleOn visible_on = 5 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  string resource_id = 6 [(buf.validate.field).string.uuid = true];
+  repeated string keywords = 7 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+}
+
+message RequestBodyInput {
+  optional bool required = 1;
+  string content_type = 2 [(buf.validate.field).string.min_len = 1];
+  string template = 3 [(buf.validate.field).string.min_len = 1];
+  repeated ScalarParameterInput parameters = 4;
+}
+
+message RequestBody {
+  bool required = 1;
+  string content_type = 2 [(buf.validate.field).string.min_len = 1];
+  string template = 3 [(buf.validate.field).string.min_len = 1];
+  repeated ScalarParameter parameters = 4;
+}
+
+message HTTPWebServiceInput {
+  WebServiceCommonInput common = 9;
+  string template_url = 1 [(buf.validate.field).string.min_len = 1];
+  repeated ParameterInput parameters = 2;
+  string format = 3 [(buf.validate.field).string.min_len = 1];
+  WebServiceMethod method = 4 [(buf.validate.field).enum.defined_only = true];
+  RequestBodyInput body = 5;
+}
+
+message DynamicWebServiceInput {
+  WebServiceCommonInput common = 9;
+  string template_url = 1 [(buf.validate.field).string.min_len = 1];
+  repeated ParameterInput parameters = 2;
+  string format = 3 [(buf.validate.field).string.min_len = 1];
+  WebServiceMethod method = 4 [(buf.validate.field).enum.defined_only = true];
+  RequestBodyInput body = 5;
+}
+
+message HTTPWebService {
+  WebServiceCommon common = 9 [(buf.validate.field).required = true];
+  string template_url = 1 [(buf.validate.field).string.min_len = 1];
+  repeated Parameter parameters = 2;
+  string format = 3 [(buf.validate.field).string.min_len = 1];
+  WebServiceMethod method = 4 [(buf.validate.field).enum.defined_only = true];
+  RequestBody body = 5;
+  repeated NativeFormat native_formats = 10;
+}
+
+message DynamicWebService {
+  WebServiceCommon common = 9 [(buf.validate.field).required = true];
+  string template_url = 1 [(buf.validate.field).string.min_len = 1];
+  repeated Parameter parameters = 2;
+  string format = 3 [(buf.validate.field).string.min_len = 1];
+  WebServiceMethod method = 4 [(buf.validate.field).enum.defined_only = true];
+  RequestBody body = 5;
+  repeated NativeFormat native_formats = 10;
+}
+
+message WFSWebServiceInput {
+  WebServiceCommonInput common = 10;
+  string get_feature_template_url = 1 [(buf.validate.field).string.min_len = 1];
+  string version = 2 [
+    (buf.validate.field).string.in = "1.1.0",
+    (buf.validate.field).string.in = "2.0.0"
+  ];
+  repeated string feature_types = 3 [(buf.validate.field).repeated.min_items = 1];
+  string default_feature_type = 4 [(buf.validate.field).string.min_len = 1];
+  repeated string output_formats = 5 [(buf.validate.field).repeated.min_items = 1];
+  string default_output_format = 6 [(buf.validate.field).string.min_len = 1];
+  optional int64 result_limit = 7 [(buf.validate.field).int64.gt = 0];
+  bool result_limit_editable = 8;
+  repeated ParameterInput parameters = 9;
+}
+
+message WFSWebService {
+  WebServiceCommon common = 10 [(buf.validate.field).required = true];
+  repeated NativeFormat native_formats = 11;
+  string get_feature_template_url = 1 [(buf.validate.field).string.min_len = 1];
+  string version = 2 [
+    (buf.validate.field).string.in = "1.1.0",
+    (buf.validate.field).string.in = "2.0.0"
+  ];
+  repeated string feature_types = 3 [(buf.validate.field).repeated.min_items = 1];
+  string default_feature_type = 4 [(buf.validate.field).string.min_len = 1];
+  repeated string output_formats = 5 [(buf.validate.field).repeated.min_items = 1];
+  string default_output_format = 6 [(buf.validate.field).string.min_len = 1];
+  optional int64 result_limit = 7 [(buf.validate.field).int64.gt = 0];
+  bool result_limit_editable = 8;
+  repeated Parameter parameters = 9;
+}
+
+message WMSWebServiceInput {
+  WebServiceCommonInput common = 8;
+  string capabilities_url = 1 [(buf.validate.field).string.uri = true];
+  string default_layer = 2 [(buf.validate.field).string.min_len = 1];
+  repeated WMSLayerInput layers = 3 [(buf.validate.field).repeated.min_items = 1];
+  bool transparency_editable = 4;
+  bool default_transparency = 5;
+  repeated ParameterInput get_map_parameters = 6;
+  repeated ParameterInput get_feature_info_parameters = 7;
+}
+
+message WMSWebService {
+  WebServiceCommon common = 8 [(buf.validate.field).required = true];
+  string capabilities_url = 1 [(buf.validate.field).string.uri = true];
+  string default_layer = 2 [(buf.validate.field).string.min_len = 1];
+  repeated WMSLayer layers = 3 [(buf.validate.field).repeated.min_items = 1];
+  bool transparency_editable = 4;
+  bool default_transparency = 5;
+  repeated Parameter get_map_parameters = 6;
+  repeated Parameter get_feature_info_parameters = 7;
+}
+
+message WMSLayer {
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+  string default_style = 2;
+  repeated string styles = 3 [(buf.validate.field).repeated.min_items = 1];
+  string id = 4 [(buf.validate.field).string.uuid = true];
+  string resource_id = 5 [(buf.validate.field).string.uuid = true];
+}
+
+message WMSLayerInput {
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+  string default_style = 2;
+  repeated string styles = 3 [(buf.validate.field).repeated.min_items = 1];
+  optional string resource_id = 4 [(buf.validate.field).string.uuid = true];
+}
+
+message WMTSWebServiceInput {
+  WebServiceCommonInput common = 6;
+  string capabilities_url = 1 [(buf.validate.field).string.uri = true];
+  string default_layer = 2 [(buf.validate.field).string.min_len = 1];
+  repeated WMTSLayerInput layers = 3 [(buf.validate.field).repeated.min_items = 1];
+  repeated ParameterInput get_tile_parameters = 4;
+  repeated ParameterInput get_feature_info_parameters = 5;
+}
+
+message WMTSWebService {
+  WebServiceCommon common = 6 [(buf.validate.field).required = true];
+  string capabilities_url = 1 [(buf.validate.field).string.uri = true];
+  string default_layer = 2 [(buf.validate.field).string.min_len = 1];
+  repeated WMTSLayer layers = 3 [(buf.validate.field).repeated.min_items = 1];
+  repeated Parameter get_tile_parameters = 4;
+  repeated Parameter get_feature_info_parameters = 5;
+}
+
+message WMTSLayer {
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+  optional string default_style = 2 [(buf.validate.field).string.min_len = 1];
+  repeated string styles = 3;
+  string id = 4 [(buf.validate.field).string.uuid = true];
+  string resource_id = 5 [(buf.validate.field).string.uuid = true];
+}
+
+message WMTSLayerInput {
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+  optional string default_style = 2 [(buf.validate.field).string.min_len = 1];
+  repeated string styles = 3;
+  optional string resource_id = 4 [(buf.validate.field).string.uuid = true];
+}
+
+message DownloadableFile {
+  string url = 1 [(buf.validate.field).string.uri = true];
+  string format = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message ParameterInput {
+  int32 position = 1;
+  string name = 2 [(buf.validate.field).string.min_len = 1];
+  string label = 3 [(buf.validate.field).string.min_len = 1];
+  optional string description = 4 [(buf.validate.field).string.min_len = 1];
+  bool required = 5;
+  bool read_only = 6;
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    StringParameter string = 7;
+    BooleanParameter boolean = 8;
+    IntegerParameter integer = 9;
+    FloatParameter float = 10;
+    DateTimeParameter date_time = 11;
+    TemplateParameterInput template = 12;
+  }
+  WebServiceParameterLocation location = 13 [(buf.validate.field).enum.defined_only = true];
+  bool explode = 14;
+  WebServiceParameterRole role = 15 [(buf.validate.field).enum.defined_only = true];
+  optional string resource_id = 16 [(buf.validate.field).string.uuid = true];
+}
+
+message Parameter {
+  int32 position = 1;
+  string name = 2 [(buf.validate.field).string.min_len = 1];
+  string label = 3 [(buf.validate.field).string.min_len = 1];
+  optional string description = 4 [(buf.validate.field).string.min_len = 1];
+  bool required = 5;
+  bool read_only = 6;
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    StringParameter string = 7;
+    BooleanParameter boolean = 8;
+    IntegerParameter integer = 9;
+    FloatParameter float = 10;
+    DateTimeParameter date_time = 11;
+    TemplateParameter template = 12;
+  }
+  WebServiceParameterLocation location = 13 [(buf.validate.field).enum.defined_only = true];
+  bool explode = 14;
+  WebServiceParameterRole role = 15 [(buf.validate.field).enum.defined_only = true];
+  string id = 16 [(buf.validate.field).string.uuid = true];
+  string resource_id = 17 [(buf.validate.field).string.uuid = true];
+}
+
+message ScalarParameterInput {
+  int32 position = 1;
+  string name = 2 [(buf.validate.field).string.min_len = 1];
+  string label = 3 [(buf.validate.field).string.min_len = 1];
+  optional string description = 4 [(buf.validate.field).string.min_len = 1];
+  bool required = 5;
+  bool read_only = 6;
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    ScalarStringParameter string = 7;
+    ScalarBooleanParameter boolean = 8;
+    ScalarIntegerParameter integer = 9;
+    ScalarFloatParameter float = 10;
+    ScalarDateTimeParameter date_time = 11;
+  }
+  WebServiceParameterRole role = 12 [(buf.validate.field).enum.defined_only = true];
+  optional string resource_id = 13 [(buf.validate.field).string.uuid = true];
+}
+
+message ScalarParameter {
+  int32 position = 1;
+  string name = 2 [(buf.validate.field).string.min_len = 1];
+  string label = 3 [(buf.validate.field).string.min_len = 1];
+  optional string description = 4 [(buf.validate.field).string.min_len = 1];
+  bool required = 5;
+  bool read_only = 6;
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    ScalarStringParameter string = 7;
+    ScalarBooleanParameter boolean = 8;
+    ScalarIntegerParameter integer = 9;
+    ScalarFloatParameter float = 10;
+    ScalarDateTimeParameter date_time = 11;
+  }
+  string id = 12 [(buf.validate.field).string.uuid = true];
+  WebServiceParameterRole role = 13 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 14 [(buf.validate.field).string.uuid = true];
+}
+
+message StringEnumOption {
+  string value = 1 [(buf.validate.field).string.min_len = 1];
+  optional string label = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message IntegerEnumOption {
+  int64 value = 1;
+  optional string label = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message FloatEnumOption {
+  double value = 1;
+  optional string label = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message StringParameter {
+  repeated string default = 1;
+  repeated StringEnumOption enum = 2;
+  optional string pattern = 3 [(buf.validate.field).string.min_len = 1];
+  bool multiple_values = 4;
+}
+
+message BooleanParameter {
+  optional bool default = 1;
+}
+
+message IntegerParameter {
+  optional int64 minimum = 1;
+  optional int64 maximum = 2;
+  repeated int64 default = 3;
+  repeated IntegerEnumOption enum = 4;
+  bool multiple_values = 5;
+}
+
+message FloatParameter {
+  optional double minimum = 1;
+  optional double maximum = 2;
+  repeated double default = 3;
+  repeated FloatEnumOption enum = 4;
+  bool multiple_values = 5;
+}
+
+message DateTimeParameter {
+  optional google.protobuf.Timestamp minimum = 1;
+  optional google.protobuf.Timestamp maximum = 2;
+  optional google.protobuf.Timestamp default = 3;
+  optional string layout = 4 [(buf.validate.field).string.min_len = 1];
+}
+
+message TemplateParameter {
+  string template = 1 [(buf.validate.field).string.min_len = 1];
+  repeated ScalarParameter parameters = 2;
+}
+
+message TemplateParameterInput {
+  string template = 1 [(buf.validate.field).string.min_len = 1];
+  repeated ScalarParameterInput parameters = 2;
+}
+
+message ScalarStringParameter {
+  repeated string default = 1;
+  repeated StringEnumOption enum = 2;
+  optional string pattern = 3 [(buf.validate.field).string.min_len = 1];
+}
+
+message ScalarBooleanParameter {
+  optional bool default = 1;
+}
+
+message ScalarIntegerParameter {
+  optional int64 minimum = 1;
+  optional int64 maximum = 2;
+  repeated int64 default = 3;
+  repeated IntegerEnumOption enum = 4;
+}
+
+message ScalarFloatParameter {
+  optional double minimum = 1;
+  optional double maximum = 2;
+  repeated double default = 3;
+  repeated FloatEnumOption enum = 4;
+}
+
+message ScalarDateTimeParameter {
+  optional google.protobuf.Timestamp minimum = 1;
+  optional google.protobuf.Timestamp maximum = 2;
+  optional google.protobuf.Timestamp default = 3;
+  optional string layout = 4 [(buf.validate.field).string.min_len = 1];
+}
+
+message SoftwareApplicationInput {
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+  string description = 2 [(buf.validate.field).string.min_len = 1];
+  optional string main_entity_of_page = 3 [(buf.validate.field).string.uri = true];
+  optional string license = 4 [(buf.validate.field).string.min_len = 1];
+  optional string version = 5 [(buf.validate.field).string.min_len = 1];
+  repeated string keywords = 6 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+  optional string download_url = 7 [(buf.validate.field).string.uri = true];
+  optional string requirements = 8 [(buf.validate.field).string.min_len = 1];
+  optional string operating_system = 9 [(buf.validate.field).string.min_len = 1];
+  repeated string creators = 10 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated VersionedIdentifierInput identifiers = 11;
+  repeated string categories = 12 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated string contact_points = 13 [(buf.validate.field).repeated.items.string.uuid = true];
+}
+
+message SoftwareSourceCodeInput {
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+  string description = 2 [(buf.validate.field).string.min_len = 1];
+  optional string programming_language = 3 [(buf.validate.field).string.min_len = 1];
+  repeated string keywords = 4 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
+  optional string repository = 5 [(buf.validate.field).string.uri = true];
+  optional string license = 6 [(buf.validate.field).string.min_len = 1];
+  optional string software_requirements = 7 [(buf.validate.field).string.min_len = 1];
+  optional string runtime_platform = 8 [(buf.validate.field).string.min_len = 1];
+  optional string main_entity_of_page = 9 [(buf.validate.field).string.uri = true];
+  optional string version = 10 [(buf.validate.field).string.min_len = 1];
+  repeated string creators = 11 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated VersionedIdentifierInput identifiers = 12;
+  repeated string categories = 13 [(buf.validate.field).repeated.items.string.uuid = true];
+  repeated string contact_points = 14 [(buf.validate.field).repeated.items.string.uuid = true];
+}
+
+message DiscardResourceDraftRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message SubmitResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message WithdrawResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message ReopenResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message PublishResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message UnpublishResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message SubmitResourceResponse {
+  ResourceRecord resource = 1;
+  repeated Notification notifications = 2;
+}
+message WithdrawResourceResponse {
+  ResourceRecord resource = 1;
+}
+message ReopenResourceResponse {
+  ResourceRecord resource = 1;
+}
+message PublishResourceResponse {
+  ResourceRecord resource = 1;
+  repeated Notification notifications = 2;
+}
+message UnpublishResourceResponse {
+  ResourceRecord resource = 1;
+  repeated Notification notifications = 2;
+}
+message DiscardResourceDraftResponse {
+  repeated string removed_distribution_ids = 1;
+}
+
+message RejectResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
+  string note = 4 [(buf.validate.field).string.min_len = 1];
+}
+message RejectResourceResponse {
+  ResourceRecord resource = 1;
+  repeated Notification notifications = 2;
+}
+
+message DraftResourceFromPublicationRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+}
+message DraftResourceFromPublicationResponse {
+  ResourceRecord resource = 1;
+  // Maps source version-specific distribution IDs to target IDs.
+  map<string, string> copied_distributions = 2;
+}
+message DraftResourceFromLatestArchiveRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+}
+message DraftResourceFromLatestArchiveResponse {
+  ResourceRecord resource = 1;
+  // Maps source version-specific distribution IDs to target IDs.
+  map<string, string> copied_distributions = 2;
+}
+
+message CopyPublishedResourceRequest {
+  ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
+  string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string group_id = 3 [(buf.validate.field).string.uuid = true];
+}
+message CopyPublishedResourceResponse {
+  ResourceRecord resource = 1;
+  // Maps source version-specific distribution IDs to target IDs.
+  map<string, string> copied_distributions = 2;
+}
+
+message ReplaceResourceDraftRequest {
+  int32 revision = 1 [(buf.validate.field).int32.gt = 0];
+  oneof metadata {
+    option (buf.validate.oneof).required = true;
+    DatasetInput dataset = 2;
+    SoftwareApplicationInput software_application = 3;
+    SoftwareSourceCodeInput software_source_code = 4;
+  }
+  string resource_id = 5 [(buf.validate.field).string.uuid = true];
+  string version_id = 6 [(buf.validate.field).string.uuid = true];
+}
+
+message ReplaceResourceDraftResponse {
+  ResourceRecord resource = 1;
+  repeated string removed_distribution_ids = 2;
+}
+
+service ResourceService {
+  rpc ListMonitoringDistributions(ListMonitoringDistributionsRequest) returns (ListMonitoringDistributionsResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc RequestDistributionConversion(RequestDistributionConversionRequest) returns (RequestDistributionConversionResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc CreateResource(CreateResourceRequest) returns (CreateResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc GetResourceVersion(GetResourceVersionRequest) returns (GetResourceVersionResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_OPTIONAL;
+  }
+  rpc GetDistributionFormats(GetDistributionFormatsRequest) returns (GetDistributionFormatsResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc CheckDistributionRead(CheckDistributionReadRequest) returns (CheckDistributionReadResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc PrepareDistributionDownload(PrepareDistributionDownloadRequest) returns (PrepareDistributionDownloadResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_OPTIONAL;
+  }
+  rpc PrepareDistributionAccess(PrepareDistributionAccessRequest) returns (PrepareDistributionAccessResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_OPTIONAL;
+  }
+  rpc ListResourceVersions(ListResourceVersionsRequest) returns (ListResourceVersionsResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc ReplaceResourceDraft(ReplaceResourceDraftRequest) returns (ReplaceResourceDraftResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc DiscardResourceDraft(DiscardResourceDraftRequest) returns (DiscardResourceDraftResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc SubmitResource(SubmitResourceRequest) returns (SubmitResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc WithdrawResource(WithdrawResourceRequest) returns (WithdrawResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc RejectResource(RejectResourceRequest) returns (RejectResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc ReopenResource(ReopenResourceRequest) returns (ReopenResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc PublishResource(PublishResourceRequest) returns (PublishResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc UnpublishResource(UnpublishResourceRequest) returns (UnpublishResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc DraftResourceFromPublication(DraftResourceFromPublicationRequest) returns (DraftResourceFromPublicationResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc DraftResourceFromLatestArchive(DraftResourceFromLatestArchiveRequest) returns (DraftResourceFromLatestArchiveResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc CopyPublishedResource(CopyPublishedResourceRequest) returns (CopyPublishedResourceResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+}

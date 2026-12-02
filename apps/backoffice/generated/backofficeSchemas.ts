@@ -2508,7 +2508,7 @@ export type MembershipRole = "EDITOR" | "REVIEWER" | "GROUP_ADMIN";
 export type MembershipStatus = "PENDING" | "ACTIVE" | "REJECTED";
 
 /**
- * User record returned by gateway user endpoints.
+ * User record returned by orchestrator user endpoints.
  */
 export type User = UserListItem & {
   /**
@@ -2794,7 +2794,7 @@ export type ReplaceOrganizationRequest = {
 };
 
 /**
- * Public group metadata returned by Metadata Lifecycle.
+ * Public group metadata returned by Scientific Metadata.
  */
 export type Group = {
   /**

@@ -67,7 +67,7 @@ imagePullSecrets:
 {{- end -}}
 
 {{- define "epos.aaiAuthRootURL" -}}
-{{- $endpoint := .Values.components.gateway.aai.service_endpoint | default "" | trim | trimSuffix "/" | trimSuffix "/oauth2/userinfo" -}}
+{{- $endpoint := .Values.components.orchestrator.aai.service_endpoint | default "" | trim | trimSuffix "/" | trimSuffix "/oauth2/userinfo" -}}
 {{- if $endpoint -}}
 {{- $endpoint -}}
 {{- else -}}
@@ -75,11 +75,11 @@ imagePullSecrets:
 {{- end -}}
 {{- end -}}
 
-{{- define "epos.gatewayAAIServiceEndpoint" -}}
-{{- if .Values.components.gateway.aai.enabled -}}
-{{- $gatewayEndpoint := .Values.components.gateway.aai.gateway_endpoint | default "" | trim -}}
-{{- if $gatewayEndpoint -}}
-{{- $gatewayEndpoint -}}
+{{- define "epos.orchestratorAAIServiceEndpoint" -}}
+{{- if .Values.components.orchestrator.aai.enabled -}}
+{{- $orchestratorEndpoint := .Values.components.orchestrator.aai.orchestrator_endpoint | default "" | trim -}}
+{{- if $orchestratorEndpoint -}}
+{{- $orchestratorEndpoint -}}
 {{- else -}}
 {{- if .Values.components.aai_service.enabled -}}
 http://aai-service:8080/oauth2/userinfo

@@ -2,7 +2,7 @@ FROM nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c
 
 USER root
 RUN apk upgrade --no-cache
-ENV API_HOST=http://gateway:5000 \
+ENV API_HOST=http://orchestrator:5000 \
     BASE_URL=/
 
 COPY nginx.conf /etc/nginx/templates/default.conf.template

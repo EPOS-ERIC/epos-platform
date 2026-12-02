@@ -25,7 +25,7 @@ spec:
             - name: BASE_URL
               value: {{ include "epos.backofficeBasePath" . | quote }}
             - name: API_HOST
-              value: "http://gateway:5000"
+              value: "http://orchestrator:5000"
             - name: AUTH_ROOT_URL
               value: {{ include "epos.aaiAuthRootURL" . | quote }}
           readinessProbe:

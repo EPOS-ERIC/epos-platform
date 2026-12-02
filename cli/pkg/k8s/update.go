@@ -191,10 +191,10 @@ func ManagedDatabaseSettingsChanged(old, new *config.Config) bool {
 		return false
 	}
 	for _, pair := range [][2]config.MetadataDatabase{
-		{old.Components.MetadataDatabase, new.Components.MetadataDatabase},
-		{old.Components.DataRetrieverDatabase, new.Components.DataRetrieverDatabase},
+		{old.Components.ScientificMetadataDatabase, new.Components.ScientificMetadataDatabase},
+		{old.Components.DataAccessorDatabase, new.Components.DataAccessorDatabase},
 		{old.Components.ConverterDatabase, new.Components.ConverterDatabase},
-		{old.Components.SharingDatabase, new.Components.SharingDatabase},
+		{old.Components.PortalConfiguratorDatabase, new.Components.PortalConfiguratorDatabase},
 	} {
 		oldDB, newDB := pair[0], pair[1]
 		if oldDB.Enabled && newDB.Enabled && (oldDB.User != newDB.User || oldDB.DBName != newDB.DBName || oldDB.Password != newDB.Password) {

@@ -17,14 +17,14 @@ def dynamic_distribution(parameters: list[dict[str, Any]], **configuration: Any)
 
 class DynamicWebServiceContractTest(DistributionContractTestCase):
     def request(self, distribution: dict[str, Any], endpoint: str, body: dict[str, Any]) -> Any:
-        return self.gateway.post(
+        return self.orchestrator.post(
             "/distributions/{distributionId}/" + endpoint,
             distributionId=distribution["id"], json=body,
         )
 
     def test_configuration_validation(self) -> None:
         """Verify coordinate roles, uniqueness, schema restrictions and service-type exclusivity."""
-        group_id = create_group(self.gateway, f"dynamic-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"dynamic-{uuid4().hex}")
         lon = coordinate("lon", "LONGITUDE")
         lat = coordinate("lat", "LATITUDE")
         cases = [
@@ -50,7 +50,7 @@ class DynamicWebServiceContractTest(DistributionContractTestCase):
         ]
         for label, distribution in cases:
             with self.subTest(case=label):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/groups/{groupId}/resources", groupId=group_id,
                     json={"resource_type": "dataset", "metadata": {
                         "title": f"dynamic-{uuid4().hex}", "description": "Dynamic validation",
@@ -125,13 +125,13 @@ class DynamicWebServiceContractTest(DistributionContractTestCase):
         detail = self.create_draft([source])
         for action in ("submit", "publish"):
             self.transition(detail, action)
-        target_group = create_group(self.gateway, f"dynamic-copy-{uuid4().hex}")
-        copied = self.gateway.post(
+        target_group = create_group(self.orchestrator, f"dynamic-copy-{uuid4().hex}")
+        copied = self.orchestrator.post(
             "/groups/{groupId}/resources/{resourceType}/{id}/copy",
             groupId=target_group, resourceType="dataset", id=detail["resource_id"],
         )
         self.assertEqual(copied.status_code, 201)
-        drafted = self.gateway.post(
+        drafted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset", id=detail["resource_id"],
         )

@@ -21,7 +21,7 @@ class WFSContractTest(DistributionContractTestCase):
     def wfs_prepare(
         self, distribution: dict[str, Any], *, output_format: str | None = None, **fields: Any,
     ) -> dict[str, Any]:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/distributions/{distributionId}/prepare", distributionId=distribution["id"],
             json={"type": "WFS", "parameters": [], **fields},
             params={} if output_format is None else {"output_format": output_format},
@@ -135,7 +135,7 @@ class WFSContractTest(DistributionContractTestCase):
                     body = {"type": "WFS", "parameters": []}
                     if supplied is not None:
                         body["result_limit"] = supplied
-                    response = self.gateway.post(
+                    response = self.orchestrator.post(
                         "/distributions/{distributionId}/prepare", distributionId=distribution["id"], json=body,
                     )
                     if supplied == 0 or (supplied is not None and not editable and supplied != limit):
@@ -162,7 +162,7 @@ class WFSContractTest(DistributionContractTestCase):
             ("WFS", {"type": "WFS", "parameters": []}, {"output_format": "unknown"}, "output_format"),
         ):
             with self.subTest(title=title, body=body, params=params):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/distributions/{distributionId}/prepare", distributionId=by_title[title]["id"],
                     json=body, params=params,
                 )

@@ -40,7 +40,7 @@ func Clean(opts CleanOpts) (*Env, error) {
 	}
 
 	var cleanErr error
-	for _, volume := range []string{"metadata-db", "retriever-db", "sharing-db", "otel-lgtm"} {
+	for _, volume := range []string{"scientific-metadata-db", "data-accessor-db", "portal-configurator-db", "otel-lgtm"} {
 		names, err := command.RunCommand(exec.Command("docker", "volume", "ls", "-q", "--filter", "label=com.docker.compose.project="+opts.Name, "--filter", "label=com.docker.compose.volume="+volume), true)
 		if err != nil {
 			cleanErr = fmt.Errorf("find %s volume: %w", volume, err)
@@ -53,7 +53,7 @@ func Clean(opts CleanOpts) (*Env, error) {
 				break
 			}
 		}
-		if volume == "metadata-db" && env.Components.MetadataDatabase.Enabled {
+		if volume == "scientific-metadata-db" && env.Components.ScientificMetadataDatabase.Enabled {
 			if err := db.DeleteIngestedFilesByEnvironment(opts.Name); err != nil {
 				cleanErr = fmt.Errorf("clear ingested file tracking: %w", err)
 				break

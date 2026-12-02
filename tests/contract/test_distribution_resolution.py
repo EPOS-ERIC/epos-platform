@@ -39,7 +39,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         )
         self.transition(detail, "submit")
         self.transition(detail, "publish")
-        response = self.gateway.get("/monitoring/distributions")
+        response = self.orchestrator.get("/monitoring/distributions")
         self.assertEqual(response.status_code, 200)
         targets = {
             item["version_id"]: item
@@ -64,7 +64,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         ids = {distribution["id"] for distribution in distributions}
 
         def targets() -> dict[str, dict]:
-            response = self.gateway.get("/monitoring/distributions")
+            response = self.orchestrator.get("/monitoring/distributions")
             self.assertEqual(response.status_code, 200)
             return {
                 distribution["version_id"]: distribution
@@ -100,7 +100,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         stable_id = original["resource_id"]
 
         def targets() -> list[dict]:
-            response = self.gateway.get("/monitoring/distributions")
+            response = self.orchestrator.get("/monitoring/distributions")
             self.assertEqual(response.status_code, 200)
             return [
                 item
@@ -118,7 +118,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         self.assertEqual(published[0]["name"], "original file")
         self.assertNotIn("distribution_id", published[0])
 
-        copied = self.gateway.post(
+        copied = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset", id=detail["resource_id"],
         )
@@ -159,7 +159,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         suffix = uuid4().hex
         contacts = []
         for owner in ("service", "dataset"):
-            response = self.gateway.post(
+            response = self.orchestrator.post(
                 "/contact-points", json={"email": f"{owner}-{suffix}@example.org"},
             )
             self.assertEqual(response.status_code, 201)
@@ -179,7 +179,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         distributions = {item["type"]: item for item in detail["metadata"]["distributions"]}
         self.transition(detail, "submit")
         self.transition(detail, "publish")
-        response = self.gateway.get("/monitoring/distributions")
+        response = self.orchestrator.get("/monitoring/distributions")
         self.assertEqual(response.status_code, 200)
         targets = {
             item["version_id"]: item
@@ -207,7 +207,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
             "/groups/{groupId}/membership-requests", groupId=group_id, json={"roles": []},
         )
         self.assertEqual(requested.status_code, 201)
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}", groupId=group_id,
             userId=member_id, decision="accept",
         )
@@ -216,12 +216,12 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
 
         def assert_private() -> None:
             expected = self.prepare(distribution)
-            self.assertEqual(self.prepare(distribution, gateway=member), expected)
-            for gateway, headers in (
-                (self.gateway, {"Authorization": None}), (unrelated, None),
+            self.assertEqual(self.prepare(distribution, orchestrator=member), expected)
+            for orchestrator, headers in (
+                (self.orchestrator, {"Authorization": None}), (unrelated, None),
             ):
                 self.assert_prepare_problem(
-                    self.prepare_response(distribution, gateway=gateway, headers=headers),
+                    self.prepare_response(distribution, orchestrator=orchestrator, headers=headers),
                     404, "not_found",
                 )
 
@@ -237,7 +237,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         self.assertEqual(
             self.prepare(distribution, headers={"Authorization": None}), expected,
         )
-        self.assertEqual(self.prepare(distribution, gateway=unrelated), expected)
+        self.assertEqual(self.prepare(distribution, orchestrator=unrelated), expected)
         self.transition(detail, "unpublish")
         archived = self.details(detail["resource_id"], detail["id"])
         self.assertEqual(archived["status"], "ARCHIVED")
@@ -281,7 +281,7 @@ class DistributionResolutionContractTest(DistributionContractTestCase):
         original = detail["metadata"]["distributions"][0]
         for action in ("submit", "publish"):
             self.transition(detail, action)
-        copied = self.gateway.post(
+        copied = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset", id=detail["resource_id"],
         )

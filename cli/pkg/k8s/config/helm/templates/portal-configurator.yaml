@@ -1,0 +1,75 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal-configurator
+  labels:
+    {{- include "epos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: portal-configurator
+spec:
+  selector:
+    matchLabels:
+      {{- include "epos.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: portal-configurator
+  template:
+    metadata:
+      labels:
+        {{- include "epos.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: portal-configurator
+      annotations:
+        checksum/secret-portal-configurator-db: {{ .Values.components.portal_configurator_database.password | toString | sha256sum }}
+    spec:
+      {{- include "epos.image_pull_secrets" . | nindent 6 }}
+      containers:
+        - name: portal-configurator
+          image: {{ .Values.images.portal_configurator_service | quote }}
+          imagePullPolicy: {{ .Values.image_pull_policy }}
+          env:
+            - name: SERVER_PORT
+              value: "8200"
+            - name: DB_HOST
+              value: {{ if .Values.components.portal_configurator_database.enabled }}"portal-configurator-db"{{ else }}{{ .Values.components.portal_configurator_database.host | quote }}{{ end }}
+            - name: DB_PORT
+              value: {{ if .Values.components.portal_configurator_database.enabled }}"5432"{{ else }}{{ .Values.components.portal_configurator_database.port | quote }}{{ end }}
+            - name: DB_NAME
+              value: {{ .Values.components.portal_configurator_database.db_name | quote }}
+            - name: DB_USER
+              value: {{ .Values.components.portal_configurator_database.user | quote }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: portal-configurator-db
+                  key: password
+            - name: LOG_LEVEL
+              value: {{ ternary "DEBUG" "INFO" .Values.debug | quote }}
+            - name: OTEL_SDK_DISABLED
+              value: {{ not .Values.components.otel.enabled | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: "portal-configurator"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ if .Values.components.otel.enabled }}{{ default "http://otel-lgtm:4318" .Values.components.otel.endpoint | quote }}{{ else }}""{{ end }}
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_METRIC_EXPORT_INTERVAL
+              value: "5000"
+
+          readinessProbe:
+            grpc:
+              port: 8200
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal-configurator
+  labels:
+    {{- include "epos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: portal-configurator
+spec:
+  ports:
+    - port: 8200
+  selector:
+    {{- include "epos.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: portal-configurator
+
+{{ include "epos.postgres" (dict "root" . "name" "portal-configurator-db" "database" .Values.components.portal_configurator_database "image" .Values.images.portal_configurator_database) }}

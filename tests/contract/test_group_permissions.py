@@ -3,20 +3,20 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class GroupPermissionContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> GatewayClient:
+    def create_user(self, label: str, suffix: str) -> OrchestratorClient:
         email = f"contract-{uuid4().hex}@example.org"
         password = uuid4().hex
         credentials = register_user(
@@ -25,16 +25,16 @@ class GroupPermissionContractTest(unittest.TestCase):
             email=email,
             password=password,
         )
-        return GatewayClient(
+        return OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
             ),
         )
 
-    def accept_membership(self, client: GatewayClient, group_id: str) -> str:
+    def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         request_response = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -44,7 +44,7 @@ class GroupPermissionContractTest(unittest.TestCase):
         membership = request_response.json()
         user_id = membership["user"]["id"]
 
-        accepted_response = self.gateway.post(
+        accepted_response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -57,7 +57,7 @@ class GroupPermissionContractTest(unittest.TestCase):
         return user_id
 
     def get_own_membership(
-        self, client: GatewayClient, group_id: str
+        self, client: OrchestratorClient, group_id: str
     ) -> tuple[dict, dict]:
         response = client.get(
             "/users/{id}",
@@ -77,13 +77,13 @@ class GroupPermissionContractTest(unittest.TestCase):
         """Verify direct group permissions are granted, read back, and revoked."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-permission-group-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-permission-group-{suffix}")
         manager = self.create_user("permission-manager", suffix)
         target = self.create_user("permission-target", suffix)
         manager_id = self.accept_membership(manager, group_id)
         target_id = self.accept_membership(target, group_id)
 
-        grant_manager_permission_response = self.gateway.put(
+        grant_manager_permission_response = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=manager_id,
@@ -152,13 +152,13 @@ class GroupPermissionContractTest(unittest.TestCase):
         """Regression: revoking a role-derived permission returned 204 instead of 409."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-role-permission-revoke-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-role-permission-revoke-{suffix}")
         manager = self.create_user("role-permission-manager", suffix)
         target = self.create_user("role-permission-target", suffix)
         manager_id = self.accept_membership(manager, group_id)
         target_id = self.accept_membership(target, group_id)
 
-        grant_manager_permission_response = self.gateway.put(
+        grant_manager_permission_response = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=manager_id,
@@ -166,7 +166,7 @@ class GroupPermissionContractTest(unittest.TestCase):
         )
         self.assertEqual(grant_manager_permission_response.status_code, 204)
 
-        assign_role_response = self.gateway.put(
+        assign_role_response = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=target_id,
@@ -208,7 +208,7 @@ class GroupPermissionContractTest(unittest.TestCase):
         )
         assert_problem(self, revoke_response, 409, "conflict")
 
-        admin_revoke_response = self.gateway.delete(
+        admin_revoke_response = self.orchestrator.delete(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=target_id,

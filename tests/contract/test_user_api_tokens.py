@@ -3,24 +3,24 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class UserAPITokenContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.base_url = os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1")
-        cls.admin = GatewayClient(SCHEMA, cls.base_url, get_token())
+        cls.base_url = os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1")
+        cls.admin = OrchestratorClient(SCHEMA, cls.base_url, get_token())
 
-    def create_user(self) -> tuple[GatewayClient, str]:
+    def create_user(self) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Token",
             surname="Contract",
             email=f"contract-token-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
             self.base_url,
             get_token(username=credentials.username, password=credentials.password),
@@ -29,7 +29,7 @@ class UserAPITokenContractTest(unittest.TestCase):
         self.assertEqual(profile.status_code, 200)
         return client, profile.json()["id"]
 
-    def issue_token(self, client: GatewayClient) -> str:
+    def issue_token(self, client: OrchestratorClient) -> str:
         response = client.post("/users/self/api-token")
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.headers.get("Cache-Control"), "no-store")
@@ -37,8 +37,8 @@ class UserAPITokenContractTest(unittest.TestCase):
         self.assertTrue(token.startswith("epos_pat_"))
         return token
 
-    def token_client(self, token: str) -> GatewayClient:
-        return GatewayClient(SCHEMA, self.base_url, token)
+    def token_client(self, token: str) -> OrchestratorClient:
+        return OrchestratorClient(SCHEMA, self.base_url, token)
 
     def test_token_lifecycle(self) -> None:
         """Verify issue, rotation, and revocation of a user's token."""

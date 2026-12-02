@@ -35,7 +35,7 @@ Tests are colocated with the code they cover and use the `*.spec.ts` suffix.
 
 ## Container Configuration
 
-`BASE_URL` sets the browser path prefix (default `/`); include leading and trailing slashes. The ingress must strip that prefix before forwarding requests. `API_HOST` sets the gateway upstream. The browser-visible AAI root URL is provided by the Gateway `/capabilities` endpoint; the client uses its `/oauth2` issuer and the `eposICS` client ID.
+`BASE_URL` sets the browser path prefix (default `/`); include leading and trailing slashes. The ingress must strip that prefix before forwarding requests. `API_HOST` sets the orchestrator upstream. The browser-visible AAI root URL is provided by the Orchestrator `/capabilities` endpoint; the client uses its `/oauth2` issuer and the `eposICS` client ID.
 
 ## Main Building Blocks
 
@@ -142,9 +142,9 @@ Contracts under `generated/` are produced from the backend OpenAPI document:
 make generate
 ```
 
-The generator reads `services/gateway/docs/openapi.yaml` from the repository. Never edit generated files manually; update the API specification and regenerate them instead.
+The generator reads `services/orchestrator/docs/openapi.yaml` from the repository. Never edit generated files manually; update the API specification and regenerate them instead.
 
-The published Nginx image serves the built app and proxies `/api/` to `API_HOST` (default `http://gateway:5000`), stripping the `/api/` prefix to match the Gateway `/v1` routes.
+The published Nginx image serves the built app and proxies `/api/` to `API_HOST` (default `http://orchestrator:5000`), stripping the `/api/` prefix to match the Orchestrator `/v1` routes.
 
 ## UI Infrastructure
 
@@ -158,7 +158,7 @@ Global overlays are mounted once by the application root and controlled through 
 
 ## Development
 
-The repository-level Tilt configuration runs the backoffice at `http://localhost:34000`, with API requests proxied to the local Gateway and source changes live-reloaded. Tilt runs code generation in Docker at startup and whenever the Gateway OpenAPI specification changes, writing contracts to `generated/` on the host.
+The repository-level Tilt configuration runs the backoffice at `http://localhost:34000`, with API requests proxied to the local Orchestrator and source changes live-reloaded. Tilt runs code generation in Docker at startup and whenever the Orchestrator OpenAPI specification changes, writing contracts to `generated/` on the host.
 
 For module-local frontend work:
 

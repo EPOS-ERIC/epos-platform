@@ -3,29 +3,29 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class NotificationSubscriptionsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Notification",
             surname=f"{label.title()} {suffix}",
             email=f"notification-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -35,7 +35,7 @@ class NotificationSubscriptionsContractTest(unittest.TestCase):
         self.assertEqual(profile.status_code, 200)
         return client, profile.json()["id"]
 
-    def accept_membership(self, client: GatewayClient, group_id: str) -> str:
+    def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -44,7 +44,7 @@ class NotificationSubscriptionsContractTest(unittest.TestCase):
         self.assertEqual(request.status_code, 201)
         user_id = request.json()["user"]["id"]
 
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -65,7 +65,7 @@ class NotificationSubscriptionsContractTest(unittest.TestCase):
         )
         assert_problem(self, response, 403, "permission_denied")
 
-        granted = self.gateway.put(
+        granted = self.orchestrator.put(
             "/users/{id}/global-permissions/{permission}",
             id=user_id,
             permission="global.membership.manage",
@@ -82,9 +82,9 @@ class NotificationSubscriptionsContractTest(unittest.TestCase):
         """Regression: group-only managers must not see global or other-group subscriptions."""
 
         suffix = uuid4().hex
-        direct_group_id = create_group(self.gateway, f"contract-notification-direct-{suffix}")
-        role_group_id = create_group(self.gateway, f"contract-notification-role-{suffix}")
-        hidden_group_id = create_group(self.gateway, f"contract-notification-hidden-{suffix}")
+        direct_group_id = create_group(self.orchestrator, f"contract-notification-direct-{suffix}")
+        role_group_id = create_group(self.orchestrator, f"contract-notification-role-{suffix}")
+        hidden_group_id = create_group(self.orchestrator, f"contract-notification-hidden-{suffix}")
         target, target_id = self.create_user("target", suffix)
         manager, manager_id = self.create_user("manager", suffix)
         denied, _ = self.create_user("denied", suffix)
@@ -95,21 +95,21 @@ class NotificationSubscriptionsContractTest(unittest.TestCase):
         self.accept_membership(manager, direct_group_id)
         self.accept_membership(manager, role_group_id)
 
-        direct_permission = self.gateway.put(
+        direct_permission = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=direct_group_id,
             userId=manager_id,
             permission="group.notification.manage",
         )
         self.assertEqual(direct_permission.status_code, 204)
-        role_permission = self.gateway.put(
+        role_permission = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=role_group_id,
             userId=manager_id,
             role="GROUP_ADMIN",
         )
         self.assertEqual(role_permission.status_code, 204)
-        global_permission = self.gateway.put(
+        global_permission = self.orchestrator.put(
             "/users/{id}/global-permissions/{permission}",
             id=global_manager_id,
             permission="global.notification.manage",

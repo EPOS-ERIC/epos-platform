@@ -1,0 +1,54 @@
+name: Orchestrator Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "services/orchestrator/**"
+      - "packages/go/apperror/**"
+      - "packages/go/logging/**"
+      - "packages/go/observability/**"
+      - "packages/go/middleware/**"
+      - "packages/protobuf/**"
+      - "packages/scripts/epos-banner.sh"
+      - ".github/workflows/orchestrator-ci.yml"
+      - ".github/workflows/_go-service-ci.yml"
+      - ".github/workflows/_go-service-cd.yml"
+  push:
+    branches:
+      - "main"
+    tags:
+      - "v*"
+    paths:
+      - "services/orchestrator/**"
+      - "packages/go/apperror/**"
+      - "packages/go/logging/**"
+      - "packages/go/observability/**"
+      - "packages/go/middleware/**"
+      - "packages/protobuf/**"
+      - "packages/scripts/epos-banner.sh"
+      - ".github/workflows/orchestrator-ci.yml"
+      - ".github/workflows/_go-service-ci.yml"
+      - ".github/workflows/_go-service-cd.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/_go-service-ci.yml
+    secrets: inherit
+    with:
+      service: services/orchestrator
+
+  publish:
+    needs: ci
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_go-service-cd.yml
+    secrets: inherit
+    with:
+      service: services/orchestrator
+      image: orchestrator

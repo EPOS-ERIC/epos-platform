@@ -3,7 +3,7 @@ import unittest
 from urllib.parse import urlparse
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem
 
 
@@ -11,12 +11,12 @@ class CapabilitiesContractTest(unittest.TestCase):
     def test_public_instance_capabilities(self) -> None:
         """Verify public capabilities describe the managed instance configuration."""
 
-        gateway = GatewayClient(
+        orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
-        response = gateway.get("/capabilities", headers={"Authorization": ""})
+        response = orchestrator.get("/capabilities", headers={"Authorization": ""})
         self.assertEqual(response.status_code, 200)
         capabilities = response.json()
 
@@ -34,15 +34,15 @@ class CapabilitiesContractTest(unittest.TestCase):
     def test_sync_unavailable_in_managed_mode(self) -> None:
         """Verify manual metadata sync fails when canonical metadata is locally managed."""
 
-        gateway = GatewayClient(
+        orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
-        capabilities = gateway.get("/capabilities", headers={"Authorization": ""})
+        capabilities = orchestrator.get("/capabilities", headers={"Authorization": ""})
         self.assertEqual(capabilities.status_code, 200)
         self.assertEqual(capabilities.json()["metadata_sync"]["management"], "local")
 
-        response = gateway.post("/metadata/sync")
+        response = orchestrator.post("/metadata/sync")
         problem = assert_problem(self, response, 503, "upstream_unavailable")
         self.assertEqual(problem["detail"], "Metadata synchronization is disabled.")

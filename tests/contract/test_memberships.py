@@ -3,16 +3,16 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, concept_id
 
 
 class MembershipContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
@@ -20,11 +20,11 @@ class MembershipContractTest(unittest.TestCase):
         """Verify membership requests and decisions enforce their lifecycle rules."""
 
         suffix = str(uuid4())
-        created_group_response = self.gateway.post(
+        created_group_response = self.orchestrator.post(
             "/groups",
             json={
                 "name": f"contract-membership-group-{suffix}",
-                "concept_id": concept_id(self.gateway, "Data"),
+                "concept_id": concept_id(self.orchestrator, "Data"),
             },
         )
         self.assertEqual(created_group_response.status_code, 201)
@@ -39,9 +39,9 @@ class MembershipContractTest(unittest.TestCase):
             email=email,
             password=password,
         )
-        applicant = GatewayClient(
+        applicant = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -80,7 +80,7 @@ class MembershipContractTest(unittest.TestCase):
         )
         assert_problem(self, self_decision_response, 403, "permission_denied")
 
-        rejected_response = self.gateway.post(
+        rejected_response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -105,7 +105,7 @@ class MembershipContractTest(unittest.TestCase):
         self.assertEqual(retry_membership["role_permissions"], [])
         self.assertEqual(retry_membership["role_requests"], [])
 
-        accepted_response = self.gateway.post(
+        accepted_response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -120,7 +120,7 @@ class MembershipContractTest(unittest.TestCase):
         self.assertEqual(accepted_membership["role_permissions"], [])
         self.assertEqual(accepted_membership["role_requests"], [])
 
-        repeated_accept_response = self.gateway.post(
+        repeated_accept_response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,

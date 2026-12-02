@@ -97,7 +97,7 @@ class DistributionParameterRolesContractTest(DistributionContractTestCase):
 
     def test_invalid_role_values_and_schema_combinations_are_rejected(self) -> None:
         """Verify unknown, duplicate, and schema-incompatible roles fail validation."""
-        group_id = create_group(self.gateway, f"parameter-roles-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"parameter-roles-{uuid4().hex}")
         duplicate = [
             parameter("start", "DATETIME", role="START_DATE"),
             parameter("other-start", "DATETIME", position=1, role="START_DATE"),
@@ -118,7 +118,7 @@ class DistributionParameterRolesContractTest(DistributionContractTestCase):
         ]
         for name, parameters in cases:
             with self.subTest(case=name):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/groups/{groupId}/resources",
                     groupId=group_id,
                     json={

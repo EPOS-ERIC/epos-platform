@@ -7,7 +7,7 @@ func TestActiveImages(t *testing.T) {
 	if got := len(cfg.ActiveImages()); got != 12 {
 		t.Fatalf("got %d active images, want 12", got)
 	}
-	cfg.Components.MetadataDatabase.Enabled = false
+	cfg.Components.ScientificMetadataDatabase.Enabled = false
 	if got := len(cfg.ActiveImages()); got != 11 {
 		t.Fatalf("got %d active images, want 11", got)
 	}

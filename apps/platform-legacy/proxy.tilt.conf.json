@@ -1,6 +1,6 @@
 {
   "/testpath/api": {
-    "target": "http://gateway-service:5000",
+    "target": "http://orchestrator-service:5000",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug",

@@ -185,7 +185,7 @@ class WMSMetadataContractTest(DistributionContractTestCase):
             for method in ("POST", "PUT"):
                 with self.subTest(case=label, method=method):
                     if method == "POST":
-                        response = self.gateway.post(
+                        response = self.orchestrator.post(
                             "/groups/{groupId}/resources",
                             groupId=detail["group_id"],
                             json={"resource_type": "dataset", "metadata": metadata},
@@ -215,15 +215,15 @@ class WMSMetadataContractTest(DistributionContractTestCase):
 
         for action in ("submit", "publish"):
             self.transition(detail, action)
-        target_group = create_group(self.gateway, f"wms-copy-{uuid4().hex}")
-        copied = self.gateway.post(
+        target_group = create_group(self.orchestrator, f"wms-copy-{uuid4().hex}")
+        copied = self.orchestrator.post(
             "/groups/{groupId}/resources/{resourceType}/{id}/copy",
             groupId=target_group,
             resourceType="dataset",
             id=detail["resource_id"],
         )
         self.assertEqual(copied.status_code, 201)
-        drafted = self.gateway.post(
+        drafted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset",
             id=detail["resource_id"],

@@ -9,12 +9,12 @@ import requests
 import schemathesis
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = schemathesis.openapi.from_path(ROOT / "services/gateway/docs/openapi.yaml")
+SCHEMA = schemathesis.openapi.from_path(ROOT / "services/orchestrator/docs/openapi.yaml")
 DEFAULT_TIMEOUT = 30
 PATH_PARAMETER = re.compile(r"{([^{}]+)}")
 
 
-class GatewayClient:
+class OrchestratorClient:
     def __init__(
         self,
         schema: Any,
@@ -25,9 +25,9 @@ class GatewayClient:
     ) -> None:
         base_url = base_url.strip().rstrip("/")
         if not base_url:
-            raise ValueError("Gateway API URL must not be empty")
+            raise ValueError("Orchestrator API URL must not be empty")
         if not token.strip():
-            raise ValueError("Gateway bearer token must not be empty")
+            raise ValueError("Orchestrator bearer token must not be empty")
 
         self.schema = schema
         self.base_url = base_url

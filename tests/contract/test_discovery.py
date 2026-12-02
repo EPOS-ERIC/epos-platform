@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import create_group
 
 RESOURCE_TYPES = ("dataset", "software-application", "software-source-code")
@@ -13,9 +13,9 @@ RESOURCE_TYPES = ("dataset", "software-application", "software-source-code")
 class DiscoveryContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
@@ -23,18 +23,18 @@ class DiscoveryContractTest(unittest.TestCase):
         """Verify DRAFT resources of each type can be fetched by version."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"discovery-draft-{suffix}")
+        group_id = create_group(self.orchestrator, f"discovery-draft-{suffix}")
         for resource_type in RESOURCE_TYPES:
             metadata = {"description": "Discovery test", "keywords": []}
             metadata["title" if resource_type == "dataset" else "name"] = f"draft-{resource_type}-{suffix}"
-            created = self.gateway.post(
+            created = self.orchestrator.post(
                 "/groups/{groupId}/resources",
                 groupId=group_id,
                 json={"resource_type": resource_type, "metadata": metadata},
             )
             self.assertEqual(created.status_code, 201)
 
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/search",
             params={"versioningStatus": "DRAFT", "q": suffix},
         )
@@ -66,7 +66,7 @@ class DiscoveryContractTest(unittest.TestCase):
                     ),
                 )
 
-                details = self.gateway.get(
+                details = self.orchestrator.get(
                     "/resources/{resourceType}/{id}/versions/{versionId}",
                     resourceType=item["type"],
                     id=item["resource_id"],
