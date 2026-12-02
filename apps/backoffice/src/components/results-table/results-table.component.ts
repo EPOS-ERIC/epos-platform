@@ -2,8 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import type { DiscoveryItem, DiscoveryResourceType, VersioningStatus } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
+import type { DiscoveryItem, DiscoveryResourceType, Group, VersioningStatus } from '../../../generated/backofficeSchemas';
 import type { ResultsFilterSection } from '../../models/results-filters';
 import { AppIconComponent } from '../../shared/ui/app-icon.component';
 import { ListPaginationComponent } from '../../shared/ui/list-pagination.component';
@@ -21,6 +20,7 @@ export class ResultsTableComponent implements OnChanges {
   @Input() allGroups = false;
   @Input() selectedGroupId = '';
   @Input() selectedGroupName = '';
+  @Input() groups: Group[] = [];
   @Input() canManageGroup = false;
   @Input() belongsToGroup: {status: string} = {status: 'null'};
   @Input() returnUrl = '/data';
@@ -38,7 +38,6 @@ export class ResultsTableComponent implements OnChanges {
   protected pageSize = 10;
   protected readonly pageSizeOptions = [10, 25, 50];
   protected readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
-  protected readonly groupIconPath = groupIconPath;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedGroupId'] || changes['discoveryItems']) {
@@ -66,6 +65,10 @@ export class ResultsTableComponent implements OnChanges {
 
   protected discoveryStatusClass(status: DiscoveryItem['status']): string {
     return `discovery-status-${status.toLowerCase()}`;
+  }
+
+  protected groupLogo(groupId: string): string | null {
+    return this.groups.find((group) => group.id === groupId)?.logo ?? null;
   }
 
   protected discoveryAuthor(item: DiscoveryItem): string {

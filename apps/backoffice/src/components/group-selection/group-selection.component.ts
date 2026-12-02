@@ -2,7 +2,6 @@ import { Component, Input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import type { DiscoveryConcept, Group } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import { GroupsStore } from '../../stores/groups.store';
 
 @Component({
@@ -26,6 +25,6 @@ export class GroupSelectionComponent {
   }
 
   protected groupLogo(group: Group): string | null {
-    return groupIconPath(group.id) ?? group.logo ?? null;
+    return group.logo ?? null;
   }
 }

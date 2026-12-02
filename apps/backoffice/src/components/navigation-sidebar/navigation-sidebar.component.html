@@ -53,8 +53,8 @@
                       [queryParams]="{ groupId: group.id }"
                       [class.active]="selectedGroupId === group.id"
                     >
-                      @if (groupIconPath(group.id); as iconPath) {
-                        <img class="group-nav-icon" [src]="iconPath" alt="" aria-hidden="true" />
+                      @if (group.logo; as logoPath) {
+                        <img class="group-nav-icon" [src]="logoPath" alt="" aria-hidden="true" />
                       }
                       <span class="nav-label">{{ group.name }}</span>
                     </a>

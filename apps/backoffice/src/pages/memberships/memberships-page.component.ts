@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
 import { catchError, EMPTY, finalize, forkJoin, from, map, of, switchMap } from 'rxjs';
 
 import type { CreateRoleRequest, GroupNotificationTopicKey, GroupPermission, NotificationSubscription, NotificationTopic, Permission, UserMembershipSummary } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import { isGroupPermissionCatalogItem, type GroupPermissionCatalogItem } from '../../models/resource-actions';
 import { ApiService } from '../../services/api.service';
 import { CapabilitiesService } from '../../services/capabilities.service';
@@ -42,7 +41,6 @@ export class MembershipsPageComponent {
   protected readonly user = this.currentUserStore.user;
   protected readonly loading = this.currentUserStore.loading;
   protected readonly error = this.currentUserStore.error;
-  protected readonly groupIconPath = groupIconPath;
   protected readonly membershipMutation = signal('');
   protected readonly membershipActionError = signal('');
   protected readonly roleRequestGroupId = signal('');
@@ -111,6 +109,10 @@ export class MembershipsPageComponent {
       default:
         return null;
     }
+  }
+
+  protected groupLogo(groupId: string): string | null {
+    return this.groupsStore.groups().find((group) => group.id === groupId)?.logo ?? null;
   }
 
   protected notificationSubscriptionCount(groupId: string): number {

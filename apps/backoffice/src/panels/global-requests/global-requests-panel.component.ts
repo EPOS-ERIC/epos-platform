@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 
 import type { MembershipRole } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import { ApiService } from '../../services/api.service';
 import { CurrentUserStore } from '../../stores/current-user.store';
 import { GroupsStore } from '../../stores/groups.store';
@@ -133,7 +132,7 @@ export class GlobalRequestsPanelComponent implements OnInit {
                 key: `${group.id}:${membership.user.id}`,
                 groupId: group.id,
                 groupName: group.name,
-                groupLogoPath: groupIconPath(group.id),
+                groupLogoPath: group.logo ?? undefined,
                 userId: membership.user.id,
                 userEmail: membership.user.email,
                 userName: `${membership.user.given_name} ${membership.user.family_name}`.trim() || 'Unnamed user',
@@ -153,7 +152,7 @@ export class GlobalRequestsPanelComponent implements OnInit {
                 key: `${group.id}:${request.id}`,
                 groupId: group.id,
                 groupName: group.name,
-                groupLogoPath: groupIconPath(group.id),
+                groupLogoPath: group.logo ?? undefined,
                 userId: membership.user.id,
                 userEmail: membership.user.email,
                 userName: `${membership.user.given_name} ${membership.user.family_name}`.trim() || 'Unnamed user',

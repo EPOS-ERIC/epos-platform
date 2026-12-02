@@ -5,7 +5,7 @@ import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged,
 import type { Subscription } from 'rxjs';
 
 import type { DiscoveryConcept, DiscoveryItem, DiscoveryResourceType, Group, Reference } from '../../../generated/backofficeSchemas';
-import { groupAccentColor, groupIconPath } from '../../group-icons';
+import { groupAccentColor } from '../../group-icons';
 import type { ResourceVersionComparisonContext } from '../../models/resource-version-comparison';
 import { normalizeResultsFilters, type ResultsFilterSection, type ResultsFilters } from '../../models/results-filters';
 import { ApiService } from '../../services/api.service';
@@ -89,7 +89,6 @@ export class MainContainerComponent {
   private readonly searchQueryChanges = new Subject<string>();
   protected readonly detailStore = inject(ResourceDetailStore);
   protected readonly groupAccentColor = groupAccentColor;
-  protected readonly groupIconPath = groupIconPath;
   protected readonly sectionTitle = signal('Data');
   protected readonly pageLabel = signal('Results');
   protected readonly accountPage = signal<RouteData['accountPage'] | null>(null);
@@ -108,6 +107,9 @@ export class MainContainerComponent {
   protected readonly canAccessGlobalManage = computed(() => this.currentUserStore.canAccessGlobalManage());
   protected readonly selectedGroupId = signal('');
   protected readonly selectedGroupName = signal('');
+  protected readonly selectedGroupMetadata = computed(() =>
+    this.groups().find(({ id }) => id === this.selectedGroupId()) ?? null
+  );
   protected readonly searchQuery = signal(this.initialResultsFilters.searchQuery);
   protected readonly filterByAuthor = signal(this.initialResultsFilters.filterByAuthor);
   protected readonly availableAuthors = signal<Reference[]>([]);

@@ -183,8 +183,8 @@
             <article class="membership-card">
               <div class="membership-card-header">
                 <div class="membership-group-heading">
-                  @if (groupIconPath(membership.group.id); as iconPath) {
-                    <img class="membership-group-logo" [src]="iconPath" alt="" aria-hidden="true" />
+                  @if (groupLogo(membership.group.id); as logoPath) {
+                    <img class="membership-group-logo" [src]="logoPath" alt="" aria-hidden="true" />
                   }
                   <div>
                     <h3>{{ membership.group.name }}</h3>

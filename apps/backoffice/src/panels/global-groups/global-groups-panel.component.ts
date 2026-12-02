@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, finalize, forkJoin, of } from 'rxjs';
 
 import type { Concept, CreateGroupRequest, Group, ReplaceGroupRequest } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import { ApiService } from '../../services/api.service';
 import { GroupsStore } from '../../stores/groups.store';
 import { ListPaginationComponent } from '../../shared/ui/list-pagination.component';
@@ -207,7 +206,7 @@ export class GlobalGroupsPanelComponent {
   }
 
   protected groupLogo(group: Group): string | null {
-    return groupIconPath(group.id) ?? group.logo ?? null;
+    return group.logo ?? null;
   }
 
   protected conceptName(group: Group): string {

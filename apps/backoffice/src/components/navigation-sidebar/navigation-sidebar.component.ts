@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AppIconComponent, type IconName } from '../../shared/ui/app-icon.component';
 import type { DiscoveryConcept, Group } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import type { ResourceActionItem, ResourceActionKey } from '../../models/resource-actions';
 import { GroupsStore } from '../../stores/groups.store';
 
@@ -79,7 +78,6 @@ export class NavigationSidebarComponent {
   private readonly allAdminItems: NavigationItem[] = [
     { label: 'Manage', route: '/global-manage', icon: 'settings' }
   ];
-  protected readonly groupIconPath = groupIconPath;
   private currentSection = '';
 
   constructor() {

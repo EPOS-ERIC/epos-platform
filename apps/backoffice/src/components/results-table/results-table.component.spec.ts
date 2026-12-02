@@ -169,11 +169,18 @@ describe('ResultsTableComponent', () => {
 
     fixture.componentRef.setInput('selectedGroupId', groupId);
     fixture.componentRef.setInput('selectedGroupName', 'Seismology');
+    fixture.componentRef.setInput('groups', [{
+      id: groupId,
+      name: 'Seismology',
+      logo: 'https://example.org/seismology.png',
+      position: 0,
+      concept_id: 'data-concept'
+    }]);
     fixture.componentRef.setInput('discoveryItems', [item]);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement.querySelector('.group-summary-logo') as HTMLImageElement).getAttribute('src')).toBe(`group-icons/${groupId}.png`);
-    expect((fixture.nativeElement.querySelector('.group-cell-logo') as HTMLImageElement).getAttribute('src')).toBe(`group-icons/${groupId}.png`);
+    expect((fixture.nativeElement.querySelector('.group-summary-logo') as HTMLImageElement).getAttribute('src')).toBe('https://example.org/seismology.png');
+    expect((fixture.nativeElement.querySelector('.group-cell-logo') as HTMLImageElement).getAttribute('src')).toBe('https://example.org/seismology.png');
   });
 
   it('renders all-group results and links each item to its canonical section', async () => {

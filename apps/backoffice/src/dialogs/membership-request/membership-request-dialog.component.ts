@@ -1,7 +1,6 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { groupIconPath } from '../../group-icons';
 import { MembershipRequestDialogService } from '../../services/membership-request-dialog.service';
 
 @Component({
@@ -14,7 +13,7 @@ export class MembershipRequestDialogComponent {
   protected readonly dialog = inject(MembershipRequestDialogService);
 
   protected selectedGroupIconPath(): string | undefined {
-    return groupIconPath(this.dialog.groupId());
+    return this.dialog.groups().find(({ id }) => id === this.dialog.groupId())?.logo ?? undefined;
   }
 
   @HostListener('document:keydown.escape')

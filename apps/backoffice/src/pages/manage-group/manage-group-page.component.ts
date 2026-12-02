@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
 import { catchError, EMPTY, finalize, forkJoin, Observable, of, switchMap } from 'rxjs';
 
 import type { Group, GroupMembership, GroupNotificationTopicKey, GroupPermission, MembershipRole, NotificationSubscription, NotificationTopic, Permission } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import { isGroupPermissionCatalogItem, type GroupPermissionCatalogItem } from '../../models/resource-actions';
 import { ApiService } from '../../services/api.service';
 import { CapabilitiesService } from '../../services/capabilities.service';
@@ -108,7 +107,6 @@ export class ManageGroupPageComponent {
   protected readonly notificationsLoading = signal(false);
   protected readonly notificationMutation = signal('');
   protected readonly notificationError = signal('');
-  protected readonly groupIconPath = groupIconPath;
   protected readonly requestableGroupRoles: MembershipRole[] = ['EDITOR', 'REVIEWER'];
   protected readonly groupRoles: MembershipRole[] = ['EDITOR', 'REVIEWER', 'GROUP_ADMIN'];
   protected readonly groupPermissions = signal<GroupPermissionCatalogItem[]>([]);
@@ -134,9 +132,13 @@ export class ManageGroupPageComponent {
   protected readonly canManageRequests = computed(() =>
     this.canManageMemberships() || this.canManageRoles()
   );
-  protected readonly selectedGroup = computed(() =>
-    this.groupList().filter(({ id }) => id === this.groupIdValue())
+  protected readonly activeGroup = computed(() =>
+    this.groupList().find(({ id }) => id === this.groupIdValue()) ?? null
   );
+  protected readonly selectedGroup = computed(() => {
+    const group = this.activeGroup();
+    return group ? [group] : [];
+  });
   protected readonly destinations = computed(() =>
     MANAGE_GROUP_DESTINATIONS.filter(({ panel }) => this.canAccessPanel(panel))
   );
@@ -165,7 +167,7 @@ export class ManageGroupPageComponent {
           key,
           groupId: this.groupIdValue(),
           groupName: this.groupName || 'This group',
-          groupLogoPath: groupIconPath(this.groupIdValue()),
+          groupLogoPath: this.activeGroup()?.logo ?? undefined,
           userId: membership.user.id,
           userEmail: membership.user.email,
           userName: this.userName(membership),
@@ -187,7 +189,7 @@ export class ManageGroupPageComponent {
           key: `${this.groupIdValue()}:${request.id}`,
           groupId: this.groupIdValue(),
           groupName: this.groupName || 'This group',
-          groupLogoPath: groupIconPath(this.groupIdValue()),
+          groupLogoPath: this.activeGroup()?.logo ?? undefined,
           userId: membership.user.id,
           userEmail: membership.user.email,
           userName: this.userName(membership),
