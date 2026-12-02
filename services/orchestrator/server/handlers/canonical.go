@@ -45,8 +45,15 @@ func (h *ogenHandler) GetContactPoint(ctx context.Context, q orchestratorapi.Get
 	return &r, nil
 }
 
-func (h *ogenHandler) ListOrganizations(ctx context.Context) ([]orchestratorapi.CanonicalOrganization, error) {
-	v, err := h.organizations.List(ctx)
+func (h *ogenHandler) ListOrganizations(ctx context.Context, p orchestratorapi.ListOrganizationsParams) ([]orchestratorapi.CanonicalOrganization, error) {
+	var name, countryCode *string
+	if p.Name.IsSet() {
+		name = &p.Name.Value
+	}
+	if p.CountryCode.IsSet() {
+		countryCode = &p.CountryCode.Value
+	}
+	v, err := h.organizations.List(ctx, name, countryCode)
 	if err != nil {
 		return nil, fmt.Errorf("list organizations: %w", err)
 	}

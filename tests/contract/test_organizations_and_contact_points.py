@@ -84,6 +84,74 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(contact_point["id"], contact_point_id)
         self.assertEqual(contact_point["email"], "andrea.rovida@ingv.it")
 
+    def test_organization_list_filters(self) -> None:
+        """Verify organization list filters match names and country codes."""
+
+        suffix = str(uuid4())
+        name = f"contract-filter-{suffix}"
+        create_response = self.orchestrator.post(
+            "/organizations",
+            json={
+                "name": name,
+                "address": {
+                    "street": None,
+                    "locality": None,
+                    "postal_code": None,
+                    "country": "ZZ",
+                },
+                "identifiers": [],
+                "parents": [],
+            },
+        )
+        self.assertEqual(create_response.status_code, 201, create_response.text)
+        organization_id = create_response.json()["id"]
+
+        public_headers = {"Authorization": ""}
+        name_response = self.orchestrator.get(
+            "/organizations",
+            params={"name": name[-12:].upper()},
+            headers=public_headers,
+        )
+        self.assertEqual(name_response.status_code, 200)
+        name_results = name_response.json()
+        self.assertEqual([organization["id"] for organization in name_results], [organization_id])
+
+        country_response = self.orchestrator.get(
+            "/organizations",
+            params={"countryCode": "zz"},
+            headers=public_headers,
+        )
+        self.assertEqual(country_response.status_code, 200)
+        country_results = country_response.json()
+        self.assertIn(organization_id, {organization["id"] for organization in country_results})
+
+        combined_response = self.orchestrator.get(
+            "/organizations",
+            params={"name": name[-12:].upper(), "countryCode": "zz"},
+            headers=public_headers,
+        )
+        self.assertEqual(combined_response.status_code, 200)
+        self.assertEqual(
+            [organization["id"] for organization in combined_response.json()],
+            [organization_id],
+        )
+
+        no_match_response = self.orchestrator.get(
+            "/organizations",
+            params={"name": str(uuid4())},
+            headers=public_headers,
+        )
+        self.assertEqual(no_match_response.status_code, 200)
+        self.assertEqual(no_match_response.json(), [])
+
+        wildcard_response = self.orchestrator.get(
+            "/organizations",
+            params={"name": "%"},
+            headers=public_headers,
+        )
+        self.assertEqual(wildcard_response.status_code, 200)
+        self.assertEqual(wildcard_response.json(), [])
+
     def test_organization_and_contact_point_crud(self) -> None:
         """Verify organization hierarchy and contact point CRUD."""
 

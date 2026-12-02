@@ -20,8 +20,8 @@ func NewOrganization(organizations *organizations.Service) *OrganizationServer {
 	return &OrganizationServer{organizations: organizations}
 }
 
-func (o *OrganizationServer) ListOrganizations(ctx context.Context, _ *scientificmetadatav1.ListOrganizationsRequest) (*scientificmetadatav1.ListOrganizationsResponse, error) {
-	values, err := o.organizations.List(ctx)
+func (o *OrganizationServer) ListOrganizations(ctx context.Context, request *scientificmetadatav1.ListOrganizationsRequest) (*scientificmetadatav1.ListOrganizationsResponse, error) {
+	values, err := o.organizations.List(ctx, request.Name, request.CountryCode)
 	if err != nil {
 		return nil, err
 	}

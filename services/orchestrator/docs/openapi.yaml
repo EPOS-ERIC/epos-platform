@@ -945,6 +945,15 @@ paths:
       tags: [Organizations]
       summary: List reusable organizations
       operationId: listOrganizations
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema: { type: string }
+        - name: countryCode
+          in: query
+          required: false
+          schema: { type: string }
       responses:
         "200":
           description: Organizations returned

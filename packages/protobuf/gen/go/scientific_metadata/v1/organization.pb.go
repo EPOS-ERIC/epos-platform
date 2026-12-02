@@ -260,6 +260,8 @@ func (x *Organization) GetParents() []string {
 
 type ListOrganizationsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          *string                `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	CountryCode   *string                `protobuf:"bytes,2,opt,name=country_code,json=countryCode,proto3,oneof" json:"country_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -292,6 +294,20 @@ func (x *ListOrganizationsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ListOrganizationsRequest.ProtoReflect.Descriptor instead.
 func (*ListOrganizationsRequest) Descriptor() ([]byte, []int) {
 	return file_scientific_metadata_v1_organization_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListOrganizationsRequest) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *ListOrganizationsRequest) GetCountryCode() string {
+	if x != nil && x.CountryCode != nil {
+		return *x.CountryCode
+	}
+	return ""
 }
 
 type ListOrganizationsResponse struct {
@@ -869,8 +885,12 @@ const file_scientific_metadata_v1_organization_proto_rawDesc = "" +
 	"\b_countryB\v\n" +
 	"\t_logo_urlB\v\n" +
 	"\t_page_urlB\b\n" +
-	"\x06_email\"\x1a\n" +
-	"\x18ListOrganizationsRequest\"g\n" +
+	"\x06_email\"u\n" +
+	"\x18ListOrganizationsRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12&\n" +
+	"\fcountry_code\x18\x02 \x01(\tH\x01R\vcountryCode\x88\x01\x01B\a\n" +
+	"\x05_nameB\x0f\n" +
+	"\r_country_code\"g\n" +
 	"\x19ListOrganizationsResponse\x12J\n" +
 	"\rorganizations\x18\x01 \x03(\v2$.scientific_metadata.v1.OrganizationR\rorganizations\"K\n" +
 	"\x16GetOrganizationRequest\x121\n" +
@@ -996,6 +1016,7 @@ func file_scientific_metadata_v1_organization_proto_init() {
 	}
 	file_scientific_metadata_v1_annotations_proto_init()
 	file_scientific_metadata_v1_organization_proto_msgTypes[2].OneofWrappers = []any{}
+	file_scientific_metadata_v1_organization_proto_msgTypes[3].OneofWrappers = []any{}
 	file_scientific_metadata_v1_organization_proto_msgTypes[7].OneofWrappers = []any{}
 	file_scientific_metadata_v1_organization_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}

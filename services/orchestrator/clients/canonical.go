@@ -57,8 +57,11 @@ func (c *ScientificMetadata) DeleteContactPoint(ctx context.Context, actorID, id
 	return nil
 }
 
-func (c *ScientificMetadata) ListOrganizations(ctx context.Context) (*scientificmetadatav1.ListOrganizationsResponse, error) {
-	response, err := c.organizations.ListOrganizations(ctx, &scientificmetadatav1.ListOrganizationsRequest{})
+func (c *ScientificMetadata) ListOrganizations(ctx context.Context, name, countryCode *string) (*scientificmetadatav1.ListOrganizationsResponse, error) {
+	response, err := c.organizations.ListOrganizations(ctx, &scientificmetadatav1.ListOrganizationsRequest{
+		Name:        name,
+		CountryCode: countryCode,
+	})
 	if err != nil {
 		return nil, c.wrapError(ctx, "list scientific-metadata organizations", err)
 	}

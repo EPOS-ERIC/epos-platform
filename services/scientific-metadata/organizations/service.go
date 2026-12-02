@@ -12,7 +12,7 @@ import (
 )
 
 type Store interface {
-	List(context.Context) ([]domain.Organization, error)
+	List(context.Context, *string, *string) ([]domain.Organization, error)
 	Get(context.Context, uuid.UUID) (domain.Organization, error)
 	Create(context.Context, domain.OrganizationInput) (domain.Organization, error)
 	Replace(context.Context, uuid.UUID, domain.OrganizationInput) (domain.Organization, error)
@@ -103,8 +103,8 @@ func (s *Service) Delete(ctx context.Context, actorID string, id uuid.UUID) erro
 	return nil
 }
 
-func (s *Service) List(ctx context.Context) ([]domain.Organization, error) {
-	organizations, err := s.store.List(ctx)
+func (s *Service) List(ctx context.Context, name, countryCode *string) ([]domain.Organization, error) {
+	organizations, err := s.store.List(ctx, name, countryCode)
 	if err != nil {
 		return nil, fmt.Errorf("list organizations: %w", err)
 	}

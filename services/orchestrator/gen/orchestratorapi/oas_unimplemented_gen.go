@@ -574,7 +574,7 @@ func (UnimplementedHandler) ListOfficialConfigurations(ctx context.Context) (r [
 // List reusable organizations.
 //
 // GET /organizations
-func (UnimplementedHandler) ListOrganizations(ctx context.Context) (r []CanonicalOrganization, _ error) {
+func (UnimplementedHandler) ListOrganizations(ctx context.Context, params ListOrganizationsParams) (r []CanonicalOrganization, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

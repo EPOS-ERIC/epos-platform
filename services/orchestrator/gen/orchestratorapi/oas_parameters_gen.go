@@ -4662,6 +4662,121 @@ func decodeListGroupMembershipsParams(args [1]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
+// ListOrganizationsParams is parameters of listOrganizations operation.
+type ListOrganizationsParams struct {
+	Name        OptString `json:",omitempty,omitzero"`
+	CountryCode OptString `json:",omitempty,omitzero"`
+}
+
+func unpackListOrganizationsParams(packed middleware.Parameters) (params ListOrganizationsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "name",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Name = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "countryCode",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.CountryCode = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListOrganizationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListOrganizationsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: name.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "name",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotNameVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotNameVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Name.SetTo(paramsDotNameVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "name",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: countryCode.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "countryCode",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCountryCodeVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCountryCodeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.CountryCode.SetTo(paramsDotCountryCodeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "countryCode",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ListResourceVersionsParams is parameters of listResourceVersions operation.
 type ListResourceVersionsParams struct {
 	// Resource type identifier accepted by lifecycle endpoints.

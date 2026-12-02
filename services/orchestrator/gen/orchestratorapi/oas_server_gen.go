@@ -398,7 +398,7 @@ type Handler interface {
 	// List reusable organizations.
 	//
 	// GET /organizations
-	ListOrganizations(ctx context.Context) ([]CanonicalOrganization, error)
+	ListOrganizations(ctx context.Context, params ListOrganizationsParams) ([]CanonicalOrganization, error)
 	// ListPermissions implements listPermissions operation.
 	//
 	// Returns the fixed catalog of permissions available in the system.
