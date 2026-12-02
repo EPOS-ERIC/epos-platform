@@ -304,6 +304,10 @@ configs:
       issue_tracker:
         url: {{yamlString .Components.Gateway.IssueTracker.URL}}
         open_new: {{yamlString .Components.Gateway.IssueTracker.OpenNew}}
+      branding:
+        logo_url: {{yamlString .Components.Gateway.Branding.LogoURL}}
+        logo_light_url: {{yamlString .Components.Gateway.Branding.LogoLightURL}}
+        favicon_url: {{yamlString .Components.Gateway.Branding.FaviconURL}}
       services:
         metadata-lifecycle:
           url: "metadata-lifecycle:5000"

@@ -18,6 +18,14 @@ func TestConfigValidate_Requirements(t *testing.T) {
 		errContains string
 	}{
 		{
+			name: "branding without logo",
+			mutate: func(cfg *Config) {
+				cfg.Components.Gateway.Branding.FaviconURL = "https://example.org/icon.png"
+			},
+			wantErr:     true,
+			errContains: "branding.logo_url",
+		},
+		{
 			name: "invalid metadata sync cron",
 			mutate: func(cfg *Config) {
 				cfg.Components.Gateway.MetadataSync.Enabled = true

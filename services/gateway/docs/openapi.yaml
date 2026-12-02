@@ -2919,6 +2919,20 @@ components:
           properties:
             email_enabled:
               type: boolean
+        branding:
+          type: object
+          description: Deployment branding, absent when bundled open-source branding is used.
+          required: [logo_url]
+          properties:
+            logo_url:
+              type: string
+              description: Browser-accessible HTTPS URL for the standard logo.
+            logo_light_url:
+              type: string
+              description: Optional logo for dark backgrounds; defaults to logo_url.
+            favicon_url:
+              type: string
+              description: Optional icon URL; defaults to logo_url.
         issue_tracker:
           type: object
           description: Issue tracker for feedback and issues, when configured.

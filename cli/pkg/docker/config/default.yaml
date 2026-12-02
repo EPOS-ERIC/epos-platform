@@ -10,6 +10,10 @@ components:
   gateway:
     port: 33000
     base_url: "/v1"
+    branding:
+      logo_url: ""
+      logo_light_url: ""
+      favicon_url: ""
     issue_tracker:
       url: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items"
       open_new: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items/new?type=Issue"

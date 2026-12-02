@@ -9,4 +9,7 @@ type Capabilities struct {
 	EmailEnabled        bool
 	IssueTrackerURL     *url.URL
 	IssueTrackerOpenNew *url.URL
+	LogoURL             string
+	LogoLightURL        string
+	FaviconURL          string
 }

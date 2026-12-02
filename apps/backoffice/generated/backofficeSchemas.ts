@@ -28,6 +28,23 @@ export type Capabilities = {
     email_enabled: boolean;
   };
   /**
+   * Deployment branding, absent when bundled open-source branding is used.
+   */
+  branding?: {
+    /**
+     * Browser-accessible HTTPS URL for the standard logo.
+     */
+    logo_url: string;
+    /**
+     * Optional logo for dark backgrounds; defaults to logo_url.
+     */
+    logo_light_url?: string;
+    /**
+     * Optional icon URL; defaults to logo_url.
+     */
+    favicon_url?: string;
+  };
+  /**
    * Issue tracker for feedback and issues, when configured.
    */
   issue_tracker?: {

@@ -26,6 +26,7 @@ class CapabilitiesContractTest(unittest.TestCase):
         self.assertIn(auth_root.scheme, ("http", "https"))
         self.assertTrue(auth_root.hostname)
         self.assertIsInstance(capabilities["notifications"]["email_enabled"], bool)
+        self.assertNotIn("branding", capabilities)
         tracker_url = "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items"
         self.assertEqual(capabilities["issue_tracker"]["url"], tracker_url)
         self.assertEqual(capabilities["issue_tracker"]["open_new"], f"{tracker_url}/new?type=Issue")

@@ -27,6 +27,16 @@ func TestConfigRender(t *testing.T) {
 		notContains  map[string][]string
 	}{
 		{
+			name: "branding",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-branding"
+				cfg.Components.Gateway.Branding.LogoURL = "https://example.org/logo.png"
+			},
+			wantContains: map[string][]string{
+				"templates/gateway.yaml": {`logo_url: "https://example.org/logo.png"`},
+			},
+		},
+		{
 			name: "metadata sync",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-sync"
