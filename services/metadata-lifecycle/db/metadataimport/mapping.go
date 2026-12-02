@@ -103,6 +103,7 @@ func toDatasetInput(value domain.DatasetMetadata) (domain.DatasetInput, error) {
 		Title:                      value.Title,
 		Description:                value.Description,
 		Keywords:                   value.Keywords,
+		DataSource:                 value.DataSource,
 		AccrualPeriodicity:         value.AccrualPeriodicity,
 		QualityAnnotation:          value.QualityAnnotation,
 		AccessRight:                value.AccessRight,

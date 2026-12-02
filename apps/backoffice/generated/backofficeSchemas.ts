@@ -588,6 +588,7 @@ export type DatasetDraftMetadata = {
   title: string;
   description: string;
   keywords?: Keyword[];
+  data_source?: string[];
   accrual_periodicity?: DatasetAccrualPeriodicity;
   /**
    * Absolute HTTP(S) URL with a host.
@@ -1867,6 +1868,10 @@ export type DatasetResourceMetadata = {
   title: string;
   description: string;
   keywords: Keyword[];
+  /**
+   * Absolute HTTP(S) URLs with a host.
+   */
+  data_source?: string[];
   accrual_periodicity?: DatasetAccrualPeriodicity;
   /**
    * Absolute HTTP(S) URL with a host.

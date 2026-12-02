@@ -24,6 +24,9 @@ func toProtoDatasetDraftMetadata(v gatewayapi.DatasetDraftMetadata) (*metadatali
 		Created:                   protoOptionalTime(v.Created),
 		Updated:                   protoOptionalTime(v.Updated),
 	}
+	for _, source := range v.DataSource {
+		r.DataSource = append(r.DataSource, source.String())
+	}
 	if v.TemporalCoverage.Set && v.GeologicalTemporalCoverage.Set {
 		return nil, errors.New("dataset temporal coverage fields are mutually exclusive")
 	}

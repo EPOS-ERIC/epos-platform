@@ -866,7 +866,7 @@ func (q *Queries) ArchivePublishedLifecycleDatasetVersion(ctx context.Context, a
 const cloneLifecycleDatasetVersion = `-- name: CloneLifecycleDatasetVersion :one
 WITH source AS (
     SELECT
-        dataset_versions.id, dataset_versions.dataset_id, dataset_versions.status, dataset_versions.revision, dataset_versions.title, dataset_versions.description, dataset_versions.keywords, dataset_versions.accrual_periodicity, dataset_versions.quality_annotation, dataset_versions.conforms_to, dataset_versions.provenance, dataset_versions.type, dataset_versions.version, dataset_versions.access_right, dataset_versions.spatial_resolution_in_meters, dataset_versions.temporal_resolution, dataset_versions.source_created_at, dataset_versions.source_updated_at, dataset_versions.spatial_coverage, dataset_versions.temporal_start, dataset_versions.temporal_end, dataset_versions.geological_temporal_start_mya, dataset_versions.geological_temporal_end_mya, dataset_versions.created_by, dataset_versions.created_at, dataset_versions.updated_at, dataset_versions.submitted_by, dataset_versions.submitted_at, dataset_versions.published_by, dataset_versions.published_at, dataset_versions.archived_by, dataset_versions.archived_at, dataset_versions.rejected_by, dataset_versions.rejected_at, dataset_versions.rejection_note,
+        dataset_versions.id, dataset_versions.dataset_id, dataset_versions.status, dataset_versions.revision, dataset_versions.title, dataset_versions.description, dataset_versions.keywords, dataset_versions.data_source, dataset_versions.accrual_periodicity, dataset_versions.quality_annotation, dataset_versions.conforms_to, dataset_versions.provenance, dataset_versions.type, dataset_versions.version, dataset_versions.access_right, dataset_versions.spatial_resolution_in_meters, dataset_versions.temporal_resolution, dataset_versions.source_created_at, dataset_versions.source_updated_at, dataset_versions.spatial_coverage, dataset_versions.temporal_start, dataset_versions.temporal_end, dataset_versions.geological_temporal_start_mya, dataset_versions.geological_temporal_end_mya, dataset_versions.created_by, dataset_versions.created_at, dataset_versions.updated_at, dataset_versions.submitted_by, dataset_versions.submitted_at, dataset_versions.published_by, dataset_versions.published_at, dataset_versions.archived_by, dataset_versions.archived_at, dataset_versions.rejected_by, dataset_versions.rejected_at, dataset_versions.rejection_note,
         dataset_versions.dataset_id = $1 AS same_dataset
     FROM
         dataset_versions
@@ -881,6 +881,7 @@ inserted AS (
             title,
             description,
             keywords,
+            data_source,
             accrual_periodicity,
             quality_annotation,
             conforms_to,
@@ -904,6 +905,7 @@ inserted AS (
         title,
         description,
         keywords,
+        data_source,
         accrual_periodicity,
         quality_annotation,
         conforms_to,
@@ -924,7 +926,7 @@ inserted AS (
     FROM
         source
     RETURNING
-        id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+        id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 ),
 identifiers AS (
     INSERT INTO
@@ -1763,6 +1765,7 @@ INSERT INTO
         title,
         description,
         keywords,
+        data_source,
         accrual_periodicity,
         quality_annotation,
         conforms_to,
@@ -1803,10 +1806,11 @@ VALUES
         $18,
         $19,
         $20,
-        $21
+        $21,
+        $22
     )
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type CreateLifecycleDatasetVersionParams struct {
@@ -1814,6 +1818,7 @@ type CreateLifecycleDatasetVersionParams struct {
 	Title                      string
 	Description                string
 	Keywords                   []string
+	DataSource                 []string
 	AccrualPeriodicity         *DatasetAccrualPeriodicity
 	QualityAnnotation          *string
 	ConformsTo                 *string
@@ -1839,6 +1844,7 @@ func (q *Queries) CreateLifecycleDatasetVersion(ctx context.Context, arg CreateL
 		arg.Title,
 		arg.Description,
 		arg.Keywords,
+		arg.DataSource,
 		arg.AccrualPeriodicity,
 		arg.QualityAnnotation,
 		arg.ConformsTo,
@@ -1866,6 +1872,7 @@ func (q *Queries) CreateLifecycleDatasetVersion(ctx context.Context, arg CreateL
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -2002,7 +2009,7 @@ func (q *Queries) EnsureLifecycleDatasetVersion(ctx context.Context, arg EnsureL
 
 const getActiveLifecycleDatasetVersion = `-- name: GetActiveLifecycleDatasetVersion :one
 SELECT
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 FROM
     dataset_versions
 WHERE
@@ -2026,6 +2033,7 @@ func (q *Queries) GetActiveLifecycleDatasetVersion(ctx context.Context, datasetI
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -2083,7 +2091,7 @@ func (q *Queries) GetDistributionLifecycleDatasetVersion(ctx context.Context, di
 
 const getLatestArchivedLifecycleDatasetVersion = `-- name: GetLatestArchivedLifecycleDatasetVersion :one
 SELECT
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 FROM
     dataset_versions
 WHERE
@@ -2116,6 +2124,7 @@ func (q *Queries) GetLatestArchivedLifecycleDatasetVersion(ctx context.Context, 
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -2214,6 +2223,7 @@ SELECT
     version.title,
     version.description,
     version.keywords,
+    version.data_source,
     version.accrual_periodicity,
     version.quality_annotation,
     version.conforms_to,
@@ -2265,6 +2275,7 @@ type GetLifecycleDatasetVersionRow struct {
 	Title                      string
 	Description                string
 	Keywords                   []string
+	DataSource                 []string
 	AccrualPeriodicity         *DatasetAccrualPeriodicity
 	QualityAnnotation          *string
 	ConformsTo                 *string
@@ -2307,6 +2318,7 @@ func (q *Queries) GetLifecycleDatasetVersion(ctx context.Context, arg GetLifecyc
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -2352,7 +2364,7 @@ func (q *Queries) GetLifecycleDatasetVersion(ctx context.Context, arg GetLifecyc
 
 const getPublishedLifecycleDatasetVersion = `-- name: GetPublishedLifecycleDatasetVersion :one
 SELECT
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 FROM
     dataset_versions
 WHERE
@@ -2371,6 +2383,7 @@ func (q *Queries) GetPublishedLifecycleDatasetVersion(ctx context.Context, datas
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3521,7 +3534,7 @@ WHERE
     dataset_versions.id = $2
     AND dataset_versions.status = 'SUBMITTED'
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type PublishLifecycleDatasetVersionParams struct {
@@ -3540,6 +3553,7 @@ func (q *Queries) PublishLifecycleDatasetVersion(ctx context.Context, arg Publis
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3584,7 +3598,7 @@ WHERE
     id = $3
     AND STATUS = 'SUBMITTED'
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type RejectLifecycleDatasetVersionParams struct {
@@ -3604,6 +3618,7 @@ func (q *Queries) RejectLifecycleDatasetVersion(ctx context.Context, arg RejectL
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3645,7 +3660,7 @@ WHERE
     id = $1
     AND STATUS = 'REJECTED'
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 func (q *Queries) ReopenLifecycleDatasetVersion(ctx context.Context, id uuid.UUID) (DatasetVersion, error) {
@@ -3659,6 +3674,7 @@ func (q *Queries) ReopenLifecycleDatasetVersion(ctx context.Context, id uuid.UUI
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3698,36 +3714,38 @@ SET
     title = $1,
     description = $2,
     keywords = $3,
-    accrual_periodicity = $4,
-    quality_annotation = $5,
-    conforms_to = $6,
-    provenance = $7,
-    TYPE = $8,
-    version = $9,
-    spatial_resolution_in_meters = $10,
-    temporal_resolution = $11,
-    access_right = $12,
-    source_created_at = $13,
-    source_updated_at = $14,
-    spatial_coverage = $15,
-    temporal_start = $16,
-    temporal_end = $17,
-    geological_temporal_start_mya = $18,
-    geological_temporal_end_mya = $19,
+    data_source = $4,
+    accrual_periodicity = $5,
+    quality_annotation = $6,
+    conforms_to = $7,
+    provenance = $8,
+    TYPE = $9,
+    version = $10,
+    spatial_resolution_in_meters = $11,
+    temporal_resolution = $12,
+    access_right = $13,
+    source_created_at = $14,
+    source_updated_at = $15,
+    spatial_coverage = $16,
+    temporal_start = $17,
+    temporal_end = $18,
+    geological_temporal_start_mya = $19,
+    geological_temporal_end_mya = $20,
     revision = revision + 1
 WHERE
-    id = $20
-    AND dataset_id = $21
+    id = $21
+    AND dataset_id = $22
     AND STATUS = 'DRAFT'
-    AND revision = $22
+    AND revision = $23
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type ReplaceLifecycleDatasetDraftParams struct {
 	Title                      string
 	Description                string
 	Keywords                   []string
+	DataSource                 []string
 	AccrualPeriodicity         *DatasetAccrualPeriodicity
 	QualityAnnotation          *string
 	ConformsTo                 *string
@@ -3754,6 +3772,7 @@ func (q *Queries) ReplaceLifecycleDatasetDraft(ctx context.Context, arg ReplaceL
 		arg.Title,
 		arg.Description,
 		arg.Keywords,
+		arg.DataSource,
 		arg.AccrualPeriodicity,
 		arg.QualityAnnotation,
 		arg.ConformsTo,
@@ -3783,6 +3802,7 @@ func (q *Queries) ReplaceLifecycleDatasetDraft(ctx context.Context, arg ReplaceL
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3826,7 +3846,7 @@ WHERE
     id = $2
     AND STATUS = 'DRAFT'
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type SubmitLifecycleDatasetVersionParams struct {
@@ -3845,6 +3865,7 @@ func (q *Queries) SubmitLifecycleDatasetVersion(ctx context.Context, arg SubmitL
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3888,7 +3909,7 @@ WHERE
     id = $2
     AND STATUS = 'PUBLISHED'
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type UnpublishLifecycleDatasetVersionParams struct {
@@ -3907,6 +3928,7 @@ func (q *Queries) UnpublishLifecycleDatasetVersion(ctx context.Context, arg Unpu
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,
@@ -3948,7 +3970,7 @@ WHERE
     dataset_versions.id = $1
     AND dataset_versions.status = 'SUBMITTED'
 RETURNING
-    id, dataset_id, status, revision, title, description, keywords, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
+    id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 func (q *Queries) WithdrawLifecycleDatasetVersion(ctx context.Context, id uuid.UUID) (DatasetVersion, error) {
@@ -3962,6 +3984,7 @@ func (q *Queries) WithdrawLifecycleDatasetVersion(ctx context.Context, id uuid.U
 		&i.Title,
 		&i.Description,
 		&i.Keywords,
+		&i.DataSource,
 		&i.AccrualPeriodicity,
 		&i.QualityAnnotation,
 		&i.ConformsTo,

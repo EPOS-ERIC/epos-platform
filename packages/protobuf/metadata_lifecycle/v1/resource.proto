@@ -319,6 +319,7 @@ message DatasetResourceMetadata {
   optional string version = 21;
   optional double spatial_resolution_in_meters = 22;
   optional double temporal_resolution = 23;
+  repeated string data_source = 24 [(buf.validate.field).repeated.items.string.uri = true];
 }
 
 message SoftwareApplicationResourceMetadata {
@@ -409,6 +410,7 @@ message DatasetInput {
   optional string version = 20;
   optional double spatial_resolution_in_meters = 21;
   optional double temporal_resolution = 22;
+  repeated string data_source = 23 [(buf.validate.field).repeated.items.string.uri = true];
 }
 
 message DistributionInput {

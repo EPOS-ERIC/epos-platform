@@ -67,3 +67,14 @@ func normalizeHTTPURL(value *string, target string) error {
 
 	return nil
 }
+
+func normalizeDataSource(values []string) ([]string, error) {
+	result := make([]string, len(values))
+	for i, value := range values {
+		if err := normalizeHTTPURL(&value, fmt.Sprintf("data_source[%d]", i)); err != nil {
+			return nil, err
+		}
+		result[i] = value
+	}
+	return result, nil
+}
