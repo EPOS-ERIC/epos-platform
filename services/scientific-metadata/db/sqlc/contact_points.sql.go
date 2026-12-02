@@ -90,13 +90,16 @@ SELECT
     email
 FROM
     contact_points
+WHERE
+    $1::text IS NULL
+    OR strpos(lower(email), lower($1::text)) > 0
 ORDER BY
     email,
     id
 `
 
-func (q *Queries) ListContactPoints(ctx context.Context) ([]ContactPoint, error) {
-	rows, err := q.db.Query(ctx, listContactPoints)
+func (q *Queries) ListContactPoints(ctx context.Context, email *string) ([]ContactPoint, error) {
+	rows, err := q.db.Query(ctx, listContactPoints, email)
 	if err != nil {
 		return nil, err
 	}

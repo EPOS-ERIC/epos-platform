@@ -4465,6 +4465,70 @@ func decodeListConfigurationsParams(args [0]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
+// ListContactPointsParams is parameters of listContactPoints operation.
+type ListContactPointsParams struct {
+	Email OptString `json:",omitempty,omitzero"`
+}
+
+func unpackListContactPointsParams(packed middleware.Parameters) (params ListContactPointsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "email",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Email = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListContactPointsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListContactPointsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: email.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "email",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotEmailVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotEmailVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Email.SetTo(paramsDotEmailVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "email",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ListDistributionConversionRelationsParams is parameters of listDistributionConversionRelations operation.
 type ListDistributionConversionRelationsParams struct {
 	DistributionId uuid.UUID

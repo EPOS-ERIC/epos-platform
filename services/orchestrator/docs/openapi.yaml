@@ -841,6 +841,11 @@ paths:
       summary: List reusable contact points
       operationId: listContactPoints
       security: [{ bearerAuth: [] }]
+      parameters:
+        - name: email
+          in: query
+          required: false
+          schema: { type: string }
       responses:
         "200":
           description: Contact points returned

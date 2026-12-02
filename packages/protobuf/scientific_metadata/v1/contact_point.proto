@@ -12,7 +12,9 @@ message ContactPoint {
   string email = 2 [(buf.validate.field).string.email = true];
 }
 
-message ListContactPointsRequest {}
+message ListContactPointsRequest {
+  optional string email = 1;
+}
 
 message ListContactPointsResponse {
   repeated ContactPoint contact_points = 1;

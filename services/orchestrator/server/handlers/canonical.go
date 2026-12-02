@@ -9,12 +9,16 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/internal/authcontext"
 )
 
-func (h *ogenHandler) ListContactPoints(ctx context.Context) ([]orchestratorapi.ContactPoint, error) {
+func (h *ogenHandler) ListContactPoints(ctx context.Context, p orchestratorapi.ListContactPointsParams) ([]orchestratorapi.ContactPoint, error) {
 	actor, ok := authcontext.ActorID(ctx)
 	if !ok {
 		return nil, apperror.Default(apperror.CodeUnauthenticated)
 	}
-	v, err := h.scientificMetadataClient.ListContactPoints(ctx, actor)
+	var email *string
+	if p.Email.IsSet() {
+		email = &p.Email.Value
+	}
+	v, err := h.scientificMetadataClient.ListContactPoints(ctx, actor, email)
 	if err != nil {
 		return nil, fmt.Errorf("list contact points: %w", err)
 	}

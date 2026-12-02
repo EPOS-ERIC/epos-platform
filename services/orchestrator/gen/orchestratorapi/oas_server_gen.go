@@ -334,7 +334,7 @@ type Handler interface {
 	// List reusable contact points.
 	//
 	// GET /contact-points
-	ListContactPoints(ctx context.Context) ([]ContactPoint, error)
+	ListContactPoints(ctx context.Context, params ListContactPointsParams) ([]ContactPoint, error)
 	// ListConversionPlugins implements listConversionPlugins operation.
 	//
 	// Requires the global.converter.manage permission. Installation status is local to the responding

@@ -12,7 +12,7 @@ import (
 )
 
 type Store interface {
-	List(context.Context) ([]domain.ContactPoint, error)
+	List(context.Context, *string) ([]domain.ContactPoint, error)
 	Get(context.Context, uuid.UUID) (domain.ContactPoint, error)
 	Create(context.Context, domain.ContactPointInput) (domain.ContactPoint, error)
 	Replace(context.Context, uuid.UUID, domain.ContactPointInput) (domain.ContactPoint, error)
@@ -47,12 +47,12 @@ func New(log *slog.Logger, store Store, authorizer Authorizer) *Service {
 	}
 }
 
-func (s *Service) List(ctx context.Context, actorID string) ([]domain.ContactPoint, error) {
+func (s *Service) List(ctx context.Context, actorID string, email *string) ([]domain.ContactPoint, error) {
 	if err := s.authorize(ctx, actorID); err != nil {
 		return nil, err
 	}
 
-	contactPoints, err := s.store.List(ctx)
+	contactPoints, err := s.store.List(ctx, email)
 	if err != nil {
 		return nil, fmt.Errorf("list contact points: %w", err)
 	}

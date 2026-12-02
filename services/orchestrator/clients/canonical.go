@@ -8,9 +8,9 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (c *ScientificMetadata) ListContactPoints(ctx context.Context, actorID string) (*scientificmetadatav1.ListContactPointsResponse, error) {
+func (c *ScientificMetadata) ListContactPoints(ctx context.Context, actorID string, email *string) (*scientificmetadatav1.ListContactPointsResponse, error) {
 	ctx = metadata.AppendToOutgoingContext(ctx, actorMetadataKey, actorID)
-	response, err := c.contactPoints.ListContactPoints(ctx, &scientificmetadatav1.ListContactPointsRequest{})
+	response, err := c.contactPoints.ListContactPoints(ctx, &scientificmetadatav1.ListContactPointsRequest{Email: email})
 	if err != nil {
 		return nil, c.wrapError(ctx, "list scientific-metadata contact points", err)
 	}

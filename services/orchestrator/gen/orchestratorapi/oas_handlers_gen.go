@@ -9466,6 +9466,16 @@ func (s *Server) handleListContactPointsRequest(args [0]string, argsEscaped bool
 			return
 		}
 	}
+	params, err := decodeListContactPointsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
 
 	var rawBody []byte
 
@@ -9478,13 +9488,18 @@ func (s *Server) handleListContactPointsRequest(args [0]string, argsEscaped bool
 			OperationID:      "listContactPoints",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "email",
+					In:   "query",
+				}: params.Email,
+			},
+			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = struct{}
+			Params   = ListContactPointsParams
 			Response = []ContactPoint
 		)
 		response, err = middleware.HookMiddleware[
@@ -9494,14 +9509,14 @@ func (s *Server) handleListContactPointsRequest(args [0]string, argsEscaped bool
 		](
 			m,
 			mreq,
-			nil,
+			unpackListContactPointsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListContactPoints(ctx)
+				response, err = s.h.ListContactPoints(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListContactPoints(ctx)
+		response, err = s.h.ListContactPoints(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*OrchestratorErrorStatusCode](err); ok {

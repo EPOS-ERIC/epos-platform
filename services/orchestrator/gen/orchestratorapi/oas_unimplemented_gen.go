@@ -480,7 +480,7 @@ func (UnimplementedHandler) ListConfigurations(ctx context.Context, params ListC
 // List reusable contact points.
 //
 // GET /contact-points
-func (UnimplementedHandler) ListContactPoints(ctx context.Context) (r []ContactPoint, _ error) {
+func (UnimplementedHandler) ListContactPoints(ctx context.Context, params ListContactPointsParams) (r []ContactPoint, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

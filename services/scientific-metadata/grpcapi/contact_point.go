@@ -20,12 +20,12 @@ func NewContactPoint(contactPoints *contactpoints.Service) *ContactPointServer {
 	return &ContactPointServer{contactPoints: contactPoints}
 }
 
-func (c *ContactPointServer) ListContactPoints(ctx context.Context, _ *scientificmetadatav1.ListContactPointsRequest) (*scientificmetadatav1.ListContactPointsResponse, error) {
+func (c *ContactPointServer) ListContactPoints(ctx context.Context, request *scientificmetadatav1.ListContactPointsRequest) (*scientificmetadatav1.ListContactPointsResponse, error) {
 	actor, err := actorFromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
-	values, err := c.contactPoints.List(ctx, actor)
+	values, err := c.contactPoints.List(ctx, actor, request.Email)
 	if err != nil {
 		return nil, err
 	}
