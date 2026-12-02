@@ -198,25 +198,6 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
           groupIds.add(dataset.group.id);
         }
       });
-      const groupLogos = new Map<string, string>([
-        ['Seismology', 'SEISM_logo.png'],
-        ['Near Fault Observatories', 'NFO_logo.png'],
-        ['GNSS Data and Products', 'GNSS_logo.png'],
-        ['Volcano Observations', 'VOLCANO_logo.png'],
-        ['Satellite Data', 'SATELLITE_logo.png'],
-        ['Geomagnetic Observations', 'GEOMAG_logo.png'],
-        ['Anthropogenic Hazards', 'ANTHROPO_logo.png'],
-        ['Geological Information and Modeling', 'MODELING_logo.png'],
-        ['Multi-scale Laboratories', 'LABS_logo.png'],
-        ['Laboratories', 'LABS_logo.png'],
-        ['Tsunami', 'TSU_logo.png'],
-      ]);
-      this.domains.forEach(domain => {
-        const logo = groupLogos.get(domain.title ?? '');
-        if (logo !== undefined && !domain.imgUrl) {
-          domain.imgUrl = `assets/img/logo/${logo}`;
-        }
-      });
     }
     this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, this.activeDomain.code, 'code');
     this.createItemsDisplay(results, filterTypeArray as Array<string>);

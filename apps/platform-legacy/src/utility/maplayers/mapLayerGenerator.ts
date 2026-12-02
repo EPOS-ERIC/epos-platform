@@ -127,9 +127,13 @@ export class MapLayerGenerator {
             if (layer instanceof WmsTileLayer && dataConfigurable instanceof DataConfigurableDataSearch) {
               if (format.resourceAccess?.type === 'WMS') {
                 layer.options.set('customLayerOptionCapabilitiesUrl', format.resourceAccess.capabilitiesUrl);
-                layer.options.set('layers', format.resourceAccess.defaultLayer);
-                layer.options.set('styles', format.resourceAccess.defaultStyle ?? '');
-                layer.options.set('transparent', format.resourceAccess.defaultTransparency ?? true);
+                const selection = SimpleDistributionFormat.getWmsSelection(format, dataConfigurable.currentParamValues);
+                layer.options.set('layers', selection.layerName);
+                layer.options.set('styles', selection.style);
+                const transparency = format.resourceAccess.transparencyEditable
+                  ? dataConfigurable.currentParamValues.find(parameter => parameter.name === 'customLayerOptionTransparency')?.value
+                  : undefined;
+                layer.options.set('transparent', transparency == null ? format.resourceAccess.defaultTransparency ?? true : transparency === 'true');
                 layer.options.set('customLayerOptionTileParameters', SimpleDistributionFormat.getOperationParameters(format, dataConfigurable.currentParamValues, 'tile'));
                 layer.options.set('customLayerOptionFeatureInfoParameters', SimpleDistributionFormat.getOperationParameters(format, dataConfigurable.currentParamValues, 'featureInfo'));
               } else {

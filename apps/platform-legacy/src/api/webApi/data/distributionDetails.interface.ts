@@ -12,6 +12,7 @@ import { Creator } from './creator.interface';
 export interface DatasetDetailsMetadata {
   conformsTo: string | null;
   provenance: string | null;
+  dataSources: Array<string>;
   type: string | null;
   version: string | null;
   spatialResolutionInMeters: number | null;

@@ -90,7 +90,7 @@ import * as L from 'leaflet';
          const tileUrl = capabilitiesUrl ? new URL(onlineResource?.attr('xlink:href') ?? onlineResource?.attr('href') ?? capabilitiesUrl, capabilitiesUrl) : null;
          if (tileUrl != null) {
            Array.from(tileUrl.searchParams.keys()).forEach(key => {
-             if (['service', 'request', 'version'].includes(key.toLowerCase())) {
+             if (['service', 'request', 'version', 'layers', 'styles'].includes(key.toLowerCase())) {
                tileUrl.searchParams.delete(key);
              }
            });

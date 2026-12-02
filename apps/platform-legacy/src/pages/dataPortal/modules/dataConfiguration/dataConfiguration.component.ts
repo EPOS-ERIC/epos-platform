@@ -6,6 +6,8 @@ import { ParameterDefinition } from 'api/webApi/data/parameterDefinition.interfa
 import { ParameterType } from 'api/webApi/data/parameterType.enum';
 import moment from 'moment-es6';
 import { SimpleParameterValue } from 'api/webApi/data/impl/simpleParameterValue';
+import { SimpleDistributionFormat } from 'api/webApi/data/impl/simpleDistributionFormat';
+import { DistributionFormat } from 'api/webApi/data/distributionFormat.interface';
 import { BoundingBox } from 'api/webApi/data/boundingBox.interface';
 import { TemporalRange } from 'api/webApi/data/temporalRange.interface';
 import { SimpleTemporalRange } from 'api/webApi/data/impl/simpleTemporalRange';
@@ -48,6 +50,8 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
   public readonly PARAMETER_OUTPUT_FORMAT_PROPERTY = ParameterProperty.OUTPUT_FORMAT;
 
   public readonly DATA_CONFIGURATION_TYPE = DataConfigurationType;
+  public readonly WMS_LAYER_PARAMETER = SimpleDistributionFormat.WMS_LAYER_PARAMETER;
+  public readonly WMS_STYLE_PARAMETER = SimpleDistributionFormat.WMS_STYLE_PARAMETER;
 
   public dataConfigurable: null | DataConfigurableI = null;
   public dataConfigurableActionType = DataConfigurableActionType;
@@ -55,6 +59,7 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
 
   public otherParameters = new Array<ParameterDefinition>();
   public currentValues: Record<string, unknown> = {};
+  public wmsStyles: Array<string> = [];
 
   public showLoading = true;
 
@@ -84,6 +89,7 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
   protected parameterDefinitions: ParameterDefinitions;
 
   private updateTimeout: NodeJS.Timeout;
+  private wmsFormat?: DistributionFormat;
 
   private readonly subscriptions = new Array<Subscription>();
 
@@ -139,6 +145,8 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
 
   public resetInputs(): void {
     this.dataConfigurable = this.dataConfigurableSource.getValue();
+    this.wmsFormat = this.dataConfigurable?.getDistributionDetails().getMappableFormats()
+      .find(format => format.resourceAccess?.type === 'WMS');
 
     this.showLoading = (this.dataConfigurable == null);
 
@@ -167,6 +175,15 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
   public changeBBox(bbox?: BoundingBox): void {
     this.spatialBounds = (null == bbox) ? SimpleBoundingBox.makeUnbounded() : bbox;
     this.updateConfigurableValues();
+  }
+
+  public onParameterSelectionChange(parameter: ParameterDefinition, value: string): void {
+    if (parameter.name === this.WMS_STYLE_PARAMETER) {
+      this.currentValues[parameter.name] = value;
+    } else if (parameter.name === this.WMS_LAYER_PARAMETER && this.wmsFormat != null) {
+      this.currentValues[parameter.name] = value;
+      this.refreshWmsSelection([new SimpleParameterValue(parameter.name, value)]);
+    }
   }
 
   public spatialLinkToggle(change: MatSlideToggleChange): void {
@@ -238,7 +255,7 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
   // this method is used so that when the dropdown is oppended, the search input is focused automatically, this is optional feature
   public onSelectOpened(paramDef: ParameterDefinition): void {
     this.searchTerms[paramDef.name] = '';
-    this.filteredAllowedValues[paramDef.name] = paramDef.allowedValues;
+    this.filteredAllowedValues[paramDef.name] = this.getAllowedValues(paramDef);
 
     // this focuses the search input inside the dropdown
     const inputs = document.querySelectorAll('.mat-option-search');
@@ -250,15 +267,21 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
   // when the card or dropdown is closed, reset the search bar
   public onSelectClosed(paramDef: ParameterDefinition): void {
     this.searchTerms[paramDef.name] = '';
-    this.filteredAllowedValues[paramDef.name] = paramDef.allowedValues;
+    this.filteredAllowedValues[paramDef.name] = this.getAllowedValues(paramDef);
   }
+
+  public getAllowedValues(paramDef: ParameterDefinition): Array<string> {
+    return paramDef.name === this.WMS_STYLE_PARAMETER ? this.wmsStyles : paramDef.allowedValues;
+  }
+
   // this method filters the allowed values of a parameter definition based on the search term entered by the user
   // the filter uses includes not starstwith
   public searchValuesinAdSearch(paramDef: ParameterDefinition): string[] {
     const term = (this.searchTerms[paramDef.name] || '').toLowerCase().trim();
 
-    if (!term) { return paramDef.allowedValues; }
-    const filtered = paramDef.allowedValues.filter(v => {
+    const allowedValues = this.getAllowedValues(paramDef);
+    if (!term) { return allowedValues; }
+    const filtered = allowedValues.filter(v => {
       const valueStr = (v || '').toString().toLowerCase();
       return valueStr.includes(term);
     });
@@ -282,7 +305,7 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
         }
       });
     this.otherParameters.forEach(param => {
-      if (Array.isArray(param.allowedValues)) {
+      if (Array.isArray(param.allowedValues) && param.name !== this.WMS_LAYER_PARAMETER) {
         param.allowedValues.sort((a, b) =>
           a.toString().localeCompare(b.toString(), undefined, { sensitivity: 'base' })
         );
@@ -299,6 +322,17 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
         }
       }
     });
+    this.refreshWmsSelection(paramValues.slice().reverse());
+  }
+
+  private refreshWmsSelection(paramValues: Array<ParameterValue>): void {
+    if (this.wmsFormat != null) {
+      const selection = SimpleDistributionFormat.getWmsSelection(this.wmsFormat, paramValues);
+      this.currentValues[this.WMS_LAYER_PARAMETER] = selection.layerName;
+      this.currentValues[this.WMS_STYLE_PARAMETER] = selection.style;
+      this.wmsStyles = selection.styles;
+      this.filteredAllowedValues[this.WMS_STYLE_PARAMETER] = selection.styles;
+    }
   }
 
   private initParameters(dataConfigurable: DataConfigurableI): void {
@@ -353,6 +387,8 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
         const paramValues = new Array<ParameterValue>();
 
         this.otherParameters.forEach((paramDef: ParameterDefinition) => {
+          const visible = paramDef.readOnlyValue !== 'true' && paramDef.property !== this.PARAMETER_OUTPUT_FORMAT_PROPERTY
+            && (paramDef.name !== this.WMS_STYLE_PARAMETER || this.wmsStyles.length > 1);
           const control = this.form.control.get(paramDef.name);
           if (null != control) {
 
@@ -363,7 +399,7 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
                 this.totParValue++;
               }
             } else {
-              if (value !== '' && paramDef.readOnlyValue !== 'true' && paramDef.property !== this.PARAMETER_OUTPUT_FORMAT_PROPERTY) {
+              if (value !== '' && visible) {
                 this.totParValue++;
               }
             }
@@ -371,7 +407,7 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
             paramValues.push(new SimpleParameterValue(paramDef.name, value));
           }
 
-          if (paramDef.readOnlyValue !== 'true' && paramDef.property !== this.PARAMETER_OUTPUT_FORMAT_PROPERTY) {
+          if (visible) {
             this.totPar++;
             this.showApplyButton = true;
           }

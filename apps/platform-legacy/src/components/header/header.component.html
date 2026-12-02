@@ -1,7 +1,7 @@
 <header class="header">
   <div class="header-logo-wrapper">
     <a class="header-logo" (click)="clickItem({ id: 'homepage', url: urlHomepage, newTab: true })">
-      <img [src]="environment.platformLogoPath" />
+      <img [src]="capabilities.lightLogoUrl ?? environment.platformLogoPath" />
     </a>
     <div class="title">
       <p class="main"></p>

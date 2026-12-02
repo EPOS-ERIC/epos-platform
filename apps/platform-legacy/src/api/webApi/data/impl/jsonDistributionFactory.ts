@@ -158,11 +158,19 @@ export class JSONDistributionFactory {
     ];
     const scalarParameters = rawParameters.flatMap(parameter => parameter.kind === 'TEMPLATE'
       ? ObjectAccessUtility.getObjectArray<Record<string, unknown>>(parameter, 'parameters', false) ?? [] : [parameter]);
-    const serviceParameters = scalarParameters
+    const serviceParameters: Array<Record<string, unknown>> = scalarParameters
       .filter(parameter => webService?.type !== 'DYNAMIC' || !['LATITUDE', 'LONGITUDE'].includes(String(parameter.role)))
       .map(parameter => ({ ...this.normalizeResourceParameter(parameter), name: inputName(parameter) }));
+    if (webService?.type === 'WMS' && webService.transparency_editable === true) {
+      serviceParameters.push({
+        ...this.normalizeResourceParameter({
+          name: 'customLayerOptionTransparency', label: 'Background Transparency', kind: 'BOOLEAN',
+          required: false, default: webService.default_transparency ?? true,
+        }), name: 'customLayerOptionTransparency'
+      });
+    }
     const availableFormats = tileService || webService == null ? []
-        : ObjectAccessUtility.getObjectArray<Record<string, unknown>>(webService, 'available_formats', true);
+      : ObjectAccessUtility.getObjectArray<Record<string, unknown>>(webService, 'available_formats', true);
     const formats = availableFormats.map(availableFormat => {
       const kind = ObjectAccessUtility.getObjectValueString(availableFormat, 'kind', true);
       const outputFormat = ObjectAccessUtility.getObjectValueString(availableFormat, 'output_format', true);
@@ -205,6 +213,22 @@ export class JSONDistributionFactory {
         styles: ObjectAccessUtility.getObjectArray<string>(layer, 'styles', false),
       }));
       const defaultLayer = ObjectAccessUtility.getObjectValueString(webService!, 'default_layer', true);
+      const defaultStyle = layers.find(layer => layer.name === defaultLayer)?.defaultStyle;
+      if (serviceType === 'WMS') {
+        if (layers.length > 1) {
+          serviceParameters.push(this.normalizeResourceParameter({
+            name: SimpleDistributionFormat.WMS_LAYER_PARAMETER, label: 'Layer', default: defaultLayer, required: true,
+            enum: layers.map(layer => ({ value: layer.name })),
+          }));
+        }
+        if (layers.some(layer => layer.styles.length > 1)) {
+          const styles = new Set(layers.flatMap(layer => layer.styles));
+          serviceParameters.push(this.normalizeResourceParameter({
+            name: SimpleDistributionFormat.WMS_STYLE_PARAMETER, label: 'Style', default: defaultStyle ?? '',
+            enum: Array.from(styles, value => ({ value })),
+          }));
+        }
+      }
       const serviceFormat = `application/vnd.ogc.${serviceType.toLowerCase()}_xml`;
       // SERVICE selects a map adapter, not a provider output format or a conversion.
       const format = SimpleDistributionFormat.make(serviceType, serviceFormat, serviceFormat, capabilitiesUrl, 'SERVICE');
@@ -213,7 +237,7 @@ export class JSONDistributionFactory {
         parameters: scalarParameters.map(normalizeAccessParameter),
         capabilitiesUrl,
         defaultLayer,
-        defaultStyle: layers.find(layer => layer.name === defaultLayer)?.defaultStyle,
+        defaultStyle,
         defaultTransparency: webService!.default_transparency as boolean | undefined,
         transparencyEditable: webService!.transparency_editable as boolean | undefined,
         layers,
@@ -245,6 +269,7 @@ export class JSONDistributionFactory {
       datasetMetadata: {
         conformsTo: ObjectAccessUtility.getObjectValue<string>(metadata, 'conforms_to'),
         provenance: ObjectAccessUtility.getObjectValue<string>(metadata, 'provenance'),
+        dataSources: ObjectAccessUtility.getObjectArray<string>(metadata, 'data_source', false) ?? [],
         type: ObjectAccessUtility.getObjectValue<string>(metadata, 'type'),
         version: ObjectAccessUtility.getObjectValue<string>(metadata, 'version'),
         spatialResolutionInMeters: ObjectAccessUtility.getObjectValue<number>(metadata, 'spatial_resolution_in_meters'),

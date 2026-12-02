@@ -132,6 +132,11 @@
                 <span *ngSwitchCase="'Keywords' === keyValue.key">
                   <app-vocabulary-tooltip [keywords]="keyValue.value"></app-vocabulary-tooltip>
                 </span>
+                <ng-container *ngSwitchCase="'Data Sources' === keyValue.key">
+                  <div *ngFor="let source of keyValue.value">
+                    <a [href]="source" target="_blank" rel="noopener noreferrer">{{ source }}</a>
+                  </div>
+                </ng-container>
                 <span *ngSwitchDefault [innerHTML]="keyValue.value | urlToLink"></span>
               </ng-container>
             </td>

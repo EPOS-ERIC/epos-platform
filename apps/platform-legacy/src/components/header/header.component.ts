@@ -21,6 +21,7 @@ import { DataSearchService } from 'services/dataSearch.service';
 import { MetaDataStatusService } from 'services/metaDataStatus.service';
 import { NewFeaturesService } from 'components/dialog/newFeatureDialog/newFeatures.service';
 import { BackofficeUserService } from 'services/backofficeUserService';
+import { CapabilitiesService } from 'services/capabilities.service';
 
 
 /**
@@ -82,6 +83,7 @@ export class HeaderComponent implements OnInit {
     private readonly metadataStatusService: MetaDataStatusService,
     private readonly newFeaturesService: NewFeaturesService,
     private readonly backofficeUserService: BackofficeUserService,
+    public readonly capabilities: CapabilitiesService,
   ) {
     this.initialMenuData = this.menuService.rootLevelNodes;
 

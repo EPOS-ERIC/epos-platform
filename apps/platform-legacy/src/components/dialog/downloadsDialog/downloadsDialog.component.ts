@@ -667,8 +667,7 @@ export class DownloadsDialogComponent implements OnInit, AfterViewInit, AfterCon
     const response = await firstValueFrom(this.http.get(capabilitiesUrl.toString(), { responseType: 'text' }));
     const xml = jQuery(jQuery.parseXML(response));
     const version = xml.find('WMS_Capabilities, WMT_MS_Capabilities').attr('version');
-    const parameters = new Map<string, string>();
-    const layerName = parameters.get('layers') ?? access.defaultLayer;
+    const { layerName, style } = SimpleDistributionFormat.getWmsSelection(distributionFormat, this.parameterValues ?? []);
     const layer = xml.find('Layer').filter((_, element) => jQuery(element).children('Name').text() === layerName).first();
     if (!version || layer.length === 0 || xml.find('Capability > Request > GetMap > Format').filter((_, element) => jQuery(element).text() === format).length === 0) {
       throw new Error('The requested WMS layer or image format is unavailable.');
@@ -706,11 +705,13 @@ export class DownloadsDialogComponent implements OnInit, AfterViewInit, AfterCon
     }
 
     const aspectRatio = (east - west) / (north - south);
+    const transparency = access.transparencyEditable
+      ? this.dataConfigurable.currentParamValues.find(parameter => parameter.name === 'customLayerOptionTransparency')?.value
+      : undefined;
     const requestParameters = new Map<string, string>([
-      ...parameters,
       ['service', 'WMS'], ['request', 'GetMap'], ['version', version],
-      ['layers', layerName!], ['styles', parameters.get('styles') ?? access.defaultStyle ?? ''],
-      ['format', format], ['transparent', parameters.get('transparent') ?? String(access.defaultTransparency ?? true)],
+      ['layers', layerName!], ['styles', style],
+      ['format', format], ['transparent', transparency ?? String(access.defaultTransparency ?? true)],
       ['bbox', (version === '1.3.0' ? [south, west, north, east] : [west, south, east, north]).join(',')],
       ['width', String(Math.max(1, Math.round(1024 * Math.min(1, aspectRatio))))],
       ['height', String(Math.max(1, Math.round(1024 * Math.min(1, 1 / aspectRatio))))],
