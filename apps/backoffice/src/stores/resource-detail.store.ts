@@ -161,7 +161,9 @@ export class ResourceDetailStore {
   private readonly historyItemsState = signal<ResourceVersionSummary[]>([]);
   private readonly historyErrorState = signal('');
   private readonly selectedVersionIdsState = signal<readonly string[]>([]);
+  private readonly saveFailedState = signal(false);
   private historySubscription: Subscription | null = null;
+  private loadGeneration = 0;
 
   readonly loading = computed(() => this.state().kind === 'loading');
   readonly context = computed(() => {
@@ -259,7 +261,18 @@ export class ResourceDetailStore {
   readonly canCompareVersions = computed(() => this.selectedVersionIds().length === 2);
   readonly sidebarActions = computed<ResourceActionItem[]>(() => {
     const context = this.context();
-    return context ? this.resourceActions.sidebarActions(this.status(), this.groupPermissions()) : [];
+    if (!context) return [];
+
+    const actions = this.resourceActions.sidebarActions(this.status(), this.groupPermissions());
+    return this.saveFailedState()
+      ? actions.map((action) => action.key === 'submit'
+          ? {
+              ...action,
+              disabled: true,
+              disabledReason: 'Submit will be available after the next successful save.'
+            }
+          : action)
+      : actions;
   });
   readonly temporalWarningKind = computed(() => {
     const form = this.datasetForm();
@@ -323,14 +336,18 @@ export class ResourceDetailStore {
   }
 
   load(context: ResourceDetailRouteContext): void {
+    this.loadGeneration += 1;
     this.closeVersionHistory();
+    this.saveFailedState.set(false);
     this.resourceActions.clearError();
     this.dialogService.dismiss();
     this.loadCommands.next({ kind: 'load', context });
   }
 
   clear(): void {
+    this.loadGeneration += 1;
     this.closeVersionHistory();
+    this.saveFailedState.set(false);
     this.resourceActions.clearError();
     this.dialogService.dismiss();
     this.loadCommands.next({ kind: 'clear' });
@@ -561,6 +578,7 @@ export class ResourceDetailStore {
     this.resourceActions.clearError();
     const validationIssues = this.saveValidationIssues();
     if (validationIssues.length) {
+      this.saveFailedState.set(true);
       this.resourceActions.setValidationError('Fix invalid fields before saving.', validationIssues);
       return;
     }
@@ -569,9 +587,25 @@ export class ResourceDetailStore {
       return;
     }
 
+    const saveGeneration = this.loadGeneration;
     this.resourceActions.save(saveContext).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((savedVersion) => {
+      // Ignore responses belonging to an earlier loaded instance, even at the same route.
+      const currentContext = this.context();
+      if (
+        saveGeneration !== this.loadGeneration
+        || !currentContext
+        || currentContext.resourceType !== saveContext.resourceType
+        || currentContext.resourceId !== saveContext.resourceId
+        || currentContext.versionId !== saveContext.versionId
+      ) {
+        return;
+      }
+
       if (savedVersion) {
+        this.saveFailedState.set(false);
         this.applySavedVersion(saveContext.resourceType, savedVersion);
+      } else {
+        this.saveFailedState.set(true);
       }
     });
   }
@@ -593,7 +627,7 @@ export class ResourceDetailStore {
   }
 
   submit(): void {
-    if (this.saving() || this.deleting() || !this.capabilities().submit) {
+    if (this.saving() || this.deleting() || this.saveFailedState() || !this.capabilities().submit) {
       return;
     }
     this.runAndReload((context) => this.resourceActions.submit(context, this.title()));

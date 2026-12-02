@@ -203,4 +203,24 @@ describe('NavigationSidebarComponent', () => {
     expect((selected.querySelector('.group-nav-icon') as HTMLImageElement).getAttribute('src'))
       .toBe('https://example.org/geochemistry.png');
   });
+
+  it('exposes the disabled action reason as a hover tooltip', async () => {
+    await TestBed.configureTestingModule({
+      imports: [NavigationSidebarComponent],
+      providers: [provideRouter([])]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(NavigationSidebarComponent);
+    fixture.componentRef.setInput('detailItems', [{ label: 'General Information', anchor: 'general-information' }]);
+    fixture.componentRef.setInput('detailActions', [{
+      key: 'submit',
+      label: 'Submit',
+      disabled: true,
+      disabledReason: 'Submit will be available after the next successful save.'
+    }]);
+    fixture.detectChanges();
+
+    const wrapper = fixture.nativeElement.querySelector('.sidebar-action-wrapper') as HTMLElement;
+    expect(wrapper.getAttribute('title')).toBe('Submit will be available after the next successful save.');
+    expect((wrapper.querySelector('button') as HTMLButtonElement).disabled).toBe(true);
+  });
 });

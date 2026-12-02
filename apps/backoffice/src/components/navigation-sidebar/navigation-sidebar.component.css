@@ -151,6 +151,10 @@
   gap: 8px;
 }
 
+.sidebar-action-wrapper {
+  display: block;
+}
+
 .sidebar-action-button {
   justify-content: center;
   width: 100%;

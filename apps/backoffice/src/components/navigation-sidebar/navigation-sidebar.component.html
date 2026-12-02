@@ -194,6 +194,7 @@
 
       <div class="sidebar-footer-actions">
         @for (action of detailActions; track action.key) {
+          <span class="sidebar-action-wrapper" [attr.title]="action.disabled ? action.disabledReason : null">
           <button
             type="button"
             class="app-button sidebar-action-button"
@@ -210,6 +211,7 @@
           >
             {{ action.loading ? (action.loadingLabel ?? action.label) : action.label }}
           </button>
+          </span>
         }
       </div>
     </div>
