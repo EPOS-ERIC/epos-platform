@@ -14,6 +14,7 @@ import type {
   User
 } from '../../generated/backofficeSchemas';
 import { ApiService, type ResourceVersionResponse } from '../services/api.service';
+import type { ResourceActionItem } from '../models/resource-actions';
 import { DialogService } from '../services/dialog.service';
 import { ResourceActionsService } from '../services/resource-actions.service';
 import { ResourceCreationDialogService } from '../services/resource-creation-dialog.service';
@@ -59,7 +60,7 @@ describe('ResourceDetailStore', () => {
     clearError: vi.fn(() => actionError.set('')),
     setError: vi.fn((message: string) => actionError.set(message)),
     setValidationError: vi.fn((message: string) => actionError.set(message)),
-    sidebarActions: vi.fn(() => []),
+    sidebarActions: vi.fn<(...args: unknown[]) => ResourceActionItem[]>(() => []),
     save: vi.fn(),
     submit: vi.fn(),
     publish: vi.fn(),
@@ -75,6 +76,9 @@ describe('ResourceDetailStore', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    resourceActions.sidebarActions.mockReset().mockReturnValue([] as ResourceActionItem[]);
+    resourceActions.save.mockReset();
+    resourceActions.submit.mockReset();
     actionError.set('');
     copyGroups.set([]);
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion()));
@@ -197,6 +201,10 @@ describe('ResourceDetailStore', () => {
   });
 
   it('blocks blank dataset title and description with targeted validation issues', () => {
+    resourceActions.sidebarActions.mockReturnValue([
+      { key: 'save', label: 'Save' },
+      { key: 'submit', label: 'Submit' }
+    ] as ResourceActionItem[]);
     store.load(context('dataset', 'dataset-id'));
     const form = structuredClone(store.datasetForm()!);
     form.title = ' ';
@@ -210,6 +218,31 @@ describe('ResourceDetailStore', () => {
       { label: 'Description', message: 'Description is required.', target: 'metadata.description' }
     ]);
     expect(resourceActions.save).not.toHaveBeenCalled();
+    expect(store.sidebarActions().find((action) => action.key === 'submit')).toMatchObject({
+      disabled: true,
+      disabledReason: 'Submit will be available after the next successful save.'
+    });
+  });
+
+  it('disables submit after a failed save until a later save succeeds', () => {
+    resourceActions.sidebarActions.mockReturnValue([
+      { key: 'save', label: 'Save' },
+      { key: 'submit', label: 'Submit' }
+    ] as ResourceActionItem[]);
+    resourceActions.save
+      .mockReturnValueOnce(of(null))
+      .mockReturnValueOnce(of(datasetVersion({ revision: 2 })));
+    store.load(context('dataset', 'dataset-id'));
+
+    store.save();
+
+    expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).toBe(true);
+    store.submit();
+    expect(resourceActions.submit).not.toHaveBeenCalled();
+
+    store.save();
+
+    expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
   });
 
   it('cancels the first request when a second load starts', () => {

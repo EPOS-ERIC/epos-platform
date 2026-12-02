@@ -53,6 +53,7 @@ export type ResourceActionItem = {
   label: string;
   loadingLabel?: string;
   disabled?: boolean;
+  disabledReason?: string;
   loading?: boolean;
   variant?: ResourceActionVariant;
 };
