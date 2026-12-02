@@ -4,9 +4,9 @@ on:
   pull_request:
     paths:
       - "tests/contract/**"
-      - "services/gateway/**"
+      - "services/orchestrator/**"
       - "services/converter/**"
-      - "services/metadata-lifecycle/**"
+      - "services/scientific-metadata/**"
       - "services/oss-aai-service/**"
       - "packages/go/logging/**"
       - "packages/go/observability/**"
@@ -14,7 +14,7 @@ on:
       - "packages/scripts/epos-banner.sh"
       - "packages/scripts/metadatone.sh"
       - "docker/ci/docker-compose.yaml"
-      - "docker/ci/gateway-config.yaml"
+      - "docker/ci/orchestrator-config.yaml"
       - "Makefile"
       - ".github/workflows/integration-contract.yml"
   push:
@@ -22,9 +22,9 @@ on:
       - "main"
     paths:
       - "tests/contract/**"
-      - "services/gateway/**"
+      - "services/orchestrator/**"
       - "services/converter/**"
-      - "services/metadata-lifecycle/**"
+      - "services/scientific-metadata/**"
       - "services/oss-aai-service/**"
       - "packages/go/logging/**"
       - "packages/go/observability/**"
@@ -32,7 +32,7 @@ on:
       - "packages/scripts/epos-banner.sh"
       - "packages/scripts/metadatone.sh"
       - "docker/ci/docker-compose.yaml"
-      - "docker/ci/gateway-config.yaml"
+      - "docker/ci/orchestrator-config.yaml"
       - "Makefile"
       - ".github/workflows/integration-contract.yml"
 
@@ -53,13 +53,13 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: services/gateway/go.mod
+          go-version-file: services/orchestrator/go.mod
           cache-dependency-path: |
-            services/gateway/go.sum
-            services/metadata-lifecycle/go.sum
-            services/data-retriever/go.sum
+            services/orchestrator/go.sum
+            services/scientific-metadata/go.sum
+            services/data-accessor/go.sum
             services/converter/go.sum
-            services/sharing/go.sum
+            services/portal-configurator/go.sum
             services/oss-aai-service/go.sum
 
       - name: Build CI images
@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: make populate-metadatone
 
-      - name: Wait for populated gateway data
+      - name: Wait for populated orchestrator data
         shell: bash
         run: |
           for i in {1..90}; do

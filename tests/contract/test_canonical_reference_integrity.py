@@ -4,21 +4,21 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
     def create_contact_point(self, suffix: str) -> str:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/contact-points",
             json={
                 "email": f"canonical-integrity-{suffix}@example.org",
@@ -58,7 +58,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
             suffix,
             parents=parents,
         )
-        response = self.gateway.post("/organizations", json=payload)
+        response = self.orchestrator.post("/organizations", json=payload)
         self.assertEqual(response.status_code, 201)
         return response.json()["id"]
 
@@ -66,7 +66,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         payload: dict[str, Any] = {"name": name}
         if parent_id is not None:
             payload["parent_category_id"] = parent_id
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json=payload,
@@ -75,7 +75,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         return response.json()["id"]
 
     def versions(self, resource_type: str, resource_id: str) -> list[dict[str, Any]]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType=resource_type,
             id=resource_id,
@@ -98,7 +98,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         resource_id: str,
         version_id: str,
     ) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType=resource_type,
             id=resource_id,
@@ -113,7 +113,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         resource_type: str,
         metadata: dict[str, Any],
     ) -> tuple[str, dict[str, Any], dict[str, Any]]:
-        created = self.gateway.post(
+        created = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={"resource_type": resource_type, "metadata": metadata},
@@ -122,14 +122,14 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         resource_id = created.json()["id"]
 
         first_draft = self.version(resource_type, resource_id, "DRAFT")
-        submitted = self.gateway.post(
+        submitted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType=resource_type,
             id=resource_id,
             versionId=first_draft["id"],
         )
         self.assertEqual(submitted.status_code, 200)
-        published = self.gateway.post(
+        published = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/publish",
             resourceType=resource_type,
             id=resource_id,
@@ -137,21 +137,21 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         )
         self.assertEqual(published.status_code, 200)
 
-        drafted = self.gateway.post(
+        drafted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType=resource_type,
             id=resource_id,
         )
         self.assertEqual(drafted.status_code, 201)
         second_draft = self.version(resource_type, resource_id, "DRAFT")
-        submitted = self.gateway.post(
+        submitted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType=resource_type,
             id=resource_id,
             versionId=second_draft["id"],
         )
         self.assertEqual(submitted.status_code, 200)
-        published = self.gateway.post(
+        published = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/publish",
             resourceType=resource_type,
             id=resource_id,
@@ -256,7 +256,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         """Verify canonical deletion unlinks published and archived references."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"canonical-integrity-{suffix}")
+        group_id = create_group(self.orchestrator, f"canonical-integrity-{suffix}")
         contact_point_id = self.create_contact_point(suffix)
         parent_id = self.create_organization(
             f"parent-{suffix}", parents=[]
@@ -297,17 +297,17 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
                     "metadata"
                 ][identifier_key]
 
-        deleted_organization = self.gateway.delete(
+        deleted_organization = self.orchestrator.delete(
             "/organizations/{organizationId}", organizationId=parent_id
         )
         self.assertEqual(deleted_organization.status_code, 204)
         self.assertEqual(
-            self.gateway.get(
+            self.orchestrator.get(
                 "/organizations/{organizationId}", organizationId=parent_id
             ).status_code,
             404,
         )
-        child = self.gateway.get(
+        child = self.orchestrator.get(
             "/organizations/{organizationId}", organizationId=child_id
         )
         self.assertEqual(child.status_code, 200)
@@ -332,12 +332,12 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
                     identifiers_by_version[(resource_type, version["id"])],
                 )
 
-        deleted_contact_point = self.gateway.delete(
+        deleted_contact_point = self.orchestrator.delete(
             "/contact-points/{contactPointId}", contactPointId=contact_point_id
         )
         self.assertEqual(deleted_contact_point.status_code, 204)
         self.assertEqual(
-            self.gateway.get(
+            self.orchestrator.get(
                 "/contact-points/{contactPointId}", contactPointId=contact_point_id
             ).status_code,
             404,
@@ -352,7 +352,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
                         [],
                     )
 
-        deleted_category = self.gateway.delete(
+        deleted_category = self.orchestrator.delete(
             "/groups/{groupId}/categories/{categoryId}",
             groupId=group_id,
             categoryId=root_category_id,
@@ -360,7 +360,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         self.assertEqual(deleted_category.status_code, 204)
         for category_id in (root_category_id, child_category_id):
             self.assertEqual(
-                self.gateway.get(
+                self.orchestrator.get(
                     "/groups/{groupId}/categories/{categoryId}",
                     groupId=group_id,
                     categoryId=category_id,
@@ -372,33 +372,33 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
                 details = self.details(resource_type, resource_id, version["id"])
                 self.assertEqual(details["metadata"]["categories"], [])
 
-        self.delete_problem(self.gateway.delete("/groups/{groupId}", groupId=group_id))
+        self.delete_problem(self.orchestrator.delete("/groups/{groupId}", groupId=group_id))
 
     def test_hierarchy_self_links_and_cycles_are_invalid(self) -> None:
         """Verify hierarchy self-links and cycles return HTTP 400."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"canonical-integrity-cycles-{suffix}")
+        group_id = create_group(self.orchestrator, f"canonical-integrity-cycles-{suffix}")
         root_category_id = self.create_category(group_id, f"root-{suffix}")
         child_category_id = self.create_category(
             group_id, f"child-{suffix}", root_category_id
         )
 
-        category_self_link = self.gateway.put(
+        category_self_link = self.orchestrator.put(
             "/groups/{groupId}/categories/{categoryId}",
             groupId=group_id,
             categoryId=root_category_id,
             json={"name": f"root-{suffix}", "parent_category_id": root_category_id},
         )
         self.assertEqual(category_self_link.status_code, 400)
-        category_cycle = self.gateway.put(
+        category_cycle = self.orchestrator.put(
             "/groups/{groupId}/categories/{categoryId}",
             groupId=group_id,
             categoryId=root_category_id,
             json={"name": f"root-{suffix}", "parent_category_id": child_category_id},
         )
         self.assertEqual(category_cycle.status_code, 400)
-        root = self.gateway.get(
+        root = self.orchestrator.get(
             "/groups/{groupId}/categories/{categoryId}",
             groupId=group_id,
             categoryId=root_category_id,
@@ -412,7 +412,7 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         standalone_payload = self.organization_payload(
             f"standalone-{suffix}", parents=[standalone_id]
         )
-        organization_self_link = self.gateway.put(
+        organization_self_link = self.orchestrator.put(
             "/organizations/{organizationId}",
             organizationId=standalone_id,
             json=standalone_payload,
@@ -428,18 +428,18 @@ class CanonicalReferenceIntegrityContractTest(unittest.TestCase):
         parent_payload = self.organization_payload(
             f"parent-{suffix}", parents=[child_id]
         )
-        organization_cycle = self.gateway.put(
+        organization_cycle = self.orchestrator.put(
             "/organizations/{organizationId}",
             organizationId=parent_id,
             json=parent_payload,
         )
         self.assertEqual(organization_cycle.status_code, 400)
-        parent = self.gateway.get(
+        parent = self.orchestrator.get(
             "/organizations/{organizationId}", organizationId=parent_id
         )
         self.assertEqual(parent.status_code, 200)
         self.assertEqual(parent.json()["parents"], [])
-        child = self.gateway.get(
+        child = self.orchestrator.get(
             "/organizations/{organizationId}", organizationId=child_id
         )
         self.assertEqual(child.status_code, 200)

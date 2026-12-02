@@ -3,16 +3,16 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, concept_id
 
 
 class RoleRequestContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
@@ -20,11 +20,11 @@ class RoleRequestContractTest(unittest.TestCase):
         """Verify role requests can be rejected, retried, and accepted."""
 
         suffix = str(uuid4())
-        group_response = self.gateway.post(
+        group_response = self.orchestrator.post(
             "/groups",
             json={
                 "name": f"contract-role-group-{suffix}",
-                "concept_id": concept_id(self.gateway, "Data"),
+                "concept_id": concept_id(self.orchestrator, "Data"),
             },
         )
         self.assertEqual(group_response.status_code, 201)
@@ -38,9 +38,9 @@ class RoleRequestContractTest(unittest.TestCase):
             email=email,
             password=password,
         )
-        applicant = GatewayClient(
+        applicant = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -57,7 +57,7 @@ class RoleRequestContractTest(unittest.TestCase):
         self.assertEqual(membership_request["status"], "PENDING")
         user_id = membership_request["user"]["id"]
 
-        membership_accept_response = self.gateway.post(
+        membership_accept_response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -87,7 +87,7 @@ class RoleRequestContractTest(unittest.TestCase):
         )
         assert_problem(self, duplicate_role_request_response, 409, "conflict")
 
-        rejected_response = self.gateway.post(
+        rejected_response = self.orchestrator.post(
             "/groups/{groupId}/role-requests/{requestId}/{decision}",
             groupId=group_id,
             requestId=role_request_id,
@@ -110,7 +110,7 @@ class RoleRequestContractTest(unittest.TestCase):
         self.assertEqual(retry_role_request["status"], "PENDING")
         retry_role_request_id = retry_role_request["id"]
 
-        accepted_response = self.gateway.post(
+        accepted_response = self.orchestrator.post(
             "/groups/{groupId}/role-requests/{requestId}/{decision}",
             groupId=group_id,
             requestId=retry_role_request_id,

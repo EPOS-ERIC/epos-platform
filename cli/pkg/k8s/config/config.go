@@ -33,10 +33,10 @@ func GetDefaultConfig() *Config {
 		panic(fmt.Errorf("error unmarshalling default config yaml: %w", err))
 	}
 	for _, password := range []*string{
-		&config.Components.MetadataDatabase.Password,
-		&config.Components.DataRetrieverDatabase.Password,
+		&config.Components.ScientificMetadataDatabase.Password,
+		&config.Components.DataAccessorDatabase.Password,
 		&config.Components.ConverterDatabase.Password,
-		&config.Components.SharingDatabase.Password,
+		&config.Components.PortalConfiguratorDatabase.Password,
 		&config.Components.AAIService.Password,
 		&config.Components.OpenTelemetry.AdminPassword,
 	} {
@@ -115,7 +115,7 @@ func (c *Config) BuildEnvURLs() (*common.URLs, error) {
 		return nil, fmt.Errorf("error building API URL: %w", err)
 	}
 
-	apiBaseURL, err := buildURL(c.Components.Gateway.BaseURL)
+	apiBaseURL, err := buildURL(c.Components.Orchestrator.BaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("error building API base URL: %w", err)
 	}
@@ -154,22 +154,22 @@ func validateIngressTLSSecret(serviceName string, tls TLS) error {
 
 // Validate checks whether the configuration contains all required values.
 func (c *Config) Validate() error {
-	if err := c.Components.Gateway.Branding.Validate(); err != nil {
+	if err := c.Components.Orchestrator.Branding.Validate(); err != nil {
 		return err
 	}
-	if err := c.Components.Gateway.IssueTracker.Validate(); err != nil {
+	if err := c.Components.Orchestrator.IssueTracker.Validate(); err != nil {
 		return err
 	}
-	if err := c.Components.Gateway.MetadataSync.Validate(); err != nil {
+	if err := c.Components.Orchestrator.MetadataSync.Validate(); err != nil {
 		return err
 	}
-	for i, recipient := range c.Components.Gateway.Mailgun.RecipientOverrides {
+	for i, recipient := range c.Components.Orchestrator.Mailgun.RecipientOverrides {
 		address, err := mail.ParseAddress(recipient)
 		if err != nil || address.Address != recipient {
-			return fmt.Errorf("components.gateway.mailgun.recipient_overrides[%d] must be a valid email address", i)
+			return fmt.Errorf("components.orchestrator.mailgun.recipient_overrides[%d] must be a valid email address", i)
 		}
 	}
-	if m := c.Components.Gateway.Mailgun; m.Enable && (m.Domain == "" || m.From == "" || m.APIKey == "") {
+	if m := c.Components.Orchestrator.Mailgun; m.Enable && (m.Domain == "" || m.From == "" || m.APIKey == "") {
 		return fmt.Errorf("Mailgun domain, sender and API key are required when enabled")
 	}
 	if c.ImagePullPolicy == "" {
@@ -183,7 +183,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("domain is required")
 	}
 	if c.IngressHost != nil && *c.IngressHost != "" && *c.IngressHost != c.Domain && c.CertManagerIssuer != "" &&
-		(c.Components.PlatformUI.TLS.Enabled || c.Components.Gateway.TLS.Enabled ||
+		(c.Components.PlatformUI.TLS.Enabled || c.Components.Orchestrator.TLS.Enabled ||
 			c.Components.Backoffice.TLS.Enabled ||
 			(c.Components.AAIService.Enabled && c.Components.AAIService.TLS.Enabled) ||
 			(c.Components.OpenTelemetry.Enabled && c.Components.OpenTelemetry.Endpoint == "" && c.Components.OpenTelemetry.TLS.Enabled)) {
@@ -195,7 +195,7 @@ func (c *Config) Validate() error {
 	if err := validateIngressTLSSecret("platform ui", c.Components.PlatformUI.TLS); err != nil {
 		return err
 	}
-	if err := validateIngressTLSSecret("gateway", c.Components.Gateway.TLS); err != nil {
+	if err := validateIngressTLSSecret("orchestrator", c.Components.Orchestrator.TLS); err != nil {
 		return err
 	}
 	if err := validateIngressTLSSecret("backoffice", c.Components.Backoffice.TLS); err != nil {
@@ -206,7 +206,7 @@ func (c *Config) Validate() error {
 			return err
 		}
 	}
-	if c.Protocol != "https" && (c.Components.PlatformUI.TLS.Enabled || c.Components.Gateway.TLS.Enabled || c.Components.Backoffice.TLS.Enabled || (c.Components.AAIService.Enabled && c.Components.AAIService.TLS.Enabled) || (c.Components.OpenTelemetry.Enabled && c.Components.OpenTelemetry.Endpoint == "" && c.Components.OpenTelemetry.TLS.Enabled)) {
+	if c.Protocol != "https" && (c.Components.PlatformUI.TLS.Enabled || c.Components.Orchestrator.TLS.Enabled || c.Components.Backoffice.TLS.Enabled || (c.Components.AAIService.Enabled && c.Components.AAIService.TLS.Enabled) || (c.Components.OpenTelemetry.Enabled && c.Components.OpenTelemetry.Endpoint == "" && c.Components.OpenTelemetry.TLS.Enabled)) {
 		return fmt.Errorf("protocol must be https when ingress TLS is enabled")
 	}
 
@@ -214,26 +214,26 @@ func (c *Config) Validate() error {
 	if c.Images.PlatformUIImage == "" {
 		return fmt.Errorf("platform ui image is required")
 	}
-	if c.Images.GatewayImage == "" {
-		return fmt.Errorf("gateway image is required")
+	if c.Images.OrchestratorImage == "" {
+		return fmt.Errorf("orchestrator image is required")
 	}
-	if c.Components.MetadataDatabase.Enabled && c.Images.MetadataDatabaseImage == "" {
-		return fmt.Errorf("metadata database image is required when metadata database is enabled")
+	if c.Components.ScientificMetadataDatabase.Enabled && c.Images.ScientificMetadataDBImage == "" {
+		return fmt.Errorf("scientific-metadata database image is required when scientific-metadata database is enabled")
 	}
 	if c.Components.AAIService.Enabled && c.Images.AAIServiceImage == "" {
 		return fmt.Errorf("aai service image is required when aai service is enabled")
 	}
-	if c.Images.MetadataLifecycleImage == "" || c.Images.DataRetrieverImage == "" || c.Images.ConverterImage == "" || c.Images.SharingServiceImage == "" {
-		return fmt.Errorf("metadata lifecycle, data retriever, converter, and sharing images are required")
+	if c.Images.ScientificMetadataImage == "" || c.Images.DataAccessorImage == "" || c.Images.ConverterImage == "" || c.Images.PortalConfiguratorServiceImage == "" {
+		return fmt.Errorf("scientific-metadata, data-accessor, converter, and portal-configurator images are required")
 	}
-	if c.Components.DataRetrieverDatabase.Enabled && c.Images.DataRetrieverDBImage == "" {
-		return fmt.Errorf("data retriever database image is required when managed")
+	if c.Components.DataAccessorDatabase.Enabled && c.Images.DataAccessorDBImage == "" {
+		return fmt.Errorf("data-accessor database image is required when managed")
 	}
 	if c.Components.ConverterDatabase.Enabled && c.Images.ConverterDBImage == "" {
 		return fmt.Errorf("converter database image is required when managed")
 	}
-	if c.Components.SharingDatabase.Enabled && c.Images.SharingDBImage == "" {
-		return fmt.Errorf("sharing database image is required when managed")
+	if c.Components.PortalConfiguratorDatabase.Enabled && c.Images.PortalConfiguratorDBImage == "" {
+		return fmt.Errorf("portal-configurator database image is required when managed")
 	}
 	if c.Components.OpenTelemetry.Enabled && c.Components.OpenTelemetry.Endpoint == "" {
 		if c.Images.OTelLGTMImage == "" || c.Components.OpenTelemetry.AdminUser == "" || c.Components.OpenTelemetry.AdminPassword == "" {
@@ -262,22 +262,22 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("platform ui base url must end with /")
 	}
 
-	// Gateway validation
-	if c.Components.Gateway.BaseURL == "" {
-		return fmt.Errorf("gateway base url is required")
+	// Orchestrator validation
+	if c.Components.Orchestrator.BaseURL == "" {
+		return fmt.Errorf("orchestrator base url is required")
 	}
-	if !strings.HasPrefix(c.Components.Gateway.BaseURL, "/") {
-		return fmt.Errorf("gateway base url must start with /")
+	if !strings.HasPrefix(c.Components.Orchestrator.BaseURL, "/") {
+		return fmt.Errorf("orchestrator base url must start with /")
 	}
-	if strings.TrimRight(c.Components.Gateway.BaseURL, "/") != "/v1" {
-		return fmt.Errorf("gateway base url must be /v1 or /v1/")
+	if strings.TrimRight(c.Components.Orchestrator.BaseURL, "/") != "/v1" {
+		return fmt.Errorf("orchestrator base url must be /v1 or /v1/")
 	}
 
 	// AAI validation
-	if !c.Components.Gateway.AAI.Enabled {
-		return fmt.Errorf("gateway aai must be enabled")
+	if !c.Components.Orchestrator.AAI.Enabled {
+		return fmt.Errorf("orchestrator aai must be enabled")
 	}
-	if c.Components.AAIService.Enabled && (c.Components.Gateway.AAI.ServiceEndpoint != "" || c.Components.Gateway.AAI.GatewayEndpoint != "") {
+	if c.Components.AAIService.Enabled && (c.Components.Orchestrator.AAI.ServiceEndpoint != "" || c.Components.Orchestrator.AAI.OrchestratorEndpoint != "") {
 		return fmt.Errorf("external AAI endpoints cannot be used with the managed AAI service")
 	}
 	if c.Components.AAIService.Enabled {
@@ -294,17 +294,17 @@ func (c *Config) Validate() error {
 			return fmt.Errorf("aai service password is required when aai service is enabled")
 		}
 	}
-	if c.Components.Gateway.AAI.Enabled {
-		aaiServiceEndpoint := common.TrimAuthURL(c.Components.Gateway.AAI.ServiceEndpoint)
+	if c.Components.Orchestrator.AAI.Enabled {
+		aaiServiceEndpoint := common.TrimAuthURL(c.Components.Orchestrator.AAI.ServiceEndpoint)
 
 		if aaiServiceEndpoint == "" && !c.Components.AAIService.Enabled {
 			return fmt.Errorf("aai service endpoint is required when aai is enabled and embedded aai service is disabled")
 		}
-		if strings.TrimSpace(c.Components.Gateway.AAI.GatewayEndpoint) == "" && !c.Components.AAIService.Enabled {
-			return fmt.Errorf("aai gateway userinfo endpoint is required when embedded aai service is disabled")
+		if strings.TrimSpace(c.Components.Orchestrator.AAI.OrchestratorEndpoint) == "" && !c.Components.AAIService.Enabled {
+			return fmt.Errorf("aai orchestrator userinfo endpoint is required when embedded aai service is disabled")
 		}
 	}
-	for _, endpoint := range []string{c.Components.Gateway.AAI.ServiceEndpoint, c.Components.Gateway.AAI.GatewayEndpoint} {
+	for _, endpoint := range []string{c.Components.Orchestrator.AAI.ServiceEndpoint, c.Components.Orchestrator.AAI.OrchestratorEndpoint} {
 		if endpoint == "" {
 			continue
 		}
@@ -333,31 +333,31 @@ func (c *Config) Validate() error {
 		name string
 		db   MetadataDatabase
 	}{
-		{"data retriever", c.Components.DataRetrieverDatabase},
+		{"data-accessor", c.Components.DataAccessorDatabase},
 		{"converter", c.Components.ConverterDatabase},
-		{"sharing", c.Components.SharingDatabase},
+		{"portal-configurator", c.Components.PortalConfiguratorDatabase},
 	} {
 		if item.db.Host == "" || item.db.Port < 1 || item.db.Port > 65535 || item.db.User == "" || item.db.Password == "" || item.db.DBName == "" {
 			return fmt.Errorf("%s database host, port, user, password, and database name are required", item.name)
 		}
 	}
-	if c.Components.MetadataDatabase.User == "" {
-		return fmt.Errorf("metadata database user is required")
+	if c.Components.ScientificMetadataDatabase.User == "" {
+		return fmt.Errorf("scientific-metadata database user is required")
 	}
-	if c.Components.MetadataDatabase.Password == "" {
-		return fmt.Errorf("metadata database password is required")
+	if c.Components.ScientificMetadataDatabase.Password == "" {
+		return fmt.Errorf("scientific-metadata database password is required")
 	}
-	if c.Components.MetadataDatabase.Host == "" {
-		return fmt.Errorf("metadata database host is required")
+	if c.Components.ScientificMetadataDatabase.Host == "" {
+		return fmt.Errorf("scientific-metadata database host is required")
 	}
-	if c.Components.MetadataDatabase.Port == 0 {
-		return fmt.Errorf("metadata database port is required")
+	if c.Components.ScientificMetadataDatabase.Port == 0 {
+		return fmt.Errorf("scientific-metadata database port is required")
 	}
-	if c.Components.MetadataDatabase.Port < 1 || c.Components.MetadataDatabase.Port > 65535 {
-		return fmt.Errorf("metadata database port must be between 1 and 65535")
+	if c.Components.ScientificMetadataDatabase.Port < 1 || c.Components.ScientificMetadataDatabase.Port > 65535 {
+		return fmt.Errorf("scientific-metadata database port must be between 1 and 65535")
 	}
-	if c.Components.MetadataDatabase.DBName == "" {
-		return fmt.Errorf("metadata database db_name is required")
+	if c.Components.ScientificMetadataDatabase.DBName == "" {
+		return fmt.Errorf("scientific-metadata database db_name is required")
 	}
 	// Image pull secrets validation
 	if c.ImagePullSecrets.Enabled {

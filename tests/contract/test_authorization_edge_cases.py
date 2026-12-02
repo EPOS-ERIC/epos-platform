@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
@@ -14,22 +14,22 @@ NO_AUTH_HEADERS = {"Authorization": ""}
 class AuthorizationEdgeCasesContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, suffix: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Authorization",
             surname=f"Edge {suffix}",
             email=f"authorization-edge-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -39,7 +39,7 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
         self.assertEqual(profile.status_code, 200)
         return client, profile.json()["id"]
 
-    def accept_membership(self, client: GatewayClient, group_id: str) -> str:
+    def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         requested = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -48,7 +48,7 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
         self.assertEqual(requested.status_code, 201)
         user_id = requested.json()["user"]["id"]
 
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -58,7 +58,7 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
         self.assertEqual(accepted.json()["status"], "ACTIVE")
         return user_id
 
-    def get_profile(self, client: GatewayClient, user_id: str) -> dict[str, Any]:
+    def get_profile(self, client: OrchestratorClient, user_id: str) -> dict[str, Any]:
         response = client.get("/users/{id}", id=user_id)
         self.assertEqual(response.status_code, 200)
         return response.json()
@@ -72,7 +72,7 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
         self.assertEqual(len(matches), 1)
         return matches[0]
 
-    def create_draft(self, client: GatewayClient, group_id: str, suffix: str) -> tuple[str, str, str]:
+    def create_draft(self, client: OrchestratorClient, group_id: str, suffix: str) -> tuple[str, str, str]:
         title = f"authorization-edge-draft-{suffix}"
         created = client.post(
             "/groups/{groupId}/resources",
@@ -110,7 +110,7 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
 
     def assert_active_access(
         self,
-        client: GatewayClient,
+        client: OrchestratorClient,
         group_id: str,
         resource_id: str,
         version_id: str,
@@ -156,19 +156,19 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
         """Verify blocked access becomes dormant and sole-admin changes conflict."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"authorization-edge-{suffix}")
+        group_id = create_group(self.orchestrator, f"authorization-edge-{suffix}")
         ordinary, ordinary_id = self.create_user(suffix)
         accepted_id = self.accept_membership(ordinary, group_id)
         self.assertEqual(accepted_id, ordinary_id)
 
-        assigned_role = self.gateway.put(
+        assigned_role = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=ordinary_id,
             role="EDITOR",
         )
         self.assertEqual(assigned_role.status_code, 204)
-        granted_permission = self.gateway.put(
+        granted_permission = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=ordinary_id,
@@ -189,14 +189,14 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
             draft_title,
         )
 
-        block = self.gateway.post(
+        block = self.orchestrator.post(
             "/users/{id}/block",
             id=ordinary_id,
             json={"reason": "authorization edge contract test"},
         )
         self.assertEqual(block.status_code, 204)
 
-        blocked_profile = self.get_profile(self.gateway, ordinary_id)
+        blocked_profile = self.get_profile(self.orchestrator, ordinary_id)
         self.assertEqual(blocked_profile["status"], "BLOCKED")
         blocked_membership = self.get_membership(blocked_profile, group_id)
         self.assertEqual(blocked_membership["status"], "ACTIVE")
@@ -248,7 +248,7 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIsInstance(response.json(), list)
 
-        unblock = self.gateway.post(
+        unblock = self.orchestrator.post(
             "/users/{id}/unblock",
             id=ordinary_id,
         )
@@ -261,26 +261,26 @@ class AuthorizationEdgeCasesContractTest(unittest.TestCase):
             draft_title,
         )
 
-        admin_profile = self.get_profile(self.gateway, "self")
+        admin_profile = self.get_profile(self.orchestrator, "self")
         admin_id = admin_profile["id"]
         self.assertEqual(admin_profile["status"], "ACTIVE")
         self.assertEqual(admin_profile["global_roles"], ["ADMIN"])
 
         self.assert_conflict(
-            self.gateway.post(
+            self.orchestrator.post(
                 "/users/{id}/block",
                 id=admin_id,
                 json={"reason": "sole-admin protection contract test"},
             )
         )
         self.assert_conflict(
-            self.gateway.delete(
+            self.orchestrator.delete(
                 "/users/{id}/global-roles/{role}",
                 id=admin_id,
                 role="ADMIN",
             )
         )
 
-        final_admin_profile = self.get_profile(self.gateway, "self")
+        final_admin_profile = self.get_profile(self.orchestrator, "self")
         self.assertEqual(final_admin_profile["status"], "ACTIVE")
         self.assertEqual(final_admin_profile["global_roles"], ["ADMIN"])

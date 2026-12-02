@@ -3,40 +3,131 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, concept_id as find_concept_id
 
 
 class GroupAndCategoryContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
     def test_concept_crud_and_group_reference(self) -> None:
         """Verify dynamic concepts are referenced by groups and protected from deletion."""
         name = f"Contract Concept {uuid4()}"
-        defaults = self.gateway.get("/concepts")
+        defaults = self.orchestrator.get("/concepts")
         self.assertEqual(defaults.status_code, 200)
         self.assertTrue({"Data", "Facilities", "Software"}.issubset({v["name"] for v in defaults.json()}))
-        created = self.gateway.post("/concepts", json={"name": name})
+        created = self.orchestrator.post("/concepts", json={"name": name})
         self.assertEqual(created.status_code, 201)
         concept_id = created.json()["id"]
-        group = self.gateway.post("/groups", json={"name": name, "concept_id": concept_id})
+        group = self.orchestrator.post("/groups", json={"name": name, "concept_id": concept_id})
         self.assertEqual(group.status_code, 201)
         self.assertEqual(group.json()["concept_id"], concept_id)
-        conflict = self.gateway.delete("/concepts/{conceptId}", conceptId=concept_id)
+        conflict = self.orchestrator.delete("/concepts/{conceptId}", conceptId=concept_id)
         self.assertEqual(conflict.status_code, 409)
-        renamed = self.gateway.put("/concepts/{conceptId}", conceptId=concept_id, json={"name": name + " updated"})
+        renamed = self.orchestrator.put("/concepts/{conceptId}", conceptId=concept_id, json={"name": name + " updated"})
         self.assertEqual(renamed.status_code, 200)
         self.assertEqual(renamed.json()["name"], name + " updated")
-        fetched = self.gateway.get("/concepts/{conceptId}", conceptId=concept_id)
+        fetched = self.orchestrator.get("/concepts/{conceptId}", conceptId=concept_id)
         self.assertEqual(fetched.json()["name"], name + " updated")
-        self.assertEqual(self.gateway.delete("/groups/{groupId}", groupId=group.json()["id"]).status_code, 204)
-        self.assertEqual(self.gateway.delete("/concepts/{conceptId}", conceptId=concept_id).status_code, 204)
+        self.assertEqual(self.orchestrator.delete("/groups/{groupId}", groupId=group.json()["id"]).status_code, 204)
+        self.assertEqual(self.orchestrator.delete("/concepts/{conceptId}", conceptId=concept_id).status_code, 204)
+
+    def test_top_concept_create_update_list_delete(self) -> None:
+        """Verify top concepts can be created, updated, listed, and deleted."""
+        name = f"Contract Top Concept {uuid4()}"
+        created = self.orchestrator.post("/concepts", json={"name": name})
+        self.assertEqual(created.status_code, 201)
+        concept_id = created.json()["id"]
+        self.assertEqual(created.json()["name"], name)
+
+        listed = self.orchestrator.get("/concepts")
+        self.assertEqual(listed.status_code, 200)
+        self.assertIn(
+            {"id": concept_id, "name": name},
+            [{"id": concept["id"], "name": concept["name"]} for concept in listed.json()],
+        )
+
+        updated_name = f"{name} updated"
+        updated = self.orchestrator.put(
+            "/concepts/{conceptId}",
+            conceptId=concept_id,
+            json={"name": updated_name},
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.json()["id"], concept_id)
+        self.assertEqual(updated.json()["name"], updated_name)
+
+        listed = self.orchestrator.get("/concepts")
+        self.assertEqual(listed.status_code, 200)
+        self.assertIn(
+            {"id": concept_id, "name": updated_name},
+            [{"id": concept["id"], "name": concept["name"]} for concept in listed.json()],
+        )
+
+        deleted = self.orchestrator.delete("/concepts/{conceptId}", conceptId=concept_id)
+        self.assertEqual(deleted.status_code, 204)
+        listed = self.orchestrator.get("/concepts")
+        self.assertEqual(listed.status_code, 200)
+        self.assertNotIn(concept_id, {concept["id"] for concept in listed.json()})
+
+    def test_group_resource_in_new_top_concept(self) -> None:
+        """Verify a new top concept can own a group with a resource."""
+        suffix = str(uuid4())
+        concept = self.orchestrator.post(
+            "/concepts",
+            json={"name": f"Contract Resource Concept {suffix}"},
+        )
+        self.assertEqual(concept.status_code, 201)
+        concept_id = concept.json()["id"]
+
+        group = self.orchestrator.post(
+            "/groups",
+            json={"name": f"contract-resource-group-{suffix}", "concept_id": concept_id},
+        )
+        self.assertEqual(group.status_code, 201)
+        group_id = group.json()["id"]
+        self.assertEqual(group.json()["concept_id"], concept_id)
+
+        title = f"contract-resource-{suffix}"
+        resource = self.orchestrator.post(
+            "/groups/{groupId}/resources",
+            groupId=group_id,
+            json={
+                "resource_type": "dataset",
+                "metadata": {
+                    "title": title,
+                    "description": "Resource in a newly created top concept",
+                    "keywords": [],
+                },
+            },
+        )
+        self.assertEqual(resource.status_code, 201)
+        resource_id = resource.json()["id"]
+
+        versions = self.orchestrator.get(
+            "/resources/{resourceType}/{id}/versions",
+            resourceType="dataset",
+            id=resource_id,
+        )
+        self.assertEqual(versions.status_code, 200)
+        drafts = [version for version in versions.json() if version["status"] == "DRAFT"]
+        self.assertEqual(len(drafts), 1)
+
+        details = self.orchestrator.get(
+            "/resources/{resourceType}/{id}/versions/{versionId}",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=drafts[0]["id"],
+        )
+        self.assertEqual(details.status_code, 200)
+        self.assertEqual(details.json()["group_id"], group_id)
+        self.assertEqual(details.json()["metadata"]["title"], title)
 
     def test_group_and_category_crud(self) -> None:
         """Verify admin group/category CRUD, normalization, and cascade deletion."""
@@ -46,9 +137,9 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         updated_group_name = f"{group_name}-updated"
         group_description = "Contract test group"
         updated_group_description = "Updated contract test group"
-        concept_id = find_concept_id(self.gateway, "Data")
+        concept_id = find_concept_id(self.orchestrator, "Data")
 
-        created_group_response = self.gateway.post(
+        created_group_response = self.orchestrator.post(
             "/groups",
             json={
                 "name": group_name,
@@ -63,7 +154,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(created_group["concept_id"], concept_id)
         group_id = created_group["id"]
 
-        groups_response = self.gateway.get("/groups")
+        groups_response = self.orchestrator.get("/groups")
         self.assertEqual(groups_response.status_code, 200)
         groups = groups_response.json()
         self.assertIsInstance(groups, list)
@@ -75,7 +166,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(len(matching_groups), 1)
         self.assertEqual(matching_groups[0]["name"], group_name)
 
-        group_response = self.gateway.get(
+        group_response = self.orchestrator.get(
             "/groups/{groupId}",
             groupId=group_id,
         )
@@ -83,7 +174,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(group_response.json()["id"], group_id)
         self.assertEqual(group_response.json()["name"], group_name)
 
-        updated_group_response = self.gateway.put(
+        updated_group_response = self.orchestrator.put(
             "/groups/{groupId}",
             groupId=group_id,
             json={
@@ -99,7 +190,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(updated_group["description"], updated_group_description)
 
         root_name = f"contract-root-{suffix}"
-        root_response = self.gateway.post(
+        root_response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json={"name": root_name},
@@ -112,7 +203,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         root_id = root["id"]
 
         child_name = f"contract-child-{suffix}"
-        child_response = self.gateway.post(
+        child_response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json={
@@ -127,7 +218,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(child["name"], child_name)
         child_id = child["id"]
 
-        categories_response = self.gateway.get(
+        categories_response = self.orchestrator.get(
             "/groups/{groupId}/categories",
             groupId=group_id,
         )
@@ -150,7 +241,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
             (root_id, root_name, None),
             (child_id, child_name, root_id),
         ):
-            category_response = self.gateway.get(
+            category_response = self.orchestrator.get(
                 "/groups/{groupId}/categories/{categoryId}",
                 groupId=group_id,
                 categoryId=category_id,
@@ -163,7 +254,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
             self.assertEqual(category["name"], name)
 
         updated_child_name = f"{child_name}-updated"
-        updated_child_response = self.gateway.put(
+        updated_child_response = self.orchestrator.put(
             "/groups/{groupId}/categories/{categoryId}",
             groupId=group_id,
             categoryId=child_id,
@@ -179,14 +270,14 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(updated_child["parent_category_id"], root_id)
         self.assertEqual(updated_child["name"], updated_child_name)
 
-        duplicate_response = self.gateway.post(
+        duplicate_response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json={"name": root_name.upper()},
         )
         assert_problem(self, duplicate_response, 409, "conflict")
 
-        deleted_root_response = self.gateway.delete(
+        deleted_root_response = self.orchestrator.delete(
             "/groups/{groupId}/categories/{categoryId}",
             groupId=group_id,
             categoryId=root_id,
@@ -194,27 +285,27 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         self.assertEqual(deleted_root_response.status_code, 204)
 
         for category_id in (root_id, child_id):
-            deleted_category_response = self.gateway.get(
+            deleted_category_response = self.orchestrator.get(
                 "/groups/{groupId}/categories/{categoryId}",
                 groupId=group_id,
                 categoryId=category_id,
             )
             self.assertEqual(deleted_category_response.status_code, 404)
 
-        empty_categories_response = self.gateway.get(
+        empty_categories_response = self.orchestrator.get(
             "/groups/{groupId}/categories",
             groupId=group_id,
         )
         self.assertEqual(empty_categories_response.status_code, 200)
         self.assertEqual(empty_categories_response.json(), [])
 
-        deleted_group_response = self.gateway.delete(
+        deleted_group_response = self.orchestrator.delete(
             "/groups/{groupId}",
             groupId=group_id,
         )
         self.assertEqual(deleted_group_response.status_code, 204)
 
-        deleted_group_get_response = self.gateway.get(
+        deleted_group_get_response = self.orchestrator.get(
             "/groups/{groupId}",
             groupId=group_id,
         )

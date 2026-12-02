@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TTL_FILE=${TTL_FILE:-"$SCRIPT_DIR/../assets/metadatone.ttl"}
-GATEWAY_API_URL=${GATEWAY_API_URL:-http://localhost:33000/v1}
+ORCHESTRATOR_API_URL=${ORCHESTRATOR_API_URL:-http://localhost:33000/v1}
 AAI_URL=${AAI_URL:-http://localhost:35000}
 AUTH_CLIENT_ID=${AUTH_CLIENT_ID:-local-dev-client}
 AUTH_CLIENT_SECRET=${AUTH_CLIENT_SECRET:-dev-secret}
@@ -19,7 +19,7 @@ fi
 if [ -n "${EPOS_BEARER_TOKEN:-}" ]; then
   TOKEN=$EPOS_BEARER_TOKEN
 else
-  printf 'Fetching gateway import token\n'
+  printf 'Fetching orchestrator import token\n'
   TOKEN_RESPONSE=$(curl \
     --silent \
     --show-error \
@@ -38,7 +38,7 @@ else
   fi
 fi
 
-IMPORT_URL="$GATEWAY_API_URL/imports/turtle"
+IMPORT_URL="$ORCHESTRATOR_API_URL/imports/turtle"
 printf 'Importing %s through %s\n' "$TTL_FILE" "$IMPORT_URL"
 
 curl \

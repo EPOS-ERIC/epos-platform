@@ -63,7 +63,7 @@ func TestExport(t *testing.T) {
 			if err != nil {
 				t.Fatalf("failed to load exported config: %v", err)
 			}
-			if cfg.Components.MetadataDatabase.Password == "" || cfg.Components.DataRetrieverDatabase.Password == "" || cfg.Components.SharingDatabase.Password == "" || cfg.Components.AAIService.Password == "" {
+			if cfg.Components.ScientificMetadataDatabase.Password == "" || cfg.Components.DataAccessorDatabase.Password == "" || cfg.Components.PortalConfiguratorDatabase.Password == "" || cfg.Components.AAIService.Password == "" {
 				t.Fatal("Export() did not generate managed component passwords")
 			}
 		})

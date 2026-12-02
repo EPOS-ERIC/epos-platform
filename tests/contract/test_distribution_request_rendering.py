@@ -76,7 +76,7 @@ class DistributionRequestRenderingContractTest(DistributionContractTestCase):
         })
         for value in explicit["headers"].values():
             self.assertFalse(
-                value == self.gateway.session.headers["Authorization"],
+                value == self.orchestrator.session.headers["Authorization"],
                 "Platform credentials leaked into prepared headers",
             )
 

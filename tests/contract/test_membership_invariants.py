@@ -4,29 +4,29 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class MembershipInvariantsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Membership",
             surname=f"{label.title()} {suffix}",
             email=f"membership-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -38,7 +38,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
 
     def request_membership(
         self,
-        client: GatewayClient,
+        client: OrchestratorClient,
         group_id: str,
         roles: list[str],
     ) -> dict[str, Any]:
@@ -56,7 +56,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         user_id: str,
         decision: str,
     ) -> dict[str, Any]:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -70,7 +70,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         group_id: str,
         user_id: str,
     ) -> dict[str, Any] | None:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/groups/{groupId}/memberships",
             groupId=group_id,
         )
@@ -87,7 +87,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
 
     def get_own_membership(
         self,
-        client: GatewayClient,
+        client: OrchestratorClient,
         group_id: str,
     ) -> dict[str, Any] | None:
         response = client.get("/users/{id}", id="self")
@@ -113,7 +113,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         """Verify membership rejection cascades role requests and resets access."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"membership-invariants-{suffix}")
+        group_id = create_group(self.orchestrator, f"membership-invariants-{suffix}")
         applicant, applicant_id = self.create_user("applicant", suffix)
 
         initial = self.request_membership(
@@ -129,7 +129,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         )
 
         self.assert_conflict(
-            self.gateway.put(
+            self.orchestrator.put(
                 "/groups/{groupId}/memberships/{userId}/roles/{role}",
                 groupId=group_id,
                 userId=applicant_id,
@@ -137,7 +137,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
             )
         )
         self.assert_conflict(
-            self.gateway.put(
+            self.orchestrator.put(
                 "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
                 groupId=group_id,
                 userId=applicant_id,
@@ -173,7 +173,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         self.assertEqual(rejected["roles"], [])
 
         self.assert_conflict(
-            self.gateway.put(
+            self.orchestrator.put(
                 "/groups/{groupId}/memberships/{userId}/roles/{role}",
                 groupId=group_id,
                 userId=applicant_id,
@@ -181,7 +181,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
             )
         )
         self.assert_conflict(
-            self.gateway.put(
+            self.orchestrator.put(
                 "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
                 groupId=group_id,
                 userId=applicant_id,
@@ -213,7 +213,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         self.assertEqual(set(accepted_requests), {"EDITOR", "REVIEWER"})
 
         self.assert_conflict(
-            self.gateway.put(
+            self.orchestrator.put(
                 "/groups/{groupId}/memberships/{userId}/roles/{role}",
                 groupId=group_id,
                 userId=applicant_id,
@@ -221,7 +221,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
             )
         )
 
-        rejected_role = self.gateway.post(
+        rejected_role = self.orchestrator.post(
             "/groups/{groupId}/role-requests/{requestId}/{decision}",
             groupId=group_id,
             requestId=accepted_requests["EDITOR"]["id"],
@@ -236,7 +236,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
             ["REVIEWER"],
         )
 
-        accepted_role = self.gateway.post(
+        accepted_role = self.orchestrator.post(
             "/groups/{groupId}/role-requests/{requestId}/{decision}",
             groupId=group_id,
             requestId=accepted_requests["REVIEWER"]["id"],
@@ -256,7 +256,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         self.assertEqual(editor_request.status_code, 201)
         editor_request_id = editor_request.json()["id"]
         self.assert_conflict(
-            self.gateway.put(
+            self.orchestrator.put(
                 "/groups/{groupId}/memberships/{userId}/roles/{role}",
                 groupId=group_id,
                 userId=applicant_id,
@@ -271,7 +271,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         )
         self.assertEqual(withdrawn_role.status_code, 204)
 
-        assigned_editor = self.gateway.put(
+        assigned_editor = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=applicant_id,
@@ -294,14 +294,14 @@ class MembershipInvariantsContractTest(unittest.TestCase):
             ],
         )
 
-        removed_editor = self.gateway.delete(
+        removed_editor = self.orchestrator.delete(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=applicant_id,
             role="EDITOR",
         )
         self.assertEqual(removed_editor.status_code, 204)
-        reassigned_editor = self.gateway.put(
+        reassigned_editor = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=applicant_id,
@@ -309,7 +309,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         )
         self.assertEqual(reassigned_editor.status_code, 204)
 
-        granted = self.gateway.put(
+        granted = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=applicant_id,
@@ -319,7 +319,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         membership = self.require_group_membership(group_id, applicant_id)
         self.assertEqual(membership["granted_permissions"], ["group.category.manage"])
 
-        revoked_grant = self.gateway.delete(
+        revoked_grant = self.orchestrator.delete(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=applicant_id,
@@ -349,7 +349,7 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         """Verify revocation removes assignments and pending role requests."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"membership-invariants-revocation-{suffix}")
+        group_id = create_group(self.orchestrator, f"membership-invariants-revocation-{suffix}")
         member, member_id = self.create_user("revocation-member", suffix)
 
         requested = self.request_membership(member, group_id, [])
@@ -358,14 +358,14 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         self.assertEqual(accepted["status"], "ACTIVE")
         self.assert_empty_access(accepted)
 
-        assigned = self.gateway.put(
+        assigned = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=member_id,
             role="EDITOR",
         )
         self.assertEqual(assigned.status_code, 204)
-        granted = self.gateway.put(
+        granted = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=member_id,
@@ -397,14 +397,14 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         self.assertIsNone(self.get_own_membership(member, group_id))
         self.assertIsNone(self.get_group_membership(group_id, member_id))
 
-        revoked_role = self.gateway.put(
+        revoked_role = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=member_id,
             role="REVIEWER",
         )
         self.assertEqual(revoked_role.status_code, 404)
-        revoked_permission = self.gateway.put(
+        revoked_permission = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=member_id,
@@ -431,14 +431,14 @@ class MembershipInvariantsContractTest(unittest.TestCase):
         """Catch missing group.notification.manage mapping in ListGroupMemberships."""
 
         suffix = uuid4().hex
-        group_id = create_group(self.gateway, f"membership-invariants-notification-permission-{suffix}")
+        group_id = create_group(self.orchestrator, f"membership-invariants-notification-permission-{suffix}")
         member, member_id = self.create_user("notification-member", suffix)
         requested = self.request_membership(member, group_id, [])
         self.assertEqual(requested["status"], "PENDING")
         accepted = self.decide_membership(group_id, member_id, "accept")
         self.assertEqual(accepted["status"], "ACTIVE")
 
-        granted = self.gateway.put(
+        granted = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=member_id,

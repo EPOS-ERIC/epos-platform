@@ -50,7 +50,7 @@ class DistributionRequestValidationContractTest(DistributionContractTestCase):
         )
         for name, body in malformed:
             with self.subTest(case=name):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/distributions/{distributionId}/prepare", distributionId=distribution["id"],
                     data=body, headers={"Content-Type": "application/json"},
                 )
@@ -66,7 +66,7 @@ class DistributionRequestValidationContractTest(DistributionContractTestCase):
             ("template", [{"id": parameters["rendered"]["id"], "value": "changed"}], "parameters[0].id"),
         ):
             with self.subTest(case=name):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/distributions/{distributionId}/prepare", distributionId=distribution["id"],
                     json={"type": "HTTP", "parameters": assignments},
                 )

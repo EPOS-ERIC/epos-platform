@@ -4,23 +4,23 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem
 
 
 class ResourceLifecycleContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
     def test_dataset_create_replace_submit_publish(self) -> None:
         """Verify an admin can create, edit, submit, and publish a dataset."""
 
-        groups_response = self.gateway.get("/groups")
+        groups_response = self.orchestrator.get("/groups")
         self.assertEqual(groups_response.status_code, 200)
         groups = groups_response.json()
         self.assertIsInstance(groups, list)
@@ -40,7 +40,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
 
         title = f"contract-test-{uuid4()}"
         quality_url = "https://example.org/quality"
-        created = self.gateway.post(
+        created = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={
@@ -63,7 +63,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         resource_id = created_result["id"]
 
         def get_version(status: str) -> dict[str, Any]:
-            response = self.gateway.get(
+            response = self.orchestrator.get(
                 "/resources/{resourceType}/{id}/versions",
                 resourceType="dataset",
                 id=resource_id,
@@ -89,7 +89,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         version_id = draft["id"]
         initial_revision = draft["revision"]
 
-        draft_details_response = self.gateway.get(
+        draft_details_response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=resource_id,
@@ -120,7 +120,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
             ("https:quality", True),
         ):
             with self.subTest(quality_annotation=invalid_annotation):
-                invalid = self.gateway.put(
+                invalid = self.orchestrator.put(
                     "/resources/{id}/versions/{versionId}/draft",
                     id=resource_id,
                     versionId=version_id,
@@ -137,7 +137,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
                 problem = assert_problem(self, invalid, 400, "validation_failed")
                 if valid_uri:
                     self.assertEqual(problem["target"], "metadata.quality_annotation")
-        replaced = self.gateway.put(
+        replaced = self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=version_id,
@@ -161,7 +161,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         self.assertEqual(replaced_result["id"], resource_id)
         self.assertEqual(replaced_result["status"], "DRAFT")
 
-        replaced_details_response = self.gateway.get(
+        replaced_details_response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=resource_id,
@@ -178,7 +178,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         self.assertEqual(draft["revision"], initial_revision + 1)
         version_id = draft["id"]
 
-        stale = self.gateway.put(
+        stale = self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=version_id,
@@ -193,7 +193,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         )
         assert_problem(self, stale, 409, "conflict")
 
-        submitted = self.gateway.post(
+        submitted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType="dataset",
             id=resource_id,
@@ -211,7 +211,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         self.assertTrue(submitted_version["submitted_by"])
         self.assertIsNotNone(submitted_version["submitted_at"])
 
-        published = self.gateway.post(
+        published = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/publish",
             resourceType="dataset",
             id=resource_id,
@@ -229,7 +229,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         self.assertTrue(published_version["published_by"])
         self.assertIsNotNone(published_version["published_at"])
 
-        published_details_response = self.gateway.get(
+        published_details_response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=resource_id,
@@ -249,7 +249,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
             {"start_mya": 251.902, "end_mya": 201.4},
         )
 
-        discovery = self.gateway.get(
+        discovery = self.orchestrator.get(
             "/search", params={"type": "dataset", "q": title}
         )
         self.assertEqual(discovery.status_code, 200)

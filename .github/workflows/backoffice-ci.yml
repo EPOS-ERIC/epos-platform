@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - apps/backoffice/**
-      - services/gateway/docs/openapi.yaml
+      - services/orchestrator/docs/openapi.yaml
       - .github/workflows/backoffice-ci.yml
       - .github/workflows/_node-app-ci.yml
       - .github/workflows/_node-app-cd.yml
@@ -15,7 +15,7 @@ on:
       - "v*"
     paths:
       - apps/backoffice/**
-      - services/gateway/docs/openapi.yaml
+      - services/orchestrator/docs/openapi.yaml
       - .github/workflows/backoffice-ci.yml
       - .github/workflows/_node-app-ci.yml
       - .github/workflows/_node-app-cd.yml

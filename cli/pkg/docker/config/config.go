@@ -28,10 +28,10 @@ func GetDefaultConfig() (*EnvConfig, error) {
 		return nil, fmt.Errorf("unmarshal default config: %w", err)
 	}
 	for _, password := range []*string{
-		&config.Components.MetadataDatabase.Password,
-		&config.Components.DataRetrieverDatabase.Password,
+		&config.Components.ScientificMetadataDatabase.Password,
+		&config.Components.DataAccessorDatabase.Password,
 		&config.Components.ConverterDatabase.Password,
-		&config.Components.SharingDatabase.Password,
+		&config.Components.PortalConfiguratorDatabase.Password,
 		&config.Components.AAIService.Password,
 		&config.Components.OpenTelemetry.AdminPassword,
 	} {
@@ -110,7 +110,7 @@ func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
 	if err != nil {
 		return nil, fmt.Errorf("build GUI URL: %w", err)
 	}
-	apiURL, err := buildURL(e.Components.Gateway.Port, e.Components.Gateway.BaseURL)
+	apiURL, err := buildURL(e.Components.Orchestrator.Port, e.Components.Orchestrator.BaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("build API URL: %w", err)
 	}
@@ -118,7 +118,7 @@ func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
 	if err != nil {
 		return nil, fmt.Errorf("build backoffice URL: %w", err)
 	}
-	docsURL, err := buildURL(e.Components.Gateway.Port, "/")
+	docsURL, err := buildURL(e.Components.Orchestrator.Port, "/")
 	if err != nil {
 		return nil, fmt.Errorf("build API docs URL: %w", err)
 	}
@@ -172,7 +172,7 @@ func (e *EnvConfig) EnsurePortsFree() error {
 		port *int
 	}{
 		{"platform UI", &e.Components.PlatformUI.Port},
-		{"gateway", &e.Components.Gateway.Port},
+		{"orchestrator", &e.Components.Orchestrator.Port},
 		{"backoffice", &e.Components.Backoffice.GUI.Port},
 	}
 	if e.Components.AAIService.Enabled {
@@ -207,22 +207,22 @@ func (e *EnvConfig) EnsurePortsFree() error {
 
 // Validate checks whether the configuration contains all required values.
 func (e *EnvConfig) Validate() error {
-	if err := e.Components.Gateway.Branding.Validate(); err != nil {
+	if err := e.Components.Orchestrator.Branding.Validate(); err != nil {
 		return err
 	}
-	if err := e.Components.Gateway.IssueTracker.Validate(); err != nil {
+	if err := e.Components.Orchestrator.IssueTracker.Validate(); err != nil {
 		return err
 	}
-	if err := e.Components.Gateway.MetadataSync.Validate(); err != nil {
+	if err := e.Components.Orchestrator.MetadataSync.Validate(); err != nil {
 		return err
 	}
-	for i, recipient := range e.Components.Gateway.Mailgun.RecipientOverrides {
+	for i, recipient := range e.Components.Orchestrator.Mailgun.RecipientOverrides {
 		address, err := mail.ParseAddress(recipient)
 		if err != nil || address.Address != recipient {
-			return fmt.Errorf("components.gateway.mailgun.recipient_overrides[%d] must be a valid email address", i)
+			return fmt.Errorf("components.orchestrator.mailgun.recipient_overrides[%d] must be a valid email address", i)
 		}
 	}
-	if m := e.Components.Gateway.Mailgun; m.Enable && (m.Domain == "" || m.From == "" || m.APIKey == "") {
+	if m := e.Components.Orchestrator.Mailgun; m.Enable && (m.Domain == "" || m.From == "" || m.APIKey == "") {
 		return fmt.Errorf("Mailgun domain, sender and API key are required when enabled")
 	}
 	if e.Name == "" || e.Domain == "" {
@@ -234,8 +234,8 @@ func (e *EnvConfig) Validate() error {
 	if strings.ContainsAny(e.Domain, "/@?#[]\\\" \t\r\n") || (strings.Contains(e.Domain, ":") && net.ParseIP(e.Domain) == nil) {
 		return fmt.Errorf("domain must be a hostname or unbracketed IP address")
 	}
-	if e.Components.Gateway.BaseURL != "/v1" {
-		return fmt.Errorf("gateway base_url must be /v1")
+	if e.Components.Orchestrator.BaseURL != "/v1" {
+		return fmt.Errorf("orchestrator base_url must be /v1")
 	}
 	if e.Components.PlatformUI.BaseURL == "" || !strings.HasPrefix(e.Components.PlatformUI.BaseURL, "/") {
 		return fmt.Errorf("platform UI base_url must start with /")
@@ -243,7 +243,7 @@ func (e *EnvConfig) Validate() error {
 	if e.Components.Backoffice.GUI.BaseURL != "/" {
 		return fmt.Errorf("backoffice base_url must be /")
 	}
-	ports := []int{e.Components.PlatformUI.Port, e.Components.Gateway.Port, e.Components.Backoffice.GUI.Port}
+	ports := []int{e.Components.PlatformUI.Port, e.Components.Orchestrator.Port, e.Components.Backoffice.GUI.Port}
 	if e.Components.AAIService.Enabled {
 		ports = append(ports, e.Components.AAIService.Port)
 	}
@@ -257,10 +257,10 @@ func (e *EnvConfig) Validate() error {
 		}
 		seen[port] = true
 	}
-	if !e.Components.Gateway.AAI.Enabled || e.AAIAuthRootURL() == "" || e.AAIServiceEndpoint() == "" {
-		return fmt.Errorf("gateway AAI and its public and gateway endpoints are required")
+	if !e.Components.Orchestrator.AAI.Enabled || e.AAIAuthRootURL() == "" || e.AAIServiceEndpoint() == "" {
+		return fmt.Errorf("orchestrator AAI and its public and orchestrator endpoints are required")
 	}
-	if e.Components.AAIService.Enabled && (e.Components.Gateway.AAI.ServiceEndpoint != "" || e.Components.Gateway.AAI.GatewayEndpoint != "") {
+	if e.Components.AAIService.Enabled && (e.Components.Orchestrator.AAI.ServiceEndpoint != "" || e.Components.Orchestrator.AAI.OrchestratorEndpoint != "") {
 		return fmt.Errorf("external AAI endpoints cannot be used with the managed AAI service")
 	}
 	for _, endpoint := range []string{e.AAIAuthRootURL(), e.AAIServiceEndpoint()} {
@@ -289,10 +289,10 @@ func (e *EnvConfig) Validate() error {
 		name  string
 		value MetadataDatabase
 	}{
-		{"metadata", e.Components.MetadataDatabase},
-		{"data retriever", e.Components.DataRetrieverDatabase},
+		{"scientific-metadata", e.Components.ScientificMetadataDatabase},
+		{"data-accessor", e.Components.DataAccessorDatabase},
 		{"converter", e.Components.ConverterDatabase},
-		{"sharing", e.Components.SharingDatabase},
+		{"portal-configurator", e.Components.PortalConfiguratorDatabase},
 	} {
 		if db.value.User == "" || db.value.Password == "" || db.value.DBName == "" {
 			return fmt.Errorf("%s database name, user and password are required", db.name)

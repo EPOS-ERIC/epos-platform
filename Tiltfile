@@ -4,39 +4,39 @@ docker_prune_settings(disable=False, max_age_mins=1, num_builds=1)
 docker_build('epos-otel-lgtm-dev:local', 'docker/local', dockerfile='docker/local/Dockerfile.lgtm.local', only=['Dockerfile.lgtm.local'])
 
 docker_build(
-    'epos-gateway-dev:local',
+    'epos-orchestrator-dev:local',
     '.',
-    dockerfile='services/gateway/Dockerfile.local',
+    dockerfile='services/orchestrator/Dockerfile.local',
     only=[
-        'services/gateway',
+        'services/orchestrator',
         'packages/go/apperror',
         'packages/go/logging',
         'packages/go/observability',
 		'packages/protobuf',
         'packages/scripts/epos-banner.sh',
-        'docker/local/gateway-config.yaml',
+        'docker/local/orchestrator-config.yaml',
     ],
 	ignore=[
-        'services/gateway/.hypothesis',
+        'services/orchestrator/.hypothesis',
     ],
     live_update=[
-        sync('services/gateway', '/workspace/services/gateway'),
+        sync('services/orchestrator', '/workspace/services/orchestrator'),
         sync('packages/go/apperror', '/workspace/packages/go/apperror'),
         sync('packages/go/logging', '/workspace/packages/go/logging'),
         sync('packages/go/observability', '/workspace/packages/go/observability'),
         sync('packages/protobuf', '/workspace/packages/protobuf'),
         sync('packages/scripts/epos-banner.sh', '/usr/local/bin/epos-banner.sh'),
-        sync('docker/local/gateway-config.yaml', '/workspace/docker/local/gateway-config.yaml'),
+        sync('docker/local/orchestrator-config.yaml', '/workspace/docker/local/orchestrator-config.yaml'),
         restart_container(),
     ],
 )
 
 docker_build(
-    'epos-metadata-lifecycle-dev:local',
+    'epos-scientific-metadata-dev:local',
     '.',
-    dockerfile='services/metadata-lifecycle/Dockerfile.local',
+    dockerfile='services/scientific-metadata/Dockerfile.local',
     only=[
-        'services/metadata-lifecycle',
+        'services/scientific-metadata',
         'packages/go/apperror',
         'packages/go/grpcserver',
         'packages/go/logging',
@@ -46,10 +46,10 @@ docker_build(
         'packages/scripts/epos-banner.sh',
     ],
     ignore=[
-        'services/metadata-lifecycle/db/sqlc',
+        'services/scientific-metadata/db/sqlc',
     ],
     live_update=[
-        sync('services/metadata-lifecycle', '/workspace/services/metadata-lifecycle'),
+        sync('services/scientific-metadata', '/workspace/services/scientific-metadata'),
         sync('packages/go/apperror', '/workspace/packages/go/apperror'),
         sync('packages/go/grpcserver', '/workspace/packages/go/grpcserver'),
         sync('packages/go/logging', '/workspace/packages/go/logging'),
@@ -62,11 +62,11 @@ docker_build(
 )
 
 docker_build(
-    'epos-sharing-dev:local',
+    'epos-portal-configurator-dev:local',
     '.',
-    dockerfile='services/sharing/Dockerfile.local',
+    dockerfile='services/portal-configurator/Dockerfile.local',
     only=[
-        'services/sharing',
+        'services/portal-configurator',
         'packages/go/apperror',
         'packages/go/grpcserver',
         'packages/go/logging',
@@ -76,7 +76,7 @@ docker_build(
         'packages/scripts/epos-banner.sh',
     ],
     live_update=[
-        sync('services/sharing', '/workspace/services/sharing'),
+        sync('services/portal-configurator', '/workspace/services/portal-configurator'),
         sync('packages/go/apperror', '/workspace/packages/go/apperror'),
         sync('packages/go/grpcserver', '/workspace/packages/go/grpcserver'),
         sync('packages/go/logging', '/workspace/packages/go/logging'),
@@ -116,11 +116,11 @@ docker_build(
 )
 
 docker_build(
-    'epos-data-retriever-dev:local',
+    'epos-data-accessor-dev:local',
     '.',
-    dockerfile='services/data-retriever/Dockerfile.local',
+    dockerfile='services/data-accessor/Dockerfile.local',
     only=[
-        'services/data-retriever',
+        'services/data-accessor',
         'packages/go/apperror',
         'packages/go/grpcserver',
         'packages/go/logging',
@@ -130,7 +130,7 @@ docker_build(
         'packages/scripts/epos-banner.sh',
     ],
     live_update=[
-        sync('services/data-retriever', '/workspace/services/data-retriever'),
+        sync('services/data-accessor', '/workspace/services/data-accessor'),
         sync('packages/go/apperror', '/workspace/packages/go/apperror'),
         sync('packages/go/grpcserver', '/workspace/packages/go/grpcserver'),
         sync('packages/go/logging', '/workspace/packages/go/logging'),
@@ -213,8 +213,8 @@ local_resource(
     deps=[
         'packages/protobuf/configuration',
         'packages/protobuf/converter',
-        'packages/protobuf/data_retriever',
-        'packages/protobuf/metadata_lifecycle',
+        'packages/protobuf/data_accessor',
+        'packages/protobuf/scientific_metadata',
         'packages/protobuf/buf.yaml',
         'packages/protobuf/buf.gen.yaml',
         'packages/protobuf/buf.lock',
@@ -223,24 +223,24 @@ local_resource(
 )
 
 local_resource(
-    'gateway-codegen',
+    'orchestrator-codegen',
     cmd='''mkdir -p "$HOME/.cache/epos-tilt-codegen" && docker run --rm --user "$(id -u):$(id -g)" \
         -e HOME=/tmp -e GOMODCACHE=/cache/mod -e GOCACHE=/cache/build \
         -v "$HOME/.cache/epos-tilt-codegen:/cache" \
         -v "$(pwd):/workspace:ro" \
-        -v "$(pwd)/services/gateway/gen:/workspace/services/gateway/gen" \
-        -w /workspace/services/gateway golang:1.27-alpine go generate .''',
+        -v "$(pwd)/services/orchestrator/gen:/workspace/services/orchestrator/gen" \
+        -w /workspace/services/orchestrator golang:1.27-alpine go generate .''',
     deps=[
-        'services/gateway/docs/openapi.yaml',
-        'services/gateway/.ogen.yml',
-        'services/gateway/generate.go',
-        'services/gateway/go.mod',
-        'services/gateway/go.sum',
+        'services/orchestrator/docs/openapi.yaml',
+        'services/orchestrator/.ogen.yml',
+        'services/orchestrator/generate.go',
+        'services/orchestrator/go.mod',
+        'services/orchestrator/go.sum',
     ],
     labels=['3.codegen'],
 )
 
-for service in ['metadata-lifecycle', 'data-retriever', 'sharing', 'converter']:
+for service in ['scientific-metadata', 'data-accessor', 'portal-configurator', 'converter']:
     local_resource(
         service + '-sqlc',
         cmd='''mkdir -p "$HOME/.cache/epos-tilt-codegen" && docker run --rm --user "$(id -u):$(id -g)" \
@@ -265,14 +265,14 @@ local_resource(
         -v "$(pwd):/repo:ro" \
         -v "$(pwd)/apps/backoffice/generated:/output" \
         node:26 sh -c '
-            mkdir -p /tmp/workspace/apps/backoffice /tmp/workspace/services/gateway/docs &&
+            mkdir -p /tmp/workspace/apps/backoffice /tmp/workspace/services/orchestrator/docs &&
             cp /repo/apps/backoffice/Makefile /repo/apps/backoffice/package.json /repo/apps/backoffice/pnpm-lock.yaml /repo/apps/backoffice/pnpm-workspace.yaml /repo/apps/backoffice/openapi-codegen.config.ts /tmp/workspace/apps/backoffice/ &&
-            cp /repo/services/gateway/docs/openapi.yaml /tmp/workspace/services/gateway/docs/ &&
+            cp /repo/services/orchestrator/docs/openapi.yaml /tmp/workspace/services/orchestrator/docs/ &&
             cd /tmp/workspace/apps/backoffice && ln -s /output generated &&
             make PNPM="npx --yes pnpm@11.24.0" install generate
         ' ''',
     deps=[
-        'services/gateway/docs/openapi.yaml',
+        'services/orchestrator/docs/openapi.yaml',
         'apps/backoffice/openapi-codegen.config.ts',
         'apps/backoffice/Makefile',
         'apps/backoffice/package.json',
@@ -282,15 +282,15 @@ local_resource(
     labels=['3.codegen'],
 )
 
-dc_resource('data-retriever-db', labels=['5.infra'])
-dc_resource('metadata-lifecycle-db', labels=['5.infra'])
-dc_resource('sharing-db', labels=['5.infra'])
+dc_resource('data-accessor-db', labels=['5.infra'])
+dc_resource('scientific-metadata-db', labels=['5.infra'])
+dc_resource('portal-configurator-db', labels=['5.infra'])
 dc_resource('converter-db', labels=['5.infra'])
-dc_resource('data-retriever-service', labels=['1.services'], resource_deps=['data-retriever-db', 'protobuf-codegen', 'data-retriever-sqlc'])
+dc_resource('data-accessor-service', labels=['1.services'], resource_deps=['data-accessor-db', 'protobuf-codegen', 'data-accessor-sqlc'])
 dc_resource('oss-aai-service', labels=['1.services'])
-dc_resource('gateway-service', labels=['1.services'], resource_deps=['protobuf-codegen', 'gateway-codegen'])
-dc_resource('metadata-lifecycle-service', labels=['1.services'], resource_deps=['metadata-lifecycle-db', 'protobuf-codegen', 'metadata-lifecycle-sqlc'])
-dc_resource('sharing-service', labels=['1.services'], resource_deps=['sharing-db', 'protobuf-codegen', 'sharing-sqlc'])
+dc_resource('orchestrator-service', labels=['1.services'], resource_deps=['protobuf-codegen', 'orchestrator-codegen'])
+dc_resource('scientific-metadata-service', labels=['1.services'], resource_deps=['scientific-metadata-db', 'protobuf-codegen', 'scientific-metadata-sqlc'])
+dc_resource('portal-configurator-service', labels=['1.services'], resource_deps=['portal-configurator-db', 'protobuf-codegen', 'portal-configurator-sqlc'])
 dc_resource('converter-service', labels=['1.services'], resource_deps=['converter-db', 'protobuf-codegen', 'converter-sqlc'])
 dc_resource('otel-lgtm', labels=['4.observability'])
 dc_resource('platform-legacy', labels=['2.apps'])

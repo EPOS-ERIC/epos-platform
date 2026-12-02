@@ -25,4 +25,4 @@ Retain causes for server-side logging and tracing. Do not use cause text as clie
 
 This package owns the shared application classification and its HTTP status mapping through `HTTPStatus`. Service boundaries encode HTTP response shapes; adapter packages such as `grpc/` map application errors to protocol-specific statuses and details. Keep mappings aligned with the shared classification, and expose only the safe outcome, explanation, and field path.
 
-See Gateway and Metadata Lifecycle `AGENTS.md` files for service-specific boundary responsibilities.
+See Orchestrator and Scientific Metadata `AGENTS.md` files for service-specific boundary responsibilities.

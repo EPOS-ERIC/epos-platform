@@ -30,15 +30,15 @@ type PlatformUI struct {
 	TLS     TLS    `yaml:"tls"`
 }
 
-// AAI configures AAI integration for gateway services.
+// AAI configures AAI integration for orchestrator services.
 type AAI struct {
-	Enabled         bool   `yaml:"enabled"`
-	ServiceEndpoint string `yaml:"service_endpoint"`
-	GatewayEndpoint string `yaml:"gateway_endpoint"`
+	Enabled              bool   `yaml:"enabled"`
+	ServiceEndpoint      string `yaml:"service_endpoint"`
+	OrchestratorEndpoint string `yaml:"orchestrator_endpoint"`
 }
 
-// Gateway configures gateway URLs and auth integrations.
-type Gateway struct {
+// Orchestrator configures orchestrator URLs and auth integrations.
+type Orchestrator struct {
 	AAI          AAI                 `yaml:"aai"`
 	BaseURL      string              `yaml:"base_url"`
 	TLS          TLS                 `yaml:"tls"`
@@ -89,15 +89,15 @@ type AAIService struct {
 
 // Components groups all service-level component settings.
 type Components struct {
-	PlatformUI            PlatformUI       `yaml:"platform_ui"`
-	Gateway               Gateway          `yaml:"gateway"`
-	Backoffice            Backoffice       `yaml:"backoffice"`
-	MetadataDatabase      MetadataDatabase `yaml:"metadata_database"`
-	DataRetrieverDatabase MetadataDatabase `yaml:"data_retriever_database"`
-	ConverterDatabase     MetadataDatabase `yaml:"converter_database"`
-	SharingDatabase       MetadataDatabase `yaml:"sharing_database"`
-	AAIService            AAIService       `yaml:"aai_service"`
-	OpenTelemetry         OpenTelemetry    `yaml:"otel"`
+	PlatformUI                 PlatformUI       `yaml:"platform_ui"`
+	Orchestrator               Orchestrator     `yaml:"orchestrator"`
+	Backoffice                 Backoffice       `yaml:"backoffice"`
+	ScientificMetadataDatabase MetadataDatabase `yaml:"scientific_metadata_database"`
+	DataAccessorDatabase       MetadataDatabase `yaml:"data_accessor_database"`
+	ConverterDatabase          MetadataDatabase `yaml:"converter_database"`
+	PortalConfiguratorDatabase MetadataDatabase `yaml:"portal_configurator_database"`
+	AAIService                 AAIService       `yaml:"aai_service"`
+	OpenTelemetry              OpenTelemetry    `yaml:"otel"`
 }
 
 // OpenTelemetry configures telemetry export and the optional managed collector.

@@ -9,10 +9,10 @@
 
 ## Test Conventions
 
-- Use `unittest`. Send Gateway requests through `GatewayClient`; direct `requests` usage is limited to AAI helpers and GatewayClient unit tests.
+- Use `unittest`. Send Orchestrator requests through `OrchestratorClient`; direct `requests` usage is limited to AAI helpers and OrchestratorClient unit tests.
 - Group related behavior by flow in `test_*.py`, not by endpoint.
 - Mutating flows create or locate the state they own. Read-only tests may use baseline fixtures.
-- Never depend on test ordering or IDs created by another test. Shared `setUpClass` GatewayClient instances are transport/auth setup only; do not share mutable business fixtures across tests.
+- Never depend on test ordering or IDs created by another test. Shared `setUpClass` OrchestratorClient instances are transport/auth setup only; do not share mutable business fixtures across tests.
 - Keep ordered lifecycle transitions inside one test method.
 - Small helpers are allowed within one flow. Share fixture helpers across flows only after repeated use.
 - Every test method must have a short docstring explaining what behavior it verifies.
@@ -22,18 +22,18 @@
 - Assert focused business invariants, not complete response bodies.
 - Treat IDs, timestamps, audit fields, and response ordering as dynamic. Filter collections, compare sets, or use `assertCountEqual`; do not rely on server order.
 
-## Gateway Boundary
+## Orchestrator Boundary
 
-- Send every Gateway request through `GatewayClient` in `client.py`.
+- Send every Orchestrator request through `OrchestratorClient` in `client.py`.
 - Pass OpenAPI path templates and URL-encode path parameters centrally.
 - Support `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` through one request path.
-- Validate every Gateway response with `operation.validate_response(response)`.
-- Do not call `raise_for_status()` for Gateway responses. Invalid transitions must return schema-validated `Problem` responses for assertions.
+- Validate every Orchestrator response with `operation.validate_response(response)`.
+- Do not call `raise_for_status()` for Orchestrator responses. Invalid transitions must return schema-validated `Problem` responses for assertions.
 
 ## AAI Boundary
 
 - Keep token retrieval and local user registration in `auth.py`.
-- AAI responses are outside the Gateway OpenAPI contract.
+- AAI responses are outside the Orchestrator OpenAPI contract.
 - Register secondary users through AAI's CSRF-protected `/register` flow.
 - Create secondary users only in flows that need non-admin behavior; cache them within that flow when useful.
 - Never log credentials, tokens, or secrets.
@@ -55,4 +55,4 @@
 ## Scope
 
 - Do not modify deleted Hurl tests or CI workflows in this phase.
-- Do not edit Gateway OpenAPI or generated files from this directory.
+- Do not edit Orchestrator OpenAPI or generated files from this directory.

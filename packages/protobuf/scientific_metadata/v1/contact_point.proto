@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package scientific_metadata.v1;
+
+import "buf/validate/validate.proto";
+import "scientific_metadata/v1/annotations.proto";
+
+option go_package = "github.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1;scientificmetadatav1";
+
+message ContactPoint {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  string email = 2 [(buf.validate.field).string.email = true];
+}
+
+message ListContactPointsRequest {}
+
+message ListContactPointsResponse {
+  repeated ContactPoint contact_points = 1;
+}
+
+message GetContactPointRequest {
+  string contact_point_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetContactPointResponse {
+  ContactPoint contact_point = 1;
+}
+
+message CreateContactPointRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+}
+
+message CreateContactPointResponse {
+  ContactPoint contact_point = 1;
+}
+
+message ReplaceContactPointRequest {
+  string contact_point_id = 1 [(buf.validate.field).string.uuid = true];
+  string email = 2 [(buf.validate.field).string.email = true];
+}
+
+message ReplaceContactPointResponse {
+  ContactPoint contact_point = 1;
+}
+
+message DeleteContactPointRequest {
+  string contact_point_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteContactPointResponse {}
+
+service ContactPointService {
+  rpc ListContactPoints(ListContactPointsRequest) returns (ListContactPointsResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc GetContactPoint(GetContactPointRequest) returns (GetContactPointResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc CreateContactPoint(CreateContactPointRequest) returns (CreateContactPointResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc ReplaceContactPoint(ReplaceContactPointRequest) returns (ReplaceContactPointResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc DeleteContactPoint(DeleteContactPointRequest) returns (DeleteContactPointResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+}

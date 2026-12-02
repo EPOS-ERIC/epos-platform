@@ -68,7 +68,7 @@ export class ContactFormDialogComponent implements OnInit {
   }
 
   /**
-   * Sends the message to the resource's contact points through Gateway.
+   * Sends the message to the resource's contact points through Orchestrator.
    * @param post {object} Data object to be submitted.
    */
   public async onSubmit(post: Record<string, string>): Promise<void> {

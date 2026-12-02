@@ -1,7 +1,7 @@
 import { defineConfig } from '@openapi-codegen/cli';
 import { generateSchemaTypes } from '@openapi-codegen/typescript';
 
-const OPENAPI_PATH = '../../services/gateway/docs/openapi.yaml';
+const OPENAPI_PATH = '../../services/orchestrator/docs/openapi.yaml';
 
 
 export default defineConfig({

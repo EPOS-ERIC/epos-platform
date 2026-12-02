@@ -1,0 +1,199 @@
+{{- define "epos.orchestratorConfigMap" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orchestrator
+  labels:
+    {{- include "epos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+data:
+  config.yaml: |
+    server:
+      listen: ":5000"
+      cors_allow_origin: "*"
+      request_timeout: "60s"
+    authentication:
+      root_url: {{ include "epos.aaiAuthRootURL" . | quote }}
+    issue_tracker:
+      url: {{ .Values.components.orchestrator.issue_tracker.url | quote }}
+      open_new: {{ .Values.components.orchestrator.issue_tracker.open_new | quote }}
+    branding:
+      logo_url: {{ .Values.components.orchestrator.branding.logo_url | quote }}
+      logo_light_url: {{ .Values.components.orchestrator.branding.logo_light_url | quote }}
+      favicon_url: {{ .Values.components.orchestrator.branding.favicon_url | quote }}
+    services:
+      scientific-metadata:
+        url: "scientific-metadata:5000"
+      data-accessor:
+        url: "data-accessor:8100"
+      converter:
+        url: "converter:8200"
+      portal-configurator:
+        url: "portal-configurator:8200"
+      auth:
+        url: {{ include "epos.orchestratorAAIServiceEndpoint" . | quote }}
+    {{- if .Values.components.orchestrator.metadata_sync.enabled }}
+    metadata_sync:
+      enabled: true
+      base_url: {{ .Values.components.orchestrator.metadata_sync.base_url | quote }}
+      username: {{ .Values.components.orchestrator.metadata_sync.username | quote }}
+      password_env: "METADATA_SYNC_PASSWORD"
+      cron: {{ .Values.components.orchestrator.metadata_sync.cron | quote }}
+      timeout: {{ .Values.components.orchestrator.metadata_sync.timeout | quote }}
+    {{- end }}
+    notifications:
+      mailgun:
+        enable: {{ .Values.components.orchestrator.mailgun.enable }}
+        domain: {{ .Values.components.orchestrator.mailgun.domain | quote }}
+        from: {{ .Values.components.orchestrator.mailgun.from | quote }}
+        recipient_overrides: {{ .Values.components.orchestrator.mailgun.recipient_overrides | default list | toJson }}
+{{- end -}}
+
+{{ include "epos.orchestratorConfigMap" . }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  labels:
+    {{- include "epos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+spec:
+  selector:
+    matchLabels:
+      {{- include "epos.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: orchestrator
+  template:
+    metadata:
+      labels:
+        {{- include "epos.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: orchestrator
+      annotations:
+        checksum/secret-orchestrator-mailgun: {{ .Values.components.orchestrator.mailgun.api_key | toString | sha256sum }}
+        {{- if .Values.components.orchestrator.metadata_sync.enabled }}
+        checksum/secret-orchestrator-metadata-sync: {{ .Values.components.orchestrator.metadata_sync.password | toString | sha256sum }}
+        {{- end }}
+        checksum/orchestrator-config: {{ include "epos.orchestratorConfigMap" . | sha256sum }}
+    spec:
+      {{- include "epos.image_pull_secrets" . | nindent 6 }}
+      containers:
+        - name: orchestrator
+          image: {{ .Values.images.orchestrator | quote }}
+          imagePullPolicy: {{ .Values.image_pull_policy }}
+          env:
+            - name: MAILGUN_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: orchestrator-mailgun
+                  key: api_key
+            {{- if .Values.components.orchestrator.metadata_sync.enabled }}
+            - name: METADATA_SYNC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: orchestrator-metadata-sync
+                  key: password
+            {{- end }}
+            - name: LOG_LEVEL
+              value: {{ ternary "DEBUG" "INFO" .Values.debug | quote }}
+            - name: OTEL_SDK_DISABLED
+              value: {{ not .Values.components.otel.enabled | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: orchestrator
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ if .Values.components.otel.enabled }}{{ default "http://otel-lgtm:4318" .Values.components.otel.endpoint | quote }}{{ else }}""{{ end }}
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_METRIC_EXPORT_INTERVAL
+              value: "5000"
+          volumeMounts:
+            - name: config
+              mountPath: /etc/orchestrator/config.yaml
+              subPath: config.yaml
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+      volumes:
+        - name: config
+          configMap:
+            name: orchestrator
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  labels:
+    {{- include "epos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+spec:
+  ports:
+    - port: 5000
+  selector:
+    {{- include "epos.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orchestrator
+  labels:
+    {{- include "epos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /v1/$2
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    {{- if and .Values.components.orchestrator.tls.enabled .Values.cert_manager_issuer }}
+    cert-manager.io/cluster-issuer: {{ .Values.cert_manager_issuer | quote }}
+    {{- end }}
+spec:
+  ingressClassName: nginx
+  rules:
+    - {{- if (include "epos.ingressHost" .) }}
+      host: {{ include "epos.ingressHost" . | quote }}
+      {{- end }}
+      http:
+        paths:
+          - path: {{ if .Values.url_prefix_namespace }}/{{ .Release.Namespace }}{{ end }}{{ trimSuffix "/" .Values.components.orchestrator.base_url }}(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: orchestrator
+                port:
+                  number: 5000
+  {{- if .Values.components.orchestrator.tls.enabled }}
+  tls:
+    - hosts: [{{ .Values.domain | quote }}]
+      secretName: {{ .Values.components.orchestrator.tls.secret_name | quote }}
+  {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orchestrator-docs
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1$2
+    {{- if and .Values.components.orchestrator.tls.enabled .Values.cert_manager_issuer }}
+    cert-manager.io/cluster-issuer: {{ .Values.cert_manager_issuer | quote }}
+    {{- end }}
+spec:
+  ingressClassName: nginx
+  rules:
+    - {{- if (include "epos.ingressHost" .) }}
+      host: {{ include "epos.ingressHost" . | quote }}
+      {{- end }}
+      http:
+        paths:
+          - path: {{ if .Values.url_prefix_namespace }}/{{ .Release.Namespace }}{{ end }}/(scalar|swagger|openapi.yaml)(/.*|$)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: orchestrator
+                port:
+                  number: 5000
+  {{- if .Values.components.orchestrator.tls.enabled }}
+  tls:
+    - hosts: [{{ .Values.domain | quote }}]
+      secretName: {{ .Values.components.orchestrator.tls.secret_name | quote }}
+  {{- end }}

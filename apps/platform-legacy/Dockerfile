@@ -6,7 +6,7 @@ USER 101:101
 
 ENV SERVER_NAME=_ \
     BASE_URL=/ \
-    API_HOST=http://gateway:5000/ \
+    API_HOST=http://orchestrator:5000/ \
     AUTH_ROOT_URL=http://localhost:35000
 
 COPY --chown=101:101 dist/ /opt/epos-gui/

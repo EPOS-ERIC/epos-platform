@@ -5,16 +5,16 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class DistributionFormatsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
@@ -58,7 +58,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
         }
 
     def version(self, resource_id: str, status: str) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType="dataset",
             id=resource_id,
@@ -69,7 +69,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
         return matches[0]
 
     def details(self, resource_id: str, version_id: str) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=resource_id,
@@ -81,7 +81,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
     def create_draft(
         self, group_id: str, metadata: dict[str, Any]
     ) -> tuple[str, dict[str, Any]]:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={"resource_type": "dataset", "metadata": metadata},
@@ -106,7 +106,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
     def replace_draft(
         self, detail: dict[str, Any], metadata: dict[str, Any]
     ) -> dict[str, Any]:
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft",
             id=detail["resource_id"],
             versionId=detail["id"],
@@ -120,7 +120,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
 
     def test_native_format_discovery(self) -> None:
         """Verify explicit format roles, labels, fallback, and file exclusion."""
-        group_id = create_group(self.gateway, f"formats-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"formats-{uuid4().hex}")
         fixed = self.distribution(
             "fixed", "unused-format", [self.format_parameter(location="PATH", required=True)]
         )
@@ -170,7 +170,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
 
     def test_formats_follow_edits_and_selected_version(self) -> None:
         """Verify formats recompute after edits without leaking across versions."""
-        group_id = create_group(self.gateway, f"format-versions-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"format-versions-{uuid4().hex}")
         metadata = self.metadata([self.distribution("versioned", "format-A", [])])
         resource_id, draft = self.create_draft(group_id, metadata)
         self.assert_formats(draft["metadata"]["distributions"][0], [("format-A", "format-A")])
@@ -182,13 +182,13 @@ class DistributionFormatsContractTest(unittest.TestCase):
         self.assert_formats(draft["metadata"]["distributions"][0], [("format-B", "format-B")])
         published_version_id = draft["id"]
         for action in ("submit", "publish"):
-            response = self.gateway.post(
+            response = self.orchestrator.post(
                 "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
                 resourceType="dataset", id=resource_id, versionId=published_version_id,
             )
             self.assertEqual(response.status_code, 200)
 
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset", id=resource_id,
         )
@@ -212,7 +212,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
 
     def test_invalid_format_metadata_is_rejected(self) -> None:
         """Regression: reject invalid format metadata without mutating drafts."""
-        group_id = create_group(self.gateway, f"format-validation-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"format-validation-{uuid4().hex}")
         metadata = self.metadata([
             self.distribution("valid", "unused-format", [self.format_parameter()])
         ])
@@ -244,14 +244,14 @@ class DistributionFormatsContractTest(unittest.TestCase):
             for method in ("POST", "PUT"):
                 with self.subTest(case=name, method=method):
                     if method == "POST":
-                        response = self.gateway.post(
+                        response = self.orchestrator.post(
                             "/groups/{groupId}/resources",
                             groupId=group_id,
                             json={"resource_type": "dataset", "metadata": invalid},
                         )
                     else:
                         resource_id, draft = self.create_draft(group_id, metadata)
-                        response = self.gateway.put(
+                        response = self.orchestrator.put(
                             "/resources/{id}/versions/{versionId}/draft",
                             id=resource_id, versionId=draft["id"],
                             json={
@@ -275,7 +275,7 @@ class DistributionFormatsContractTest(unittest.TestCase):
 
     def test_empty_optional_lists_are_unset(self) -> None:
         """Catch empty optional lists being treated differently from omitted fields."""
-        group_id = create_group(self.gateway, f"empty-lists-{uuid4().hex}")
+        group_id = create_group(self.orchestrator, f"empty-lists-{uuid4().hex}")
         for kind in ("STRING", "INTEGER", "FLOAT"):
             for field in ("enum", "default"):
                 with self.subTest(kind=kind, field=field):

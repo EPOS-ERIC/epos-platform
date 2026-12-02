@@ -12,7 +12,7 @@ cleanup() {
 trap cleanup EXIT
 
 HOST_ALIAS=${HOST_ALIAS:-localhost}
-GATEWAY_API_URL=${GATEWAY_API_URL:-http://localhost:33000/v1}
+ORCHESTRATOR_API_URL=${ORCHESTRATOR_API_URL:-http://localhost:33000/v1}
 AAI_URL=${AAI_URL:-http://localhost:35000}
 AUTH_CLIENT_ID=${AUTH_CLIENT_ID:-local-dev-client}
 AUTH_CLIENT_SECRET=${AUTH_CLIENT_SECRET:-dev-secret}
@@ -26,12 +26,12 @@ fi
 
 HOST_ENDPOINT="${HOST_ALIAS}:5050"
 INDEX_URL="http://${HOST_ENDPOINT}/index.txt"
-IMPORT_URL="$GATEWAY_API_URL/imports/turtle"
+IMPORT_URL="$ORCHESTRATOR_API_URL/imports/turtle"
 
 if [ -n "${EPOS_BEARER_TOKEN:-}" ]; then
   TOKEN=$EPOS_BEARER_TOKEN
 else
-  printf 'Fetching gateway import token\n'
+  printf 'Fetching orchestrator import token\n'
   TOKEN_RESPONSE=$(curl \
     --silent \
     --show-error \
@@ -69,7 +69,7 @@ while IFS= read -r TTL_URL; do
   esac
 
   printf 'Fetching %s\n' "$TTL_URL"
-  # Repair legacy forms rejected by the gateway Turtle parser.
+  # Repair legacy forms rejected by the orchestrator Turtle parser.
   curl --silent --show-error --fail-with-body "$TTL_URL" | \
     sed -E \
       -e 's/^(@prefix[[:space:]]+[^:[:space:]]+:)</\1 </' \

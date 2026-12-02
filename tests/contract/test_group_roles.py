@@ -3,16 +3,16 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, concept_id
 
 
 class GroupRoleContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
@@ -20,17 +20,17 @@ class GroupRoleContractTest(unittest.TestCase):
         """Verify role managers and global role managers have distinct authority."""
 
         suffix = str(uuid4())
-        group_response = self.gateway.post(
+        group_response = self.orchestrator.post(
             "/groups",
             json={
                 "name": f"contract-role-management-group-{suffix}",
-                "concept_id": concept_id(self.gateway, "Data"),
+                "concept_id": concept_id(self.orchestrator, "Data"),
             },
         )
         self.assertEqual(group_response.status_code, 201)
         group_id = group_response.json()["id"]
 
-        def create_user(label: str) -> GatewayClient:
+        def create_user(label: str) -> OrchestratorClient:
             email = f"contract-{label}-{suffix}@example.org"
             password = uuid4().hex
             credentials = register_user(
@@ -39,9 +39,9 @@ class GroupRoleContractTest(unittest.TestCase):
                 email=email,
                 password=password,
             )
-            return GatewayClient(
+            return OrchestratorClient(
                 SCHEMA,
-                os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+                os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
                 get_token(
                     username=credentials.username,
                     password=credentials.password,
@@ -52,7 +52,7 @@ class GroupRoleContractTest(unittest.TestCase):
         group_role_manager = create_user("group-role-manager")
         global_role_manager = create_user("global-role-manager")
 
-        def accept_membership(client: GatewayClient) -> str:
+        def accept_membership(client: OrchestratorClient) -> str:
             request_response = client.post(
                 "/groups/{groupId}/membership-requests",
                 groupId=group_id,
@@ -62,7 +62,7 @@ class GroupRoleContractTest(unittest.TestCase):
             membership = request_response.json()
             user_id = membership["user"]["id"]
 
-            accepted_response = self.gateway.post(
+            accepted_response = self.orchestrator.post(
                 "/groups/{groupId}/memberships/{userId}/{decision}",
                 groupId=group_id,
                 userId=user_id,
@@ -77,7 +77,7 @@ class GroupRoleContractTest(unittest.TestCase):
         target_id = accept_membership(target)
         manager_id = accept_membership(group_role_manager)
 
-        manager_admin_response = self.gateway.put(
+        manager_admin_response = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=manager_id,
@@ -94,7 +94,7 @@ class GroupRoleContractTest(unittest.TestCase):
         global_manager_id = global_manager_profile["id"]
         self.assertEqual(global_manager_profile["memberships"], [])
 
-        grant_global_role_permission_response = self.gateway.put(
+        grant_global_role_permission_response = self.orchestrator.put(
             "/users/{id}/global-permissions/{permission}",
             id=global_manager_id,
             permission="global.role.manage",
