@@ -40,6 +40,12 @@
   height: auto;
 }
 
+.login-logo-fallback {
+  color: var(--text-strong);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
 .login-shell h1 {
   margin: 8px 0 2px;
   font-size: clamp(2.25rem, 5vw, 4rem);

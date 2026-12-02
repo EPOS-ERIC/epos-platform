@@ -6,6 +6,7 @@ import { AppIconComponent, type IconName } from '../../shared/ui/app-icon.compon
 import type { DiscoveryConcept, Group } from '../../../generated/backofficeSchemas';
 import type { ResourceActionItem, ResourceActionKey } from '../../models/resource-actions';
 import { GroupsStore } from '../../stores/groups.store';
+import { CapabilitiesService } from '../../services/capabilities.service';
 
 type NavigationItem = {
   label: string;
@@ -27,6 +28,7 @@ export class NavigationSidebarComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly groupsStore = inject(GroupsStore);
+  private readonly capabilitiesService = inject(CapabilitiesService);
   private detailNavigationItems: NavigationItem[] = [];
   private scrollFrame?: number;
 
@@ -67,6 +69,8 @@ export class NavigationSidebarComponent {
   protected readonly detailRootExpanded = signal(true);
   protected readonly expandedNodes = signal<Set<string>>(new Set());
   protected readonly expandedMainRoute = signal<string | null>(null);
+  protected readonly logoFailed = signal(false);
+  protected readonly logoSrc = this.capabilitiesService.logoLightUrl;
 
   protected readonly items: NavigationItem[] = [
     { label: 'Data', route: '/data', icon: 'database', concept: 'DATA' },
@@ -117,10 +121,6 @@ export class NavigationSidebarComponent {
 
   protected get adminItems(): NavigationItem[] {
     return this.canAccessGlobalManage ? this.allAdminItems : [];
-  }
-
-  protected get logoSrc(): string {
-    return 'logo-white.png';
   }
 
   protected toggleSidebar(): void {

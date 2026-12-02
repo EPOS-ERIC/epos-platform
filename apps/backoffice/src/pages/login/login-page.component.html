@@ -1,7 +1,11 @@
 <main class="login-page">
   <section class="login-shell app-card">
     <div class="login-logo-wrap">
-      <img class="login-logo" src="logo.svg" alt="EPOS Backoffice" />
+      @if (!logoFailed()) {
+        <img class="login-logo" [src]="logoSrc()" alt="EPOS Backoffice" (error)="logoFailed.set(true)" />
+      } @else {
+        <span class="login-logo-fallback">EPOS Backoffice</span>
+      }
     </div>
 
     <p class="eyebrow app-badge app-badge--primary">EPOS Backoffice</p>

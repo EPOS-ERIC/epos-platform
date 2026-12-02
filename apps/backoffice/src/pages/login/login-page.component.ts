@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
+import { CapabilitiesService } from '../../services/capabilities.service';
 
 @Component({
   selector: 'app-login-page',
@@ -10,8 +11,11 @@ import { AuthService } from '../../services/auth.service';
 })
 export class LoginPageComponent implements OnInit {
   protected readonly authService = inject(AuthService);
+  private readonly capabilitiesService = inject(CapabilitiesService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  protected readonly logoFailed = signal(false);
+  protected readonly logoSrc = this.capabilitiesService.logoUrl;
 
   ngOnInit(): void {
     if (this.authService.authenticated()) {

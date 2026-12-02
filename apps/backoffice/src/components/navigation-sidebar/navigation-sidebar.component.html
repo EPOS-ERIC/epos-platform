@@ -8,7 +8,13 @@
 
     <div class="brand">
       <span class="brand-mark">
-          <a href="."><img [src]="logoSrc" alt="Backoffice logo" /></a>
+          <a href=".">
+            @if (!logoFailed()) {
+              <img [src]="logoSrc()" alt="Backoffice logo" (error)="logoFailed.set(true)" />
+            } @else {
+              <span class="nav-label">Backoffice</span>
+            }
+          </a>
       </span>
     </div>
 
