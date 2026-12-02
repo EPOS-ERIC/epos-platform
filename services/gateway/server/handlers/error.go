@@ -60,5 +60,9 @@ func reportHTTPError(log *slog.Logger, ctx context.Context, err error, status in
 	span := trace.SpanFromContext(ctx)
 	span.RecordError(err)
 	span.SetStatus(otelcodes.Error, http.StatusText(status))
+	if apperror.IsCode(err, apperror.CodeUpstreamHTTPFailure) {
+		log.DebugContext(ctx, "gateway request failed", "status", status, "error", err)
+		return
+	}
 	log.ErrorContext(ctx, "gateway request failed", "status", status, "error", err)
 }

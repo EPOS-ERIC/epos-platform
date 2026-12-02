@@ -19,6 +19,7 @@ import (
 	"google.golang.org/grpc"
 	grpcCodes "google.golang.org/grpc/codes"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
+	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
@@ -69,7 +70,10 @@ func Run(ctx context.Context, cfg Config) error {
 		validateStreamRPC(validator, cfg.StreamValidationError),
 	)
 	options := []grpc.ServerOption{
-		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+		grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithFilter(func(ri *stats.RPCTagInfo) bool {
+			// skip health checks
+			return ri.FullMethodName != healthpb.Health_Check_FullMethodName
+		}))),
 		grpc.ChainUnaryInterceptor(interceptors...),
 		grpc.ChainStreamInterceptor(streamInterceptors...),
 	}

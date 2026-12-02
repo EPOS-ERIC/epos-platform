@@ -39,7 +39,7 @@
 - Gateway clients own gRPC-status decoding and classify upstream availability/deadline failures. Handlers map application errors to documented HTTP responses.
 - Keep HTTP Problem fields safe: the type identifies the application outcome, title follows the HTTP reason phrase, detail is client-safe, and target is included only when known. Never expose upstream diagnostics or error causes.
 - Preserve nested validation paths and array indices when mapping ogen validation errors. Use actionable safe details for known validation failures; use generic safe detail for unknown validator errors.
-- Log/report errors at the HTTP boundary: expected client errors at debug level; 5xx errors at error level and on the active trace.
+- Log/report errors at the HTTP boundary: expected client errors and upstream HTTP failures at debug level; other 5xx errors at error level. Record 5xx errors on the active trace.
 
 ## Mapping Rules
 
