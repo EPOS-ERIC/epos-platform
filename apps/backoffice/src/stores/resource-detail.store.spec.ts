@@ -245,6 +245,30 @@ describe('ResourceDetailStore', () => {
     expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
   });
 
+  it('ignores a failed save after navigating to another resource', () => {
+    const saveRequest = new Subject<ResourceVersion | null>();
+    resourceActions.sidebarActions.mockReturnValue([
+      { key: 'save', label: 'Save' },
+      { key: 'submit', label: 'Submit' }
+    ] as ResourceActionItem[]);
+    resourceActions.save.mockReturnValue(saveRequest);
+    store.load(context('dataset', 'first-resource'));
+    store.save();
+
+    apiService.getResourceVersion.mockReturnValue(of(datasetVersion({
+      resource_id: 'second-resource',
+      id: 'second-version'
+    })));
+    store.load({
+      ...context('dataset', 'second-resource'),
+      versionId: 'second-version'
+    });
+    saveRequest.next(null);
+
+    expect(store.context()?.resourceId).toBe('second-resource');
+    expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
+  });
+
   it('cancels the first request when a second load starts', () => {
     const first = trackedRequest();
     const second = new Subject<ResourceVersionResponse<DiscoveryResourceType>>();

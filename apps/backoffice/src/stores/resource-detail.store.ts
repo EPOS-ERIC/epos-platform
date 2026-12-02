@@ -585,6 +585,18 @@ export class ResourceDetailStore {
     }
 
     this.resourceActions.save(saveContext).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((savedVersion) => {
+      // This check prevents a possible late response triggered from a before opened A draft, from overwriting rules of a later (currently) opened B draft 
+      // (e.g.: if an error on A draft is returned upon Save and we've navigated to B draft, the B draft won't be affected by it, not disabling the Submit button for example).
+      const currentContext = this.context();
+      if (
+        !currentContext
+        || currentContext.resourceType !== saveContext.resourceType
+        || currentContext.resourceId !== saveContext.resourceId
+        || currentContext.versionId !== saveContext.versionId
+      ) {
+        return;
+      }
+
       if (savedVersion) {
         this.saveFailedState.set(false);
         this.applySavedVersion(saveContext.resourceType, savedVersion);
