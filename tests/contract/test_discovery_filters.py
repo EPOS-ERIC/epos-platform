@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import create_group, concept_id
 
 NO_AUTH_HEADERS = {"Authorization": ""}
@@ -18,22 +18,22 @@ RESOURCE_TYPES = (
 class DiscoveryFiltersContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Discovery",
             surname=f"{label.title()} {suffix}",
             email=f"discovery-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -43,7 +43,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return client, response.json()["id"]
 
-    def accept_editor(self, client: GatewayClient, group_id: str) -> str:
+    def accept_editor(self, client: OrchestratorClient, group_id: str) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -51,7 +51,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         )
         self.assertEqual(request.status_code, 201)
         user_id = request.json()["user"]["id"]
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -59,7 +59,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         )
         self.assertEqual(accepted.status_code, 200)
         self.assertEqual(accepted.json()["status"], "ACTIVE")
-        role = self.gateway.put(
+        role = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=user_id,
@@ -69,7 +69,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         return user_id
 
     def create_organization(self, suffix: str) -> str:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/organizations",
             json={
                 "name": f"Discovery Provider {suffix}",
@@ -91,7 +91,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
 
     def create_resource(
         self,
-        client: GatewayClient,
+        client: OrchestratorClient,
         group_id: str,
         resource_type: str,
         metadata: dict[str, Any],
@@ -127,14 +127,14 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         return resource_id, version_id
 
     def publish(self, resource_type: str, resource_id: str, version_id: str) -> None:
-        submitted = self.gateway.post(
+        submitted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType=resource_type,
             id=resource_id,
             versionId=version_id,
         )
         self.assertEqual(submitted.status_code, 200)
-        published = self.gateway.post(
+        published = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/publish",
             resourceType=resource_type,
             id=resource_id,
@@ -144,7 +144,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
 
     def search(
         self,
-        client: GatewayClient,
+        client: OrchestratorClient,
         *,
         headers: dict[str, str] | None = None,
         **params: str,
@@ -167,7 +167,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         )
 
     def details(self, item: dict[str, Any]) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType=item["type"],
             id=item["resource_id"],
@@ -180,13 +180,13 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         """Verify filters, visibility, and regression for missing related-metadata matches."""
 
         suffix = uuid4().hex
-        data_group = create_group(self.gateway, f"discovery-data-{suffix}")
-        software_group = create_group(self.gateway, f"discovery-software-{suffix}", "SOFTWARE")
+        data_group = create_group(self.orchestrator, f"discovery-data-{suffix}")
+        software_group = create_group(self.orchestrator, f"discovery-software-{suffix}", "SOFTWARE")
         categories = {}
         for group in (data_group, software_group):
             categories[group] = []
             for number in (1, 2):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/groups/{groupId}/categories",
                     groupId=group,
                     json={"name": f"Discovery category {suffix} {number}"},
@@ -247,10 +247,10 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
             },
         }
         dataset_id, dataset_version_id = self.create_resource(
-            self.gateway, data_group, "dataset", dataset_metadata
+            self.orchestrator, data_group, "dataset", dataset_metadata
         )
         self.publish("dataset", dataset_id, dataset_version_id)
-        dataset_details_response = self.gateway.get(
+        dataset_details_response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=dataset_id,
@@ -292,7 +292,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
 
         application_name = f"discovery-application-{suffix}"
         application_id, application_version_id = self.create_resource(
-            self.gateway,
+            self.orchestrator,
             software_group,
             "software-application",
             {
@@ -307,7 +307,7 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
 
         source_name = f"discovery-source-{suffix}"
         source_id, source_version_id = self.create_resource(
-            self.gateway,
+            self.orchestrator,
             software_group,
             "software-source-code",
             {
@@ -320,13 +320,13 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         )
         self.publish("software-source-code", source_id, source_version_id)
 
-        baseline = self.search(self.gateway, headers=NO_AUTH_HEADERS)
+        baseline = self.search(self.orchestrator, headers=NO_AUTH_HEADERS)
         self.assertTrue(baseline)
         self.assertTrue(all(item["status"] == "PUBLISHED" for item in baseline))
         self.assertIn(dataset_id, {item["resource_id"] for item in baseline})
         self.assertTrue(all("created_by" not in item for item in baseline))
 
-        admin_items = self.search(self.gateway, q=suffix)
+        admin_items = self.search(self.orchestrator, q=suffix)
         self.assert_ids(admin_items, {dataset_id, application_id, source_id})
         self.assertTrue(all("created_by" in item for item in admin_items))
         dataset_distributions = {
@@ -385,8 +385,8 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         cases = [
             ({"type": "dataset", "q": suffix}, {dataset_id}),
             ({"type": "software-application,software-source-code", "q": suffix}, {application_id, source_id}),
-            ({"conceptId": concept_id(self.gateway, "Data"), "q": suffix}, {dataset_id}),
-            ({"conceptId": concept_id(self.gateway, "Software"), "q": suffix}, {application_id, source_id}),
+            ({"conceptId": concept_id(self.orchestrator, "Data"), "q": suffix}, {dataset_id}),
+            ({"conceptId": concept_id(self.orchestrator, "Software"), "q": suffix}, {application_id, source_id}),
             ({"groupId": data_group, "q": suffix}, {dataset_id}),
             ({"editorId": editor_id, "versioningStatus": "DRAFT", "q": suffix}, {draft_id}),
             ({"provider": provider_id, "q": suffix}, {dataset_id, application_id, source_id}),
@@ -396,12 +396,12 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
             ({"dateTo": "2020-01-01T00:00:00Z", "q": suffix}, {dataset_id}),
             ({"spatialFilter": "POINT (12.5 41.9)", "q": suffix}, {dataset_id}),
             ({"spatialFilter": "POINT (0 0)", "q": suffix}, set()),
-            ({"type": "dataset", "conceptId": concept_id(self.gateway, "Data"), "groupId": data_group, "q": suffix}, {dataset_id}),
+            ({"type": "dataset", "conceptId": concept_id(self.orchestrator, "Data"), "groupId": data_group, "q": suffix}, {dataset_id}),
             ({"versioningStatus": "PUBLISHED,DRAFT", "q": suffix}, {dataset_id, draft_id, application_id, source_id}),
         ]
         for params, expected in cases:
             with self.subTest(params=params):
-                self.assert_ids(self.search(self.gateway, **params), expected)
+                self.assert_ids(self.search(self.orchestrator, **params), expected)
 
         # Regression: related metadata must be searchable without duplicating resources.
         related_cases = [
@@ -410,12 +410,12 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
             ({"q": f"discovery-file-{suffix}"}, {dataset_id}),
             ({"q": f"downloadable description {suffix}"}, {dataset_id}),
             ({"q": f"category {suffix}", "type": "dataset"}, {dataset_id}),
-            ({"q": f"category {suffix}", "conceptId": concept_id(self.gateway, "Software")}, {application_id, source_id}),
+            ({"q": f"category {suffix}", "conceptId": concept_id(self.orchestrator, "Software")}, {application_id, source_id}),
             ({"q": f"missing-{suffix}"}, set()),
         ]
         for params, expected in related_cases:
             with self.subTest(params=params):
-                items = self.search(self.gateway, headers=NO_AUTH_HEADERS, **params)
+                items = self.search(self.orchestrator, headers=NO_AUTH_HEADERS, **params)
                 self.assert_ids(items, expected)
                 self.assertEqual(len(items), len(expected))
 
@@ -432,5 +432,5 @@ class DiscoveryFiltersContractTest(unittest.TestCase):
         ]
         for params in invalid_cases:
             with self.subTest(params=params):
-                response = self.gateway.get("/search", params=params)
+                response = self.orchestrator.get("/search", params=params)
                 self.assertEqual(response.status_code, 400)

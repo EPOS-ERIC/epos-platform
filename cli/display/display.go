@@ -114,7 +114,7 @@ func Copyright() string {
 }
 
 // URLs prints the URLs for an environment.
-func URLs(portalURL, gatewayURL, title string, backofficeURL, grafanaURL *string) {
+func URLs(portalURL, orchestratorURL, title string, backofficeURL, grafanaURL *string) {
 	t := table.NewWriter()
 	t.SetTitle(title)
 	t.SetStyle(table.StyleRounded)
@@ -134,7 +134,7 @@ func URLs(portalURL, gatewayURL, title string, backofficeURL, grafanaURL *string
 	t.AppendSeparator()
 	t.AppendRow(table.Row{"EPOS Platform UI", portalURL})
 	t.AppendSeparator()
-	t.AppendRow(table.Row{"EPOS API Gateway", gatewayURL})
+	t.AppendRow(table.Row{"EPOS API Orchestrator", orchestratorURL})
 	if backofficeURL != nil {
 		t.AppendSeparator()
 		t.AppendRow(table.Row{"EPOS Backoffice UI", *backofficeURL})

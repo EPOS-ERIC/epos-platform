@@ -9,13 +9,13 @@ import (
 )
 
 const (
-	externalAAIAuthRootURL      = "https://auth.example.com"
-	externalAAIUserinfoEndpoint = externalAAIAuthRootURL + "/oauth2/userinfo"
-	gatewayAAIUserinfoEndpoint  = "https://gateway-auth.example.com/oauth2/userinfo"
-	gatewayAAIKeycloakUserinfo  = "https://login.envri.eu/auth/realms/envri/protocol/openid-connect/userinfo"
-	dataportalTLSSecret         = "dataportal-tls"
-	gatewayTLSSecret            = "gateway-tls"
-	certManagerIssuerAnnotation = `cert-manager.io/cluster-issuer: "letsencrypt"`
+	externalAAIAuthRootURL          = "https://auth.example.com"
+	externalAAIUserinfoEndpoint     = externalAAIAuthRootURL + "/oauth2/userinfo"
+	orchestratorAAIUserinfoEndpoint = "https://orchestrator-auth.example.com/oauth2/userinfo"
+	orchestratorAAIKeycloakUserinfo = "https://login.envri.eu/auth/realms/envri/protocol/openid-connect/userinfo"
+	dataportalTLSSecret             = "dataportal-tls"
+	orchestratorTLSSecret           = "orchestrator-tls"
+	certManagerIssuerAnnotation     = `cert-manager.io/cluster-issuer: "letsencrypt"`
 )
 
 func TestConfigRender(t *testing.T) {
@@ -30,25 +30,25 @@ func TestConfigRender(t *testing.T) {
 			name: "branding",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-branding"
-				cfg.Components.Gateway.Branding.LogoURL = "https://example.org/logo.png"
+				cfg.Components.Orchestrator.Branding.LogoURL = "https://example.org/logo.png"
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {`logo_url: "https://example.org/logo.png"`},
+				"templates/orchestrator.yaml": {`logo_url: "https://example.org/logo.png"`},
 			},
 		},
 		{
 			name: "metadata sync",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-sync"
-				cfg.Components.Gateway.MetadataSync.Enabled = true
-				cfg.Components.Gateway.MetadataSync.Username = "sync-user"
-				cfg.Components.Gateway.MetadataSync.Password = "test-password"
+				cfg.Components.Orchestrator.MetadataSync.Enabled = true
+				cfg.Components.Orchestrator.MetadataSync.Username = "sync-user"
+				cfg.Components.Orchestrator.MetadataSync.Password = "test-password"
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {`password_env: "METADATA_SYNC_PASSWORD"`, `cron: "*/15 * * * *"`, "name: gateway-metadata-sync"},
-				"templates/secret.yaml":  {"name: gateway-metadata-sync", `password: "test-password"`},
+				"templates/orchestrator.yaml": {`password_env: "METADATA_SYNC_PASSWORD"`, `cron: "*/15 * * * *"`, "name: orchestrator-metadata-sync"},
+				"templates/secret.yaml":       {"name: orchestrator-metadata-sync", `password: "test-password"`},
 			},
-			notContains: map[string][]string{"templates/gateway.yaml": {"test-password"}},
+			notContains: map[string][]string{"templates/orchestrator.yaml": {"test-password"}},
 		},
 		{
 			name: "default config renders current stack",
@@ -57,19 +57,19 @@ func TestConfigRender(t *testing.T) {
 			},
 			wantFiles: []string{
 				"templates/dataportal.yaml",
-				"templates/gateway.yaml",
-				"templates/metadata-lifecycle.yaml",
-				"templates/data-retriever.yaml",
+				"templates/orchestrator.yaml",
+				"templates/scientific-metadata.yaml",
+				"templates/data-accessor.yaml",
 				"templates/converter.yaml",
-				"templates/sharing.yaml",
+				"templates/portal-configurator.yaml",
 			},
 			wantContains: map[string][]string{
-				"templates/dataportal.yaml":         {"name: dataportal", `value: "http://localhost/test-default/aai"`},
-				"templates/gateway.yaml":            {"name: gateway", `url: "http://aai-service:8080/oauth2/userinfo"`, `url: "converter:8200"`, "imagePullPolicy: IfNotPresent", `nginx.ingress.kubernetes.io/proxy-body-size: "10m"`},
-				"templates/metadata-lifecycle.yaml": {"name: metadata-lifecycle", "claimName: metadata-database", "kind: PersistentVolumeClaim\nmetadata:\n  name: metadata-database", "grpc:\n              port: 5000\n            timeoutSeconds: 3"},
-				"templates/data-retriever.yaml":     {"name: data-retriever", "claimName: retriever-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: retriever-db", "grpc:\n              port: 8100\n            timeoutSeconds: 3"},
-				"templates/converter.yaml":          {"name: converter", "claimName: converter-plugins", "type: Recreate", "fsGroup: 1000", "kind: PersistentVolumeClaim\nmetadata:\n  name: converter-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: converter-plugins", "grpc:\n              port: 8200\n            timeoutSeconds: 3"},
-				"templates/sharing.yaml":            {"name: sharing", "claimName: sharing-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: sharing-db", "grpc:\n              port: 8200\n            timeoutSeconds: 3"},
+				"templates/dataportal.yaml":          {"name: dataportal", `value: "http://localhost/test-default/aai"`},
+				"templates/orchestrator.yaml":        {"name: orchestrator", `url: "http://aai-service:8080/oauth2/userinfo"`, `url: "converter:8200"`, "imagePullPolicy: IfNotPresent", `nginx.ingress.kubernetes.io/proxy-body-size: "10m"`},
+				"templates/scientific-metadata.yaml": {"name: scientific-metadata", "claimName: scientific-metadata-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: scientific-metadata-db", "grpc:\n              port: 5000\n            timeoutSeconds: 3"},
+				"templates/data-accessor.yaml":       {"name: data-accessor", "claimName: data-accessor-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: data-accessor-db", "grpc:\n              port: 8100\n            timeoutSeconds: 3"},
+				"templates/converter.yaml":           {"name: converter", "claimName: converter-plugins", "type: Recreate", "fsGroup: 1000", "kind: PersistentVolumeClaim\nmetadata:\n  name: converter-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: converter-plugins", "grpc:\n              port: 8200\n            timeoutSeconds: 3"},
+				"templates/portal-configurator.yaml": {"name: portal-configurator", "claimName: portal-configurator-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: portal-configurator-db", "grpc:\n              port: 8200\n            timeoutSeconds: 3"},
 			},
 		},
 		{
@@ -93,8 +93,8 @@ func TestConfigRender(t *testing.T) {
 				cfg.ImagePullPolicy = "Always"
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml":   {"imagePullPolicy: Always"},
-				"templates/converter.yaml": {"imagePullPolicy: Always"},
+				"templates/orchestrator.yaml": {"imagePullPolicy: Always"},
+				"templates/converter.yaml":    {"imagePullPolicy: Always"},
 			},
 		},
 		{
@@ -107,25 +107,25 @@ func TestConfigRender(t *testing.T) {
 			},
 		},
 		{
-			name: "sharing database enabled renders sharing service",
+			name: "portal-configurator database enabled renders portal-configurator service",
 			mutate: func(cfg *config.Config) {
-				cfg.Name = "test-sharing"
-				cfg.Components.SharingDatabase.Enabled = true
+				cfg.Name = "test-portal-configurator"
+				cfg.Components.PortalConfiguratorDatabase.Enabled = true
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {`url: "sharing:8200"`},
-				"templates/sharing.yaml": {"name: sharing"},
+				"templates/orchestrator.yaml":        {`url: "portal-configurator:8200"`},
+				"templates/portal-configurator.yaml": {"name: portal-configurator"},
 			},
 		},
 		{
-			name: "embedded aai enabled renders manifest and gateway settings",
+			name: "embedded aai enabled renders manifest and orchestrator settings",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-aai"
-				cfg.Components.Gateway.AAI.Enabled = true
+				cfg.Components.Orchestrator.AAI.Enabled = true
 				cfg.Components.AAIService.Enabled = true
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {
+				"templates/orchestrator.yaml": {
 					`url: "http://aai-service:8080/oauth2/userinfo"`,
 					`root_url: "http://localhost/test-aai/aai"`,
 				},
@@ -152,7 +152,7 @@ func TestConfigRender(t *testing.T) {
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-aai-no-prefix"
 				cfg.URLPrefixNamespace = false
-				cfg.Components.Gateway.AAI.Enabled = true
+				cfg.Components.Orchestrator.AAI.Enabled = true
 				cfg.Components.AAIService.Enabled = true
 			},
 			wantContains: map[string][]string{
@@ -165,13 +165,13 @@ func TestConfigRender(t *testing.T) {
 			name: "embedded aai disabled supports external endpoint and auth root without manifest",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-external-aai"
-				cfg.Components.Gateway.AAI.Enabled = true
+				cfg.Components.Orchestrator.AAI.Enabled = true
 				cfg.Components.AAIService.Enabled = false
-				cfg.Components.Gateway.AAI.ServiceEndpoint = externalAAIUserinfoEndpoint
-				cfg.Components.Gateway.AAI.GatewayEndpoint = externalAAIUserinfoEndpoint
+				cfg.Components.Orchestrator.AAI.ServiceEndpoint = externalAAIUserinfoEndpoint
+				cfg.Components.Orchestrator.AAI.OrchestratorEndpoint = externalAAIUserinfoEndpoint
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {
+				"templates/orchestrator.yaml": {
 					`url: "` + externalAAIUserinfoEndpoint + `"`,
 					`root_url: "` + externalAAIAuthRootURL + `"`,
 				},
@@ -180,22 +180,22 @@ func TestConfigRender(t *testing.T) {
 				},
 			},
 			notContains: map[string][]string{
-				"templates/gateway.yaml":     {"wait-for-aai-service"},
-				"templates/aai-service.yaml": {"name: aai-service", "kind: PersistentVolumeClaim"},
+				"templates/orchestrator.yaml": {"wait-for-aai-service"},
+				"templates/aai-service.yaml":  {"name: aai-service", "kind: PersistentVolumeClaim"},
 			},
 		},
 		{
-			name: "gateway endpoint overrides gateway aai endpoint only",
+			name: "orchestrator endpoint overrides orchestrator aai endpoint only",
 			mutate: func(cfg *config.Config) {
-				cfg.Name = "test-gateway-aai-endpoint"
-				cfg.Components.Gateway.AAI.Enabled = true
+				cfg.Name = "test-orchestrator-aai-endpoint"
+				cfg.Components.Orchestrator.AAI.Enabled = true
 				cfg.Components.AAIService.Enabled = false
-				cfg.Components.Gateway.AAI.ServiceEndpoint = externalAAIAuthRootURL
-				cfg.Components.Gateway.AAI.GatewayEndpoint = gatewayAAIUserinfoEndpoint + "/"
+				cfg.Components.Orchestrator.AAI.ServiceEndpoint = externalAAIAuthRootURL
+				cfg.Components.Orchestrator.AAI.OrchestratorEndpoint = orchestratorAAIUserinfoEndpoint + "/"
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {
-					`url: "` + gatewayAAIUserinfoEndpoint + `/"`,
+				"templates/orchestrator.yaml": {
+					`url: "` + orchestratorAAIUserinfoEndpoint + `/"`,
 				},
 				"templates/dataportal.yaml": {
 					`value: "` + externalAAIAuthRootURL + `"`,
@@ -203,17 +203,17 @@ func TestConfigRender(t *testing.T) {
 			},
 		},
 		{
-			name: "gateway endpoint keeps existing userinfo suffix",
+			name: "orchestrator endpoint keeps existing userinfo suffix",
 			mutate: func(cfg *config.Config) {
-				cfg.Name = "test-gateway-aai-keycloak-endpoint"
-				cfg.Components.Gateway.AAI.Enabled = true
+				cfg.Name = "test-orchestrator-aai-keycloak-endpoint"
+				cfg.Components.Orchestrator.AAI.Enabled = true
 				cfg.Components.AAIService.Enabled = false
-				cfg.Components.Gateway.AAI.ServiceEndpoint = externalAAIAuthRootURL
-				cfg.Components.Gateway.AAI.GatewayEndpoint = gatewayAAIKeycloakUserinfo + "/"
+				cfg.Components.Orchestrator.AAI.ServiceEndpoint = externalAAIAuthRootURL
+				cfg.Components.Orchestrator.AAI.OrchestratorEndpoint = orchestratorAAIKeycloakUserinfo + "/"
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {
-					`url: "` + gatewayAAIKeycloakUserinfo + `/"`,
+				"templates/orchestrator.yaml": {
+					`url: "` + orchestratorAAIKeycloakUserinfo + `/"`,
 				},
 				"templates/dataportal.yaml": {
 					`value: "` + externalAAIAuthRootURL + `"`,
@@ -226,8 +226,8 @@ func TestConfigRender(t *testing.T) {
 				cfg.Name = "test-ingress-tls"
 				cfg.Components.PlatformUI.TLS.Enabled = true
 				cfg.Components.PlatformUI.TLS.SecretName = dataportalTLSSecret
-				cfg.Components.Gateway.TLS.Enabled = true
-				cfg.Components.Gateway.TLS.SecretName = gatewayTLSSecret
+				cfg.Components.Orchestrator.TLS.Enabled = true
+				cfg.Components.Orchestrator.TLS.SecretName = orchestratorTLSSecret
 				cfg.Components.Backoffice.TLS.Enabled = true
 				cfg.Components.Backoffice.TLS.SecretName = "backoffice-tls"
 				cfg.Components.AAIService.Enabled = true
@@ -239,8 +239,8 @@ func TestConfigRender(t *testing.T) {
 					`secretName: "` + dataportalTLSSecret + `"`,
 					certManagerIssuerAnnotation,
 				},
-				"templates/gateway.yaml": {
-					`secretName: "` + gatewayTLSSecret + `"`,
+				"templates/orchestrator.yaml": {
+					`secretName: "` + orchestratorTLSSecret + `"`,
 					certManagerIssuerAnnotation,
 				},
 				"templates/backoffice-ui.yaml": {
@@ -253,10 +253,10 @@ func TestConfigRender(t *testing.T) {
 				},
 			},
 			notContains: map[string][]string{
-				"templates/dataportal.yaml":    {gatewayTLSSecret, "backoffice-tls", "aai-tls"},
-				"templates/gateway.yaml":       {dataportalTLSSecret, "backoffice-tls", "aai-tls"},
-				"templates/backoffice-ui.yaml": {dataportalTLSSecret, gatewayTLSSecret, "aai-tls"},
-				"templates/aai-service.yaml":   {dataportalTLSSecret, gatewayTLSSecret, "backoffice-tls"},
+				"templates/dataportal.yaml":    {orchestratorTLSSecret, "backoffice-tls", "aai-tls"},
+				"templates/orchestrator.yaml":  {dataportalTLSSecret, "backoffice-tls", "aai-tls"},
+				"templates/backoffice-ui.yaml": {dataportalTLSSecret, orchestratorTLSSecret, "aai-tls"},
+				"templates/aai-service.yaml":   {dataportalTLSSecret, orchestratorTLSSecret, "backoffice-tls"},
 			},
 		},
 		{
@@ -265,8 +265,8 @@ func TestConfigRender(t *testing.T) {
 				cfg.Name = "test-ingress-tls-toggle"
 				cfg.Components.PlatformUI.TLS.Enabled = true
 				cfg.Components.PlatformUI.TLS.SecretName = dataportalTLSSecret
-				cfg.Components.Gateway.TLS.Enabled = false
-				cfg.Components.Gateway.TLS.SecretName = gatewayTLSSecret
+				cfg.Components.Orchestrator.TLS.Enabled = false
+				cfg.Components.Orchestrator.TLS.SecretName = orchestratorTLSSecret
 			},
 			wantContains: map[string][]string{
 				"templates/dataportal.yaml": {
@@ -275,20 +275,20 @@ func TestConfigRender(t *testing.T) {
 				},
 			},
 			notContains: map[string][]string{
-				"templates/gateway.yaml": {"secretName:", "cert-manager.io/cluster-issuer:"},
+				"templates/orchestrator.yaml": {"secretName:", "cert-manager.io/cluster-issuer:"},
 			},
 		},
 		{
-			name: "gateway cert manager annotation does not depend on aai tls",
+			name: "orchestrator cert manager annotation does not depend on aai tls",
 			mutate: func(cfg *config.Config) {
-				cfg.Name = "test-gateway-cert-issuer"
-				cfg.Components.Gateway.TLS.Enabled = true
-				cfg.Components.Gateway.TLS.SecretName = gatewayTLSSecret
+				cfg.Name = "test-orchestrator-cert-issuer"
+				cfg.Components.Orchestrator.TLS.Enabled = true
+				cfg.Components.Orchestrator.TLS.SecretName = orchestratorTLSSecret
 				cfg.Components.AAIService.TLS.Enabled = false
 			},
 			wantContains: map[string][]string{
-				"templates/gateway.yaml": {
-					`secretName: "` + gatewayTLSSecret + `"`,
+				"templates/orchestrator.yaml": {
+					`secretName: "` + orchestratorTLSSecret + `"`,
 					certManagerIssuerAnnotation,
 				},
 			},
@@ -359,7 +359,7 @@ func TestIngressHost(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, name := range []string{"gateway", "dataportal", "backoffice-ui", "aai-service", "otel"} {
+			for _, name := range []string{"orchestrator", "dataportal", "backoffice-ui", "aai-service", "otel"} {
 				content := files["epos/templates/"+name+".yaml"]
 				if content == "" {
 					t.Fatalf("missing template %s", name)
@@ -381,8 +381,8 @@ func TestIngressHostCertManagerValidation(t *testing.T) {
 	cfg := config.GetDefaultConfig()
 	cfg.Name = "test-ingress"
 	cfg.Protocol = "https"
-	cfg.Components.Gateway.TLS.Enabled = true
-	cfg.Components.Gateway.TLS.SecretName = "gateway-tls"
+	cfg.Components.Orchestrator.TLS.Enabled = true
+	cfg.Components.Orchestrator.TLS.SecretName = "orchestrator-tls"
 	host := "other.example.org"
 	cfg.IngressHost = &host
 	if err := cfg.Validate(); err == nil || !strings.Contains(err.Error(), "ingress_host must match domain") {

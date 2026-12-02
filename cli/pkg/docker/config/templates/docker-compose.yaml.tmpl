@@ -1,21 +1,21 @@
 services:
-  gateway:
-    image: ${GATEWAY_IMAGE}
+  orchestrator:
+    image: ${ORCHESTRATOR_IMAGE}
     platform: linux/amd64
     ports:
-      - "${GATEWAY_PORT}:5000"
+      - "${ORCHESTRATOR_PORT}:5000"
     environment:
       LOG_LEVEL: "${LOG_LEVEL}"
       MAILGUN_API_TOKEN: "${MAILGUN_API_TOKEN}"
       METADATA_SYNC_PASSWORD: "${METADATA_SYNC_PASSWORD}"
       OTEL_SDK_DISABLED: "${OTEL_SDK_DISABLED}"
-      OTEL_SERVICE_NAME: gateway
+      OTEL_SERVICE_NAME: orchestrator
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT}"
       OTEL_EXPORTER_OTLP_PROTOCOL: "${OTEL_EXPORTER_OTLP_PROTOCOL}"
       OTEL_METRIC_EXPORT_INTERVAL: "${OTEL_METRIC_EXPORT_INTERVAL}"
     configs:
-      - source: gateway_config
-        target: /etc/gateway/config.yaml
+      - source: orchestrator_config
+        target: /etc/orchestrator/config.yaml
     networks: [epos]
     restart: unless-stopped
     healthcheck:
@@ -25,26 +25,26 @@ services:
       retries: 20
       start_period: 20s
 
-  metadata-lifecycle:
-    image: ${METADATA_LIFECYCLE_IMAGE}
+  scientific-metadata:
+    image: ${SCIENTIFIC_METADATA_IMAGE}
     platform: linux/amd64
     environment:
       LOG_LEVEL: "${LOG_LEVEL}"
       SERVER_PORT: "5000"
       BACKOFFICE_URL: ${BACKOFFICE_URL}
-      DB_HOST: ${METADATA_DB_HOST}
-      DB_PORT: ${METADATA_DB_PORT}
-      DB_NAME: ${METADATA_DB_NAME}
-      DB_USER: ${METADATA_DB_USER}
-      DB_PASSWORD: ${METADATA_DB_PASSWORD:?metadata database password is required}
+      DB_HOST: ${SCIENTIFIC_METADATA_DB_HOST}
+      DB_PORT: ${SCIENTIFIC_METADATA_DB_PORT}
+      DB_NAME: ${SCIENTIFIC_METADATA_DB_NAME}
+      DB_USER: ${SCIENTIFIC_METADATA_DB_USER}
+      DB_PASSWORD: ${SCIENTIFIC_METADATA_DB_PASSWORD:?scientific-metadata database password is required}
       OTEL_SDK_DISABLED: "${OTEL_SDK_DISABLED}"
-      OTEL_SERVICE_NAME: metadata-lifecycle
+      OTEL_SERVICE_NAME: scientific-metadata
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT}"
       OTEL_EXPORTER_OTLP_PROTOCOL: "${OTEL_EXPORTER_OTLP_PROTOCOL}"
       OTEL_METRIC_EXPORT_INTERVAL: "${OTEL_METRIC_EXPORT_INTERVAL}"
-{{- if .Components.MetadataDatabase.Enabled }}
+{{- if .Components.ScientificMetadataDatabase.Enabled }}
     depends_on:
-      metadata-db:
+      scientific-metadata-db:
         condition: service_healthy
 {{- end }}
     networks: [epos]
@@ -56,25 +56,25 @@ services:
       retries: 20
       start_period: 20s
 
-  data-retriever:
-    image: ${DATA_RETRIEVER_IMAGE}
+  data-accessor:
+    image: ${DATA_ACCESSOR_IMAGE}
     platform: linux/amd64
     environment:
       LOG_LEVEL: "${LOG_LEVEL}"
       SERVER_PORT: "8100"
-      DB_HOST: ${RETRIEVER_DB_HOST}
-      DB_PORT: ${RETRIEVER_DB_PORT}
-      DB_NAME: ${RETRIEVER_DB_NAME}
-      DB_USER: ${RETRIEVER_DB_USER}
-      DB_PASSWORD: ${RETRIEVER_DB_PASSWORD:?retriever database password is required}
+      DB_HOST: ${DATA_ACCESSOR_DB_HOST}
+      DB_PORT: ${DATA_ACCESSOR_DB_PORT}
+      DB_NAME: ${DATA_ACCESSOR_DB_NAME}
+      DB_USER: ${DATA_ACCESSOR_DB_USER}
+      DB_PASSWORD: ${DATA_ACCESSOR_DB_PASSWORD:?data-accessor database password is required}
       OTEL_SDK_DISABLED: "${OTEL_SDK_DISABLED}"
-      OTEL_SERVICE_NAME: data-retriever
+      OTEL_SERVICE_NAME: data-accessor
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT}"
       OTEL_EXPORTER_OTLP_PROTOCOL: "${OTEL_EXPORTER_OTLP_PROTOCOL}"
       OTEL_METRIC_EXPORT_INTERVAL: "${OTEL_METRIC_EXPORT_INTERVAL}"
-{{- if .Components.DataRetrieverDatabase.Enabled }}
+{{- if .Components.DataAccessorDatabase.Enabled }}
     depends_on:
-      retriever-db:
+      data-accessor-db:
         condition: service_healthy
 {{- end }}
     networks: [epos]
@@ -117,25 +117,25 @@ services:
       retries: 20
       start_period: 20s
 
-  sharing:
-    image: ${SHARING_IMAGE}
+  portal-configurator:
+    image: ${PORTAL_CONFIGURATOR_IMAGE}
     platform: linux/amd64
     environment:
       LOG_LEVEL: "${LOG_LEVEL}"
       SERVER_PORT: "8200"
-      DB_HOST: ${SHARING_DB_HOST}
-      DB_PORT: ${SHARING_DB_PORT}
-      DB_NAME: ${SHARING_DB_NAME}
-      DB_USER: ${SHARING_DB_USER}
-      DB_PASSWORD: ${SHARING_DB_PASSWORD:?sharing database password is required}
+      DB_HOST: ${PORTAL_CONFIGURATOR_DB_HOST}
+      DB_PORT: ${PORTAL_CONFIGURATOR_DB_PORT}
+      DB_NAME: ${PORTAL_CONFIGURATOR_DB_NAME}
+      DB_USER: ${PORTAL_CONFIGURATOR_DB_USER}
+      DB_PASSWORD: ${PORTAL_CONFIGURATOR_DB_PASSWORD:?portal-configurator database password is required}
       OTEL_SDK_DISABLED: "${OTEL_SDK_DISABLED}"
-      OTEL_SERVICE_NAME: sharing
+      OTEL_SERVICE_NAME: portal-configurator
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT}"
       OTEL_EXPORTER_OTLP_PROTOCOL: "${OTEL_EXPORTER_OTLP_PROTOCOL}"
       OTEL_METRIC_EXPORT_INTERVAL: "${OTEL_METRIC_EXPORT_INTERVAL}"
-{{- if .Components.SharingDatabase.Enabled }}
+{{- if .Components.PortalConfiguratorDatabase.Enabled }}
     depends_on:
-      sharing-db:
+      portal-configurator-db:
         condition: service_healthy
 {{- end }}
     networks: [epos]
@@ -161,15 +161,15 @@ services:
     restart: unless-stopped
 {{- end }}
 
-{{- if .Components.MetadataDatabase.Enabled }}
-  metadata-db:
-    image: ${METADATA_DB_IMAGE}
+{{- if .Components.ScientificMetadataDatabase.Enabled }}
+  scientific-metadata-db:
+    image: ${SCIENTIFIC_METADATA_DB_IMAGE}
     platform: linux/amd64
     environment:
-      POSTGRES_DB: ${METADATA_DB_NAME}
-      POSTGRES_USER: ${METADATA_DB_USER}
-      POSTGRES_PASSWORD: ${METADATA_DB_PASSWORD}
-    volumes: ["metadata-db:/var/lib/postgresql"]
+      POSTGRES_DB: ${SCIENTIFIC_METADATA_DB_NAME}
+      POSTGRES_USER: ${SCIENTIFIC_METADATA_DB_USER}
+      POSTGRES_PASSWORD: ${SCIENTIFIC_METADATA_DB_PASSWORD}
+    volumes: ["scientific-metadata-db:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
@@ -178,15 +178,15 @@ services:
     networks: [epos]
     restart: unless-stopped
 {{- end }}
-{{- if .Components.DataRetrieverDatabase.Enabled }}
-  retriever-db:
-    image: ${RETRIEVER_DB_IMAGE}
+{{- if .Components.DataAccessorDatabase.Enabled }}
+  data-accessor-db:
+    image: ${DATA_ACCESSOR_DB_IMAGE}
     platform: linux/amd64
     environment:
-      POSTGRES_DB: ${RETRIEVER_DB_NAME}
-      POSTGRES_USER: ${RETRIEVER_DB_USER}
-      POSTGRES_PASSWORD: ${RETRIEVER_DB_PASSWORD}
-    volumes: ["retriever-db:/var/lib/postgresql"]
+      POSTGRES_DB: ${DATA_ACCESSOR_DB_NAME}
+      POSTGRES_USER: ${DATA_ACCESSOR_DB_USER}
+      POSTGRES_PASSWORD: ${DATA_ACCESSOR_DB_PASSWORD}
+    volumes: ["data-accessor-db:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
@@ -212,15 +212,15 @@ services:
     networks: [epos]
     restart: unless-stopped
 {{- end }}
-{{- if .Components.SharingDatabase.Enabled }}
-  sharing-db:
-    image: ${SHARING_DB_IMAGE}
+{{- if .Components.PortalConfiguratorDatabase.Enabled }}
+  portal-configurator-db:
+    image: ${PORTAL_CONFIGURATOR_DB_IMAGE}
     platform: linux/amd64
     environment:
-      POSTGRES_DB: ${SHARING_DB_NAME}
-      POSTGRES_USER: ${SHARING_DB_USER}
-      POSTGRES_PASSWORD: ${SHARING_DB_PASSWORD}
-    volumes: ["sharing-db:/var/lib/postgresql"]
+      POSTGRES_DB: ${PORTAL_CONFIGURATOR_DB_NAME}
+      POSTGRES_USER: ${PORTAL_CONFIGURATOR_DB_USER}
+      POSTGRES_PASSWORD: ${PORTAL_CONFIGURATOR_DB_PASSWORD}
+    volumes: ["portal-configurator-db:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
@@ -266,7 +266,7 @@ services:
     ports: ["${PLATFORM_UI_PORT}:8080"]
     environment:
       BASE_URL: ${PLATFORM_UI_PATH}
-      API_HOST: http://gateway:5000/
+      API_HOST: http://orchestrator:5000/
       AUTH_ROOT_URL: ${AUTH_ROOT_URL}
     networks: [epos]
     restart: unless-stopped
@@ -282,7 +282,7 @@ services:
     platform: linux/amd64
     ports: ["${BACKOFFICE_PORT}:8080"]
     environment:
-      API_HOST: http://gateway:5000
+      API_HOST: http://orchestrator:5000
     networks: [epos]
     restart: unless-stopped
     healthcheck:
@@ -293,7 +293,7 @@ services:
       start_period: 20s
 
 configs:
-  gateway_config:
+  orchestrator_config:
     content: |
       server:
         listen: ":5000"
@@ -302,45 +302,45 @@ configs:
       authentication:
         root_url: {{yamlString .AAIAuthRootURL}}
       issue_tracker:
-        url: {{yamlString .Components.Gateway.IssueTracker.URL}}
-        open_new: {{yamlString .Components.Gateway.IssueTracker.OpenNew}}
+        url: {{yamlString .Components.Orchestrator.IssueTracker.URL}}
+        open_new: {{yamlString .Components.Orchestrator.IssueTracker.OpenNew}}
       branding:
-        logo_url: {{yamlString .Components.Gateway.Branding.LogoURL}}
-        logo_light_url: {{yamlString .Components.Gateway.Branding.LogoLightURL}}
-        favicon_url: {{yamlString .Components.Gateway.Branding.FaviconURL}}
+        logo_url: {{yamlString .Components.Orchestrator.Branding.LogoURL}}
+        logo_light_url: {{yamlString .Components.Orchestrator.Branding.LogoLightURL}}
+        favicon_url: {{yamlString .Components.Orchestrator.Branding.FaviconURL}}
       services:
-        metadata-lifecycle:
-          url: "metadata-lifecycle:5000"
-        data-retriever:
-          url: "data-retriever:8100"
+        scientific-metadata:
+          url: "scientific-metadata:5000"
+        data-accessor:
+          url: "data-accessor:8100"
         converter:
           url: "converter:8200"
-        sharing:
-          url: "sharing:8200"
+        portal-configurator:
+          url: "portal-configurator:8200"
         auth:
-          url: "${GATEWAY_AUTH_URL}"
-{{- if .Components.Gateway.MetadataSync.Enabled}}
+          url: "${ORCHESTRATOR_AUTH_URL}"
+{{- if .Components.Orchestrator.MetadataSync.Enabled}}
       metadata_sync:
         enabled: true
-        base_url: {{yamlString .Components.Gateway.MetadataSync.BaseURL}}
-        username: {{yamlString .Components.Gateway.MetadataSync.Username}}
+        base_url: {{yamlString .Components.Orchestrator.MetadataSync.BaseURL}}
+        username: {{yamlString .Components.Orchestrator.MetadataSync.Username}}
         password_env: "METADATA_SYNC_PASSWORD"
-        cron: {{yamlString .Components.Gateway.MetadataSync.Cron}}
-        timeout: {{yamlString .Components.Gateway.MetadataSync.Timeout}}
+        cron: {{yamlString .Components.Orchestrator.MetadataSync.Cron}}
+        timeout: {{yamlString .Components.Orchestrator.MetadataSync.Timeout}}
 {{- end}}
       notifications:
         mailgun:
-          enable: {{.Components.Gateway.Mailgun.Enable}}
-          domain: {{yamlString .Components.Gateway.Mailgun.Domain}}
-          from: {{yamlString .Components.Gateway.Mailgun.From}}
-          recipient_overrides: [{{range $i, $email := .Components.Gateway.Mailgun.RecipientOverrides}}{{if $i}}, {{end}}{{yamlString $email}}{{end}}]
+          enable: {{.Components.Orchestrator.Mailgun.Enable}}
+          domain: {{yamlString .Components.Orchestrator.Mailgun.Domain}}
+          from: {{yamlString .Components.Orchestrator.Mailgun.From}}
+          recipient_overrides: [{{range $i, $email := .Components.Orchestrator.Mailgun.RecipientOverrides}}{{if $i}}, {{end}}{{yamlString $email}}{{end}}]
 
 volumes:
-  metadata-db:
-  retriever-db:
+  scientific-metadata-db:
+  data-accessor-db:
   converter-db:
   converter-plugins:
-  sharing-db:
+  portal-configurator-db:
   aai:
   otel-lgtm:
 

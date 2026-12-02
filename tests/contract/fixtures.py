@@ -1,7 +1,7 @@
 import unittest
 from typing import Any
 
-from client import GatewayClient
+from client import OrchestratorClient
 
 
 def assert_problem(
@@ -17,8 +17,8 @@ def assert_problem(
     return problem
 
 
-def concept_id(gateway: GatewayClient, name: str) -> str:
-    response = gateway.get("/concepts")
+def concept_id(orchestrator: OrchestratorClient, name: str) -> str:
+    response = orchestrator.get("/concepts")
     if response.status_code != 200:
         raise AssertionError(f"listing concepts returned {response.status_code}: {response.text}")
     for concept in response.json():
@@ -28,13 +28,13 @@ def concept_id(gateway: GatewayClient, name: str) -> str:
 
 
 def create_group(
-    gateway: GatewayClient,
+    orchestrator: OrchestratorClient,
     name: str,
     concept: str = "DATA",
 ) -> str:
-    response = gateway.post(
+    response = orchestrator.post(
         "/groups",
-        json={"name": name, "concept_id": concept_id(gateway, concept)},
+        json={"name": name, "concept_id": concept_id(orchestrator, concept)},
     )
     if response.status_code != 201:
         raise AssertionError(

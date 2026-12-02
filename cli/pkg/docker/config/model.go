@@ -22,19 +22,19 @@ type EnvConfig struct {
 
 // Images lists the container images used by the Docker deployment.
 type Images struct {
-	PlatformUIImage        string `yaml:"platform_ui"`
-	BackofficeUIImage      string `yaml:"backoffice_ui"`
-	GatewayImage           string `yaml:"gateway"`
-	MetadataLifecycleImage string `yaml:"metadata_lifecycle"`
-	DataRetrieverImage     string `yaml:"data_retriever"`
-	ConverterImage         string `yaml:"converter"`
-	SharingServiceImage    string `yaml:"sharing_service"`
-	AAIServiceImage        string `yaml:"aai_service"`
-	MetadataDatabaseImage  string `yaml:"metadata_database"`
-	DataRetrieverDBImage   string `yaml:"data_retriever_database"`
-	ConverterDBImage       string `yaml:"converter_database"`
-	SharingDBImage         string `yaml:"sharing_database"`
-	OTelLGTMImage          string `yaml:"otel_lgtm"`
+	PlatformUIImage                string `yaml:"platform_ui"`
+	BackofficeUIImage              string `yaml:"backoffice_ui"`
+	OrchestratorImage              string `yaml:"orchestrator"`
+	ScientificMetadataImage        string `yaml:"scientific_metadata"`
+	DataAccessorImage              string `yaml:"data_accessor"`
+	ConverterImage                 string `yaml:"converter"`
+	PortalConfiguratorServiceImage string `yaml:"portal_configurator_service"`
+	AAIServiceImage                string `yaml:"aai_service"`
+	ScientificMetadataDBImage      string `yaml:"scientific_metadata_database"`
+	DataAccessorDBImage            string `yaml:"data_accessor_database"`
+	ConverterDBImage               string `yaml:"converter_database"`
+	PortalConfiguratorDBImage      string `yaml:"portal_configurator_database"`
+	OTelLGTMImage                  string `yaml:"otel_lgtm"`
 }
 
 // UnmarshalYAML rejects obsolete image keys rather than silently dropping them.
@@ -60,15 +60,15 @@ type PlatformUI struct {
 	Port    int    `yaml:"port"`
 }
 
-// AAI configures AAI integration for gateway services.
+// AAI configures AAI integration for orchestrator services.
 type AAI struct {
-	Enabled         bool   `yaml:"enabled"`
-	ServiceEndpoint string `yaml:"service_endpoint"`
-	GatewayEndpoint string `yaml:"gateway_endpoint"`
+	Enabled              bool   `yaml:"enabled"`
+	ServiceEndpoint      string `yaml:"service_endpoint"`
+	OrchestratorEndpoint string `yaml:"orchestrator_endpoint"`
 }
 
-// Gateway configures gateway URLs, port, and auth integrations.
-type Gateway struct {
+// Orchestrator configures orchestrator URLs, port, and auth integrations.
+type Orchestrator struct {
 	AAI          AAI                 `yaml:"aai"`
 	BaseURL      string              `yaml:"base_url"`
 	Port         int                 `yaml:"port"`
@@ -141,15 +141,15 @@ func (o OpenTelemetry) ExporterEndpoint() string {
 
 // Components groups all service-level component settings.
 type Components struct {
-	PlatformUI            PlatformUI       `yaml:"platform_ui"`
-	Gateway               Gateway          `yaml:"gateway"`
-	Backoffice            Backoffice       `yaml:"backoffice"`
-	MetadataDatabase      MetadataDatabase `yaml:"metadata_database"`
-	DataRetrieverDatabase MetadataDatabase `yaml:"data_retriever_database"`
-	ConverterDatabase     MetadataDatabase `yaml:"converter_database"`
-	SharingDatabase       MetadataDatabase `yaml:"sharing_database"`
-	AAIService            AAIService       `yaml:"aai_service"`
-	OpenTelemetry         OpenTelemetry    `yaml:"otel"`
+	PlatformUI                 PlatformUI       `yaml:"platform_ui"`
+	Orchestrator               Orchestrator     `yaml:"orchestrator"`
+	Backoffice                 Backoffice       `yaml:"backoffice"`
+	ScientificMetadataDatabase MetadataDatabase `yaml:"scientific_metadata_database"`
+	DataAccessorDatabase       MetadataDatabase `yaml:"data_accessor_database"`
+	ConverterDatabase          MetadataDatabase `yaml:"converter_database"`
+	PortalConfiguratorDatabase MetadataDatabase `yaml:"portal_configurator_database"`
+	AAIService                 AAIService       `yaml:"aai_service"`
+	OpenTelemetry              OpenTelemetry    `yaml:"otel"`
 }
 
 // UnmarshalYAML rejects the obsolete platform GUI key.
@@ -170,23 +170,23 @@ func (e *EnvConfig) ActiveImages() []common.NamedImage {
 	images := []common.NamedImage{
 		{Name: "Platform UI", Ref: e.Images.PlatformUIImage},
 		{Name: "Backoffice UI", Ref: e.Images.BackofficeUIImage},
-		{Name: "Gateway", Ref: e.Images.GatewayImage},
-		{Name: "Metadata Lifecycle", Ref: e.Images.MetadataLifecycleImage},
-		{Name: "Data Retriever", Ref: e.Images.DataRetrieverImage},
+		{Name: "Orchestrator", Ref: e.Images.OrchestratorImage},
+		{Name: "Scientific Metadata", Ref: e.Images.ScientificMetadataImage},
+		{Name: "Data Accessor", Ref: e.Images.DataAccessorImage},
 		{Name: "Converter", Ref: e.Images.ConverterImage},
-		{Name: "Sharing", Ref: e.Images.SharingServiceImage},
+		{Name: "PortalConfigurator", Ref: e.Images.PortalConfiguratorServiceImage},
 	}
-	if e.Components.MetadataDatabase.Enabled {
-		images = append(images, common.NamedImage{Name: "Metadata Database", Ref: e.Images.MetadataDatabaseImage})
+	if e.Components.ScientificMetadataDatabase.Enabled {
+		images = append(images, common.NamedImage{Name: "Scientific Metadata Database", Ref: e.Images.ScientificMetadataDBImage})
 	}
-	if e.Components.DataRetrieverDatabase.Enabled {
-		images = append(images, common.NamedImage{Name: "Data Retriever Database", Ref: e.Images.DataRetrieverDBImage})
+	if e.Components.DataAccessorDatabase.Enabled {
+		images = append(images, common.NamedImage{Name: "Data Accessor Database", Ref: e.Images.DataAccessorDBImage})
 	}
 	if e.Components.ConverterDatabase.Enabled {
 		images = append(images, common.NamedImage{Name: "Converter Database", Ref: e.Images.ConverterDBImage})
 	}
-	if e.Components.SharingDatabase.Enabled {
-		images = append(images, common.NamedImage{Name: "Sharing Database", Ref: e.Images.SharingDBImage})
+	if e.Components.PortalConfiguratorDatabase.Enabled {
+		images = append(images, common.NamedImage{Name: "PortalConfigurator Database", Ref: e.Images.PortalConfiguratorDBImage})
 	}
 
 	if e.Components.AAIService.Enabled {
@@ -204,7 +204,7 @@ func (e *EnvConfig) UsingDefaultPorts() bool {
 	if e.Components.PlatformUI.Port != 32000 {
 		return false
 	}
-	if e.Components.Gateway.Port != 33000 {
+	if e.Components.Orchestrator.Port != 33000 {
 		return false
 	}
 	if e.Components.Backoffice.GUI.Port != 34000 {
@@ -221,11 +221,11 @@ func (e *EnvConfig) UsingDefaultPorts() bool {
 
 // AAIAuthRootURL returns the externally reachable auth root URL used by UIs.
 func (e *EnvConfig) AAIAuthRootURL() string {
-	if !e.Components.Gateway.AAI.Enabled {
+	if !e.Components.Orchestrator.AAI.Enabled {
 		return ""
 	}
 
-	endpoint := common.TrimAuthURL(e.Components.Gateway.AAI.ServiceEndpoint)
+	endpoint := common.TrimAuthURL(e.Components.Orchestrator.AAI.ServiceEndpoint)
 
 	if endpoint != "" {
 		return endpoint
@@ -238,13 +238,13 @@ func (e *EnvConfig) AAIAuthRootURL() string {
 	return ""
 }
 
-// AAIServiceEndpoint returns gateway-reachable AAI service endpoint.
+// AAIServiceEndpoint returns orchestrator-reachable AAI service endpoint.
 func (e *EnvConfig) AAIServiceEndpoint() string {
-	if !e.Components.Gateway.AAI.Enabled {
+	if !e.Components.Orchestrator.AAI.Enabled {
 		return ""
 	}
 
-	if endpoint := strings.TrimSpace(e.Components.Gateway.AAI.GatewayEndpoint); endpoint != "" {
+	if endpoint := strings.TrimSpace(e.Components.Orchestrator.AAI.OrchestratorEndpoint); endpoint != "" {
 		return endpoint
 	}
 

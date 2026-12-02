@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package scientific_metadata.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "scientific_metadata/v1/annotations.proto";
+import "scientific_metadata/v1/common.proto";
+
+option go_package = "github.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1;scientificmetadatav1";
+
+message ListUsersRequest {}
+message UserListItem {
+  string id = 1 [(buf.validate.field).string.min_len = 1];
+  string email = 2 [(buf.validate.field).string.email = true];
+  string given_name = 3 [(buf.validate.field).string.min_len = 1];
+  string family_name = 4 [(buf.validate.field).string.min_len = 1];
+  UserStatus status = 5 [(buf.validate.field).enum.defined_only = true];
+  repeated GlobalRole global_roles = 6 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  repeated GlobalPermission global_granted_permissions = 7 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  repeated GlobalPermission global_role_permissions = 10 [(buf.validate.field).repeated.items.enum.defined_only = true];
+}
+message ListUsersResponse {
+  repeated UserListItem users = 1;
+}
+
+message GetUserRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+}
+enum UserStatus {
+  USER_STATUS_UNSPECIFIED = 0;
+  USER_STATUS_ACTIVE = 1;
+  USER_STATUS_BLOCKED = 2;
+}
+enum GlobalRole {
+  GLOBAL_ROLE_UNSPECIFIED = 0;
+  GLOBAL_ROLE_ADMIN = 1;
+}
+message GetUserResponse {
+  string id = 1 [(buf.validate.field).string.min_len = 1];
+  string email = 2 [(buf.validate.field).string.email = true];
+  string given_name = 3 [(buf.validate.field).string.min_len = 1];
+  string family_name = 4 [(buf.validate.field).string.min_len = 1];
+  UserStatus status = 5 [(buf.validate.field).enum.defined_only = true];
+  repeated GlobalRole global_roles = 6 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  repeated GlobalPermission global_granted_permissions = 7 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  repeated UserMembership memberships = 10;
+  repeated GlobalPermission global_role_permissions = 11 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  optional string block_reason = 12;
+}
+
+message GrantGlobalPermissionRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+  GlobalPermission permission = 2 [(buf.validate.field).enum.defined_only = true];
+}
+message GrantGlobalPermissionResponse {
+  repeated Notification notifications = 1;
+}
+
+message RevokeGlobalPermissionRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+  GlobalPermission permission = 2 [(buf.validate.field).enum.defined_only = true];
+}
+message RevokeGlobalPermissionResponse {}
+
+message AssignGlobalRoleRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+  GlobalRole role = 2 [(buf.validate.field).enum.defined_only = true];
+}
+message AssignGlobalRoleResponse {
+  repeated Notification notifications = 1;
+}
+
+message RemoveGlobalRoleRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+  GlobalRole role = 2 [(buf.validate.field).enum.defined_only = true];
+}
+message RemoveGlobalRoleResponse {}
+
+message BlockUserRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+  string reason = 2 [(buf.validate.field).string.min_len = 1];
+}
+message BlockUserResponse {}
+
+message UnblockUserRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+}
+message UnblockUserResponse {}
+
+message IssueUserAPITokenRequest {}
+message RotateUserAPITokenRequest {}
+message IssueUserAPITokenResponse {
+  string token = 1;
+}
+message RotateUserAPITokenResponse {
+  string token = 1;
+}
+message RevokeUserAPITokenRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+}
+message RevokeUserAPITokenResponse {}
+message ValidateUserAPITokenRequest {
+  bytes digest = 1;
+}
+message ValidateUserAPITokenResponse {
+  string user_id = 1;
+}
+
+message UserMembership {
+  EntityReference group = 1;
+  repeated GroupRole group_roles = 2 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  MembershipStatus status = 3 [(buf.validate.field).enum.defined_only = true];
+  repeated GroupPermission granted_permissions = 4 [(buf.validate.field).repeated.items.enum.defined_only = true];
+  repeated RoleRequest role_requests = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  repeated GroupPermission role_permissions = 8 [(buf.validate.field).repeated.items.enum.defined_only = true];
+}
+message RoleRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  GroupRole group_role = 2 [(buf.validate.field).enum.defined_only = true];
+  RoleRequestStatus status = 3 [(buf.validate.field).enum.defined_only = true];
+  google.protobuf.Timestamp requested_at = 4;
+}
+service UserService {
+  rpc IssueUserAPIToken(IssueUserAPITokenRequest) returns (IssueUserAPITokenResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc RotateUserAPIToken(RotateUserAPITokenRequest) returns (RotateUserAPITokenResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc RevokeUserAPIToken(RevokeUserAPITokenRequest) returns (RevokeUserAPITokenResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc ValidateUserAPIToken(ValidateUserAPITokenRequest) returns (ValidateUserAPITokenResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_NOT_NEEDED;
+  }
+  rpc GetUser(GetUserRequest) returns (GetUserResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc GrantGlobalPermission(GrantGlobalPermissionRequest) returns (GrantGlobalPermissionResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc RevokeGlobalPermission(RevokeGlobalPermissionRequest) returns (RevokeGlobalPermissionResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc AssignGlobalRole(AssignGlobalRoleRequest) returns (AssignGlobalRoleResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc RemoveGlobalRole(RemoveGlobalRoleRequest) returns (RemoveGlobalRoleResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc BlockUser(BlockUserRequest) returns (BlockUserResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+  rpc UnblockUser(UnblockUserRequest) returns (UnblockUserResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
+}

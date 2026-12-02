@@ -1,0 +1,22 @@
+FROM golang:1.27-alpine
+
+WORKDIR /workspace/services/portal-configurator
+
+ENV CGO_ENABLED=0
+
+RUN apk add --no-cache git make
+RUN go install github.com/grpc-ecosystem/grpc-health-probe@v0.4.42
+
+COPY packages/scripts/epos-banner.sh /usr/local/bin/epos-banner.sh
+COPY . /workspace
+
+EXPOSE 8200
+
+ENV EPOS_SERVICE_NAME="Portal Configurator" \
+    EPOS_PORT="8200"
+
+RUN adduser -D -u 1000 appuser && mkdir -p /go/pkg/mod /home/appuser/.cache/go-build && chown -R 1000:1000 /workspace /go/pkg/mod /home/appuser/.cache
+USER 1000
+
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/epos-banner.sh"]
+CMD ["go", "run", "."]

@@ -86,11 +86,11 @@ func TestRenderOpts_Validate(t *testing.T) {
 
 func TestRenderOpts_ConfigRender_OptionalComponents(t *testing.T) {
 	tests := []struct {
-		name          string
-		envName       string
-		mutate        func(cfg *config.Config)
-		wantGateway   []string
-		wantTemplates map[string]string
+		name             string
+		envName          string
+		mutate           func(cfg *config.Config)
+		wantOrchestrator []string
+		wantTemplates    map[string]string
 	}{
 		{
 			name:    "managed telemetry renders collector",
@@ -98,20 +98,20 @@ func TestRenderOpts_ConfigRender_OptionalComponents(t *testing.T) {
 			mutate: func(cfg *config.Config) {
 				cfg.Components.OpenTelemetry.Enabled = true
 			},
-			wantGateway: []string{`value: "http://otel-lgtm:4318"`},
+			wantOrchestrator: []string{`value: "http://otel-lgtm:4318"`},
 			wantTemplates: map[string]string{
 				"templates/otel.yaml": "path: /test-otel/grafana(/|$)(.*)",
 			},
 		},
 		{
-			name:    "sharing renders current service",
-			envName: "test-sharing",
+			name:    "portal-configurator renders current service",
+			envName: "test-portal-configurator",
 			mutate: func(cfg *config.Config) {
-				cfg.Components.SharingDatabase.Enabled = true
+				cfg.Components.PortalConfiguratorDatabase.Enabled = true
 			},
-			wantGateway: []string{`url: "sharing:8200"`},
+			wantOrchestrator: []string{`url: "portal-configurator:8200"`},
 			wantTemplates: map[string]string{
-				"templates/sharing.yaml": "name: sharing",
+				"templates/portal-configurator.yaml": "name: portal-configurator",
 			},
 		},
 		{
@@ -119,21 +119,21 @@ func TestRenderOpts_ConfigRender_OptionalComponents(t *testing.T) {
 			envName: "test-backoffice",
 			mutate: func(cfg *config.Config) {
 			},
-			wantGateway: []string{`url: "metadata-lifecycle:5000"`},
+			wantOrchestrator: []string{`url: "scientific-metadata:5000"`},
 			wantTemplates: map[string]string{
 				"templates/backoffice-ui.yaml": "name: backoffice-ui",
 			},
 		},
 		{
-			name:    "external telemetry configures gateway",
+			name:    "external telemetry configures orchestrator",
 			envName: "test-external-otel",
 			mutate: func(cfg *config.Config) {
 				cfg.Components.OpenTelemetry.Enabled = true
 				cfg.Components.OpenTelemetry.Endpoint = "https://otel.example"
 			},
-			wantGateway: []string{`value: "https://otel.example"`},
+			wantOrchestrator: []string{`value: "https://otel.example"`},
 			wantTemplates: map[string]string{
-				"templates/metadata-lifecycle.yaml": "name: metadata-lifecycle",
+				"templates/scientific-metadata.yaml": "name: scientific-metadata",
 			},
 		},
 	}
@@ -154,10 +154,10 @@ func TestRenderOpts_ConfigRender_OptionalComponents(t *testing.T) {
 				t.Fatalf("Config.Render() returned error: %v", err)
 			}
 
-			gatewayManifest := mustGetRenderedFileBySuffix(t, files, "templates/gateway.yaml")
-			for _, want := range tt.wantGateway {
-				if !strings.Contains(gatewayManifest, want) {
-					t.Fatalf("gateway manifest missing expected content %q", want)
+			orchestratorManifest := mustGetRenderedFileBySuffix(t, files, "templates/orchestrator.yaml")
+			for _, want := range tt.wantOrchestrator {
+				if !strings.Contains(orchestratorManifest, want) {
+					t.Fatalf("orchestrator manifest missing expected content %q", want)
 				}
 			}
 

@@ -3,10 +3,10 @@ from unittest.mock import Mock, patch
 
 import requests
 
-from client import GatewayClient
+from client import OrchestratorClient
 
 
-class GatewayClientTest(unittest.TestCase):
+class OrchestratorClientTest(unittest.TestCase):
     def test_request_encodes_path_and_validates_response(self) -> None:
         """Verify path encoding and response validation."""
         operation = Mock()
@@ -14,9 +14,9 @@ class GatewayClientTest(unittest.TestCase):
         schema = {"/resources/{resourceType}/{id}": {"GET": operation}}
         session = requests.Session()
 
-        client = GatewayClient(
+        client = OrchestratorClient(
             schema,
-            "http://gateway/v1/",
+            "http://orchestrator/v1/",
             "token",
             session=session,
         )
@@ -30,7 +30,7 @@ class GatewayClientTest(unittest.TestCase):
         self.assertIs(result, response)
         request.assert_called_once_with(
             "GET",
-            "http://gateway/v1/resources/software-application/resource%2Fid",
+            "http://orchestrator/v1/resources/software-application/resource%2Fid",
             params=None,
             json=None,
             data=None,
@@ -43,7 +43,7 @@ class GatewayClientTest(unittest.TestCase):
         """Verify missing path parameters fail before the HTTP request."""
         operation = Mock()
         schema = {"/resources/{id}": {"GET": operation}}
-        client = GatewayClient(schema, "http://gateway/v1", "token")
+        client = OrchestratorClient(schema, "http://orchestrator/v1", "token")
 
         with self.assertRaisesRegex(ValueError, "missing path parameter"):
             client.get("/resources/{id}")

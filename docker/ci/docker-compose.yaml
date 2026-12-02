@@ -16,7 +16,7 @@ services:
     volumes:
       - converter-db-data-ci:/var/lib/postgresql
 
-  converter:
+  converter-service:
     image: epos-converter:latest
     depends_on:
       converter-db:
@@ -42,35 +42,35 @@ services:
       retries: 20
       start_period: 20s
 
-  data-retriever-db:
+  data-accessor-db:
     image: postgres:18-alpine
     environment:
-      - POSTGRES_DB=data_retriever
-      - POSTGRES_USER=data_retriever
-      - POSTGRES_PASSWORD=data_retriever
+      - POSTGRES_DB=data_accessor
+      - POSTGRES_USER=data_accessor
+      - POSTGRES_PASSWORD=data_accessor
     networks:
       - epos-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U data_retriever -d data_retriever || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U data_accessor -d data_accessor || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 20
     volumes:
-      - data-retriever-db-data-ci:/var/lib/postgresql
+      - data-accessor-db-data-ci:/var/lib/postgresql
 
-  data-retriever:
-    image: epos-data-retriever:latest
+  data-accessor-service:
+    image: epos-data-accessor:latest
     depends_on:
-      data-retriever-db:
+      data-accessor-db:
         condition: service_healthy
     environment:
       - SERVER_PORT=8100
-      - DB_HOST=data-retriever-db
+      - DB_HOST=data-accessor-db
       - DB_PORT=5432
-      - DB_NAME=data_retriever
-      - DB_USER=data_retriever
-      - DB_PASSWORD=data_retriever
-      - OTEL_SERVICE_NAME=data-retriever
+      - DB_NAME=data_accessor
+      - DB_USER=data_accessor
+      - DB_PASSWORD=data_accessor
+      - OTEL_SERVICE_NAME=data-accessor
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -83,40 +83,40 @@ services:
       retries: 20
       start_period: 20s
 
-  metadata-lifecycle-db:
+  scientific-metadata-db:
     image: postgis/postgis:16-3.4-alpine
     environment:
-      - POSTGRES_DB=metadata-lifecycle
-      - POSTGRES_USER=metadata-lifecycle
-      - POSTGRES_PASSWORD=metadata-lifecycle
+      - POSTGRES_DB=scientific-metadata
+      - POSTGRES_USER=scientific-metadata
+      - POSTGRES_PASSWORD=scientific-metadata
     networks:
       - epos-network
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U metadata-lifecycle -d metadata-lifecycle || exit 1",
+          "pg_isready -U scientific-metadata -d scientific-metadata || exit 1",
         ]
       interval: 10s
       timeout: 5s
       retries: 20
     volumes:
-      - metadata-lifecycle-db-data-ci:/var/lib/postgresql/data
+      - scientific-metadata-db-data-ci:/var/lib/postgresql/data
 
-  metadata-lifecycle:
-    image: epos-metadata-lifecycle:latest
+  scientific-metadata-service:
+    image: epos-scientific-metadata:latest
     depends_on:
-      metadata-lifecycle-db:
+      scientific-metadata-db:
         condition: service_healthy
     environment:
       - SERVER_PORT=5000
       - BACKOFFICE_URL=http://localhost:34000
-      - DB_HOST=metadata-lifecycle-db
+      - DB_HOST=scientific-metadata-db
       - DB_PORT=5432
-      - DB_NAME=metadata-lifecycle
-      - DB_USER=metadata-lifecycle
-      - DB_PASSWORD=metadata-lifecycle
-      - OTEL_SERVICE_NAME=metadata-lifecycle
+      - DB_NAME=scientific-metadata
+      - DB_USER=scientific-metadata
+      - DB_PASSWORD=scientific-metadata
+      - OTEL_SERVICE_NAME=scientific-metadata
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -129,35 +129,35 @@ services:
       retries: 20
       start_period: 20s
 
-  sharing-db:
+  portal-configurator-db:
     image: postgres:18-alpine
     environment:
-      - POSTGRES_DB=sharing
-      - POSTGRES_USER=sharing
-      - POSTGRES_PASSWORD=sharing
+      - POSTGRES_DB=portal-configurator
+      - POSTGRES_USER=portal-configurator
+      - POSTGRES_PASSWORD=portal-configurator
     networks:
       - epos-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sharing -d sharing || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U portal-configurator -d portal-configurator || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 20
     volumes:
-      - sharing-db-data-ci:/var/lib/postgresql
+      - portal-configurator-db-data-ci:/var/lib/postgresql
 
-  sharing:
-    image: epos-sharing:latest
+  portal-configurator-service:
+    image: epos-portal-configurator:latest
     depends_on:
-      sharing-db:
+      portal-configurator-db:
         condition: service_healthy
     environment:
       - SERVER_PORT=8200
-      - DB_HOST=sharing-db
+      - DB_HOST=portal-configurator-db
       - DB_PORT=5432
-      - DB_NAME=sharing
-      - DB_USER=sharing
-      - DB_PASSWORD=sharing
-      - OTEL_SERVICE_NAME=sharing
+      - DB_NAME=portal-configurator
+      - DB_USER=portal-configurator
+      - DB_PASSWORD=portal-configurator
+      - OTEL_SERVICE_NAME=portal-configurator
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -196,24 +196,24 @@ services:
       retries: 20
       start_period: 20s
 
-  gateway-service:
-    image: epos-gateway:latest
+  orchestrator-service:
+    image: epos-orchestrator:latest
     volumes:
-      - ./gateway-config.yaml:/etc/gateway/config.yaml:ro
+      - ./orchestrator-config.yaml:/etc/orchestrator/config.yaml:ro
     depends_on:
-      metadata-lifecycle:
+      scientific-metadata-service:
         condition: service_healthy
-      sharing:
+      portal-configurator-service:
         condition: service_healthy
-      data-retriever:
+      data-accessor-service:
         condition: service_healthy
-      converter:
+      converter-service:
         condition: service_healthy
       oss-aai-service:
         condition: service_healthy
     environment:
       - LOG_LEVEL=DEBUG
-      - OTEL_SERVICE_NAME=gateway
+      - OTEL_SERVICE_NAME=orchestrator
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -235,9 +235,9 @@ services:
 volumes:
   converter-db-data-ci:
   converter-plugins-ci:
-  data-retriever-db-data-ci:
-  metadata-lifecycle-db-data-ci:
-  sharing-db-data-ci:
+  data-accessor-db-data-ci:
+  scientific-metadata-db-data-ci:
+  portal-configurator-db-data-ci:
 
 networks:
   epos-network:

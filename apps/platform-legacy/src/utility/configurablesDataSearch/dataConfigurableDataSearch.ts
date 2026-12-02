@@ -4,6 +4,7 @@ import { Injector } from '@angular/core';
 import { DataConfigurableAction, DataConfigurableActionType } from 'utility/configurables/dataConfigurableAction';
 import { SearchService } from 'services/search.service';
 import { SimpleParameterValue } from 'api/webApi/data/impl/simpleParameterValue';
+import { SimpleDistributionFormat } from 'api/webApi/data/impl/simpleDistributionFormat';
 import { Style } from 'utility/styler/style';
 import { DataConfigurableParamValues } from 'utility/configurables/dataConfigurableParamValues';
 import { BoundingBox } from 'api/webApi/data/boundingBox.interface';
@@ -49,7 +50,13 @@ export class DataConfigurableDataSearch
     spatialOverrides?: BoundingBox,
     temporalOverrides?: TemporalRange,
   ) {
-    super(injector, distributionDetails, paramValues, spatialOverrides, temporalOverrides);
+    const definitions = distributionDetails.getParameters();
+    const missingWmsDefaults = [SimpleDistributionFormat.WMS_LAYER_PARAMETER, SimpleDistributionFormat.WMS_STYLE_PARAMETER]
+      .filter(name => !paramValues.some(value => value.name === name))
+      .map(name => definitions.getParameter(name))
+      .filter(definition => definition != null)
+      .map(definition => new SimpleParameterValue(definition.name, definition.defaultValue));
+    super(injector, distributionDetails, [...paramValues, ...missingWmsDefaults], spatialOverrides, temporalOverrides);
 
 
     const copyUrlAction = new DataConfigurableAction(

@@ -20,7 +20,7 @@ func TestConfigValidate_Requirements(t *testing.T) {
 		{
 			name: "branding without logo",
 			mutate: func(cfg *Config) {
-				cfg.Components.Gateway.Branding.FaviconURL = "https://example.org/icon.png"
+				cfg.Components.Orchestrator.Branding.FaviconURL = "https://example.org/icon.png"
 			},
 			wantErr:     true,
 			errContains: "branding.logo_url",
@@ -28,10 +28,10 @@ func TestConfigValidate_Requirements(t *testing.T) {
 		{
 			name: "invalid metadata sync cron",
 			mutate: func(cfg *Config) {
-				cfg.Components.Gateway.MetadataSync.Enabled = true
-				cfg.Components.Gateway.MetadataSync.Username = "sync"
-				cfg.Components.Gateway.MetadataSync.Password = "test-password"
-				cfg.Components.Gateway.MetadataSync.Cron = "invalid"
+				cfg.Components.Orchestrator.MetadataSync.Enabled = true
+				cfg.Components.Orchestrator.MetadataSync.Username = "sync"
+				cfg.Components.Orchestrator.MetadataSync.Password = "test-password"
+				cfg.Components.Orchestrator.MetadataSync.Cron = "invalid"
 			},
 			wantErr:     true,
 			errContains: "metadata_sync.cron",
@@ -45,27 +45,27 @@ func TestConfigValidate_Requirements(t *testing.T) {
 			errContains: "platform ui image is required",
 		},
 		{
-			name: "gateway image is required",
+			name: "orchestrator image is required",
 			mutate: func(cfg *Config) {
-				cfg.Images.GatewayImage = ""
+				cfg.Images.OrchestratorImage = ""
 			},
 			wantErr:     true,
-			errContains: "gateway image is required",
+			errContains: "orchestrator image is required",
 		},
 		{
-			name: "metadata database image is required when metadata database is enabled",
+			name: "scientific-metadata database image is required when scientific-metadata database is enabled",
 			mutate: func(cfg *Config) {
-				cfg.Components.MetadataDatabase.Enabled = true
-				cfg.Images.MetadataDatabaseImage = ""
+				cfg.Components.ScientificMetadataDatabase.Enabled = true
+				cfg.Images.ScientificMetadataDBImage = ""
 			},
 			wantErr:     true,
-			errContains: "metadata database image is required when metadata database is enabled",
+			errContains: "scientific-metadata database image is required when scientific-metadata database is enabled",
 		},
 		{
-			name: "metadata database image not required when metadata database is disabled",
+			name: "scientific-metadata database image not required when scientific-metadata database is disabled",
 			mutate: func(cfg *Config) {
-				cfg.Components.MetadataDatabase.Enabled = false
-				cfg.Images.MetadataDatabaseImage = ""
+				cfg.Components.ScientificMetadataDatabase.Enabled = false
+				cfg.Images.ScientificMetadataDBImage = ""
 			},
 			wantErr: false,
 		},
@@ -85,18 +85,18 @@ func TestConfigValidate_Requirements(t *testing.T) {
 			errContains: "platform ui tls secret_name is required when tls is enabled",
 		},
 		{
-			name: "gateway tls secret_name required when tls enabled",
+			name: "orchestrator tls secret_name required when tls enabled",
 			mutate: func(cfg *Config) {
-				cfg.Components.Gateway.TLS.Enabled = true
+				cfg.Components.Orchestrator.TLS.Enabled = true
 			},
 			wantErr:     true,
-			errContains: "gateway tls secret_name is required when tls is enabled",
+			errContains: "orchestrator tls secret_name is required when tls is enabled",
 		},
 		{
 			name: "backoffice tls secret_name required when backoffice and tls enabled",
 			mutate: func(cfg *Config) {
 				cfg.Components.Backoffice.TLS.Enabled = true
-				cfg.Components.Gateway.AAI.Enabled = true
+				cfg.Components.Orchestrator.AAI.Enabled = true
 			},
 			wantErr:     true,
 			errContains: "backoffice tls secret_name is required when tls is enabled",
@@ -116,18 +116,18 @@ func TestConfigValidate_Requirements(t *testing.T) {
 			mutate: func(cfg *Config) {
 				enableAAI(cfg)
 				cfg.Components.AAIService.Enabled = false
-				cfg.Components.Gateway.AAI.ServiceEndpoint = ""
+				cfg.Components.Orchestrator.AAI.ServiceEndpoint = ""
 			},
 			wantErr:     true,
 			errContains: "aai service endpoint is required when aai is enabled and embedded aai service is disabled",
 		},
 		{
-			name: "gateway endpoint does not replace service endpoint validation",
+			name: "orchestrator endpoint does not replace service endpoint validation",
 			mutate: func(cfg *Config) {
 				enableAAI(cfg)
 				cfg.Components.AAIService.Enabled = false
-				cfg.Components.Gateway.AAI.ServiceEndpoint = ""
-				cfg.Components.Gateway.AAI.GatewayEndpoint = externalAAIAuthRootURL
+				cfg.Components.Orchestrator.AAI.ServiceEndpoint = ""
+				cfg.Components.Orchestrator.AAI.OrchestratorEndpoint = externalAAIAuthRootURL
 			},
 			wantErr:     true,
 			errContains: "aai service endpoint is required when aai is enabled and embedded aai service is disabled",
@@ -226,12 +226,12 @@ func TestConfigValidate_AAI(t *testing.T) {
 		errContains string
 	}{
 		{
-			name: "aai service requires gateway aai",
+			name: "aai service requires orchestrator aai",
 			mutate: func(cfg *Config) {
 				cfg.Components.AAIService.Enabled = true
-				cfg.Components.Gateway.AAI.Enabled = false
+				cfg.Components.Orchestrator.AAI.Enabled = false
 			},
-			errContains: "gateway aai must be enabled",
+			errContains: "orchestrator aai must be enabled",
 		},
 		{
 			name: "aai service name is required when enabled",
@@ -297,11 +297,11 @@ func TestConfigValidate_AAI(t *testing.T) {
 	}
 }
 
-func TestConfigValidate_GatewayAAIWithExternalEndpointIsValid(t *testing.T) {
+func TestConfigValidate_OrchestratorAAIWithExternalEndpointIsValid(t *testing.T) {
 	cfg := GetDefaultConfig()
-	cfg.Components.Gateway.AAI.Enabled = true
-	cfg.Components.Gateway.AAI.ServiceEndpoint = externalAAIAuthRootURL
-	cfg.Components.Gateway.AAI.GatewayEndpoint = externalAAIUserinfoEndpoint
+	cfg.Components.Orchestrator.AAI.Enabled = true
+	cfg.Components.Orchestrator.AAI.ServiceEndpoint = externalAAIAuthRootURL
+	cfg.Components.Orchestrator.AAI.OrchestratorEndpoint = externalAAIUserinfoEndpoint
 	cfg.Components.AAIService.Enabled = false
 
 	if err := cfg.Validate(); err != nil {
@@ -309,11 +309,11 @@ func TestConfigValidate_GatewayAAIWithExternalEndpointIsValid(t *testing.T) {
 	}
 }
 
-func TestConfigValidate_GatewayAAIWithExternalUserinfoEndpointIsValid(t *testing.T) {
+func TestConfigValidate_OrchestratorAAIWithExternalUserinfoEndpointIsValid(t *testing.T) {
 	cfg := GetDefaultConfig()
-	cfg.Components.Gateway.AAI.Enabled = true
-	cfg.Components.Gateway.AAI.ServiceEndpoint = externalAAIUserinfoEndpoint
-	cfg.Components.Gateway.AAI.GatewayEndpoint = externalAAIUserinfoEndpoint
+	cfg.Components.Orchestrator.AAI.Enabled = true
+	cfg.Components.Orchestrator.AAI.ServiceEndpoint = externalAAIUserinfoEndpoint
+	cfg.Components.Orchestrator.AAI.OrchestratorEndpoint = externalAAIUserinfoEndpoint
 	cfg.Components.AAIService.Enabled = false
 
 	if err := cfg.Validate(); err != nil {
@@ -321,10 +321,10 @@ func TestConfigValidate_GatewayAAIWithExternalUserinfoEndpointIsValid(t *testing
 	}
 }
 
-func TestConfigValidate_GatewayAAIWithEmbeddedAAIAndEmptyEndpointIsValid(t *testing.T) {
+func TestConfigValidate_OrchestratorAAIWithEmbeddedAAIAndEmptyEndpointIsValid(t *testing.T) {
 	cfg := GetDefaultConfig()
-	cfg.Components.Gateway.AAI.Enabled = true
-	cfg.Components.Gateway.AAI.ServiceEndpoint = ""
+	cfg.Components.Orchestrator.AAI.Enabled = true
+	cfg.Components.Orchestrator.AAI.ServiceEndpoint = ""
 	cfg.Components.AAIService.Enabled = true
 
 	if err := cfg.Validate(); err != nil {
@@ -333,5 +333,5 @@ func TestConfigValidate_GatewayAAIWithEmbeddedAAIAndEmptyEndpointIsValid(t *test
 }
 
 func enableAAI(cfg *Config) {
-	cfg.Components.Gateway.AAI.Enabled = true
+	cfg.Components.Orchestrator.AAI.Enabled = true
 }

@@ -1,0 +1,56 @@
+name: Data Accessor Pipeline
+
+on:
+  pull_request:
+    paths:
+      - services/data-accessor/**
+      - packages/go/apperror/**
+      - packages/go/grpcserver/**
+      - packages/go/logging/**
+      - packages/go/observability/**
+      - packages/go/postgres/**
+      - packages/protobuf/**
+      - packages/scripts/epos-banner.sh
+      - .github/workflows/data-accessor-ci.yml
+      - .github/workflows/_go-service-ci.yml
+      - .github/workflows/_go-service-cd.yml
+  push:
+    branches:
+      - "main"
+    tags:
+      - "v*"
+    paths:
+      - services/data-accessor/**
+      - packages/go/apperror/**
+      - packages/go/grpcserver/**
+      - packages/go/logging/**
+      - packages/go/observability/**
+      - packages/go/postgres/**
+      - packages/protobuf/**
+      - packages/scripts/epos-banner.sh
+      - .github/workflows/data-accessor-ci.yml
+      - .github/workflows/_go-service-ci.yml
+      - .github/workflows/_go-service-cd.yml
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/_go-service-ci.yml
+    secrets: inherit
+    with:
+      service: services/data-accessor
+
+  publish:
+    needs: ci
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_go-service-cd.yml
+    secrets: inherit
+    with:
+      service: services/data-accessor
+      image: data-accessor

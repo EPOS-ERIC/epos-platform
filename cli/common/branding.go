@@ -5,7 +5,7 @@ import (
 	"net/url"
 )
 
-// Branding configures the deployment logos exposed by the gateway.
+// Branding configures the deployment logos exposed by the orchestrator.
 type Branding struct {
 	LogoURL      string `yaml:"logo_url"`
 	LogoLightURL string `yaml:"logo_light_url"`
@@ -14,7 +14,7 @@ type Branding struct {
 
 func (b Branding) Validate() error {
 	if b.LogoURL == "" && (b.LogoLightURL != "" || b.FaviconURL != "") {
-		return fmt.Errorf("components.gateway.branding.logo_url is required when branding is configured")
+		return fmt.Errorf("components.orchestrator.branding.logo_url is required when branding is configured")
 	}
 	for name, value := range map[string]string{
 		"logo_url": b.LogoURL, "logo_light_url": b.LogoLightURL, "favicon_url": b.FaviconURL,
@@ -24,7 +24,7 @@ func (b Branding) Validate() error {
 		}
 		uri, err := url.Parse(value)
 		if err != nil || uri.Scheme != "https" || uri.Host == "" || uri.User != nil {
-			return fmt.Errorf("components.gateway.branding.%s must be an HTTPS URL without credentials", name)
+			return fmt.Errorf("components.orchestrator.branding.%s must be an HTTPS URL without credentials", name)
 		}
 	}
 	return nil

@@ -4,20 +4,20 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
 class ResourceLifecycleBranchesContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
         email = f"rl-{uuid4().hex}@example.org"
         password = uuid4().hex
         credentials = register_user(
@@ -26,9 +26,9 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
             email=email,
             password=password,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -38,7 +38,7 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return client, response.json()["id"]
 
-    def accept_membership(self, client: GatewayClient, group_id: str) -> str:
+    def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -46,7 +46,7 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
         )
         self.assertEqual(request.status_code, 201)
         user_id = request.json()["user"]["id"]
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -57,7 +57,7 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
         return user_id
 
     def assign_role(self, group_id: str, user_id: str, role: str) -> None:
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=user_id,
@@ -66,7 +66,7 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 204)
 
     def get_version(self, resource_id: str, status: str) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType="dataset",
             id=resource_id,
@@ -83,14 +83,14 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
         """Verify lifecycle branches, version invariants, and discarded changes."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-lifecycle-branches-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-lifecycle-branches-{suffix}")
         editor, editor_id = self.create_user("editor", suffix)
         reviewer, reviewer_id = self.create_user("reviewer", suffix)
         self.accept_membership(editor, group_id)
         self.accept_membership(reviewer, group_id)
         self.assign_role(group_id, editor_id, "EDITOR")
         self.assign_role(group_id, reviewer_id, "REVIEWER")
-        unpublish_permission = self.gateway.put(
+        unpublish_permission = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=reviewer_id,

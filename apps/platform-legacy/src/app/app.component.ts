@@ -22,6 +22,7 @@ import { MetaDataStatusService } from 'services/metaDataStatus.service';
 import { AAAIUser } from 'api/aaai/aaaiUser.interface';
 import { ApiService } from 'api/api.service';
 import { BackofficeUserService } from 'services/backofficeUserService';
+import { CapabilitiesService } from 'services/capabilities.service';
 
 /**
  * This is the standard Angular root component that is included by the index.html file.
@@ -73,6 +74,7 @@ export class AppComponent implements OnInit {
     private readonly metadataStatusService: MetaDataStatusService,
     private readonly apiService: ApiService,
     private readonly backofficeUserService: BackofficeUserService,
+    private readonly capabilities: CapabilitiesService,
   ) {
 
     this.wasAuthenticatedUser = this.aaaiService.getUser() !== null;
@@ -145,6 +147,9 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     this.subscriptions.push(
+      this.capabilities.capabilities$.subscribe({
+        error: () => console.warn('Unable to load platform capabilities.'),
+      }),
       this.aaaiService.watchUser().subscribe((user: null | AAAIUser) => {
 
         if(user != null){

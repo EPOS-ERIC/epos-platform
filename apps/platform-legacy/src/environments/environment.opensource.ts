@@ -44,6 +44,11 @@ export const environment = {
         ],
       },
       {
+        name: 'Feedback',
+        action: 'feedback',
+        icon: 'feedback',
+      },
+      {
         name: 'Video Guides',
         action: 'videoguide',
         icon: 'movie',

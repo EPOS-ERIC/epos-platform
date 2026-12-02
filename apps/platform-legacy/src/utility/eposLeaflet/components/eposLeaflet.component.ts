@@ -564,9 +564,8 @@ export class EposLeafletComponent implements OnInit, AfterViewInit {
         // order layer on map
         this.orderLayerOnMap();
         this.broadcastLayerChange();
-        this.triggerLayerLoader(true);
       });
-    });
+    }).finally(() => this.triggerLayerLoader(true));
   }
 
   public fitBounds(bounds: L.LatLngBoundsExpression, options?: L.FitBoundsOptions): this {
@@ -772,7 +771,9 @@ export class EposLeafletComponent implements OnInit, AfterViewInit {
         redrawItem = queue.shift();
       }
       if (null != redrawItem) {
-        resolve(this.redrawLayer(redrawItem).then(() => this.redrawNextLayer(layerId)));
+        resolve(this.redrawLayer(redrawItem)
+          .catch(error => console.error(`Failed to redraw map layer ${layerId}`, error))
+          .then(() => this.redrawNextLayer(layerId)));
       } else {
         // all done
         resolve();

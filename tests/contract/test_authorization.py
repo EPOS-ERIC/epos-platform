@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group, concept_id
 
 
@@ -14,13 +14,13 @@ NO_AUTH_HEADERS = {"Authorization": ""}
 class AuthorizationContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
-    def create_user(self, label: str, suffix: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
         email = f"ca-{uuid4().hex}@example.org"
         password = uuid4().hex
         credentials = register_user(
@@ -29,9 +29,9 @@ class AuthorizationContractTest(unittest.TestCase):
             email=email,
             password=password,
         )
-        client = GatewayClient(
+        client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(
                 username=credentials.username,
                 password=credentials.password,
@@ -42,7 +42,7 @@ class AuthorizationContractTest(unittest.TestCase):
         return client, response.json()["id"]
 
     def grant_global_permission(self, user_id: str, permission: str) -> None:
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/users/{id}/global-permissions/{permission}",
             id=user_id,
             permission=permission,
@@ -55,7 +55,7 @@ class AuthorizationContractTest(unittest.TestCase):
         user_id: str,
         permission: str,
     ) -> None:
-        response = self.gateway.put(
+        response = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/permissions/{permission}",
             groupId=group_id,
             userId=user_id,
@@ -63,7 +63,7 @@ class AuthorizationContractTest(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 204)
 
-    def accept_membership(self, client: GatewayClient, group_id: str) -> str:
+    def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -71,7 +71,7 @@ class AuthorizationContractTest(unittest.TestCase):
         )
         self.assertEqual(request.status_code, 201)
         user_id = request.json()["user"]["id"]
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id,
             userId=user_id,
@@ -82,7 +82,7 @@ class AuthorizationContractTest(unittest.TestCase):
         return user_id
 
     def create_dataset(self, group_id: str, title: str) -> tuple[str, str]:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/groups/{groupId}/resources",
             groupId=group_id,
             json={
@@ -95,7 +95,7 @@ class AuthorizationContractTest(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 201)
         resource_id = response.json()["id"]
-        versions_response = self.gateway.get(
+        versions_response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType="dataset",
             id=resource_id,
@@ -163,7 +163,7 @@ class AuthorizationContractTest(unittest.TestCase):
             "global.monitoring.read": "GLOBAL",
         }
 
-        response = self.gateway.get("/permissions", headers=NO_AUTH_HEADERS)
+        response = self.orchestrator.get("/permissions", headers=NO_AUTH_HEADERS)
         self.assertEqual(response.status_code, 200)
         permissions = response.json()
 
@@ -181,17 +181,17 @@ class AuthorizationContractTest(unittest.TestCase):
     def test_monitoring_permission_and_api_token(self) -> None:
         """Verify monitoring authentication, direct grants, token access, and revocation."""
 
-        self.assert_unauthorized(self.gateway.get("/monitoring/distributions", headers=NO_AUTH_HEADERS))
+        self.assert_unauthorized(self.orchestrator.get("/monitoring/distributions", headers=NO_AUTH_HEADERS))
         self.assert_invalid_token(
-            self.gateway.get("/monitoring/distributions", headers={"Authorization": "Bearer invalid"})
+            self.orchestrator.get("/monitoring/distributions", headers={"Authorization": "Bearer invalid"})
         )
         user, user_id = self.create_user("monitoring", uuid4().hex)
         self.assert_forbidden(user.get("/monitoring/distributions"))
         token_response = user.post("/users/self/api-token")
         self.assertEqual(token_response.status_code, 201)
-        token_client = GatewayClient(
+        token_client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             token_response.json()["token"],
         )
         self.assert_forbidden(token_client.get("/monitoring/distributions"))
@@ -199,7 +199,7 @@ class AuthorizationContractTest(unittest.TestCase):
         response = token_client.get("/monitoring/distributions")
         self.assertEqual(response.status_code, 200)
         self.assertIsInstance(response.json(), list)
-        revoked = self.gateway.delete(
+        revoked = self.orchestrator.delete(
             "/users/{id}/global-permissions/{permission}",
             id=user_id,
             permission="global.monitoring.read",
@@ -211,8 +211,8 @@ class AuthorizationContractTest(unittest.TestCase):
         """Verify public reads ignore tokens and optional reads enforce them."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-auth-public-{suffix}")
-        category_response = self.gateway.post(
+        group_id = create_group(self.orchestrator, f"contract-auth-public-{suffix}")
+        category_response = self.orchestrator.post(
             "/groups/{groupId}/categories",
             groupId=group_id,
             json={"name": f"contract-auth-category-{suffix}"},
@@ -226,14 +226,14 @@ class AuthorizationContractTest(unittest.TestCase):
             group_id,
             f"contract-auth-dataset-{suffix}",
         )
-        submit_response = self.gateway.post(
+        submit_response = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/submit",
             resourceType="dataset",
             id=resource_id,
             versionId=version_id,
         )
         self.assertEqual(submit_response.status_code, 200)
-        publish_response = self.gateway.post(
+        publish_response = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/publish",
             resourceType="dataset",
             id=resource_id,
@@ -242,40 +242,40 @@ class AuthorizationContractTest(unittest.TestCase):
         self.assertEqual(publish_response.status_code, 200)
 
         blocked, blocked_id = self.create_user("blocked", suffix)
-        block_response = self.gateway.post(
+        block_response = self.orchestrator.post(
             "/users/{id}/block",
             id=blocked_id,
             json={"reason": "authorization contract test"},
         )
         self.assertEqual(block_response.status_code, 204)
 
-        for client in (self.gateway, blocked):
+        for client in (self.orchestrator, blocked):
             groups_response = client.get(
                 "/groups",
-                headers=NO_AUTH_HEADERS if client is self.gateway else None,
+                headers=NO_AUTH_HEADERS if client is self.orchestrator else None,
             )
             self.assertEqual(groups_response.status_code, 200)
             group_response = client.get(
                 "/groups/{groupId}",
                 groupId=group_id,
-                headers=NO_AUTH_HEADERS if client is self.gateway else None,
+                headers=NO_AUTH_HEADERS if client is self.orchestrator else None,
             )
             self.assertEqual(group_response.status_code, 200)
             categories_response = client.get(
                 "/groups/{groupId}/categories",
                 groupId=group_id,
-                headers=NO_AUTH_HEADERS if client is self.gateway else None,
+                headers=NO_AUTH_HEADERS if client is self.orchestrator else None,
             )
             self.assertEqual(categories_response.status_code, 200)
             category_response = client.get(
                 "/groups/{groupId}/categories/{categoryId}",
                 groupId=group_id,
                 categoryId=category_id,
-                headers=NO_AUTH_HEADERS if client is self.gateway else None,
+                headers=NO_AUTH_HEADERS if client is self.orchestrator else None,
             )
             self.assertEqual(category_response.status_code, 200)
 
-        organizations_response = self.gateway.get(
+        organizations_response = self.orchestrator.get(
             "/organizations",
             headers=NO_AUTH_HEADERS,
         )
@@ -289,15 +289,15 @@ class AuthorizationContractTest(unittest.TestCase):
         ]
         self.assertEqual(len(imported_organizations), 1)
         organization_id = imported_organizations[0]["id"]
-        for client in (self.gateway, blocked):
+        for client in (self.orchestrator, blocked):
             organization_response = client.get(
                 "/organizations/{organizationId}",
                 organizationId=organization_id,
-                headers=NO_AUTH_HEADERS if client is self.gateway else None,
+                headers=NO_AUTH_HEADERS if client is self.orchestrator else None,
             )
             self.assertEqual(organization_response.status_code, 200)
 
-        anonymous_search = self.gateway.get(
+        anonymous_search = self.orchestrator.get(
             "/search",
             params={"versioningStatus": "DRAFT"},
             headers=NO_AUTH_HEADERS,
@@ -313,9 +313,9 @@ class AuthorizationContractTest(unittest.TestCase):
             params={"versioningStatus": "DRAFT"},
         )
         self.assert_forbidden(blocked_search)
-        invalid_client = GatewayClient(
+        invalid_client = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             "invalid-contract-token",
         )
         invalid_search = invalid_client.get(
@@ -324,7 +324,7 @@ class AuthorizationContractTest(unittest.TestCase):
         )
         self.assert_invalid_token(invalid_search)
 
-        anonymous_published = self.gateway.get(
+        anonymous_published = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=resource_id,
@@ -367,7 +367,7 @@ class AuthorizationContractTest(unittest.TestCase):
         self.grant_global_permission(admin_manager_id, "global.admin.manage")
         self.grant_global_permission(blocker_id, "global.user.block")
 
-        missing_token_response = self.gateway.get(
+        missing_token_response = self.orchestrator.get(
             "/users",
             headers=NO_AUTH_HEADERS,
         )
@@ -390,7 +390,7 @@ class AuthorizationContractTest(unittest.TestCase):
             self.assertEqual(target_response.status_code, 200)
             self.assertEqual(target_response.json()["id"], target_id)
 
-        admin_profile_response = self.gateway.get("/users/{id}", id="self")
+        admin_profile_response = self.orchestrator.get("/users/{id}", id="self")
         self.assertEqual(admin_profile_response.status_code, 200)
         admin_profile = admin_profile_response.json()
         self.assertEqual(admin_profile["global_roles"], ["ADMIN"])
@@ -506,7 +506,7 @@ class AuthorizationContractTest(unittest.TestCase):
         """Verify scoped canonical writes and public canonical reads."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-auth-canonical-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-auth-canonical-{suffix}")
         category_manager, category_manager_id = self.create_user(
             "category-manager",
             suffix,
@@ -541,7 +541,7 @@ class AuthorizationContractTest(unittest.TestCase):
 
         group_payload = {
             "name": f"contract-auth-canonical-updated-{suffix}",
-            "concept_id": concept_id(self.gateway, "Data"),
+            "concept_id": concept_id(self.orchestrator, "Data"),
         }
         denied_group_replace = denied.put(
             "/groups/{groupId}",
@@ -717,12 +717,12 @@ class AuthorizationContractTest(unittest.TestCase):
 
         denied_group_create = denied.post(
             "/groups",
-            json={"name": f"contract-auth-denied-group-{suffix}", "concept_id": concept_id(self.gateway, "Data")},
+            json={"name": f"contract-auth-denied-group-{suffix}", "concept_id": concept_id(self.orchestrator, "Data")},
         )
         self.assert_forbidden(denied_group_create)
         manager_group = scheme_manager.post(
             "/groups",
-            json={"name": f"contract-auth-managed-group-{suffix}", "concept_id": concept_id(self.gateway, "Data")},
+            json={"name": f"contract-auth-managed-group-{suffix}", "concept_id": concept_id(self.orchestrator, "Data")},
         )
         self.assertEqual(manager_group.status_code, 201)
         self.assertEqual(scheme_manager.delete("/groups/{groupId}", groupId=manager_group.json()["id"]).status_code, 204)
@@ -733,7 +733,7 @@ class AuthorizationContractTest(unittest.TestCase):
             groupId=group_id,
         )
         self.assert_forbidden(denied_group_delete)
-        group_delete = self.gateway.delete(
+        group_delete = self.orchestrator.delete(
             "/groups/{groupId}",
             groupId=group_id,
         )
@@ -754,7 +754,7 @@ class AuthorizationContractTest(unittest.TestCase):
         """Verify membership, role, and group permission authorization."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-auth-membership-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-auth-membership-{suffix}")
         membership_manager, membership_manager_id = self.create_user(
             "membership-manager",
             suffix,
@@ -795,7 +795,7 @@ class AuthorizationContractTest(unittest.TestCase):
             groupId=group_id,
         )
         self.assert_forbidden(denied_roster)
-        missing_roster = self.gateway.get(
+        missing_roster = self.orchestrator.get(
             "/groups/{groupId}/memberships",
             groupId=group_id,
             headers=NO_AUTH_HEADERS,
@@ -803,7 +803,7 @@ class AuthorizationContractTest(unittest.TestCase):
         self.assert_unauthorized(missing_roster)
 
         membership_body = {"roles": []}
-        missing_request = self.gateway.post(
+        missing_request = self.orchestrator.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
             json=membership_body,
@@ -968,7 +968,7 @@ class AuthorizationContractTest(unittest.TestCase):
         """Regression: global resource permissions must not require group membership."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-auth-global-resource-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-auth-global-resource-{suffix}")
         operator, operator_id = self.create_user("global-resource-operator", suffix)
         self.grant_global_permission(operator_id, "global.resource.create")
 
@@ -987,7 +987,7 @@ class AuthorizationContractTest(unittest.TestCase):
         self.assertEqual(operator.get("/users/{id}", id="self").json()["memberships"], [])
 
         resource_id = created.json()["id"]
-        versions = self.gateway.get(
+        versions = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions",
             resourceType="dataset",
             id=resource_id,
@@ -1038,8 +1038,8 @@ class AuthorizationContractTest(unittest.TestCase):
         """Verify resource access and lifecycle operations require group access."""
 
         suffix = str(uuid4())
-        group_id = create_group(self.gateway, f"contract-auth-resource-{suffix}")
-        target_group_id = create_group(self.gateway, f"contract-auth-resource-target-{suffix}")
+        group_id = create_group(self.orchestrator, f"contract-auth-resource-{suffix}")
+        target_group_id = create_group(self.orchestrator, f"contract-auth-resource-target-{suffix}")
         editor, _ = self.create_user("resource-editor", suffix)
         reviewer, reviewer_id = self.create_user("resource-reviewer", suffix)
         denied, _ = self.create_user("resource-denied", suffix)
@@ -1047,19 +1047,19 @@ class AuthorizationContractTest(unittest.TestCase):
         self.accept_membership(editor, target_group_id)
         self.accept_membership(reviewer, group_id)
         editor_id = self.user_id(editor)
-        self.gateway.put(
+        self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=editor_id,
             role="EDITOR",
         )
-        self.gateway.put(
+        self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=target_group_id,
             userId=editor_id,
             role="EDITOR",
         )
-        self.gateway.put(
+        self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id,
             userId=reviewer_id,
@@ -1068,7 +1068,7 @@ class AuthorizationContractTest(unittest.TestCase):
         self.grant_group_permission(group_id, reviewer_id, "group.resource.unpublish")
 
         def get_version(resource_id: str, status: str) -> dict[str, Any]:
-            response = self.gateway.get(
+            response = self.orchestrator.get(
                 "/resources/{resourceType}/{id}/versions",
                 resourceType="dataset",
                 id=resource_id,
@@ -1091,7 +1091,7 @@ class AuthorizationContractTest(unittest.TestCase):
             group_id,
             f"contract-auth-draft-{suffix}",
         )
-        draft = self.gateway.get(
+        draft = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}",
             resourceType="dataset",
             id=draft_resource_id,
@@ -1368,7 +1368,7 @@ class AuthorizationContractTest(unittest.TestCase):
             headers={"Content-Type": "text/turtle"},
         )
         self.assert_forbidden(denied_import)
-        imported = self.gateway.post(
+        imported = self.orchestrator.post(
             "/imports/turtle",
             data=turtle,
             headers={"Content-Type": "text/turtle"},
@@ -1377,7 +1377,7 @@ class AuthorizationContractTest(unittest.TestCase):
         result = imported.json()
         self.assertGreaterEqual(result["datasets"], 1)
 
-    def user_id(self, client: GatewayClient) -> str:
+    def user_id(self, client: OrchestratorClient) -> str:
         response = client.get("/users/{id}", id="self")
         self.assertEqual(response.status_code, 200)
         return response.json()["id"]

@@ -3,16 +3,16 @@ import unittest
 from uuid import uuid4
 
 from auth import get_token
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem
 
 
 class OrganizationsAndContactPointsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
+        cls.orchestrator = OrchestratorClient(
             SCHEMA,
-            os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"),
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
             get_token(),
         )
 
@@ -20,7 +20,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         """Verify imported organization and contact-point records can be read."""
 
         public_headers = {"Authorization": ""}
-        organizations_response = self.gateway.get(
+        organizations_response = self.orchestrator.get(
             "/organizations",
             headers=public_headers,
         )
@@ -49,7 +49,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(len(identifier_matches), 1)
         self.assertEqual(identifier_matches[0]["value"], "999472675")
 
-        organization_response = self.gateway.get(
+        organization_response = self.orchestrator.get(
             "/organizations/{organizationId}",
             organizationId=organization_id,
             headers=public_headers,
@@ -62,7 +62,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             "INGV - Istituto Nazionale di Geofisica e Vulcanologia",
         )
 
-        contact_points_response = self.gateway.get("/contact-points")
+        contact_points_response = self.orchestrator.get("/contact-points")
         self.assertEqual(contact_points_response.status_code, 200)
         contact_points = contact_points_response.json()
         self.assertIsInstance(contact_points, list)
@@ -75,7 +75,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(len(contact_matches), 1)
         contact_point_id = contact_matches[0]["id"]
 
-        contact_point_response = self.gateway.get(
+        contact_point_response = self.orchestrator.get(
             "/contact-points/{contactPointId}",
             contactPointId=contact_point_id,
         )
@@ -89,7 +89,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
 
         suffix = str(uuid4())
         contact_payload = {"email": f"contract-{suffix}@example.org"}
-        created_contact_response = self.gateway.post(
+        created_contact_response = self.orchestrator.post(
             "/contact-points",
             json=contact_payload,
         )
@@ -98,7 +98,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(created_contact["email"], contact_payload["email"])
         contact_point_id = created_contact["id"]
 
-        duplicate_contact_response = self.gateway.post(
+        duplicate_contact_response = self.orchestrator.post(
             "/contact-points",
             json=contact_payload,
         )
@@ -118,7 +118,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             ],
             "parents": [],
         }
-        created_parent_response = self.gateway.post(
+        created_parent_response = self.orchestrator.post(
             "/organizations",
             json=parent_payload,
         )
@@ -128,7 +128,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(created_parent["parents"], [])
         parent_id = created_parent["id"]
 
-        duplicate_parent_response = self.gateway.post(
+        duplicate_parent_response = self.orchestrator.post(
             "/organizations",
             json=parent_payload,
         )
@@ -148,7 +148,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             ],
             "parents": [parent_id],
         }
-        created_child_response = self.gateway.post(
+        created_child_response = self.orchestrator.post(
             "/organizations",
             json=child_payload,
         )
@@ -157,7 +157,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(created_child["parents"], [parent_id])
         child_id = created_child["id"]
 
-        child_response = self.gateway.get(
+        child_response = self.orchestrator.get(
             "/organizations/{organizationId}",
             organizationId=child_id,
         )
@@ -167,7 +167,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(child["parents"], [parent_id])
 
         updated_contact_payload = {"email": f"updated-{suffix}@example.org"}
-        updated_contact_response = self.gateway.put(
+        updated_contact_response = self.orchestrator.put(
             "/contact-points/{contactPointId}",
             contactPointId=contact_point_id,
             json=updated_contact_payload,
@@ -187,7 +187,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             "identifiers": child_payload["identifiers"],
             "parents": [parent_id],
         }
-        updated_child_response = self.gateway.put(
+        updated_child_response = self.orchestrator.put(
             "/organizations/{organizationId}",
             organizationId=child_id,
             json=updated_child_payload,
@@ -198,43 +198,43 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(updated_child["name"], updated_child_name)
         self.assertEqual(updated_child["parents"], [parent_id])
 
-        deleted_parent_response = self.gateway.delete(
+        deleted_parent_response = self.orchestrator.delete(
             "/organizations/{organizationId}",
             organizationId=parent_id,
         )
         self.assertEqual(deleted_parent_response.status_code, 204)
 
-        deleted_parent_get_response = self.gateway.get(
+        deleted_parent_get_response = self.orchestrator.get(
             "/organizations/{organizationId}",
             organizationId=parent_id,
         )
         self.assertEqual(deleted_parent_get_response.status_code, 404)
-        child_after_parent_response = self.gateway.get(
+        child_after_parent_response = self.orchestrator.get(
             "/organizations/{organizationId}",
             organizationId=child_id,
         )
         self.assertEqual(child_after_parent_response.status_code, 200)
         self.assertEqual(child_after_parent_response.json()["parents"], [])
 
-        deleted_contact_response = self.gateway.delete(
+        deleted_contact_response = self.orchestrator.delete(
             "/contact-points/{contactPointId}",
             contactPointId=contact_point_id,
         )
         self.assertEqual(deleted_contact_response.status_code, 204)
 
-        deleted_contact_get_response = self.gateway.get(
+        deleted_contact_get_response = self.orchestrator.get(
             "/contact-points/{contactPointId}",
             contactPointId=contact_point_id,
         )
         self.assertEqual(deleted_contact_get_response.status_code, 404)
 
-        deleted_child_response = self.gateway.delete(
+        deleted_child_response = self.orchestrator.delete(
             "/organizations/{organizationId}",
             organizationId=child_id,
         )
         self.assertEqual(deleted_child_response.status_code, 204)
 
-        deleted_child_get_response = self.gateway.get(
+        deleted_child_get_response = self.orchestrator.get(
             "/organizations/{organizationId}",
             organizationId=child_id,
         )

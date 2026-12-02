@@ -7,7 +7,7 @@ components:
   platform_ui:
     base_url: "/"
     port: 32000
-  gateway:
+  orchestrator:
     port: 33000
     base_url: "/v1"
     branding:
@@ -33,10 +33,10 @@ components:
       recipient_overrides: []
     aai:
       enabled: true
-      # Public provider auth root and gateway-reachable UserInfo URL.
+      # Public provider auth root and orchestrator-reachable UserInfo URL.
       # Leave both empty for managed AAI; disable aai_service when using external endpoints.
       service_endpoint: ""
-      gateway_endpoint: ""
+      orchestrator_endpoint: ""
   backoffice:
     gui:
       base_url: "/"
@@ -50,27 +50,27 @@ components:
     password: ""
   # Set enabled to false and provide host, port and credentials for an external database.
   # External database connections are unencrypted (sslmode=disable).
-  metadata_database:
+  scientific_metadata_database:
     enabled: true
-    host: "metadata-db"
+    host: "scientific-metadata-db"
     port: 5432
-    user: "metadata-lifecycle"
+    user: "scientific-metadata"
     password: ""
-    db_name: "metadata-lifecycle"
-  data_retriever_database:
+    db_name: "scientific-metadata"
+  data_accessor_database:
     enabled: true
-    host: "retriever-db"
+    host: "data-accessor-db"
     port: 5432
-    user: "data_retriever"
+    user: "data-accessor"
     password: ""
-    db_name: "data_retriever"
-  sharing_database:
+    db_name: "data-accessor"
+  portal_configurator_database:
     enabled: true
-    host: "sharing-db"
+    host: "portal-configurator-db"
     port: 5432
-    user: "sharing"
+    user: "portal-configurator"
     password: ""
-    db_name: "sharing"
+    db_name: "portal-configurator"
   converter_database:
     enabled: true
     host: "converter-db"
@@ -89,14 +89,14 @@ components:
 images:
   platform_ui: "ghcr.io/epos-eric/epos-platform/platform-legacy:main"
   backoffice_ui: "ghcr.io/epos-eric/epos-platform/backoffice:main"
-  gateway: "ghcr.io/epos-eric/epos-platform/gateway:main"
-  metadata_lifecycle: "ghcr.io/epos-eric/epos-platform/metadata-lifecycle:main"
-  data_retriever: "ghcr.io/epos-eric/epos-platform/data-retriever:main"
+  orchestrator: "ghcr.io/epos-eric/epos-platform/orchestrator:main"
+  scientific_metadata: "ghcr.io/epos-eric/epos-platform/scientific-metadata:main"
+  data_accessor: "ghcr.io/epos-eric/epos-platform/data-accessor:main"
   converter: "ghcr.io/epos-eric/epos-platform/converter:main"
-  sharing_service: "ghcr.io/epos-eric/epos-platform/sharing:main"
+  portal_configurator_service: "ghcr.io/epos-eric/epos-platform/portal-configurator:main"
   aai_service: "ghcr.io/epos-eric/epos-platform/oss-aai-service:main"
-  metadata_database: "postgis/postgis:18-3.6-alpine"
-  data_retriever_database: "postgres:18-alpine"
+  scientific_metadata_database: "postgis/postgis:18-3.6-alpine"
+  data_accessor_database: "postgres:18-alpine"
   converter_database: "postgres:18-alpine"
-  sharing_database: "postgres:18-alpine"
+  portal_configurator_database: "postgres:18-alpine"
   otel_lgtm: "grafana/otel-lgtm:latest"

@@ -4,7 +4,7 @@ from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
-from client import SCHEMA, GatewayClient
+from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
@@ -46,15 +46,15 @@ def web_distribution(
 class DistributionContractTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.gateway = GatewayClient(
-            SCHEMA, os.getenv("GATEWAY_API_URL", "http://localhost:32000/v1"), get_token(),
+        cls.orchestrator = OrchestratorClient(
+            SCHEMA, os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"), get_token(),
         )
 
     def create_draft(
         self, distributions: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        group_id = create_group(self.gateway, f"prepare-{uuid4().hex}")
-        response = self.gateway.post(
+        group_id = create_group(self.orchestrator, f"prepare-{uuid4().hex}")
+        response = self.orchestrator.post(
             "/groups/{groupId}/resources", groupId=group_id,
             json={
                 "resource_type": "dataset",
@@ -70,7 +70,7 @@ class DistributionContractTestCase(unittest.TestCase):
         return self.details(resource_id, self.version(resource_id, "DRAFT")["id"])
 
     def version(self, resource_id: str, status: str) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions", resourceType="dataset", id=resource_id,
         )
         self.assertEqual(response.status_code, 200)
@@ -79,7 +79,7 @@ class DistributionContractTestCase(unittest.TestCase):
         return matches[0]
 
     def details(self, resource_id: str, version_id: str) -> dict[str, Any]:
-        response = self.gateway.get(
+        response = self.orchestrator.get(
             "/resources/{resourceType}/{id}/versions/{versionId}", resourceType="dataset",
             id=resource_id, versionId=version_id,
         )
@@ -87,14 +87,14 @@ class DistributionContractTestCase(unittest.TestCase):
         return response.json()
 
     def replace_response(self, detail: dict[str, Any], metadata: dict[str, Any]) -> Any:
-        return self.gateway.put(
+        return self.orchestrator.put(
             "/resources/{id}/versions/{versionId}/draft", id=detail["resource_id"],
             versionId=detail["id"],
             json={"resource_type": "dataset", "revision": detail["revision"], "metadata": metadata},
         )
 
     def transition(self, detail: dict[str, Any], action: str, **kwargs: Any) -> None:
-        response = self.gateway.post(
+        response = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
             resourceType="dataset", id=detail["resource_id"], versionId=detail["id"],
             **kwargs,
@@ -103,9 +103,9 @@ class DistributionContractTestCase(unittest.TestCase):
 
     def prepare_response(
         self, distribution: dict[str, Any], values: dict[str, Any] | None = None,
-        *, gateway: GatewayClient | None = None, **kwargs: Any,
+        *, orchestrator: OrchestratorClient | None = None, **kwargs: Any,
     ) -> Any:
-        return (gateway or self.gateway).post(
+        return (orchestrator or self.orchestrator).post(
             "/distributions/{distributionId}/prepare", distributionId=distribution["id"],
             json={"type": "HTTP", "parameters": [{"id": key, "value": value} for key, value in (values or {}).items()]},
             **kwargs,
@@ -136,15 +136,15 @@ class DistributionContractTestCase(unittest.TestCase):
             self.assertNotIn(text, problem["detail"])
         return problem
 
-    def create_user(self, label: str) -> tuple[GatewayClient, str]:
+    def create_user(self, label: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
             name="Preparation", surname=label, email=f"prepare-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        gateway = GatewayClient(
-            SCHEMA, self.gateway.base_url,
+        orchestrator = OrchestratorClient(
+            SCHEMA, self.orchestrator.base_url,
             get_token(username=credentials.username, password=credentials.password),
         )
-        response = gateway.get("/users/{id}", id="self")
+        response = orchestrator.get("/users/{id}", id="self")
         self.assertEqual(response.status_code, 200)
-        return gateway, response.json()["id"]
+        return orchestrator, response.json()["id"]

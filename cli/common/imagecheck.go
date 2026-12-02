@@ -25,19 +25,19 @@ type NamedImage struct {
 }
 
 type Images struct {
-	PlatformUIImage        string `yaml:"platform_ui"`
-	BackofficeUIImage      string `yaml:"backoffice_ui"`
-	GatewayImage           string `yaml:"gateway"`
-	MetadataLifecycleImage string `yaml:"metadata_lifecycle"`
-	DataRetrieverImage     string `yaml:"data_retriever"`
-	ConverterImage         string `yaml:"converter"`
-	SharingServiceImage    string `yaml:"sharing_service"`
-	AAIServiceImage        string `yaml:"aai_service"`
-	MetadataDatabaseImage  string `yaml:"metadata_database"`
-	DataRetrieverDBImage   string `yaml:"data_retriever_database"`
-	ConverterDBImage       string `yaml:"converter_database"`
-	SharingDBImage         string `yaml:"sharing_database"`
-	OTelLGTMImage          string `yaml:"otel_lgtm"`
+	PlatformUIImage                string `yaml:"platform_ui"`
+	BackofficeUIImage              string `yaml:"backoffice_ui"`
+	OrchestratorImage              string `yaml:"orchestrator"`
+	ScientificMetadataImage        string `yaml:"scientific_metadata"`
+	ScientificMetadataDBImage      string `yaml:"scientific_metadata_database"`
+	DataAccessorImage              string `yaml:"data_accessor"`
+	DataAccessorDBImage            string `yaml:"data_accessor_database"`
+	ConverterImage                 string `yaml:"converter"`
+	ConverterDBImage               string `yaml:"converter_database"`
+	PortalConfiguratorServiceImage string `yaml:"portal_configurator_service"`
+	PortalConfiguratorDBImage      string `yaml:"portal_configurator_database"`
+	AAIServiceImage                string `yaml:"aai_service"`
+	OTelLGTMImage                  string `yaml:"otel_lgtm"`
 }
 
 func ImageExistsLocally(ctx context.Context, imageRef string) (bool, error) {

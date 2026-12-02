@@ -1,62 +1,62 @@
 name: local
 
 services:
-  data-retriever-db:
+  data-accessor-db:
     image: postgres:18-alpine
     user: "70:70"
     environment:
-      - POSTGRES_DB=data_retriever
-      - POSTGRES_USER=data_retriever
-      - POSTGRES_PASSWORD=data_retriever
+      - POSTGRES_DB=data_accessor
+      - POSTGRES_USER=data_accessor
+      - POSTGRES_PASSWORD=data_accessor
     volumes:
-      - data-retriever-db-data:/var/lib/postgresql
+      - data-accessor-db-data:/var/lib/postgresql
     networks:
       - epos-network
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U data_retriever -d data_retriever || exit 1",
+          "pg_isready -U data_accessor -d data_accessor || exit 1",
         ]
       interval: 10s
       timeout: 5s
       retries: 20
 
-  metadata-lifecycle-db:
+  scientific-metadata-db:
     image: postgis/postgis:18-3.6-alpine
     user: "70:70"
     platform: linux/amd64
     environment:
-      - POSTGRES_DB=metadata-lifecycle
-      - POSTGRES_USER=metadata-lifecycle
-      - POSTGRES_PASSWORD=metadata-lifecycle
+      - POSTGRES_DB=scientific-metadata
+      - POSTGRES_USER=scientific-metadata
+      - POSTGRES_PASSWORD=scientific-metadata
     volumes:
-      - metadata-lifecycle-db-data:/var/lib/postgresql
+      - scientific-metadata-db-data:/var/lib/postgresql
     networks:
       - epos-network
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U metadata-lifecycle -d metadata-lifecycle || exit 1",
+          "pg_isready -U scientific-metadata -d scientific-metadata || exit 1",
         ]
       interval: 10s
       timeout: 5s
       retries: 20
 
-  sharing-db:
+  portal-configurator-db:
     image: postgres:18-alpine
     user: "70:70"
     environment:
-      - POSTGRES_DB=sharing
-      - POSTGRES_USER=sharing
-      - POSTGRES_PASSWORD=sharing
+      - POSTGRES_DB=portal-configurator
+      - POSTGRES_USER=portal-configurator
+      - POSTGRES_PASSWORD=portal-configurator
     volumes:
-      - sharing-db-data:/var/lib/postgresql
+      - portal-configurator-db-data:/var/lib/postgresql
     networks:
       - epos-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sharing -d sharing || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U portal-configurator -d portal-configurator || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -78,8 +78,8 @@ services:
       timeout: 5s
       retries: 20
 
-  gateway-service:
-    image: epos-gateway-dev:local
+  orchestrator-service:
+    image: epos-orchestrator-dev:local
     ports:
       - "33000:5000"
     env_file:
@@ -87,7 +87,7 @@ services:
     environment:
       - LOG_LEVEL=DEBUG
 
-      - OTEL_SERVICE_NAME=gateway
+      - OTEL_SERVICE_NAME=orchestrator
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -108,21 +108,21 @@ services:
       retries: 20
       start_period: 20s
 
-  metadata-lifecycle-service:
-    image: epos-metadata-lifecycle-dev:local
+  scientific-metadata-service:
+    image: epos-scientific-metadata-dev:local
     depends_on:
-      metadata-lifecycle-db:
+      scientific-metadata-db:
         condition: service_healthy
     environment:
       - LOG_LEVEL=DEBUG
       - SERVER_PORT=5000
       - BACKOFFICE_URL=http://localhost:34000
-      - DB_HOST=metadata-lifecycle-db
+      - DB_HOST=scientific-metadata-db
       - DB_PORT=5432
-      - DB_NAME=metadata-lifecycle
-      - DB_USER=metadata-lifecycle
-      - DB_PASSWORD=metadata-lifecycle
-      - OTEL_SERVICE_NAME=metadata-lifecycle
+      - DB_NAME=scientific-metadata
+      - DB_USER=scientific-metadata
+      - DB_PASSWORD=scientific-metadata
+      - OTEL_SERVICE_NAME=scientific-metadata
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -139,21 +139,21 @@ services:
       retries: 20
       start_period: 20s
 
-  sharing-service:
-    image: epos-sharing-dev:local
+  portal-configurator-service:
+    image: epos-portal-configurator-dev:local
     depends_on:
-      sharing-db:
+      portal-configurator-db:
         condition: service_healthy
     environment:
       - LOG_LEVEL=DEBUG
       - SERVER_PORT=8200
       - SYNC_CRON=*/5 * * * *
-      - DB_HOST=sharing-db
+      - DB_HOST=portal-configurator-db
       - DB_PORT=5432
-      - DB_NAME=sharing
-      - DB_USER=sharing
-      - DB_PASSWORD=sharing
-      - OTEL_SERVICE_NAME=sharing
+      - DB_NAME=portal-configurator
+      - DB_USER=portal-configurator
+      - DB_PASSWORD=portal-configurator
+      - OTEL_SERVICE_NAME=portal-configurator
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -201,20 +201,20 @@ services:
       retries: 20
       start_period: 20s
 
-  data-retriever-service:
-    image: epos-data-retriever-dev:local
+  data-accessor-service:
+    image: epos-data-accessor-dev:local
     depends_on:
-      data-retriever-db:
+      data-accessor-db:
         condition: service_healthy
     environment:
       - SERVER_PORT=8100
-      - DB_HOST=data-retriever-db
+      - DB_HOST=data-accessor-db
       - DB_PORT=5432
-      - DB_NAME=data_retriever
-      - DB_USER=data_retriever
-      - DB_PASSWORD=data_retriever
+      - DB_NAME=data_accessor
+      - DB_USER=data_accessor
+      - DB_PASSWORD=data_accessor
       - HTTP_TIMEOUT=30s
-      - OTEL_SERVICE_NAME=data-retriever
+      - OTEL_SERVICE_NAME=data-accessor
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_METRIC_EXPORT_INTERVAL=5000
@@ -306,9 +306,9 @@ volumes:
   platform-legacy-node-modules:
   backoffice-angular-cache:
   backoffice-node-modules:
-  metadata-lifecycle-db-data:
-  data-retriever-db-data:
-  sharing-db-data:
+  scientific-metadata-db-data:
+  data-accessor-db-data:
+  portal-configurator-db-data:
   converter-db-data:
   converter-plugins:
   oss-aai-data:

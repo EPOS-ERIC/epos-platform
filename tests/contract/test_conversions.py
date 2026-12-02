@@ -16,7 +16,7 @@ class ConversionsContractTest(DistributionContractTestCase):
 
     def create_plugin(self) -> tuple[dict[str, Any], dict[str, Any]]:
         payload = self.plugin_payload()
-        response = self.gateway.post("/conversion-plugins", json=payload)
+        response = self.orchestrator.post("/conversion-plugins", json=payload)
         self.assertEqual(response.status_code, 201)
         return payload, response.json()
 
@@ -35,15 +35,15 @@ class ConversionsContractTest(DistributionContractTestCase):
         for key, value in payload.items():
             self.assertEqual(created[key], value)
 
-        fetched = self.gateway.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
+        fetched = self.orchestrator.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
         self.assertEqual(fetched.status_code, 200)
         self.assertEqual(fetched.json()["name"], payload["name"])
-        listed = self.gateway.get("/conversion-plugins")
+        listed = self.orchestrator.get("/conversion-plugins")
         self.assertEqual(listed.status_code, 200)
         self.assertIn(plugin_id, [item["id"] for item in listed.json()])
 
         replacement = {**payload, "name": f"{payload['name']}-updated", "enabled": False}
-        updated = self.gateway.put(
+        updated = self.orchestrator.put(
             "/conversion-plugins/{pluginId}", pluginId=plugin_id, json=replacement,
         )
         self.assertEqual(updated.status_code, 200)
@@ -51,35 +51,35 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(updated.json()["created_by"], created["created_by"])
         for key, value in replacement.items():
             self.assertEqual(updated.json()[key], value)
-        fetched = self.gateway.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
+        fetched = self.orchestrator.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
         self.assertEqual(fetched.status_code, 200)
         self.assertEqual(fetched.json()["name"], replacement["name"])
         self.assertFalse(fetched.json()["enabled"])
 
-        deleted = self.gateway.delete("/conversion-plugins/{pluginId}", pluginId=plugin_id)
+        deleted = self.orchestrator.delete("/conversion-plugins/{pluginId}", pluginId=plugin_id)
         self.assertEqual(deleted.status_code, 204)
-        self.assert_rejected(self.gateway.get("/conversion-plugins/{pluginId}", pluginId=plugin_id))
-        listed = self.gateway.get("/conversion-plugins")
+        self.assert_rejected(self.orchestrator.get("/conversion-plugins/{pluginId}", pluginId=plugin_id))
+        listed = self.orchestrator.get("/conversion-plugins")
         self.assertEqual(listed.status_code, 200)
         self.assertNotIn(plugin_id, [item["id"] for item in listed.json()])
 
     def test_failed_installation_and_sync(self) -> None:
         """Verify failed installs and syncs preserve plugin settings and safe errors."""
         payload = self.plugin_payload()
-        response = self.gateway.post("/conversion-plugins", json=payload)
+        response = self.orchestrator.post("/conversion-plugins", json=payload)
         self.assertEqual(response.status_code, 201)
         plugin = response.json()
         self.assertFalse(plugin["installed"])
         self.assertIsNone(plugin["installed_commit"])
         plugin_id = plugin["id"]
 
-        sync = self.gateway.post("/conversion-plugins/{pluginId}/sync", pluginId=plugin_id)
+        sync = self.orchestrator.post("/conversion-plugins/{pluginId}/sync", pluginId=plugin_id)
         self.assertGreaterEqual(sync.status_code, 400)
         self.assertEqual(sync.headers["Content-Type"].split(";")[0], "application/problem+json")
         problem = sync.json()
         for text in ("rpc error", "dial tcp", "SQLSTATE", payload["repository"]):
             self.assertNotIn(text, problem.get("detail", ""))
-        fetched = self.gateway.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
+        fetched = self.orchestrator.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
         self.assertEqual(fetched.status_code, 200)
         self.assertFalse(fetched.json()["installed"])
 
@@ -91,14 +91,14 @@ class ConversionsContractTest(DistributionContractTestCase):
         ):
             with self.subTest(field=field):
                 settings[field] = value
-                updated = self.gateway.put(
+                updated = self.orchestrator.put(
                     "/conversion-plugins/{pluginId}", pluginId=plugin_id, json=settings,
                 )
                 self.assertEqual(updated.status_code, 200)
                 self.assertEqual(updated.json()[field], value)
                 self.assertFalse(updated.json()["installed"])
                 self.assertIsNone(updated.json()["installed_commit"])
-                fetched = self.gateway.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
+                fetched = self.orchestrator.get("/conversion-plugins/{pluginId}", pluginId=plugin_id)
                 self.assertEqual(fetched.status_code, 200)
                 self.assertEqual(fetched.json()[field], value)
 
@@ -113,19 +113,19 @@ class ConversionsContractTest(DistributionContractTestCase):
             ("branch", "-bad-branch"),
         ):
             with self.subTest(field=field, value=value):
-                self.assert_rejected(self.gateway.post(
+                self.assert_rejected(self.orchestrator.post(
                     "/conversion-plugins", json={**payload, field: value},
                 ))
         for runtime in ("python", "java", "binary"):
             with self.subTest(runtime=runtime):
                 args = ["third", "first", "second"]
-                created = self.gateway.post("/conversion-plugins", json={
+                created = self.orchestrator.post("/conversion-plugins", json={
                     **self.plugin_payload(), "runtime": runtime, "arguments": args,
                 })
                 self.assertEqual(created.status_code, 201)
                 self.assertEqual(created.json()["runtime"], runtime)
                 self.assertEqual(created.json()["arguments"], args)
-                fetched = self.gateway.get(
+                fetched = self.orchestrator.get(
                     "/conversion-plugins/{pluginId}", pluginId=created.json()["id"],
                 )
                 self.assertEqual(fetched.status_code, 200)
@@ -138,7 +138,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             ("POST", "/conversion-plugins/{pluginId}/sync", {}),
         ):
             with self.subTest(method=method, path=path):
-                response = self.gateway.request(method, path, pluginId=missing, **kwargs)
+                response = self.orchestrator.request(method, path, pluginId=missing, **kwargs)
                 self.assertEqual(response.status_code, 404)
                 self.assert_rejected(response)
 
@@ -153,28 +153,28 @@ class ConversionsContractTest(DistributionContractTestCase):
             "input_format": "application/json",
             "output_format": "text/csv",
         }
-        created = self.gateway.post("/conversion-relations", json=payload)
+        created = self.orchestrator.post("/conversion-relations", json=payload)
         self.assertEqual(created.status_code, 201)
         relation = created.json()
         relation_id = relation["id"]
         for key, value in payload.items():
             self.assertEqual(relation[key], value)
-        self.assert_rejected(self.gateway.post("/conversion-relations", json=payload))
-        self.assert_rejected(self.gateway.post(
+        self.assert_rejected(self.orchestrator.post("/conversion-relations", json=payload))
+        self.assert_rejected(self.orchestrator.post(
             "/conversion-relations", json={**payload, "input_format": "text/not-native"},
         ))
 
-        fetched = self.gateway.get(
+        fetched = self.orchestrator.get(
             "/conversion-relations/{conversionId}", conversionId=relation_id,
         )
         self.assertEqual(fetched.status_code, 200)
         self.assertEqual(fetched.json()["output_format"], payload["output_format"])
-        listed = self.gateway.get("/conversion-relations")
+        listed = self.orchestrator.get("/conversion-relations")
         self.assertEqual(listed.status_code, 200)
         self.assertIn(relation_id, [item["id"] for item in listed.json()])
 
         replacement = {**payload, "output_format": "application/xml"}
-        updated = self.gateway.put(
+        updated = self.orchestrator.put(
             "/conversion-relations/{conversionId}", conversionId=relation_id, json=replacement,
         )
         self.assertEqual(updated.status_code, 200)
@@ -182,32 +182,32 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(updated.json()["created_by"], relation["created_by"])
         for key, value in replacement.items():
             self.assertEqual(updated.json()[key], value)
-        fetched = self.gateway.get(
+        fetched = self.orchestrator.get(
             "/conversion-relations/{conversionId}", conversionId=relation_id,
         )
         self.assertEqual(fetched.status_code, 200)
         self.assertEqual(fetched.json()["output_format"], replacement["output_format"])
 
-        deleted = self.gateway.delete(
+        deleted = self.orchestrator.delete(
             "/conversion-relations/{conversionId}", conversionId=relation_id,
         )
         self.assertEqual(deleted.status_code, 204)
-        self.assert_rejected(self.gateway.get(
+        self.assert_rejected(self.orchestrator.get(
             "/conversion-relations/{conversionId}", conversionId=relation_id,
         ))
-        listed = self.gateway.get("/conversion-relations")
+        listed = self.orchestrator.get("/conversion-relations")
         self.assertEqual(listed.status_code, 200)
         self.assertNotIn(relation_id, [item["id"] for item in listed.json()])
 
-        created = self.gateway.post("/conversion-relations", json=payload)
+        created = self.orchestrator.post("/conversion-relations", json=payload)
         self.assertEqual(created.status_code, 201)
         relation_id = created.json()["id"]
-        deleted = self.gateway.delete("/conversion-plugins/{pluginId}", pluginId=plugin["id"])
+        deleted = self.orchestrator.delete("/conversion-plugins/{pluginId}", pluginId=plugin["id"])
         self.assertEqual(deleted.status_code, 204)
-        self.assert_rejected(self.gateway.get(
+        self.assert_rejected(self.orchestrator.get(
             "/conversion-relations/{conversionId}", conversionId=relation_id,
         ))
-        listed = self.gateway.get("/conversion-relations")
+        listed = self.orchestrator.get("/conversion-relations")
         self.assertEqual(listed.status_code, 200)
         self.assertNotIn(relation_id, [item["id"] for item in listed.json()])
 
@@ -223,11 +223,11 @@ class ConversionsContractTest(DistributionContractTestCase):
         other_id = distributions["other-distribution"]["id"]
         path = "/distributions/{distributionId}/conversion-relations"
 
-        empty = self.gateway.get(path, distributionId=distribution_id)
+        empty = self.orchestrator.get(path, distributionId=distribution_id)
         self.assertEqual(empty.status_code, 200)
         self.assertEqual(empty.json(), [])
 
-        updated = self.gateway.put(
+        updated = self.orchestrator.put(
             "/conversion-plugins/{pluginId}", pluginId=plugin["id"],
             json={**payload, "enabled": False},
         )
@@ -235,20 +235,20 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertFalse(updated.json()["installed"])
         relation_ids = []
         for output_format in ("text/csv", "application/xml"):
-            response = self.gateway.post("/conversion-relations", json={
+            response = self.orchestrator.post("/conversion-relations", json={
                 "distribution_id": distribution_id, "plugin_id": plugin["id"],
                 "input_format": "application/json", "output_format": output_format,
             })
             self.assertEqual(response.status_code, 201)
             relation_ids.append(response.json()["id"])
         for target_id, plugin_id in ((distribution_id, other_plugin["id"]), (other_id, plugin["id"])):
-            response = self.gateway.post("/conversion-relations", json={
+            response = self.orchestrator.post("/conversion-relations", json={
                 "distribution_id": target_id, "plugin_id": plugin_id,
                 "input_format": "application/json", "output_format": "text/csv",
             })
             self.assertEqual(response.status_code, 201)
 
-        listed = self.gateway.get(path, distributionId=distribution_id)
+        listed = self.orchestrator.get(path, distributionId=distribution_id)
         self.assertEqual(listed.status_code, 200)
         plugins = {item["id"]: item for item in listed.json()}
         self.assertEqual(set(plugins), {plugin["id"], other_plugin["id"]})
@@ -279,7 +279,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             "/groups/{groupId}/membership-requests", groupId=detail["group_id"], json={"roles": []},
         )
         self.assertEqual(requested.status_code, 201)
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}", groupId=detail["group_id"],
             userId=member_id, decision="accept",
         )
@@ -289,11 +289,11 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(visible.status_code, 200)
         self.assertEqual({item["id"] for item in visible.json()}, set(plugins))
         self.assertEqual(unrelated.get(path, distributionId=distribution_id).status_code, 404)
-        self.assertEqual(self.gateway.get(
+        self.assertEqual(self.orchestrator.get(
             path, distributionId=distribution_id, headers={"Authorization": None},
         ).status_code, 401)
-        self.assertEqual(self.gateway.get(path, distributionId=str(uuid4())).status_code, 404)
-        self.assertEqual(self.gateway.get(path, distributionId="invalid-uuid").status_code, 400)
+        self.assertEqual(self.orchestrator.get(path, distributionId=str(uuid4())).status_code, 404)
+        self.assertEqual(self.orchestrator.get(path, distributionId="invalid-uuid").status_code, 400)
 
     def test_uninstalled_and_disabled_plugin_formats_are_hidden(self) -> None:
         """Verify relations remain readable but unavailable for uninstalled plugins."""
@@ -301,7 +301,7 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertFalse(plugin["installed"])
         detail = self.create_draft([web_distribution()])
         distribution = detail["metadata"]["distributions"][0]
-        relation = self.gateway.post("/conversion-relations", json={
+        relation = self.orchestrator.post("/conversion-relations", json={
             "distribution_id": distribution["id"],
             "plugin_id": plugin["id"],
             "input_format": "application/json",
@@ -313,13 +313,13 @@ class ConversionsContractTest(DistributionContractTestCase):
         for enabled in (True, False):
             with self.subTest(enabled=enabled):
                 if not enabled:
-                    updated = self.gateway.put(
+                    updated = self.orchestrator.put(
                         "/conversion-plugins/{pluginId}", pluginId=plugin["id"],
                         json={**payload, "enabled": False},
                     )
                     self.assertEqual(updated.status_code, 200)
                     self.assertFalse(updated.json()["enabled"])
-                fetched = self.gateway.get(
+                fetched = self.orchestrator.get(
                     "/conversion-relations/{conversionId}", conversionId=relation_id,
                 )
                 self.assertEqual(fetched.status_code, 200)
@@ -351,26 +351,26 @@ class ConversionsContractTest(DistributionContractTestCase):
             {**payload, "input_format": "text/not-native"},
         ):
             with self.subTest(payload=invalid):
-                self.assert_rejected(self.gateway.post("/conversion-relations", json=invalid))
+                self.assert_rejected(self.orchestrator.post("/conversion-relations", json=invalid))
 
-        first = self.gateway.post("/conversion-relations", json=payload)
+        first = self.orchestrator.post("/conversion-relations", json=payload)
         self.assertEqual(first.status_code, 201)
-        self.assert_rejected(self.gateway.post("/conversion-relations", json=payload))
-        second = self.gateway.post(
+        self.assert_rejected(self.orchestrator.post("/conversion-relations", json=payload))
+        second = self.orchestrator.post(
             "/conversion-relations", json={**payload, "output_format": "application/xml"},
         )
         self.assertEqual(second.status_code, 201)
-        self.assert_rejected(self.gateway.put(
+        self.assert_rejected(self.orchestrator.put(
             "/conversion-relations/{conversionId}", conversionId=second.json()["id"],
             json=payload,
         ))
-        unchanged = self.gateway.get(
+        unchanged = self.orchestrator.get(
             "/conversion-relations/{conversionId}", conversionId=second.json()["id"],
         )
         self.assertEqual(unchanged.status_code, 200)
         self.assertEqual(unchanged.json()["output_format"], "application/xml")
 
-        kept_relation = self.gateway.post("/conversion-relations", json={
+        kept_relation = self.orchestrator.post("/conversion-relations", json={
             **payload, "distribution_id": retained["id"],
         })
         self.assertEqual(kept_relation.status_code, 201)
@@ -379,7 +379,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             (retained, "application/xml"),
             (retained_other, "application/geo+json"),
         ):
-            response = self.gateway.post("/conversion-relations", json={
+            response = self.orchestrator.post("/conversion-relations", json={
                 **payload, "distribution_id": distribution["id"], "output_format": output_format,
             })
             self.assertEqual(response.status_code, 201)
@@ -395,21 +395,21 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(self.replace_response(detail, metadata).status_code, 200)
         relation_ids = [first.json()["id"], second.json()["id"]]
         for relation_id in relation_ids:
-            fetched = self.gateway.get(
+            fetched = self.orchestrator.get(
                 "/conversion-relations/{conversionId}", conversionId=relation_id,
             )
             self.assertEqual(fetched.status_code, 404)
-        self.assertEqual(self.gateway.get(
+        self.assertEqual(self.orchestrator.get(
             "/conversion-relations/{conversionId}", conversionId=kept_relation.json()["id"],
         ).status_code, 200)
-        access = self.gateway.post(
+        access = self.orchestrator.post(
             "/distributions/{distributionId}/access", distributionId=distribution_id,
             params={"conversion_id": relation_ids[0]}, json={"type": "HTTP", "parameters": []},
         )
         self.assertEqual(access.status_code, 404)
         self.assert_rejected(access)
 
-        disabled = self.gateway.put(
+        disabled = self.orchestrator.put(
             "/conversion-plugins/{pluginId}", pluginId=plugin["id"],
             json={**plugin_input, "enabled": False},
         )
@@ -417,7 +417,7 @@ class ConversionsContractTest(DistributionContractTestCase):
         source_relations = [kept_relation.json(), *extra_relations]
 
         def relation_snapshot(distribution_ids: set[str]) -> set[tuple[str, ...]]:
-            response = self.gateway.get("/conversion-relations")
+            response = self.orchestrator.get("/conversion-relations")
             self.assertEqual(response.status_code, 200)
             return {
                 tuple(item[key] for key in ("id", "distribution_id", "plugin_id", "input_format", "output_format"))
@@ -437,7 +437,7 @@ class ConversionsContractTest(DistributionContractTestCase):
         source_distributions = source["metadata"]["distributions"]
         self.assertEqual({item["id"] for item in source_distributions}, source_ids)
 
-        copied = self.gateway.post(
+        copied = self.orchestrator.post(
             "/groups/{groupId}/resources/{resourceType}/{id}/copy",
             groupId=detail["group_id"], resourceType="dataset", id=detail["resource_id"],
         )
@@ -449,14 +449,14 @@ class ConversionsContractTest(DistributionContractTestCase):
             {item["resource_id"] for item in source_distributions},
         ))
 
-        drafted = self.gateway.post(
+        drafted = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-publication",
             resourceType="dataset", id=detail["resource_id"],
         )
         self.assertEqual(drafted.status_code, 201)
         draft = self.version(detail["resource_id"], "DRAFT")
         draft_distributions = self.details(detail["resource_id"], draft["id"])["metadata"]["distributions"]
-        listed = self.gateway.get("/conversion-relations")
+        listed = self.orchestrator.get("/conversion-relations")
         self.assertEqual(listed.status_code, 200)
         relations = [item for item in listed.json() if item["plugin_id"] == plugin["id"]]
 
@@ -481,26 +481,26 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(len(cloned_relations), 6)
         self.assertEqual(len({item["id"] for item in cloned_relations + source_relations}), 9)
 
-        discarded = self.gateway.delete(
+        discarded = self.orchestrator.delete(
             "/resources/{resourceType}/{id}/versions/{versionId}/draft",
             resourceType="dataset", id=detail["resource_id"], versionId=draft["id"],
         )
         self.assertEqual(discarded.status_code, 204)
         for item in cloned_relations:
             if item["distribution_id"] in {distribution["id"] for distribution in draft_distributions}:
-                self.assertEqual(self.gateway.get(
+                self.assertEqual(self.orchestrator.get(
                     "/conversion-relations/{conversionId}", conversionId=item["id"],
                 ).status_code, 404)
         self.transition(source, "unpublish")
         self.assertEqual(relation_snapshot(source_ids), expected_source)
-        archived_draft = self.gateway.post(
+        archived_draft = self.orchestrator.post(
             "/resources/{resourceType}/{id}/draft-from-archive",
             resourceType="dataset", id=detail["resource_id"],
         )
         self.assertEqual(archived_draft.status_code, 201)
         archive_version = self.version(detail["resource_id"], "DRAFT")
         archive_distributions = self.details(detail["resource_id"], archive_version["id"])["metadata"]["distributions"]
-        listed = self.gateway.get("/conversion-relations")
+        listed = self.orchestrator.get("/conversion-relations")
         self.assertEqual(listed.status_code, 200)
         relations = [item for item in listed.json() if item["plugin_id"] == plugin["id"]]
         self.assertEqual({item["resource_id"] for item in archive_distributions}, set(expected))
@@ -510,13 +510,13 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(len(archive_relations), 3)
         self.assertEqual(len({item["id"] for item in archive_relations + cloned_relations + source_relations}), 12)
 
-        deleted = self.gateway.delete("/conversion-plugins/{pluginId}", pluginId=plugin["id"])
+        deleted = self.orchestrator.delete("/conversion-plugins/{pluginId}", pluginId=plugin["id"])
         self.assertEqual(deleted.status_code, 204)
-        listed = self.gateway.get("/conversion-relations")
+        listed = self.orchestrator.get("/conversion-relations")
         self.assertEqual(listed.status_code, 200)
         self.assertFalse(set(relation_ids) & {item["id"] for item in listed.json()})
         for relation_id in relation_ids:
-            self.assert_rejected(self.gateway.get(
+            self.assert_rejected(self.orchestrator.get(
                 "/conversion-relations/{conversionId}", conversionId=relation_id,
             ))
 
@@ -530,7 +530,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             {**payload, "unexpected": True},
         ):
             with self.subTest(payload=invalid):
-                self.assert_rejected(self.gateway.post("/conversion-plugins", json=invalid))
+                self.assert_rejected(self.orchestrator.post("/conversion-plugins", json=invalid))
         relation = {
             "distribution_id": str(uuid4()), "plugin_id": str(uuid4()),
             "input_format": "application/json", "output_format": "text/csv",
@@ -542,7 +542,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             {**relation, "unexpected": True},
         ):
             with self.subTest(payload=invalid):
-                self.assert_rejected(self.gateway.post("/conversion-relations", json=invalid))
+                self.assert_rejected(self.orchestrator.post("/conversion-relations", json=invalid))
 
     def test_conversion_access_selectors_and_permissions(self) -> None:
         """Verify conversion selectors and private distribution access are validated."""
@@ -553,7 +553,7 @@ class ConversionsContractTest(DistributionContractTestCase):
         distributions = {item["title"]: item for item in detail["metadata"]["distributions"]}
         distribution = distributions["prepared-service"]
         other = distributions["other-distribution"]
-        relation = self.gateway.post("/conversion-relations", json={
+        relation = self.orchestrator.post("/conversion-relations", json={
             "distribution_id": distribution["id"], "plugin_id": plugin["id"],
             "input_format": "application/json", "output_format": "text/csv",
         })
@@ -567,7 +567,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             {"conversion_id": relation_id, "output_format": "application/json"},
         ):
             with self.subTest(params=params):
-                response = self.gateway.post(
+                response = self.orchestrator.post(
                     "/distributions/{distributionId}/access", distributionId=distribution["id"],
                     params=params, json=body,
                 )
@@ -575,13 +575,13 @@ class ConversionsContractTest(DistributionContractTestCase):
         prepared = self.prepare_response(distribution, params={"conversion_id": relation_id})
         self.assert_rejected(prepared)
 
-        foreign = self.gateway.post(
+        foreign = self.orchestrator.post(
             "/distributions/{distributionId}/access", distributionId=other["id"],
             params={"conversion_id": relation_id}, json=body,
         )
         self.assert_rejected(foreign)
         unrelated, _ = self.create_user("conversion-access-denied")
-        for client, headers in ((unrelated, None), (self.gateway, {"Authorization": ""})):
+        for client, headers in ((unrelated, None), (self.orchestrator, {"Authorization": ""})):
             response = client.post(
                 "/distributions/{distributionId}/access", distributionId=distribution["id"],
                 params={"conversion_id": relation_id}, json=body, headers=headers,
@@ -600,7 +600,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             "input_format": "application/json",
             "output_format": "text/csv",
         }
-        relation = self.gateway.post("/conversion-relations", json=relation_payload)
+        relation = self.orchestrator.post("/conversion-relations", json=relation_payload)
         self.assertEqual(relation.status_code, 201)
         plugin_id = plugin["id"]
         relation_id = relation.json()["id"]
@@ -622,7 +622,7 @@ class ConversionsContractTest(DistributionContractTestCase):
             ("DELETE", "/conversion-relations/{conversionId}", {"conversionId": relation_id}),
         ]
         for method, path, kwargs in calls:
-            for client, headers in ((denied, None), (self.gateway, {"Authorization": ""})):
+            for client, headers in ((denied, None), (self.orchestrator, {"Authorization": ""})):
                 with self.subTest(method=method, path=path, anonymous=headers is not None):
                     response = client.request(method, path, headers=headers, **kwargs)
                     self.assert_rejected(response)
@@ -638,12 +638,12 @@ class ConversionsContractTest(DistributionContractTestCase):
             "/groups/{groupId}/membership-requests", groupId=group_id, json={"roles": []},
         )
         self.assertEqual(membership.status_code, 201)
-        accepted = self.gateway.post(
+        accepted = self.orchestrator.post(
             "/groups/{groupId}/memberships/{userId}/{decision}",
             groupId=group_id, userId=user_id, decision="accept",
         )
         self.assertEqual(accepted.status_code, 200)
-        assigned = self.gateway.put(
+        assigned = self.orchestrator.put(
             "/groups/{groupId}/memberships/{userId}/roles/{role}",
             groupId=group_id, userId=user_id, role="EDITOR",
         )
@@ -657,16 +657,16 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.assertEqual(drafted.status_code, 201)
         draft_version = self.version(detail["resource_id"], "DRAFT")
         draft_distribution = self.details(detail["resource_id"], draft_version["id"])["metadata"]["distributions"][0]
-        propagated = self.gateway.get("/conversion-relations")
+        propagated = self.orchestrator.get("/conversion-relations")
         self.assertTrue(any(item["distribution_id"] == draft_distribution["id"] and item["plugin_id"] == plugin_id for item in propagated.json()))
         self.assertEqual(denied.delete(
             "/resources/{resourceType}/{id}/versions/{versionId}/draft",
             resourceType="dataset", id=detail["resource_id"], versionId=draft_version["id"],
         ).status_code, 204)
-        propagated = self.gateway.get("/conversion-relations")
+        propagated = self.orchestrator.get("/conversion-relations")
         self.assertFalse(any(item["distribution_id"] == draft_distribution["id"] for item in propagated.json()))
 
-        granted = self.gateway.put(
+        granted = self.orchestrator.put(
             "/users/{id}/global-permissions/{permission}",
             id=user_id, permission="global.converter.manage",
         )
@@ -701,7 +701,7 @@ class ConversionsContractTest(DistributionContractTestCase):
         )
         self.assertEqual(removed.status_code, 204)
 
-        revoked = self.gateway.delete(
+        revoked = self.orchestrator.delete(
             "/users/{id}/global-permissions/{permission}",
             id=user_id, permission="global.converter.manage",
         )

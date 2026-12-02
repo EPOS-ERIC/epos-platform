@@ -15,7 +15,7 @@ class ChildIdentityContractTest(DistributionContractTestCase):
             ("software-source-code", "name", "identifiers"),
         ):
             with self.subTest(resource_type=resource_type):
-                group = create_group(self.gateway, f"identities-{uuid4().hex}")
+                group = create_group(self.orchestrator, f"identities-{uuid4().hex}")
                 metadata = {
                     name_key: f"identities-{uuid4().hex}", "description": "Identifier identities",
                     identifier_key: [
@@ -24,20 +24,20 @@ class ChildIdentityContractTest(DistributionContractTestCase):
                         {"type": "test", "value": "removed"},
                     ],
                 }
-                created = self.gateway.post(
+                created = self.orchestrator.post(
                     "/groups/{groupId}/resources", groupId=group,
                     json={"resource_type": resource_type, "metadata": metadata},
                 )
                 self.assertEqual(created.status_code, 201)
                 resource_id = created.json()["id"]
-                versions = self.gateway.get(
+                versions = self.orchestrator.get(
                     "/resources/{resourceType}/{id}/versions", resourceType=resource_type, id=resource_id,
                 )
                 self.assertEqual(versions.status_code, 200)
                 draft = next(item for item in versions.json() if item["status"] == "DRAFT")
 
                 def read_detail():
-                    response = self.gateway.get(
+                    response = self.orchestrator.get(
                         "/resources/{resourceType}/{id}/versions/{versionId}",
                         resourceType=resource_type, id=resource_id, versionId=draft["id"],
                     )
@@ -50,7 +50,7 @@ class ChildIdentityContractTest(DistributionContractTestCase):
                     {"resource_id": originals["retained"]["resource_id"], "type": "test", "value": "retained-edited"},
                     {"type": "test", "value": "replaced"},
                 ]
-                response = self.gateway.put(
+                response = self.orchestrator.put(
                     "/resources/{id}/versions/{versionId}/draft", id=resource_id, versionId=draft["id"],
                     json={"resource_type": resource_type, "revision": before["revision"], "metadata": metadata},
                 )
