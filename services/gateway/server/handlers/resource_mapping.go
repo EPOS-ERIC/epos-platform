@@ -201,6 +201,13 @@ func toAPIDatasetMetadata(v *metadatalifecyclev1.DatasetResourceMetadata) (gatew
 		Created:                   toAPINilTime(v.Created),
 		Updated:                   toAPINilTime(v.Updated),
 	}
+	for i, source := range v.GetDataSource() {
+		parsed, err := parseURI(source)
+		if err != nil {
+			return gatewayapi.DatasetResourceMetadata{}, fmt.Errorf("decode upstream dataset.data_source[%d]: %w", i, err)
+		}
+		result.DataSource = append(result.DataSource, parsed)
+	}
 	if err := setProtoOptURI(&result.QualityAnnotation, v.QualityAnnotation); err != nil {
 		return gatewayapi.DatasetResourceMetadata{}, fmt.Errorf("decode upstream dataset.quality_annotation: %w", err)
 	}

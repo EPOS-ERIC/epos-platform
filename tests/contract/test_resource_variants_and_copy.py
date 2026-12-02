@@ -223,6 +223,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         metadata = {
             "title": f"Dataset {suffix}",
             "description": "Dataset with web-service body parameter",
+            "data_source": ["https://example.org/source/one", "http://example.org/source/two"],
             "conforms_to": "standard",
             "provenance": "source",
             "type": "GEOSPATIAL",
@@ -248,6 +249,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "dataset", resource_id, published_version["id"]
         )
         source_distribution = published_details["metadata"]["distributions"][0]
+        self.assertEqual(published_details["metadata"]["data_source"], metadata["data_source"])
         source_service = source_distribution["web_service"]
         source_parameter = source_service["body_parameters"][0]
 
@@ -272,6 +274,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "version",
             "spatial_resolution_in_meters",
             "temporal_resolution",
+            "data_source",
         ):
             self.assertEqual(draft_details["metadata"][field], metadata[field])
         for distribution in (source_distribution, draft_distribution):
@@ -304,6 +307,63 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "metadata"
         ]
         self.assertEqual(copied_metadata["categories"], [])
+        self.assertEqual(copied_metadata["data_source"], metadata["data_source"])
+
+    def test_dataset_data_source_replacement(self) -> None:
+        """Catch lost dataset sources and invalid URLs across draft replacement."""
+        suffix = uuid4().hex
+        group_id = create_group(self.gateway, f"data-source-{suffix}")
+        metadata = {
+            "title": f"Dataset {suffix}",
+            "description": "Dataset sources",
+            "data_source": ["https://example.org/one", "http://example.org/two"],
+        }
+        created = self.gateway.post(
+            "/groups/{groupId}/resources",
+            groupId=group_id,
+            json={"resource_type": "dataset", "metadata": metadata},
+        )
+        self.assertEqual(created.status_code, 201)
+        resource_id = created.json()["id"]
+        draft = self.version("dataset", resource_id, "DRAFT")
+        self.assertEqual(
+            self.details("dataset", resource_id, draft["id"])["metadata"]["data_source"],
+            metadata["data_source"],
+        )
+
+        invalid = dict(metadata, data_source=["https://example.org/one", "not-a-url"])
+        response = self.gateway.put(
+            "/resources/{id}/versions/{versionId}/draft",
+            id=resource_id,
+            versionId=draft["id"],
+            json={"resource_type": "dataset", "revision": draft["revision"], "metadata": invalid},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("data_source[1]", response.json().get("target", ""))
+
+        replacement = dict(metadata, data_source=["https://example.org/replaced"])
+        response = self.gateway.put(
+            "/resources/{id}/versions/{versionId}/draft",
+            id=resource_id,
+            versionId=draft["id"],
+            json={"resource_type": "dataset", "revision": draft["revision"], "metadata": replacement},
+        )
+        self.assertEqual(response.status_code, 200)
+        details = self.details("dataset", resource_id, draft["id"])
+        self.assertEqual(details["metadata"]["data_source"], replacement["data_source"])
+        draft = self.version("dataset", resource_id, "DRAFT")
+
+        replacement = dict(metadata)
+        replacement.pop("data_source")
+        response = self.gateway.put(
+            "/resources/{id}/versions/{versionId}/draft",
+            id=resource_id,
+            versionId=draft["id"],
+            json={"resource_type": "dataset", "revision": draft["revision"], "metadata": replacement},
+        )
+        self.assertEqual(response.status_code, 200)
+        details = self.details("dataset", resource_id, draft["id"])["metadata"]
+        self.assertEqual(details.get("data_source", []), [])
 
     def test_resource_variants_and_copy(self) -> None:
         """Verify resource variants, copied ownership, and publication drafts."""

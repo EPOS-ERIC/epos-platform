@@ -2837,6 +2837,7 @@ type DatasetResourceMetadata struct {
 	Version                   *string                                 `protobuf:"bytes,21,opt,name=version,proto3,oneof" json:"version,omitempty"`
 	SpatialResolutionInMeters *float64                                `protobuf:"fixed64,22,opt,name=spatial_resolution_in_meters,json=spatialResolutionInMeters,proto3,oneof" json:"spatial_resolution_in_meters,omitempty"`
 	TemporalResolution        *float64                                `protobuf:"fixed64,23,opt,name=temporal_resolution,json=temporalResolution,proto3,oneof" json:"temporal_resolution,omitempty"`
+	DataSource                []string                                `protobuf:"bytes,24,rep,name=data_source,json=dataSource,proto3" json:"data_source,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -3034,6 +3035,13 @@ func (x *DatasetResourceMetadata) GetTemporalResolution() float64 {
 		return *x.TemporalResolution
 	}
 	return 0
+}
+
+func (x *DatasetResourceMetadata) GetDataSource() []string {
+	if x != nil {
+		return x.DataSource
+	}
+	return nil
 }
 
 type isDatasetResourceMetadata_TemporalRange interface {
@@ -3668,6 +3676,7 @@ type DatasetInput struct {
 	Version                   *string                      `protobuf:"bytes,20,opt,name=version,proto3,oneof" json:"version,omitempty"`
 	SpatialResolutionInMeters *float64                     `protobuf:"fixed64,21,opt,name=spatial_resolution_in_meters,json=spatialResolutionInMeters,proto3,oneof" json:"spatial_resolution_in_meters,omitempty"`
 	TemporalResolution        *float64                     `protobuf:"fixed64,22,opt,name=temporal_resolution,json=temporalResolution,proto3,oneof" json:"temporal_resolution,omitempty"`
+	DataSource                []string                     `protobuf:"bytes,23,rep,name=data_source,json=dataSource,proto3" json:"data_source,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -3865,6 +3874,13 @@ func (x *DatasetInput) GetTemporalResolution() float64 {
 		return *x.TemporalResolution
 	}
 	return 0
+}
+
+func (x *DatasetInput) GetDataSource() []string {
+	if x != nil {
+		return x.DataSource
+	}
+	return nil
 }
 
 type isDatasetInput_TemporalRange interface {
@@ -9586,7 +9602,7 @@ const file_metadata_lifecycle_v1_resource_proto_rawDesc = "" +
 	"\n" +
 	"\bmetadataB\x11\n" +
 	"\x0f_rejection_noteB\x0e\n" +
-	"\f_rejected_by\"\x8b\r\n" +
+	"\f_rejected_by\"\xbb\r\n" +
 	"\x17DatasetResourceMetadata\x12\x1d\n" +
 	"\x05title\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05title\x12)\n" +
 	"\vdescription\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vdescription\x12:\n" +
@@ -9617,7 +9633,10 @@ const file_metadata_lifecycle_v1_resource_proto_rawDesc = "" +
 	"\aversion\x18\x15 \x01(\tH\bR\aversion\x88\x01\x01\x12D\n" +
 	"\x1cspatial_resolution_in_meters\x18\x16 \x01(\x01H\tR\x19spatialResolutionInMeters\x88\x01\x01\x124\n" +
 	"\x13temporal_resolution\x18\x17 \x01(\x01H\n" +
-	"R\x12temporalResolution\x88\x01\x01B\x10\n" +
+	"R\x12temporalResolution\x88\x01\x01\x12.\n" +
+	"\vdata_source\x18\x18 \x03(\tB\r\xbaH\n" +
+	"\x92\x01\a\"\x05r\x03\x88\x01\x01R\n" +
+	"dataSourceB\x10\n" +
 	"\x0etemporal_rangeB\x16\n" +
 	"\x14_accrual_periodicityB\x15\n" +
 	"\x13_quality_annotationB\x0f\n" +
@@ -9714,7 +9733,7 @@ const file_metadata_lifecycle_v1_resource_proto_rawDesc = "" +
 	"\n" +
 	"_start_myaB\n" +
 	"\n" +
-	"\b_end_mya\"\xd8\f\n" +
+	"\b_end_mya\"\x88\r\n" +
 	"\fDatasetInput\x12\x1d\n" +
 	"\x05title\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05title\x12)\n" +
 	"\vdescription\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vdescription\x12:\n" +
@@ -9747,7 +9766,10 @@ const file_metadata_lifecycle_v1_resource_proto_rawDesc = "" +
 	"\aversion\x18\x14 \x01(\tH\bR\aversion\x88\x01\x01\x12D\n" +
 	"\x1cspatial_resolution_in_meters\x18\x15 \x01(\x01H\tR\x19spatialResolutionInMeters\x88\x01\x01\x124\n" +
 	"\x13temporal_resolution\x18\x16 \x01(\x01H\n" +
-	"R\x12temporalResolution\x88\x01\x01B\x10\n" +
+	"R\x12temporalResolution\x88\x01\x01\x12.\n" +
+	"\vdata_source\x18\x17 \x03(\tB\r\xbaH\n" +
+	"\x92\x01\a\"\x05r\x03\x88\x01\x01R\n" +
+	"dataSourceB\x10\n" +
 	"\x0etemporal_rangeB\x16\n" +
 	"\x14_accrual_periodicityB\x15\n" +
 	"\x13_quality_annotationB\x0f\n" +

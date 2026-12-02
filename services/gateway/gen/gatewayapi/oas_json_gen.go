@@ -6439,6 +6439,16 @@ func (s *DatasetDraftMetadata) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.DataSource != nil {
+			e.FieldStart("data_source")
+			e.ArrStart()
+			for _, elem := range s.DataSource {
+				json.EncodeURI(e, elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if s.AccrualPeriodicity.Set {
 			e.FieldStart("accrual_periodicity")
 			s.AccrualPeriodicity.Encode(e)
@@ -6574,29 +6584,30 @@ func (s *DatasetDraftMetadata) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDatasetDraftMetadata = [22]string{
+var jsonFieldsNameOfDatasetDraftMetadata = [23]string{
 	0:  "title",
 	1:  "description",
 	2:  "keywords",
-	3:  "accrual_periodicity",
-	4:  "quality_annotation",
-	5:  "conforms_to",
-	6:  "provenance",
-	7:  "type",
-	8:  "version",
-	9:  "spatial_resolution_in_meters",
-	10: "temporal_resolution",
-	11: "access_right",
-	12: "distributions",
-	13: "spatial_coverage",
-	14: "temporal_coverage",
-	15: "geological_temporal_coverage",
-	16: "persistent_identifiers",
-	17: "contact_points",
-	18: "providers",
-	19: "categories",
-	20: "created",
-	21: "updated",
+	3:  "data_source",
+	4:  "accrual_periodicity",
+	5:  "quality_annotation",
+	6:  "conforms_to",
+	7:  "provenance",
+	8:  "type",
+	9:  "version",
+	10: "spatial_resolution_in_meters",
+	11: "temporal_resolution",
+	12: "access_right",
+	13: "distributions",
+	14: "spatial_coverage",
+	15: "temporal_coverage",
+	16: "geological_temporal_coverage",
+	17: "persistent_identifiers",
+	18: "contact_points",
+	19: "providers",
+	20: "categories",
+	21: "created",
+	22: "updated",
 }
 
 // Decode decodes DatasetDraftMetadata from json.
@@ -6648,6 +6659,25 @@ func (s *DatasetDraftMetadata) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"keywords\"")
+			}
+		case "data_source":
+			if err := func() error {
+				s.DataSource = make([]url.URL, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem url.URL
+					v, err := json.DecodeURI(d)
+					elem = v
+					if err != nil {
+						return err
+					}
+					s.DataSource = append(s.DataSource, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"data_source\"")
 			}
 		case "accrual_periodicity":
 			if err := func() error {
@@ -6968,6 +6998,16 @@ func (s *DatasetResourceMetadata) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		if s.DataSource != nil {
+			e.FieldStart("data_source")
+			e.ArrStart()
+			for _, elem := range s.DataSource {
+				json.EncodeURI(e, elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if s.AccrualPeriodicity.Set {
 			e.FieldStart("accrual_periodicity")
 			s.AccrualPeriodicity.Encode(e)
@@ -7097,30 +7137,31 @@ func (s *DatasetResourceMetadata) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDatasetResourceMetadata = [23]string{
+var jsonFieldsNameOfDatasetResourceMetadata = [24]string{
 	0:  "resource_type",
 	1:  "title",
 	2:  "description",
 	3:  "keywords",
-	4:  "accrual_periodicity",
-	5:  "quality_annotation",
-	6:  "conforms_to",
-	7:  "provenance",
-	8:  "type",
-	9:  "version",
-	10: "spatial_resolution_in_meters",
-	11: "temporal_resolution",
-	12: "access_right",
-	13: "distributions",
-	14: "spatial_coverage",
-	15: "temporal_coverage",
-	16: "geological_temporal_coverage",
-	17: "persistent_identifiers",
-	18: "contact_points",
-	19: "providers",
-	20: "categories",
-	21: "created",
-	22: "updated",
+	4:  "data_source",
+	5:  "accrual_periodicity",
+	6:  "quality_annotation",
+	7:  "conforms_to",
+	8:  "provenance",
+	9:  "type",
+	10: "version",
+	11: "spatial_resolution_in_meters",
+	12: "temporal_resolution",
+	13: "access_right",
+	14: "distributions",
+	15: "spatial_coverage",
+	16: "temporal_coverage",
+	17: "geological_temporal_coverage",
+	18: "persistent_identifiers",
+	19: "contact_points",
+	20: "providers",
+	21: "categories",
+	22: "created",
+	23: "updated",
 }
 
 // Decode decodes DatasetResourceMetadata from json.
@@ -7183,6 +7224,25 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"keywords\"")
+			}
+		case "data_source":
+			if err := func() error {
+				s.DataSource = make([]url.URL, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem url.URL
+					v, err := json.DecodeURI(d)
+					elem = v
+					if err != nil {
+						return err
+					}
+					s.DataSource = append(s.DataSource, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"data_source\"")
 			}
 		case "accrual_periodicity":
 			if err := func() error {
@@ -7275,7 +7335,7 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"access_right\"")
 			}
 		case "distributions":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				s.Distributions = make([]Distribution, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -7323,7 +7383,7 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"geological_temporal_coverage\"")
 			}
 		case "persistent_identifiers":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				s.PersistentIdentifiers = make([]VersionedIdentifier, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -7341,7 +7401,7 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"persistent_identifiers\"")
 			}
 		case "contact_points":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				switch tt := d.Next(); tt {
 				case jx.Null:
@@ -7369,7 +7429,7 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
 		case "providers":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				s.Providers = make([]ResourceVersionReference, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -7387,7 +7447,7 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"providers\"")
 			}
 		case "categories":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				s.Categories = make([]ResourceVersionReference, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -7435,8 +7495,8 @@ func (s *DatasetResourceMetadata) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b00001111,
-		0b00100000,
-		0b00011110,
+		0b01000000,
+		0b00111100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -27003,6 +27063,16 @@ func (s ResourceVersionMetadata) encodeFields(e *jx.Encoder) {
 					elem.Encode(e)
 				}
 				e.ArrEnd()
+			}
+			{
+				if s.DataSource != nil {
+					e.FieldStart("data_source")
+					e.ArrStart()
+					for _, elem := range s.DataSource {
+						json.EncodeURI(e, elem)
+					}
+					e.ArrEnd()
+				}
 			}
 			{
 				if s.AccrualPeriodicity.Set {

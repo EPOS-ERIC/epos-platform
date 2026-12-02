@@ -3450,6 +3450,9 @@ components:
         keywords:
           type: array
           items: { $ref: "#/components/schemas/Keyword" }
+        data_source:
+          type: array
+          items: { type: string, format: uri }
         accrual_periodicity: { $ref: "#/components/schemas/DatasetAccrualPeriodicity" }
         quality_annotation:
           type: string
@@ -4699,6 +4702,10 @@ components:
         keywords:
           type: array
           items: { $ref: "#/components/schemas/Keyword" }
+        data_source:
+          type: array
+          description: Absolute HTTP(S) URLs with a host.
+          items: { type: string, format: uri }
         accrual_periodicity: { $ref: "#/components/schemas/DatasetAccrualPeriodicity" }
         quality_annotation:
           type: string

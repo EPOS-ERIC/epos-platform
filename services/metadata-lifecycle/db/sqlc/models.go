@@ -873,6 +873,7 @@ type DatasetVersion struct {
 	Title                      string
 	Description                string
 	Keywords                   []string
+	DataSource                 []string
 	AccrualPeriodicity         *DatasetAccrualPeriodicity
 	QualityAnnotation          *string
 	ConformsTo                 *string

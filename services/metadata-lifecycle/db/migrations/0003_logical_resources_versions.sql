@@ -88,6 +88,7 @@ CREATE TABLE dataset_versions (
     title               nonblank_text NOT NULL,
     description         nonblank_text NOT NULL,
     keywords            nonblank_text[] NOT NULL DEFAULT '{}',
+    data_source         nonblank_text[] NOT NULL DEFAULT '{}',
     accrual_periodicity dataset_accrual_periodicity,
     quality_annotation  nonblank_text_opt,
     conforms_to         nonblank_text_opt,
@@ -158,7 +159,8 @@ CREATE TABLE dataset_versions (
             AND geological_temporal_end_mya IS NULL
         )
     ),
-    CHECK (array_position(keywords, NULL) IS NULL)
+    CHECK (array_position(keywords, NULL) IS NULL),
+    CHECK (array_position(data_source, NULL) IS NULL)
 );
 CREATE TABLE software_application_versions (
     -- Identity and lifecycle concurrency

@@ -2906,6 +2906,7 @@ type DatasetDraftMetadata struct {
 	Title              string                          `json:"title"`
 	Description        string                          `json:"description"`
 	Keywords           []Keyword                       `json:"keywords"`
+	DataSource         []url.URL                       `json:"data_source"`
 	AccrualPeriodicity OptNilDatasetAccrualPeriodicity `json:"accrual_periodicity"`
 	// Absolute HTTP(S) URL with a host.
 	QualityAnnotation         OptNilURI         `json:"quality_annotation"`
@@ -2944,6 +2945,11 @@ func (s *DatasetDraftMetadata) GetDescription() string {
 // GetKeywords returns the value of Keywords.
 func (s *DatasetDraftMetadata) GetKeywords() []Keyword {
 	return s.Keywords
+}
+
+// GetDataSource returns the value of DataSource.
+func (s *DatasetDraftMetadata) GetDataSource() []url.URL {
+	return s.DataSource
 }
 
 // GetAccrualPeriodicity returns the value of AccrualPeriodicity.
@@ -3056,6 +3062,11 @@ func (s *DatasetDraftMetadata) SetKeywords(val []Keyword) {
 	s.Keywords = val
 }
 
+// SetDataSource sets the value of DataSource.
+func (s *DatasetDraftMetadata) SetDataSource(val []url.URL) {
+	s.DataSource = val
+}
+
 // SetAccrualPeriodicity sets the value of AccrualPeriodicity.
 func (s *DatasetDraftMetadata) SetAccrualPeriodicity(val OptNilDatasetAccrualPeriodicity) {
 	s.AccrualPeriodicity = val
@@ -3153,11 +3164,13 @@ func (s *DatasetDraftMetadata) SetUpdated(val OptNilDateTime) {
 
 // Ref: #/components/schemas/DatasetResourceMetadata
 type DatasetResourceMetadata struct {
-	ResourceType       DatasetResourceMetadataResourceType `json:"resource_type"`
-	Title              string                              `json:"title"`
-	Description        string                              `json:"description"`
-	Keywords           []Keyword                           `json:"keywords"`
-	AccrualPeriodicity OptNilDatasetAccrualPeriodicity     `json:"accrual_periodicity"`
+	ResourceType DatasetResourceMetadataResourceType `json:"resource_type"`
+	Title        string                              `json:"title"`
+	Description  string                              `json:"description"`
+	Keywords     []Keyword                           `json:"keywords"`
+	// Absolute HTTP(S) URLs with a host.
+	DataSource         []url.URL                       `json:"data_source"`
+	AccrualPeriodicity OptNilDatasetAccrualPeriodicity `json:"accrual_periodicity"`
 	// Absolute HTTP(S) URL with a host.
 	QualityAnnotation         OptNilURI         `json:"quality_annotation"`
 	ConformsTo                OptNilString      `json:"conforms_to"`
@@ -3200,6 +3213,11 @@ func (s *DatasetResourceMetadata) GetDescription() string {
 // GetKeywords returns the value of Keywords.
 func (s *DatasetResourceMetadata) GetKeywords() []Keyword {
 	return s.Keywords
+}
+
+// GetDataSource returns the value of DataSource.
+func (s *DatasetResourceMetadata) GetDataSource() []url.URL {
+	return s.DataSource
 }
 
 // GetAccrualPeriodicity returns the value of AccrualPeriodicity.
@@ -3315,6 +3333,11 @@ func (s *DatasetResourceMetadata) SetDescription(val string) {
 // SetKeywords sets the value of Keywords.
 func (s *DatasetResourceMetadata) SetKeywords(val []Keyword) {
 	s.Keywords = val
+}
+
+// SetDataSource sets the value of DataSource.
+func (s *DatasetResourceMetadata) SetDataSource(val []url.URL) {
+	s.DataSource = val
 }
 
 // SetAccrualPeriodicity sets the value of AccrualPeriodicity.

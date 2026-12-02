@@ -789,6 +789,7 @@ func readDatasetMetadata(ctx context.Context, q *sqlc.Queries, version sqlc.GetL
 		Title:                      version.Title,
 		Description:                version.Description,
 		Keywords:                   version.Keywords,
+		DataSource:                 version.DataSource,
 		AccrualPeriodicity:         (*domain.AccrualPeriodicity)(version.AccrualPeriodicity),
 		QualityAnnotation:          version.QualityAnnotation,
 		ConformsTo:                 version.ConformsTo,

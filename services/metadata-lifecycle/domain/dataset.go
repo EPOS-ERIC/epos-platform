@@ -145,6 +145,7 @@ type DatasetInput struct {
 	Title                      string
 	Description                string
 	Keywords                   []string
+	DataSource                 []string
 	AccrualPeriodicity         *AccrualPeriodicity
 	QualityAnnotation          *string
 	ConformsTo                 *string
@@ -178,6 +179,7 @@ type DatasetMetadata struct {
 	Title                      string
 	Description                string
 	Keywords                   []string
+	DataSource                 []string
 	AccrualPeriodicity         *AccrualPeriodicity
 	QualityAnnotation          *string
 	ConformsTo                 *string
@@ -264,6 +266,10 @@ func (value *DatasetInput) Normalize() error {
 		return err
 	}
 	value.Keywords = keywords
+	value.DataSource, err = normalizeDataSource(value.DataSource)
+	if err != nil {
+		return err
+	}
 	if err := validateDatasetTemporal(value.TemporalCoverage, value.GeologicalTemporalCoverage); err != nil {
 		return err
 	}
@@ -350,6 +356,10 @@ func (value *DatasetMetadata) Normalize() (err error) {
 		return fmt.Errorf("dataset keywords: %w: %w", err, apperror.Default(apperror.CodeValidationFailed))
 	}
 	value.Keywords = keywords
+	value.DataSource, err = normalizeDataSource(value.DataSource)
+	if err != nil {
+		return err
+	}
 	if err := validateDatasetTemporal(value.TemporalCoverage, value.GeologicalTemporalCoverage); err != nil {
 		return fmt.Errorf("dataset temporal coverage: %w", err)
 	}
