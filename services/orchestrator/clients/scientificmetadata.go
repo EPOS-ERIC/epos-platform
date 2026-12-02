@@ -83,8 +83,8 @@ func (c *ScientificMetadata) wrapError(ctx context.Context, operation string, er
 	return wrapRPCError(c.log, ctx, "scientific-metadata", operation, err)
 }
 
-func (c *ScientificMetadata) ListGroups(ctx context.Context) (*scientificmetadatav1.ListGroupsResponse, error) {
-	response, err := c.groups.ListGroups(ctx, &scientificmetadatav1.ListGroupsRequest{})
+func (c *ScientificMetadata) ListGroups(ctx context.Context, request *scientificmetadatav1.ListGroupsRequest) (*scientificmetadatav1.ListGroupsResponse, error) {
+	response, err := c.groups.ListGroups(ctx, request)
 	if err != nil {
 		return nil, c.wrapError(ctx, "list scientific-metadata groups", err)
 	}

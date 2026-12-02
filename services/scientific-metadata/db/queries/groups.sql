@@ -14,6 +14,19 @@ SELECT
     updated_at
 FROM
     groups
+WHERE
+    (
+        sqlc.narg(concept_id)::uuid IS NULL
+        OR concept_id = sqlc.narg(concept_id)::uuid
+    )
+    AND (
+        sqlc.narg(name)::text IS NULL
+        OR strpos(lower(name), lower(sqlc.narg(name)::text)) > 0
+    )
+    AND (
+        sqlc.narg(position)::integer IS NULL
+        OR position = sqlc.narg(position)::integer
+    )
 ORDER BY
     position,
     name,

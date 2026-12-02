@@ -145,6 +145,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
                 "name": group_name,
                 "description": group_description,
                 "concept_id": concept_id,
+                "position": 743,
             },
         )
         self.assertEqual(created_group_response.status_code, 201)
@@ -165,6 +166,21 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         ]
         self.assertEqual(len(matching_groups), 1)
         self.assertEqual(matching_groups[0]["name"], group_name)
+
+        for params in (
+            {"conceptId": concept_id},
+            {"name": group_name[-12:].upper()},
+            {"position": 743},
+            {
+                "conceptId": concept_id,
+                "name": group_name[-12:].upper(),
+                "position": 743,
+            },
+        ):
+            filtered_groups_response = self.orchestrator.get("/groups", params=params)
+            self.assertEqual(filtered_groups_response.status_code, 200)
+            filtered_ids = {group["id"] for group in filtered_groups_response.json()}
+            self.assertIn(group_id, filtered_ids)
 
         group_response = self.orchestrator.get(
             "/groups/{groupId}",

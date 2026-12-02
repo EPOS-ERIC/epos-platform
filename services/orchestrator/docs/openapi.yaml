@@ -1198,6 +1198,19 @@ paths:
       summary: List groups
       description: Retrieve public group metadata from Scientific Metadata. Membership data is not included.
       operationId: listGroups
+      parameters:
+        - name: conceptId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: name
+          in: query
+          required: false
+          schema: { type: string }
+        - name: position
+          in: query
+          required: false
+          schema: { type: integer, format: int32 }
       responses:
         "200":
           description: Groups returned successfully

@@ -371,7 +371,7 @@ type Handler interface {
 	// Retrieve public group metadata from Scientific Metadata. Membership data is not included.
 	//
 	// GET /groups
-	ListGroups(ctx context.Context) ([]Group, error)
+	ListGroups(ctx context.Context, params ListGroupsParams) ([]Group, error)
 	// ListMonitoringDistributions implements listMonitoringDistributions operation.
 	//
 	// Requires global.monitoring.read. Returns default provider requests without executing them.

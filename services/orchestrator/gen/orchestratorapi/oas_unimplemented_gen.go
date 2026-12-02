@@ -535,7 +535,7 @@ func (UnimplementedHandler) ListGroupMemberships(ctx context.Context, params Lis
 // Retrieve public group metadata from Scientific Metadata. Membership data is not included.
 //
 // GET /groups
-func (UnimplementedHandler) ListGroups(ctx context.Context) (r []Group, _ error) {
+func (UnimplementedHandler) ListGroups(ctx context.Context, params ListGroupsParams) (r []Group, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
