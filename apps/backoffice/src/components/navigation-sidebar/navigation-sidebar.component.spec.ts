@@ -1,16 +1,42 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import type { Group } from '../../../generated/backofficeSchemas';
 import { GroupsStore } from '../../stores/groups.store';
+import { CapabilitiesService } from '../../services/capabilities.service';
 import { NavigationSidebarComponent } from './navigation-sidebar.component';
 
 describe('NavigationSidebarComponent', () => {
+  const logoLightUrl = signal('OSS_Logos/logo-opensource-1-dark.png');
+
   beforeEach(() => {
+    logoLightUrl.set('OSS_Logos/logo-opensource-1-dark.png');
     TestBed.configureTestingModule({
-      providers: [{ provide: GroupsStore, useValue: { conceptName: (_group: Group) => 'DATA' } }]
+      providers: [
+        { provide: GroupsStore, useValue: { conceptName: (_group: Group) => 'DATA' } },
+        { provide: CapabilitiesService, useValue: { logoLightUrl } }
+      ]
     });
+  });
+
+  it('uses remote branding and falls back to text when the logo fails', async () => {
+    logoLightUrl.set('https://branding.example.org/logo-light.svg');
+    await TestBed.configureTestingModule({
+      imports: [NavigationSidebarComponent],
+      providers: [provideRouter([])]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(NavigationSidebarComponent);
+    fixture.detectChanges();
+
+    const logo = fixture.nativeElement.querySelector('.brand-mark img') as HTMLImageElement;
+    expect(logo.getAttribute('src')).toBe('https://branding.example.org/logo-light.svg');
+    logo.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.brand-mark img')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.brand-mark')?.textContent).toContain('Backoffice');
   });
 
   it('links to the current user memberships page', async () => {
