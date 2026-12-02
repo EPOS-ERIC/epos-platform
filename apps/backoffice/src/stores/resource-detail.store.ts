@@ -163,6 +163,7 @@ export class ResourceDetailStore {
   private readonly selectedVersionIdsState = signal<readonly string[]>([]);
   private readonly saveFailedState = signal(false);
   private historySubscription: Subscription | null = null;
+  private loadGeneration = 0;
 
   readonly loading = computed(() => this.state().kind === 'loading');
   readonly context = computed(() => {
@@ -335,6 +336,7 @@ export class ResourceDetailStore {
   }
 
   load(context: ResourceDetailRouteContext): void {
+    this.loadGeneration += 1;
     this.closeVersionHistory();
     this.saveFailedState.set(false);
     this.resourceActions.clearError();
@@ -343,6 +345,7 @@ export class ResourceDetailStore {
   }
 
   clear(): void {
+    this.loadGeneration += 1;
     this.closeVersionHistory();
     this.saveFailedState.set(false);
     this.resourceActions.clearError();
@@ -584,12 +587,13 @@ export class ResourceDetailStore {
       return;
     }
 
+    const saveGeneration = this.loadGeneration;
     this.resourceActions.save(saveContext).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((savedVersion) => {
-      // This check prevents a possible late response triggered from a before opened A draft, from overwriting rules of a later (currently) opened B draft 
-      // (e.g.: if an error on A draft is returned upon Save and we've navigated to B draft, the B draft won't be affected by it, not disabling the Submit button for example).
+      // Ignore responses belonging to an earlier loaded instance, even at the same route.
       const currentContext = this.context();
       if (
-        !currentContext
+        saveGeneration !== this.loadGeneration
+        || !currentContext
         || currentContext.resourceType !== saveContext.resourceType
         || currentContext.resourceId !== saveContext.resourceId
         || currentContext.versionId !== saveContext.versionId

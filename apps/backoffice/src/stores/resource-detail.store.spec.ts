@@ -269,6 +269,40 @@ describe('ResourceDetailStore', () => {
     expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
   });
 
+  it('ignores a late failed save after reopening the same resource version', () => {
+    const saveRequest = new Subject<ResourceVersion | null>();
+    resourceActions.sidebarActions.mockReturnValue([
+      { key: 'save', label: 'Save' },
+      { key: 'submit', label: 'Submit' }
+    ] as ResourceActionItem[]);
+    resourceActions.save.mockReturnValue(saveRequest);
+    const firstContext = context('dataset', 'same-resource');
+    store.load(firstContext);
+    store.save();
+
+    store.clear();
+    store.load(firstContext);
+    saveRequest.next(null);
+
+    expect(store.context()?.resourceId).toBe('same-resource');
+    expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
+  });
+
+  it('does not replace a new load error with a stale successful save', () => {
+    const saveRequest = new Subject<ResourceVersion | null>();
+    resourceActions.save.mockReturnValue(saveRequest);
+    const firstContext = context('dataset', 'same-resource');
+    store.load(firstContext);
+    store.save();
+
+    apiService.getResourceVersion.mockReturnValue(throwError(() => new Error('Reload failed')));
+    store.load(firstContext);
+    saveRequest.next(datasetVersion({ resource_id: 'same-resource' }));
+
+    expect(store.loadError()).toBe('Failed to load resource version.');
+    expect(store.datasetVersion()).toBeNull();
+  });
+
   it('cancels the first request when a second load starts', () => {
     const first = trackedRequest();
     const second = new Subject<ResourceVersionResponse<DiscoveryResourceType>>();
