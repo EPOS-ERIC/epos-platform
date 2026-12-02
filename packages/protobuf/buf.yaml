@@ -2,8 +2,14 @@
 version: v2
 modules:
   - path: .
-deps:
-  - buf.build/bufbuild/protovalidate
+    excludes:
+      - third_party/protovalidate
+  - path: third_party/protovalidate
+    lint:
+      use:
+        - STANDARD
+      except:
+        - PACKAGE_VERSION_SUFFIX
 lint:
   use:
     - STANDARD

@@ -204,21 +204,28 @@ docker_build(
 )
 
 local_resource(
+    'protobuf-codegen-image',
+    cmd='docker build -f packages/protobuf/Dockerfile.codegen -t epos-protobuf-codegen:1.75.0 packages/protobuf',
+    deps=['packages/protobuf/Dockerfile.codegen'],
+    labels=['3.codegen'],
+)
+
+local_resource(
     'protobuf-codegen',
     cmd='''docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
         -v "$(pwd)/packages/protobuf:/workspace:ro" \
         -v "$(pwd)/packages/protobuf/gen:/workspace/gen" \
-        -w /workspace --entrypoint sh bufbuild/buf:1.75.0 \
-        -c 'buf generate' ''',
+        -w /workspace epos-protobuf-codegen:1.75.0 generate''',
     deps=[
         'packages/protobuf/configuration',
         'packages/protobuf/converter',
         'packages/protobuf/data_accessor',
         'packages/protobuf/scientific_metadata',
+        'packages/protobuf/third_party/protovalidate',
         'packages/protobuf/buf.yaml',
         'packages/protobuf/buf.gen.yaml',
-        'packages/protobuf/buf.lock',
     ],
+    resource_deps=['protobuf-codegen-image'],
     labels=['3.codegen'],
 )
 

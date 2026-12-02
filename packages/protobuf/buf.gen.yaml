@@ -1,9 +1,18 @@
 # buf.gen.yaml
 version: v2
+inputs:
+  - directory: .
+    paths:
+      - configuration
+      - converter
+      - data_accessor
+      - scientific_metadata
 plugins:
-  - remote: buf.build/protocolbuffers/go
+  - local: protoc-gen-go
     out: gen/go
     opt: paths=source_relative
-  - remote: buf.build/grpc/go
+    strategy: all
+  - local: protoc-gen-go-grpc
     out: gen/go
     opt: paths=source_relative
+    strategy: all
