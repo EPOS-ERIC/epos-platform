@@ -334,7 +334,7 @@ type Handler interface {
 	// List reusable contact points.
 	//
 	// GET /contact-points
-	ListContactPoints(ctx context.Context) ([]ContactPoint, error)
+	ListContactPoints(ctx context.Context, params ListContactPointsParams) ([]ContactPoint, error)
 	// ListConversionPlugins implements listConversionPlugins operation.
 	//
 	// Requires the global.converter.manage permission. Installation status is local to the responding
@@ -371,7 +371,7 @@ type Handler interface {
 	// Retrieve public group metadata from Scientific Metadata. Membership data is not included.
 	//
 	// GET /groups
-	ListGroups(ctx context.Context) ([]Group, error)
+	ListGroups(ctx context.Context, params ListGroupsParams) ([]Group, error)
 	// ListMonitoringDistributions implements listMonitoringDistributions operation.
 	//
 	// Requires global.monitoring.read. Returns default provider requests without executing them.
@@ -398,7 +398,7 @@ type Handler interface {
 	// List reusable organizations.
 	//
 	// GET /organizations
-	ListOrganizations(ctx context.Context) ([]CanonicalOrganization, error)
+	ListOrganizations(ctx context.Context, params ListOrganizationsParams) ([]CanonicalOrganization, error)
 	// ListPermissions implements listPermissions operation.
 	//
 	// Returns the fixed catalog of permissions available in the system.

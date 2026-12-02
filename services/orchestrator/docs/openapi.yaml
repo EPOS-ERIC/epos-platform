@@ -841,6 +841,11 @@ paths:
       summary: List reusable contact points
       operationId: listContactPoints
       security: [{ bearerAuth: [] }]
+      parameters:
+        - name: email
+          in: query
+          required: false
+          schema: { type: string }
       responses:
         "200":
           description: Contact points returned
@@ -945,6 +950,15 @@ paths:
       tags: [Organizations]
       summary: List reusable organizations
       operationId: listOrganizations
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema: { type: string }
+        - name: countryCode
+          in: query
+          required: false
+          schema: { type: string }
       responses:
         "200":
           description: Organizations returned
@@ -1184,6 +1198,19 @@ paths:
       summary: List groups
       description: Retrieve public group metadata from Scientific Metadata. Membership data is not included.
       operationId: listGroups
+      parameters:
+        - name: conceptId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: name
+          in: query
+          required: false
+          schema: { type: string }
+        - name: position
+          in: query
+          required: false
+          schema: { type: integer, format: int32 }
       responses:
         "200":
           description: Groups returned successfully
@@ -1397,6 +1424,15 @@ paths:
       tags: [Groups]
       summary: List group categories
       operationId: listGroupCategories
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema: { type: string }
+        - name: parentCategoryId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
       responses:
         "200":
           description: Categories returned

@@ -145,6 +145,7 @@ class GroupAndCategoryContractTest(unittest.TestCase):
                 "name": group_name,
                 "description": group_description,
                 "concept_id": concept_id,
+                "position": 743,
             },
         )
         self.assertEqual(created_group_response.status_code, 201)
@@ -165,6 +166,21 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         ]
         self.assertEqual(len(matching_groups), 1)
         self.assertEqual(matching_groups[0]["name"], group_name)
+
+        for params in (
+            {"conceptId": concept_id},
+            {"name": group_name[-12:].upper()},
+            {"position": 743},
+            {
+                "conceptId": concept_id,
+                "name": group_name[-12:].upper(),
+                "position": 743,
+            },
+        ):
+            filtered_groups_response = self.orchestrator.get("/groups", params=params)
+            self.assertEqual(filtered_groups_response.status_code, 200)
+            filtered_ids = {group["id"] for group in filtered_groups_response.json()}
+            self.assertIn(group_id, filtered_ids)
 
         group_response = self.orchestrator.get(
             "/groups/{groupId}",
@@ -236,6 +252,42 @@ class GroupAndCategoryContractTest(unittest.TestCase):
         )
         self.assertIsNone(categories_by_id[root_id]["parent_category_id"])
         self.assertEqual(categories_by_id[child_id]["parent_category_id"], root_id)
+
+        name_filter_response = self.orchestrator.get(
+            "/groups/{groupId}/categories",
+            groupId=group_id,
+            params={"name": "CHILD-"},
+        )
+        self.assertEqual(name_filter_response.status_code, 200)
+        self.assertEqual(
+            [category["id"] for category in name_filter_response.json()],
+            [child_id],
+        )
+
+        parent_filter_response = self.orchestrator.get(
+            "/groups/{groupId}/categories",
+            groupId=group_id,
+            params={"parentCategoryId": root_id},
+        )
+        self.assertEqual(parent_filter_response.status_code, 200)
+        self.assertEqual(
+            [category["id"] for category in parent_filter_response.json()],
+            [child_id],
+        )
+
+        combined_filter_response = self.orchestrator.get(
+            "/groups/{groupId}/categories",
+            groupId=group_id,
+            params={
+                "name": "CHILD-",
+                "parentCategoryId": root_id,
+            },
+        )
+        self.assertEqual(combined_filter_response.status_code, 200)
+        self.assertEqual(
+            [category["id"] for category in combined_filter_response.json()],
+            [child_id],
+        )
 
         for category_id, name, parent_id in (
             (root_id, root_name, None),

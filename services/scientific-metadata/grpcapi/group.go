@@ -20,8 +20,16 @@ func NewGroup(groups *groups.Service) *GroupServer {
 	return &GroupServer{groups: groups}
 }
 
-func (g *GroupServer) ListGroups(ctx context.Context, _ *scientificmetadatav1.ListGroupsRequest) (*scientificmetadatav1.ListGroupsResponse, error) {
-	values, err := g.groups.List(ctx)
+func (g *GroupServer) ListGroups(ctx context.Context, request *scientificmetadatav1.ListGroupsRequest) (*scientificmetadatav1.ListGroupsResponse, error) {
+	var conceptID *uuid.UUID
+	if request.ConceptId != nil {
+		id, err := uuid.Parse(request.GetConceptId())
+		if err != nil || id == uuid.Nil {
+			return nil, apperror.New(apperror.CodeValidationFailed, "invalid concept id")
+		}
+		conceptID = &id
+	}
+	values, err := g.groups.List(ctx, conceptID, request.Name, request.Position)
 	if err != nil {
 		return nil, err
 	}

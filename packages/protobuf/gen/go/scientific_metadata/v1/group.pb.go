@@ -24,6 +24,9 @@ const (
 
 type ListGroupsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	ConceptId     *string                `protobuf:"bytes,1,opt,name=concept_id,json=conceptId,proto3,oneof" json:"concept_id,omitempty"`
+	Name          *string                `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	Position      *int32                 `protobuf:"varint,3,opt,name=position,proto3,oneof" json:"position,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -56,6 +59,27 @@ func (x *ListGroupsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ListGroupsRequest.ProtoReflect.Descriptor instead.
 func (*ListGroupsRequest) Descriptor() ([]byte, []int) {
 	return file_scientific_metadata_v1_group_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ListGroupsRequest) GetConceptId() string {
+	if x != nil && x.ConceptId != nil {
+		return *x.ConceptId
+	}
+	return ""
+}
+
+func (x *ListGroupsRequest) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *ListGroupsRequest) GetPosition() int32 {
+	if x != nil && x.Position != nil {
+		return *x.Position
+	}
+	return 0
 }
 
 type GetGroupRequest struct {
@@ -678,8 +702,15 @@ var File_scientific_metadata_v1_group_proto protoreflect.FileDescriptor
 
 const file_scientific_metadata_v1_group_proto_rawDesc = "" +
 	"\n" +
-	"\"scientific_metadata/v1/group.proto\x12\x16scientific_metadata.v1\x1a\x1bbuf/validate/validate.proto\x1a(scientific_metadata/v1/annotations.proto\"\x13\n" +
-	"\x11ListGroupsRequest\"6\n" +
+	"\"scientific_metadata/v1/group.proto\x12\x16scientific_metadata.v1\x1a\x1bbuf/validate/validate.proto\x1a(scientific_metadata/v1/annotations.proto\"\xa0\x01\n" +
+	"\x11ListGroupsRequest\x12,\n" +
+	"\n" +
+	"concept_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x00R\tconceptId\x88\x01\x01\x12\x17\n" +
+	"\x04name\x18\x02 \x01(\tH\x01R\x04name\x88\x01\x01\x12\x1f\n" +
+	"\bposition\x18\x03 \x01(\x05H\x02R\bposition\x88\x01\x01B\r\n" +
+	"\v_concept_idB\a\n" +
+	"\x05_nameB\v\n" +
+	"\t_position\"6\n" +
 	"\x0fGetGroupRequest\x12#\n" +
 	"\bgroup_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\agroupId\"\xf5\x02\n" +
 	"\x05Group\x12\x18\n" +
@@ -802,6 +833,7 @@ func file_scientific_metadata_v1_group_proto_init() {
 		return
 	}
 	file_scientific_metadata_v1_annotations_proto_init()
+	file_scientific_metadata_v1_group_proto_msgTypes[0].OneofWrappers = []any{}
 	file_scientific_metadata_v1_group_proto_msgTypes[2].OneofWrappers = []any{}
 	file_scientific_metadata_v1_group_proto_msgTypes[5].OneofWrappers = []any{}
 	file_scientific_metadata_v1_group_proto_msgTypes[7].OneofWrappers = []any{}

@@ -5,6 +5,9 @@ SELECT
     email
 FROM
     contact_points
+WHERE
+    sqlc.narg(email)::text IS NULL
+    OR strpos(lower(email), lower(sqlc.narg(email)::text)) > 0
 ORDER BY
     email,
     id;

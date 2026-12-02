@@ -48,8 +48,8 @@ func Sync(ctx context.Context, q *sqlc.Queries, values []domain.SyncedContactPoi
 	return nil
 }
 
-func (r *Repo) List(ctx context.Context) ([]domain.ContactPoint, error) {
-	rows, err := r.ListContactPoints(ctx)
+func (r *Repo) List(ctx context.Context, email *string) ([]domain.ContactPoint, error) {
+	rows, err := r.ListContactPoints(ctx, email)
 	if err != nil {
 		return nil, fmt.Errorf("list contact points: %w", err)
 	}

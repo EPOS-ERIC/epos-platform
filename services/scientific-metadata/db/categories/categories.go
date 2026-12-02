@@ -23,7 +23,7 @@ func New(db *pgxpool.Pool) *Repo {
 	return &Repo{Queries: sqlc.New(db)}
 }
 
-func (r *Repo) List(ctx context.Context, groupID uuid.UUID) ([]domain.Category, error) {
+func (r *Repo) List(ctx context.Context, groupID uuid.UUID, name *string, parentCategoryID *uuid.UUID) ([]domain.Category, error) {
 	_, err := r.GetGroupByID(ctx, groupID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, apperror.Default(apperror.CodeNotFound)
@@ -32,7 +32,11 @@ func (r *Repo) List(ctx context.Context, groupID uuid.UUID) ([]domain.Category, 
 		return nil, fmt.Errorf("check group: %w", err)
 	}
 
-	rows, err := r.ListGroupCategories(ctx, groupID)
+	rows, err := r.ListGroupCategories(ctx, sqlc.ListGroupCategoriesParams{
+		GroupID:          groupID,
+		Name:             name,
+		ParentCategoryID: parentCategoryID,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("list group categories: %w", err)
 	}

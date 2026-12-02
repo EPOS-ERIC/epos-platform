@@ -359,12 +359,26 @@ SELECT
     email
 FROM
     organizations
+WHERE
+    (
+        $1::text IS NULL
+        OR strpos(lower(name), lower($1::text)) > 0
+    )
+    AND (
+        $2::text IS NULL
+        OR lower(country) = lower($2::text)
+    )
 ORDER BY
     id
 `
 
-func (q *Queries) ListOrganizations(ctx context.Context) ([]Organization, error) {
-	rows, err := q.db.Query(ctx, listOrganizations)
+type ListOrganizationsParams struct {
+	Name        *string
+	CountryCode *string
+}
+
+func (q *Queries) ListOrganizations(ctx context.Context, arg ListOrganizationsParams) ([]Organization, error) {
+	rows, err := q.db.Query(ctx, listOrganizations, arg.Name, arg.CountryCode)
 	if err != nil {
 		return nil, err
 	}

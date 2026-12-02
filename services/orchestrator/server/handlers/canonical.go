@@ -9,12 +9,16 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/internal/authcontext"
 )
 
-func (h *ogenHandler) ListContactPoints(ctx context.Context) ([]orchestratorapi.ContactPoint, error) {
+func (h *ogenHandler) ListContactPoints(ctx context.Context, p orchestratorapi.ListContactPointsParams) ([]orchestratorapi.ContactPoint, error) {
 	actor, ok := authcontext.ActorID(ctx)
 	if !ok {
 		return nil, apperror.Default(apperror.CodeUnauthenticated)
 	}
-	v, err := h.scientificMetadataClient.ListContactPoints(ctx, actor)
+	var email *string
+	if p.Email.IsSet() {
+		email = &p.Email.Value
+	}
+	v, err := h.scientificMetadataClient.ListContactPoints(ctx, actor, email)
 	if err != nil {
 		return nil, fmt.Errorf("list contact points: %w", err)
 	}
@@ -45,8 +49,15 @@ func (h *ogenHandler) GetContactPoint(ctx context.Context, q orchestratorapi.Get
 	return &r, nil
 }
 
-func (h *ogenHandler) ListOrganizations(ctx context.Context) ([]orchestratorapi.CanonicalOrganization, error) {
-	v, err := h.organizations.List(ctx)
+func (h *ogenHandler) ListOrganizations(ctx context.Context, p orchestratorapi.ListOrganizationsParams) ([]orchestratorapi.CanonicalOrganization, error) {
+	var name, countryCode *string
+	if p.Name.IsSet() {
+		name = &p.Name.Value
+	}
+	if p.CountryCode.IsSet() {
+		countryCode = &p.CountryCode.Value
+	}
+	v, err := h.organizations.List(ctx, name, countryCode)
 	if err != nil {
 		return nil, fmt.Errorf("list organizations: %w", err)
 	}

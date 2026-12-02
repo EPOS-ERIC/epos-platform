@@ -26,7 +26,17 @@ func (c *CategoryServer) ListCategories(ctx context.Context, request *scientific
 		return nil, apperror.New(apperror.CodeValidationFailed, "invalid group id")
 	}
 
-	values, err := c.categories.List(ctx, groupID)
+	var parentCategoryID *uuid.UUID
+	if request.ParentCategoryId != nil {
+		id, err := uuid.Parse(request.GetParentCategoryId())
+		if err != nil || id == uuid.Nil {
+			return nil, apperror.New(apperror.CodeValidationFailed, "invalid parent category id")
+		}
+
+		parentCategoryID = &id
+	}
+
+	values, err := c.categories.List(ctx, groupID, request.Name, parentCategoryID)
 	if err != nil {
 		return nil, err
 	}

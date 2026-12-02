@@ -10,7 +10,7 @@ import (
 )
 
 type Client interface {
-	ListOrganizations(context.Context) (*pb.ListOrganizationsResponse, error)
+	ListOrganizations(context.Context, *string, *string) (*pb.ListOrganizationsResponse, error)
 	GetOrganization(context.Context, string) (*pb.GetOrganizationResponse, error)
 	CreateOrganization(context.Context, string, domain.OrganizationInput) (*pb.Organization, error)
 	ReplaceOrganization(context.Context, string, string, domain.OrganizationInput) (*pb.Organization, error)
@@ -25,8 +25,8 @@ type Service struct {
 func New(client Client, synced bool) *Service { return &Service{client: client, synced: synced} }
 
 // List passes protobuf through unchanged; no response orchestration.
-func (s *Service) List(ctx context.Context) (*pb.ListOrganizationsResponse, error) {
-	return s.client.ListOrganizations(ctx)
+func (s *Service) List(ctx context.Context, name, countryCode *string) (*pb.ListOrganizationsResponse, error) {
+	return s.client.ListOrganizations(ctx, name, countryCode)
 }
 
 // Get passes protobuf through unchanged; no response orchestration.

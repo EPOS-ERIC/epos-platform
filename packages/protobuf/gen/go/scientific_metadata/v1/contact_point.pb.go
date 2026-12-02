@@ -76,6 +76,7 @@ func (x *ContactPoint) GetEmail() string {
 
 type ListContactPointsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         *string                `protobuf:"bytes,1,opt,name=email,proto3,oneof" json:"email,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -108,6 +109,13 @@ func (x *ListContactPointsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ListContactPointsRequest.ProtoReflect.Descriptor instead.
 func (*ListContactPointsRequest) Descriptor() ([]byte, []int) {
 	return file_scientific_metadata_v1_contact_point_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListContactPointsRequest) GetEmail() string {
+	if x != nil && x.Email != nil {
+		return *x.Email
+	}
+	return ""
 }
 
 type ListContactPointsResponse struct {
@@ -513,8 +521,10 @@ const file_scientific_metadata_v1_contact_point_proto_rawDesc = "" +
 	"*scientific_metadata/v1/contact_point.proto\x12\x16scientific_metadata.v1\x1a\x1bbuf/validate/validate.proto\x1a(scientific_metadata/v1/annotations.proto\"G\n" +
 	"\fContactPoint\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x12\x1d\n" +
-	"\x05email\x18\x02 \x01(\tB\a\xbaH\x04r\x02`\x01R\x05email\"\x1a\n" +
-	"\x18ListContactPointsRequest\"h\n" +
+	"\x05email\x18\x02 \x01(\tB\a\xbaH\x04r\x02`\x01R\x05email\"?\n" +
+	"\x18ListContactPointsRequest\x12\x19\n" +
+	"\x05email\x18\x01 \x01(\tH\x00R\x05email\x88\x01\x01B\b\n" +
+	"\x06_email\"h\n" +
 	"\x19ListContactPointsResponse\x12K\n" +
 	"\x0econtact_points\x18\x01 \x03(\v2$.scientific_metadata.v1.ContactPointR\rcontactPoints\"L\n" +
 	"\x16GetContactPointRequest\x122\n" +
@@ -594,6 +604,7 @@ func file_scientific_metadata_v1_contact_point_proto_init() {
 		return
 	}
 	file_scientific_metadata_v1_annotations_proto_init()
+	file_scientific_metadata_v1_contact_point_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

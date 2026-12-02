@@ -23,8 +23,12 @@ func New(db *pgxpool.Pool) *Repo {
 	return &Repo{Queries: sqlc.New(db)}
 }
 
-func (r *Repo) List(ctx context.Context) ([]domain.Group, error) {
-	rows, err := r.ListGroups(ctx)
+func (r *Repo) List(ctx context.Context, conceptID *uuid.UUID, name *string, position *int32) ([]domain.Group, error) {
+	rows, err := r.ListGroups(ctx, sqlc.ListGroupsParams{
+		ConceptID: conceptID,
+		Name:      name,
+		Position:  position,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("list groups: %w", err)
 	}

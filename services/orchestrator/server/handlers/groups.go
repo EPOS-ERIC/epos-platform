@@ -11,8 +11,20 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/internal/authcontext"
 )
 
-func (h *ogenHandler) ListGroups(ctx context.Context) ([]orchestratorapi.Group, error) {
-	v, err := h.scientificMetadataClient.ListGroups(ctx)
+func (h *ogenHandler) ListGroups(ctx context.Context, p orchestratorapi.ListGroupsParams) ([]orchestratorapi.Group, error) {
+	request := &scientificmetadatav1.ListGroupsRequest{}
+	if p.ConceptId.IsSet() {
+		conceptID := p.ConceptId.Value.String()
+		request.ConceptId = &conceptID
+	}
+	if p.Name.IsSet() {
+		request.Name = &p.Name.Value
+	}
+	if p.Position.IsSet() {
+		position := p.Position.Value
+		request.Position = &position
+	}
+	v, err := h.scientificMetadataClient.ListGroups(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("list groups: %w", err)
 	}
@@ -118,7 +130,15 @@ func (h *ogenHandler) ReplaceGroup(ctx context.Context, q *orchestratorapi.Repla
 }
 
 func (h *ogenHandler) ListGroupCategories(ctx context.Context, q orchestratorapi.ListGroupCategoriesParams) ([]orchestratorapi.Category, error) {
-	v, err := h.scientificMetadataClient.ListCategories(ctx, &scientificmetadatav1.ListCategoriesRequest{GroupId: q.GroupId.String()})
+	request := &scientificmetadatav1.ListCategoriesRequest{GroupId: q.GroupId.String()}
+	if q.Name.IsSet() {
+		request.Name = &q.Name.Value
+	}
+	if q.ParentCategoryId.IsSet() {
+		parentCategoryID := q.ParentCategoryId.Value.String()
+		request.ParentCategoryId = &parentCategoryID
+	}
+	v, err := h.scientificMetadataClient.ListCategories(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("list categories: %w", err)
 	}

@@ -480,7 +480,7 @@ func (UnimplementedHandler) ListConfigurations(ctx context.Context, params ListC
 // List reusable contact points.
 //
 // GET /contact-points
-func (UnimplementedHandler) ListContactPoints(ctx context.Context) (r []ContactPoint, _ error) {
+func (UnimplementedHandler) ListContactPoints(ctx context.Context, params ListContactPointsParams) (r []ContactPoint, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -535,7 +535,7 @@ func (UnimplementedHandler) ListGroupMemberships(ctx context.Context, params Lis
 // Retrieve public group metadata from Scientific Metadata. Membership data is not included.
 //
 // GET /groups
-func (UnimplementedHandler) ListGroups(ctx context.Context) (r []Group, _ error) {
+func (UnimplementedHandler) ListGroups(ctx context.Context, params ListGroupsParams) (r []Group, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -574,7 +574,7 @@ func (UnimplementedHandler) ListOfficialConfigurations(ctx context.Context) (r [
 // List reusable organizations.
 //
 // GET /organizations
-func (UnimplementedHandler) ListOrganizations(ctx context.Context) (r []CanonicalOrganization, _ error) {
+func (UnimplementedHandler) ListOrganizations(ctx context.Context, params ListOrganizationsParams) (r []CanonicalOrganization, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

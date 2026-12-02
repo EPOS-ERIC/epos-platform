@@ -32,7 +32,10 @@ message Organization {
   repeated string parents = 11 [(buf.validate.field).repeated.items.string.uuid = true];
 }
 
-message ListOrganizationsRequest {}
+message ListOrganizationsRequest {
+  optional string name = 1;
+  optional string country_code = 2;
+}
 message ListOrganizationsResponse {
   repeated Organization organizations = 1;
 }

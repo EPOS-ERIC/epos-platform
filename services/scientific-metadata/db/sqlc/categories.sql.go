@@ -128,14 +128,28 @@ FROM
     categories
 WHERE
     group_id = $1
+    AND (
+        $2::text IS NULL
+        OR strpos(lower(name), lower($2::text)) > 0
+    )
+    AND (
+        $3::uuid IS NULL
+        OR parent_category_id = $3::uuid
+    )
 ORDER BY
     parent_category_id NULLS FIRST,
     lower(trim(name)),
     id
 `
 
-func (q *Queries) ListGroupCategories(ctx context.Context, groupID uuid.UUID) ([]Category, error) {
-	rows, err := q.db.Query(ctx, listGroupCategories, groupID)
+type ListGroupCategoriesParams struct {
+	GroupID          uuid.UUID
+	Name             *string
+	ParentCategoryID *uuid.UUID
+}
+
+func (q *Queries) ListGroupCategories(ctx context.Context, arg ListGroupCategoriesParams) ([]Category, error) {
+	rows, err := q.db.Query(ctx, listGroupCategories, arg.GroupID, arg.Name, arg.ParentCategoryID)
 	if err != nil {
 		return nil, err
 	}

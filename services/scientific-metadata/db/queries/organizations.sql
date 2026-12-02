@@ -12,6 +12,15 @@ SELECT
     email
 FROM
     organizations
+WHERE
+    (
+        sqlc.narg(name)::text IS NULL
+        OR strpos(lower(name), lower(sqlc.narg(name)::text)) > 0
+    )
+    AND (
+        sqlc.narg(country_code)::text IS NULL
+        OR lower(country) = lower(sqlc.narg(country_code)::text)
+    )
 ORDER BY
     id;
 

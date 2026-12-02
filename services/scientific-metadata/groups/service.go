@@ -12,7 +12,7 @@ import (
 )
 
 type Store interface {
-	List(ctx context.Context) ([]domain.Group, error)
+	List(ctx context.Context, topConceptID *uuid.UUID, name *string, position *int32) ([]domain.Group, error)
 	Get(ctx context.Context, id uuid.UUID) (domain.Group, error)
 	Create(ctx context.Context, input domain.GroupInput) (domain.Group, error)
 	Replace(ctx context.Context, id uuid.UUID, input domain.GroupInput) (domain.Group, error)
@@ -104,8 +104,8 @@ func (s *Service) Delete(ctx context.Context, actorID string, id uuid.UUID) erro
 	return nil
 }
 
-func (s *Service) List(ctx context.Context) ([]domain.Group, error) {
-	groups, err := s.store.List(ctx)
+func (s *Service) List(ctx context.Context, conceptID *uuid.UUID, name *string, position *int32) ([]domain.Group, error) {
+	groups, err := s.store.List(ctx, conceptID, name, position)
 	if err != nil {
 		return nil, fmt.Errorf("list groups: %w", err)
 	}

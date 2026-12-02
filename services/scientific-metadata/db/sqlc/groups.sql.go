@@ -215,15 +215,34 @@ SELECT
     updated_at
 FROM
     groups
+WHERE
+    (
+        $1::uuid IS NULL
+        OR concept_id = $1::uuid
+    )
+    AND (
+        $2::text IS NULL
+        OR strpos(lower(name), lower($2::text)) > 0
+    )
+    AND (
+        $3::integer IS NULL
+        OR position = $3::integer
+    )
 ORDER BY
     position,
     name,
     id
 `
 
+type ListGroupsParams struct {
+	ConceptID *uuid.UUID
+	Name      *string
+	Position  *int32
+}
+
 // TODO: we sholud probably split this huge file in separate files
-func (q *Queries) ListGroups(ctx context.Context) ([]Group, error) {
-	rows, err := q.db.Query(ctx, listGroups)
+func (q *Queries) ListGroups(ctx context.Context, arg ListGroupsParams) ([]Group, error) {
+	rows, err := q.db.Query(ctx, listGroups, arg.ConceptID, arg.Name, arg.Position)
 	if err != nil {
 		return nil, err
 	}

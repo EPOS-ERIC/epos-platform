@@ -329,8 +329,11 @@ func missingReferenceError(input, found []uuid.UUID, field, label string) error 
 	return nil
 }
 
-func (r *Repo) List(ctx context.Context) ([]domain.Organization, error) {
-	rows, err := r.ListOrganizations(ctx)
+func (r *Repo) List(ctx context.Context, name, countryCode *string) ([]domain.Organization, error) {
+	rows, err := r.ListOrganizations(ctx, sqlc.ListOrganizationsParams{
+		Name:        name,
+		CountryCode: countryCode,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("list organizations: %w", err)
 	}

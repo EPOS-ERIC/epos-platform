@@ -9466,6 +9466,16 @@ func (s *Server) handleListContactPointsRequest(args [0]string, argsEscaped bool
 			return
 		}
 	}
+	params, err := decodeListContactPointsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
 
 	var rawBody []byte
 
@@ -9478,13 +9488,18 @@ func (s *Server) handleListContactPointsRequest(args [0]string, argsEscaped bool
 			OperationID:      "listContactPoints",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "email",
+					In:   "query",
+				}: params.Email,
+			},
+			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = struct{}
+			Params   = ListContactPointsParams
 			Response = []ContactPoint
 		)
 		response, err = middleware.HookMiddleware[
@@ -9494,14 +9509,14 @@ func (s *Server) handleListContactPointsRequest(args [0]string, argsEscaped bool
 		](
 			m,
 			mreq,
-			nil,
+			unpackListContactPointsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListContactPoints(ctx)
+				response, err = s.h.ListContactPoints(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListContactPoints(ctx)
+		response, err = s.h.ListContactPoints(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*OrchestratorErrorStatusCode](err); ok {
@@ -10200,6 +10215,14 @@ func (s *Server) handleListGroupCategoriesRequest(args [1]string, argsEscaped bo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
+					Name: "name",
+					In:   "query",
+				}: params.Name,
+				{
+					Name: "parentCategoryId",
+					In:   "query",
+				}: params.ParentCategoryId,
+				{
 					Name: "groupId",
 					In:   "path",
 				}: params.GroupId,
@@ -10524,8 +10547,22 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 
 			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
 		}
-		err error
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: ListGroupsOperation,
+			ID:   "listGroups",
+		}
 	)
+	params, err := decodeListGroupsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
 
 	var rawBody []byte
 
@@ -10538,13 +10575,26 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 			OperationID:      "listGroups",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "conceptId",
+					In:   "query",
+				}: params.ConceptId,
+				{
+					Name: "name",
+					In:   "query",
+				}: params.Name,
+				{
+					Name: "position",
+					In:   "query",
+				}: params.Position,
+			},
+			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = struct{}
+			Params   = ListGroupsParams
 			Response = []Group
 		)
 		response, err = middleware.HookMiddleware[
@@ -10554,14 +10604,14 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 		](
 			m,
 			mreq,
-			nil,
+			unpackListGroupsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListGroups(ctx)
+				response, err = s.h.ListGroups(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListGroups(ctx)
+		response, err = s.h.ListGroups(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*OrchestratorErrorStatusCode](err); ok {
@@ -11117,8 +11167,22 @@ func (s *Server) handleListOrganizationsRequest(args [0]string, argsEscaped bool
 
 			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
 		}
-		err error
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: ListOrganizationsOperation,
+			ID:   "listOrganizations",
+		}
 	)
+	params, err := decodeListOrganizationsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
 
 	var rawBody []byte
 
@@ -11131,13 +11195,22 @@ func (s *Server) handleListOrganizationsRequest(args [0]string, argsEscaped bool
 			OperationID:      "listOrganizations",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "name",
+					In:   "query",
+				}: params.Name,
+				{
+					Name: "countryCode",
+					In:   "query",
+				}: params.CountryCode,
+			},
+			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = struct{}
+			Params   = ListOrganizationsParams
 			Response = []CanonicalOrganization
 		)
 		response, err = middleware.HookMiddleware[
@@ -11147,14 +11220,14 @@ func (s *Server) handleListOrganizationsRequest(args [0]string, argsEscaped bool
 		](
 			m,
 			mreq,
-			nil,
+			unpackListOrganizationsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListOrganizations(ctx)
+				response, err = s.h.ListOrganizations(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListOrganizations(ctx)
+		response, err = s.h.ListOrganizations(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*OrchestratorErrorStatusCode](err); ok {
