@@ -92,7 +92,10 @@ func Start(ctx context.Context, cfg Config) (func(context.Context) error, error)
 }
 
 func NewHTTPHandler(handler http.Handler, operation string) http.Handler {
-	return otelhttp.NewHandler(handler, operation)
+	return otelhttp.NewHandler(handler, operation, otelhttp.WithFilter(func(r *http.Request) bool {
+		// skip health checks
+		return r.URL.Path != "/health" && r.URL.Path != "/healthz"
+	}))
 }
 
 func newPropagator() propagation.TextMapPropagator {

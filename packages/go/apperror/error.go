@@ -20,6 +20,7 @@ const (
 	CodeInternal            Code = "internal"
 	CodeUpstreamTimeout     Code = "upstream_timeout"
 	CodeUpstreamUnavailable Code = "upstream_unavailable"
+	// CodeUpstreamHTTPFailure identifies an HTTP failure response from a Data Retriever upstream.
 	CodeUpstreamHTTPFailure Code = "upstream_http_failure"
 	CodeUnsupportedMedia    Code = "unsupported_media_type"
 	CodeRequestTooLarge     Code = "request_too_large"

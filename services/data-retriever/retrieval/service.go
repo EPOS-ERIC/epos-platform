@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"net/http"
 	"time"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
@@ -68,11 +69,21 @@ func (s *Service) Retrieve(ctx context.Context, input domain.RetrievalInput, sin
 	if err != nil {
 		return err
 	}
+
 	response, err := s.client.ExecuteStream(ctx, prepared)
 	if err != nil {
 		return upstreamError(ctx, err)
 	}
 	defer func() { _ = response.Body.Close() }()
+
+	if response.Head.StatusCode >= http.StatusBadRequest {
+		s.log.InfoContext(ctx, "upstream HTTP request failed",
+			"status", response.Head.StatusCode,
+			"resource_id", prepared.ResourceID,
+			"version_id", prepared.VersionID,
+		)
+	}
+
 	if response.Head.ContentLength >= 0 && uint64(response.Head.ContentLength) > s.maxResponseBytes {
 		return apperror.Default(apperror.CodeInternal)
 	}
