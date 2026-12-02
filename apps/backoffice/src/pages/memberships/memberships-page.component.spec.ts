@@ -101,7 +101,7 @@ describe('MembershipsPageComponent', () => {
         { provide: CapabilitiesService, useValue: { emailNotificationsEnabled } },
         { provide: CurrentUserStore, useValue: currentUserStore },
         { provide: GroupsStore, useValue: {
-          groups: signal([{ id: '1375500a-fc04-5831-a7f5-39ea5fcb0445', name: 'Data Group', position: 0, concept_id: 'data-concept' }]),
+          groups: signal([{ id: '1375500a-fc04-5831-a7f5-39ea5fcb0445', name: 'Data Group', logo: 'https://example.org/data-group.svg', position: 0, concept_id: 'data-concept' }]),
           conceptName: () => 'DATA'
         } },
         { provide: DialogService, useValue: dialog },
@@ -128,7 +128,7 @@ describe('MembershipsPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Data Group');
     expect(fixture.nativeElement.textContent).toContain('PENDING');
     expect(fixture.nativeElement.textContent).toContain('EDITOR');
-    expect((fixture.nativeElement.querySelector('.membership-group-logo') as HTMLImageElement).src).toContain('1375500a-fc04-5831-a7f5-39ea5fcb0445.svg');
+    expect((fixture.nativeElement.querySelector('.membership-group-logo') as HTMLImageElement).src).toBe('https://example.org/data-group.svg');
 
     (fixture.nativeElement.querySelector('.request-membership-button') as HTMLButtonElement).click();
     expect(open).toHaveBeenCalledOnce();

@@ -5,8 +5,8 @@
       <h2>{{ sectionTitle }}</h2>
       @if (selectedGroupName) {
         <p class="subtitle group-summary app-muted">
-          @if (groupIconPath(selectedGroupId); as iconPath) {
-            <img class="group-summary-logo" [src]="iconPath" alt="" aria-hidden="true" />
+          @if (groupLogo(selectedGroupId); as logoPath) {
+            <img class="group-summary-logo" [src]="logoPath" alt="" aria-hidden="true" />
           }
           <span>Resources in {{ selectedGroupName }}</span>
         </p>
@@ -134,8 +134,8 @@
               <td>{{ item.type }}</td>
               <td>
                 <div class="group-cell">
-                  @if (groupIconPath(item.group.id); as iconPath) {
-                    <img class="group-cell-logo" [src]="iconPath" alt="" aria-hidden="true" />
+                  @if (groupLogo(item.group.id); as logoPath) {
+                    <img class="group-cell-logo" [src]="logoPath" alt="" aria-hidden="true" />
                   }
                   <span>{{ item.group.name }}</span>
                 </div>

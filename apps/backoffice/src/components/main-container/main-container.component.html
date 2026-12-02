@@ -37,7 +37,7 @@
       [managementEyebrow]="managementHeaderContext() === 'global' ? 'Platform Administration' : 'Group Administration · ' + sectionTitle()"
       [managementTitle]="managementHeaderContext() === 'global' ? 'Global Administration' : (selectedGroupName() || 'Manage group')"
       [managementSubtitle]="managementHeaderContext() === 'global' ? 'Choose an area to manage. Only sections available to your global permissions are shown.' : 'Choose an area to manage. Only sections available to your permissions are shown.'"
-      [managementIconPath]="managementHeaderContext() === 'group' ? (groupIconPath(selectedGroupId()) ?? '') : ''"
+      [managementIconPath]="managementHeaderContext() === 'group' ? (selectedGroupMetadata()?.logo ?? '') : ''"
       [managementBackRoute]="manageBackRoute()"
       [headerBackRoute]="headerBackRoute()"
       [selectedGroupId]="selectedGroupId()"
@@ -88,7 +88,7 @@
           [sectionTitle]="sectionTitle()"
         />
       } @else {
-        <app-results-table [sectionTitle]="sectionTitle()" [sectionPath]="sectionPath()" [allGroups]="allGroups()" [selectedGroupId]="selectedGroupId()" [selectedGroupName]="selectedGroupName()" [canManageGroup]="canManageSelectedGroup()" [belongsToGroup]="belongsToGroup()" [canCopyResources]="canCopyResources()" [returnUrl]="currentUrl()" [discoveryItems]="discoveryItems()" [discoveryLoading]="discoveryLoading()" [filterByAuthor]="filterByAuthor()" [selectedDataTypes]="selectedDataTypes()" [selectedVersioningStatuses]="selectedVersioningStatuses()" (copyResource)="openCopyResource($event)" (editFilter)="editResultsFilter($event)" />
+        <app-results-table [sectionTitle]="sectionTitle()" [sectionPath]="sectionPath()" [allGroups]="allGroups()" [selectedGroupId]="selectedGroupId()" [selectedGroupName]="selectedGroupName()" [groups]="groups()" [canManageGroup]="canManageSelectedGroup()" [belongsToGroup]="belongsToGroup()" [canCopyResources]="canCopyResources()" [returnUrl]="currentUrl()" [discoveryItems]="discoveryItems()" [discoveryLoading]="discoveryLoading()" [filterByAuthor]="filterByAuthor()" [selectedDataTypes]="selectedDataTypes()" [selectedVersioningStatuses]="selectedVersioningStatuses()" (copyResource)="openCopyResource($event)" (editFilter)="editResultsFilter($event)" />
       }
     </div>
   </section>

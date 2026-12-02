@@ -5,7 +5,6 @@ import { EMPTY, Subscription, catchError, finalize, of } from 'rxjs';
 
 import type { Category, CreateCategoryRequest, Group, ReplaceCategoryRequest } from '../../../generated/backofficeSchemas';
 import { ApiService } from '../../services/api.service';
-import { groupIconPath } from '../../group-icons';
 import { ListPaginationComponent } from '../../shared/ui/list-pagination.component';
 import { GroupsStore } from '../../stores/groups.store';
 
@@ -168,7 +167,7 @@ export class CategoriesPanelComponent {
   }
 
   protected schemeLogo(group: Group): string | null {
-    return groupIconPath(group.id) ?? group.logo ?? null;
+    return group.logo ?? null;
   }
 
   protected openEditEditor(category: Category): void {

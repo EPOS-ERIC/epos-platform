@@ -53,8 +53,8 @@
 <section class="members-card app-card">
   <div class="members-header">
     <div class="group-heading">
-      @if (groupIconPath(groupId); as iconPath) {
-        <img class="group-logo" [src]="iconPath" alt="" aria-hidden="true" />
+      @if (activeGroup()?.logo; as logoPath) {
+        <img class="group-logo" [src]="logoPath" alt="" aria-hidden="true" />
       }
       <div>
         <p class="eyebrow app-badge app-badge--primary">Group Administration</p>

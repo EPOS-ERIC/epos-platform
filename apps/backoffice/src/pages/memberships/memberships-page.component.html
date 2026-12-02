@@ -38,8 +38,8 @@
               [attr.aria-label]="membership.status === 'ACTIVE' && route ? 'Open ' + membership.group.name : null"
             >
               <div class="membership-group-heading">
-                @if (groupIconPath(membership.group.id); as iconPath) {
-                  <img class="membership-group-logo" [src]="iconPath" alt="" aria-hidden="true" />
+                @if (groupLogo(membership.group.id); as logoPath) {
+                  <img class="membership-group-logo" [src]="logoPath" alt="" aria-hidden="true" />
                 }
                 <div>
                   <span class="membership-group-label">Group</span>

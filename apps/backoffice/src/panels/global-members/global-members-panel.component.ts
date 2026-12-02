@@ -5,13 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { EMPTY, catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 
 import type { GlobalNotificationTopicKey, GlobalPermission, GroupNotificationTopicKey, GroupPermission, MembershipRole, NotificationSubscription, NotificationTopic, Permission, User, UserListItem, UserMembershipSummary } from '../../../generated/backofficeSchemas';
-import { groupIconPath } from '../../group-icons';
 import { isGroupPermissionCatalogItem, type GroupPermissionCatalogItem } from '../../models/resource-actions';
 import { ApiService } from '../../services/api.service';
 import { CapabilitiesService } from '../../services/capabilities.service';
 import { DialogService } from '../../services/dialog.service';
 import { ToastService } from '../../services/toast.service';
 import { CurrentUserStore } from '../../stores/current-user.store';
+import { GroupsStore } from '../../stores/groups.store';
 import { GroupMembershipAccessEditorComponent } from '../../shared/access/group-membership-access-editor.component';
 import { AppIconComponent } from '../../shared/ui/app-icon.component';
 
@@ -42,6 +42,7 @@ export class GlobalMembersPanelComponent implements OnInit {
   private readonly capabilitiesService = inject(CapabilitiesService);
   private readonly dialog = inject(DialogService);
   private readonly toast = inject(ToastService);
+  private readonly groupsStore = inject(GroupsStore);
 
   protected readonly canManageMemberships = computed(() =>
     this.currentUserStore.hasGlobalPermission('global.membership.manage')
@@ -92,7 +93,6 @@ export class GlobalMembersPanelComponent implements OnInit {
   protected readonly notificationMutation = signal('');
   protected readonly notificationError = signal('');
   protected readonly groupNotificationErrors = signal<Record<string, string>>({});
-  protected readonly groupIconPath = groupIconPath;
   protected readonly groupRoles: MembershipRole[] = ['EDITOR', 'REVIEWER', 'GROUP_ADMIN'];
   protected readonly globalPermissions = signal<GlobalPermissionCatalogItem[]>([]);
   protected readonly groupPermissions = signal<GroupPermissionCatalogItem[]>([]);
@@ -102,6 +102,10 @@ export class GlobalMembersPanelComponent implements OnInit {
       ? this.users().filter((user) => `${user.given_name} ${user.family_name} ${user.email}`.toLowerCase().includes(query))
       : this.users();
   });
+
+  protected groupLogo(groupId: string): string | null {
+    return this.groupsStore.groups().find((group) => group.id === groupId)?.logo ?? null;
+  }
 
   ngOnInit(): void {
     if (this.canManagePermissions()) this.loadPermissions();

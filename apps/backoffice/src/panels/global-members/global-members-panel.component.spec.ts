@@ -9,12 +9,14 @@ import { CapabilitiesService } from '../../services/capabilities.service';
 import { DialogService } from '../../services/dialog.service';
 import { ToastService } from '../../services/toast.service';
 import { CurrentUserStore } from '../../stores/current-user.store';
+import { GroupsStore } from '../../stores/groups.store';
 import { GlobalMembersPanelComponent } from './global-members-panel.component';
 
 describe('GlobalMembersPanelComponent', () => {
   const group: Group = {
     id: 'group-id',
     name: 'Data Group',
+    logo: 'https://example.org/data-group.svg',
     position: 0,
     concept_id: 'data-concept'
   };
@@ -111,7 +113,8 @@ describe('GlobalMembersPanelComponent', () => {
         { provide: CapabilitiesService, useValue: { emailNotificationsEnabled } },
         { provide: DialogService, useValue: dialog },
         { provide: ToastService, useValue: toast },
-        { provide: CurrentUserStore, useValue: currentUserStore }
+        { provide: CurrentUserStore, useValue: currentUserStore },
+        { provide: GroupsStore, useValue: { groups: signal([group]) } }
       ]
     });
   });
@@ -157,6 +160,7 @@ describe('GlobalMembersPanelComponent', () => {
     const membershipDialog = fixture.nativeElement.querySelector('.membership-dialog') as HTMLElement;
     expect(membershipDialog.textContent).toContain('Global Notifications');
     expect(membershipDialog.querySelector('.membership-list')).not.toBeNull();
+    expect((membershipDialog.querySelector('.membership-group-logo') as HTMLImageElement).src).toBe(group.logo);
     expect(membershipDialog.querySelector('.membership-notifications')?.textContent).toContain('Group resource publications');
     expect(apiService.listUserNotificationSubscriptions).toHaveBeenCalledWith('user-id');
 

@@ -191,7 +191,7 @@ describe('NavigationSidebarComponent', () => {
     const fixture = TestBed.createComponent(NavigationSidebarComponent);
     fixture.componentRef.setInput('groups', [
       { id: 'group-1', name: 'First Group', position: 1, concept_id: 'data-concept' },
-      { id: 'b7bcbcdf-cfaa-555a-afbb-3892c08ed2d2', name: 'Geochemistry', position: 2, concept_id: 'data-concept' }
+      { id: 'b7bcbcdf-cfaa-555a-afbb-3892c08ed2d2', name: 'Geochemistry', logo: 'https://example.org/geochemistry.png', position: 2, concept_id: 'data-concept' }
     ]);
     fixture.componentRef.setInput('currentSectionPath', 'data');
     fixture.componentRef.setInput('selectedGroupId', 'b7bcbcdf-cfaa-555a-afbb-3892c08ed2d2');
@@ -201,6 +201,6 @@ describe('NavigationSidebarComponent', () => {
     expect(selected.textContent).toContain('Geochemistry');
     expect(selected.getAttribute('href')).toBe('/data?groupId=b7bcbcdf-cfaa-555a-afbb-3892c08ed2d2');
     expect((selected.querySelector('.group-nav-icon') as HTMLImageElement).getAttribute('src'))
-      .toBe('group-icons/b7bcbcdf-cfaa-555a-afbb-3892c08ed2d2.png');
+      .toBe('https://example.org/geochemistry.png');
   });
 });
