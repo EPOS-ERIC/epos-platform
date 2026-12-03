@@ -21,6 +21,11 @@ type RunOptions = {
   persistentError?: boolean;
 };
 
+export type SaveAndSubmitResult = {
+  savedVersion: ResourceVersion | null;
+  submitResult: WriteResult | null;
+};
+
 @Injectable({ providedIn: 'root' })
 export class ResourceActionsService {
   private readonly apiService = inject(ApiService);
@@ -142,6 +147,42 @@ export class ResourceActionsService {
     );
   }
 
+  saveAndSubmit(context: SaveResourceContext, resourceName: string): Observable<SaveAndSubmitResult | null> {
+    this.toastService.dismiss();
+    return this.run(
+      'submit',
+      () => this.saveRequest(context).pipe(
+        catchError((error) => {
+          this.reportError(
+            error,
+            'Failed to save resource version.',
+            'Failed to save resource version',
+            { includeProblemDetail: true, persistentError: true }
+          );
+          return of(null);
+        }),
+        switchMap((savedVersion) => {
+          if (!savedVersion) {
+            return of({ savedVersion: null, submitResult: null });
+          }
+
+          return this.apiService
+            .submitResourceVersion(context.resourceType, context.resourceId, context.versionId)
+            .pipe(
+              map((submitResult) => ({ savedVersion, submitResult })),
+              tap(() => this.toastService.success(`Successfully Submitted ${resourceName}`)),
+              catchError((error) => {
+                this.reportError(error, 'Failed to submit resource version.', 'Failed to submit resource version');
+                return of({ savedVersion, submitResult: null });
+              })
+            );
+        })
+      ),
+      'Failed to submit resource version.',
+      'Failed to save and submit resource version'
+    );
+  }
+
   withdraw(context: ResourceVersionContext, resourceName: string): Observable<WriteResult | null> {
     return this.run(
       'withdraw',
@@ -187,14 +228,22 @@ export class ResourceActionsService {
     this.toastService.dismiss();
     return this.run(
       'save',
-      () => this.apiService
-        .saveResourceVersionDraft(context.resourceId, context.versionId, context.targetStatus, context.payload)
-        .pipe(switchMap(() => this.apiService.getResourceVersion(context.resourceType, context.resourceId, context.versionId) as Observable<ResourceVersion>)),
+      () => this.saveRequest(context),
       'Failed to save resource version.',
       'Failed to save resource version',
       'Resource changes saved successfully.',
       { includeProblemDetail: true, persistentError: true }
     );
+  }
+
+  private saveRequest(context: SaveResourceContext): Observable<ResourceVersion> {
+    return this.apiService
+      .saveResourceVersionDraft(context.resourceId, context.versionId, context.targetStatus, context.payload)
+      .pipe(switchMap(() => this.apiService.getResourceVersion(
+        context.resourceType,
+        context.resourceId,
+        context.versionId
+      ) as Observable<ResourceVersion>));
   }
 
   delete(context: ResourceVersionContext): Observable<boolean | null> {
@@ -253,22 +302,26 @@ export class ResourceActionsService {
           }
         }),
         catchError((error) => {
-          console.error(logMessage, error);
-          this.errorState.set(errorMessage);
-          if (options.persistentError) {
-            const issue = options.includeProblemDetail ? this.problemIssue(error) : null;
-            this.toastService.error(errorMessage, {
-              duration: null,
-              ...(issue ? { issues: [issue] } : {})
-            });
-          } else {
-            this.toastService.error(errorMessage);
-          }
+          this.reportError(error, errorMessage, logMessage, options);
           return of(null);
         }),
         finalize(() => this.pendingActionState.set(null))
       );
     });
+  }
+
+  private reportError(error: unknown, errorMessage: string, logMessage: string, options: RunOptions = {}): void {
+    console.error(logMessage, error);
+    this.errorState.set(errorMessage);
+    if (options.persistentError) {
+      const issue = options.includeProblemDetail ? this.problemIssue(error) : null;
+      this.toastService.error(errorMessage, {
+        duration: null,
+        ...(issue ? { issues: [issue] } : {})
+      });
+    } else {
+      this.toastService.error(errorMessage);
+    }
   }
 
   private problemIssue(error: unknown): ToastIssue | null {

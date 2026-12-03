@@ -249,7 +249,7 @@ export class ResourceDetailStore {
     this.groupPermissions(),
     this.resourceCreationDialog.groups().length > 0
   ));
-  readonly canEdit = computed(() => this.capabilities().edit);
+  readonly canEdit = computed(() => this.capabilities().edit && !this.resourceActions.saving());
   readonly canDelete = computed(() => this.capabilities().delete && Boolean(this.versionContext()));
   readonly canCopy = computed(() => this.capabilities().copy && Boolean(this.versionContext()));
   readonly canViewHistory = computed(() => this.capabilities().viewHistory);
@@ -630,7 +630,49 @@ export class ResourceDetailStore {
     if (this.saving() || this.deleting() || this.saveFailedState() || !this.capabilities().submit) {
       return;
     }
-    this.runAndReload((context) => this.resourceActions.submit(context, this.title()));
+
+    this.resourceActions.clearError();
+    const validationIssues = this.saveValidationIssues();
+    if (validationIssues.length) {
+      this.saveFailedState.set(true);
+      this.resourceActions.setValidationError('Fix invalid fields before saving.', validationIssues);
+      return;
+    }
+    const saveContext = this.buildSaveContext();
+    const routeContext = this.context();
+    if (!saveContext || !routeContext) {
+      return;
+    }
+
+    const saveGeneration = this.loadGeneration;
+    this.resourceActions.saveAndSubmit(saveContext, this.title())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((outcome) => {
+        const currentContext = this.context();
+        if (
+          saveGeneration !== this.loadGeneration
+          || !currentContext
+          || currentContext.resourceType !== saveContext.resourceType
+          || currentContext.resourceId !== saveContext.resourceId
+          || currentContext.versionId !== saveContext.versionId
+        ) {
+          return;
+        }
+
+        if (!outcome) {
+          return;
+        }
+        if (!outcome.savedVersion) {
+          this.saveFailedState.set(true);
+          return;
+        }
+
+        this.saveFailedState.set(false);
+        this.applySavedVersion(saveContext.resourceType, outcome.savedVersion);
+        if (outcome.submitResult) {
+          this.loadCommands.next({ kind: 'load', context: routeContext });
+        }
+      });
   }
 
   withdraw(): void {

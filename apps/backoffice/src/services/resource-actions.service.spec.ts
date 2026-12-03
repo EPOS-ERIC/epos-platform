@@ -139,6 +139,50 @@ describe('ResourceActionsService', () => {
     expect(toastService.success).toHaveBeenCalledWith('Resource changes saved successfully.');
   });
 
+  it('saves and reloads the draft before submitting it', () => {
+    const saveRequest = new Subject<void>();
+    const savedVersion = datasetVersion();
+    const submitResult: WriteResult = {
+      id: context.resourceId,
+      resourceType: context.resourceType,
+      status: 'SUBMITTED'
+    };
+    apiService.saveResourceVersionDraft.mockReturnValue(saveRequest);
+    apiService.getResourceVersion.mockReturnValue(of(savedVersion));
+    apiService.submitResourceVersion.mockReturnValue(of(submitResult));
+    const outcomes: unknown[] = [];
+
+    service.saveAndSubmit(datasetSaveContext(), 'Resource title').subscribe((outcome) => outcomes.push(outcome));
+
+    expect(apiService.submitResourceVersion).not.toHaveBeenCalled();
+    expect(service.saving()).toBe(true);
+
+    saveRequest.next();
+    saveRequest.complete();
+
+    expect(apiService.getResourceVersion).toHaveBeenCalledWith('dataset', 'resource-id', 'version-id');
+    expect(apiService.submitResourceVersion).toHaveBeenCalledWith('dataset', 'resource-id', 'version-id');
+    expect(outcomes).toEqual([{ savedVersion, submitResult }]);
+    expect(service.saving()).toBe(false);
+    expect(toastService.success).toHaveBeenCalledWith('Successfully Submitted Resource title');
+  });
+
+  it('does not submit when the preliminary save fails', () => {
+    const error = new Error('save failed');
+    apiService.saveResourceVersionDraft.mockReturnValue(throwError(() => error));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const outcomes: unknown[] = [];
+
+    service.saveAndSubmit(datasetSaveContext(), 'Resource title').subscribe((outcome) => outcomes.push(outcome));
+
+    expect(apiService.getResourceVersion).not.toHaveBeenCalled();
+    expect(apiService.submitResourceVersion).not.toHaveBeenCalled();
+    expect(outcomes).toEqual([{ savedVersion: null, submitResult: null }]);
+    expect(service.error()).toBe('Failed to save resource version.');
+    expect(toastService.error).toHaveBeenCalledWith('Failed to save resource version.', { duration: null });
+    expect(toastService.success).not.toHaveBeenCalled();
+  });
+
   it('keeps save validation errors visible and includes backend problem details', () => {
     const saveContext: SaveResourceContext = {
       resourceType: 'dataset',
@@ -193,3 +237,42 @@ describe('ResourceActionsService', () => {
     });
   });
 });
+
+function datasetSaveContext(): SaveResourceContext {
+  return {
+    resourceType: 'dataset',
+    resourceId: 'resource-id',
+    versionId: 'version-id',
+    targetStatus: 'draft',
+    payload: {
+      resource_type: 'dataset',
+      revision: 1,
+      metadata: { title: 'Dataset', description: 'Description' }
+    }
+  };
+}
+
+function datasetVersion(): ResourceVersion {
+  return {
+    resource_id: 'resource-id',
+    id: 'version-id',
+    revision: 2,
+    status: 'DRAFT',
+    created_by: 'user-id',
+    group_id: 'group-id',
+    group_name: 'Group',
+    created_at: '2026-10-20T08:00:00Z',
+    updated_at: '2026-10-20T08:00:00Z',
+    metadata: {
+      resource_type: 'dataset',
+      title: 'Dataset',
+      description: 'Description',
+      keywords: [],
+      distributions: [],
+      persistent_identifiers: [],
+      contact_points: [],
+      providers: [],
+      categories: []
+    }
+  };
+}
