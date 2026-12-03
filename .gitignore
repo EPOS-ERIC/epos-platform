@@ -83,3 +83,4 @@ dist/
 
 *__pycache__
 pyrightconfig.json
+.playwright-mcp/
