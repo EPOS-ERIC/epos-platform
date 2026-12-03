@@ -9,6 +9,7 @@ permissions: {}
 
 jobs:
   notify:
+    # NOTE: "closed" also fires for unmerged PRs, including fork PRs. Keep this check so only merged PRs send Slack notifications.
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
@@ -24,21 +25,18 @@ jobs:
               "unfurl_links": false,
               "unfurl_media": false,
               "blocks": [
+                {"type": "divider"},
                 {
                   "type": "section",
                   "text": {
-                    "type": "plain_text",
-                    "text": ${{ toJSON(format('{0} — @{1}', github.event.pull_request.title, github.event.pull_request.user.login)) }}
+                    "type": "mrkdwn",
+                    "text": ${{ toJSON(format('*{0}* — *@{1}*', github.event.pull_request.title, github.event.pull_request.user.login)) }}
                   },
                   "accessory": {
                     "type": "button",
                     "text": {"type": "plain_text", "text": "View PR"},
                     "url": ${{ toJSON(github.event.pull_request.html_url) }}
                   }
-                },
-                {
-                  "type": "markdown",
-                  "text": ${{ toJSON(github.event.pull_request.body || '_No description provided._') }}
-                }
+                }${{ github.event.pull_request.body && format(',{{"type":"divider"}},{{"type":"markdown","text":{0}}}', toJSON(github.event.pull_request.body)) || '' }}
               ]
             }
