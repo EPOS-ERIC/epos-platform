@@ -36,6 +36,7 @@ export class WebServiceParametersComponent implements OnChanges {
   @Input() comparisonSelectedParameterResourceId: string | null = null;
   @Input() reversed = false;
   @Input() dynamic = false;
+  @Input() initiallyOpen = false;
   @Output() modelChange = new EventEmitter<DatasetWebServiceParameterForm[]>();
   @Output() comparisonSelectedParameterResourceIdChange = new EventEmitter<string>();
 

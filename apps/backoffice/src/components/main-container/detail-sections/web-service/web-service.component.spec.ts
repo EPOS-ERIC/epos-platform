@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import type { DatasetWebServiceForm } from '../../../../models/dataset-detail-form';
+import type { DatasetWebServiceConfigurationForm, DatasetWebServiceForm } from '../../../../models/dataset-detail-form';
 import { ApiService } from '../../../../services/api.service';
+import { ToastService } from '../../../../services/toast.service';
+import { CurrentUserStore } from '../../../../stores/current-user.store';
 import { WebServiceComponent } from './web-service.component';
 
 describe('WebServiceComponent', () => {
@@ -13,8 +15,15 @@ describe('WebServiceComponent', () => {
         provide: ApiService,
         useValue: {
           getContactPoints: () => of([]),
-          getOrganizations: () => of([])
+          getOrganizations: () => of([]),
+          listDistributionConversionRelations: () => of([])
         }
+      }, {
+        provide: CurrentUserStore,
+        useValue: { hasGlobalPermission: () => false }
+      }, {
+        provide: ToastService,
+        useValue: { error: () => undefined, success: () => undefined }
       }]
     });
   });
@@ -46,6 +55,101 @@ describe('WebServiceComponent', () => {
 
     expect(model.configuration.type).toBe('HTTP');
     expect(fixture.nativeElement.querySelector('.web-service-type-select')).not.toBeNull();
+  });
+
+  it('shows HTTP parameters expanded before the request body', () => {
+    const fixture = TestBed.createComponent(WebServiceComponent);
+    fixture.componentRef.setInput('model', webServiceModel());
+    fixture.componentRef.setInput('distributionId', 'distribution-id');
+    fixture.detectChanges();
+
+    const parameters = fixture.nativeElement.querySelector(
+      'app-web-service-parameters > details'
+    ) as HTMLDetailsElement;
+    const requestBody = fixture.nativeElement.querySelector('#webservice-body') as HTMLDetailsElement;
+    const conversions = fixture.nativeElement.querySelector('#webservice-conversions') as HTMLDetailsElement;
+    const requestCard = fixture.nativeElement.querySelector('.webservice-request-card') as HTMLElement;
+    const documentation = fixture.nativeElement.querySelector('#webservice-documentation') as HTMLElement;
+    const templateUrlField = Array.from(
+      fixture.nativeElement.querySelectorAll('label.detail-field') as NodeListOf<HTMLLabelElement>
+    ).find((label) => label.textContent?.includes('Template URL'));
+
+    expect(parameters.open).toBe(true);
+    expect(requestBody.open).toBe(false);
+    expect(conversions.open).toBe(false);
+    expect(requestCard.contains(parameters)).toBe(true);
+    expect(requestCard.contains(requestBody)).toBe(true);
+    expect(requestCard.contains(conversions)).toBe(true);
+    expect(requestCard.contains(templateUrlField ?? null)).toBe(true);
+    expect(requestCard.contains(documentation)).toBe(false);
+    expect(requestBody.compareDocumentPosition(parameters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(parameters.compareDocumentPosition(conversions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(templateUrlField?.classList.contains('detail-field--full')).toBe(true);
+
+    (parameters.querySelector('summary') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(parameters.open).toBe(false);
+  });
+
+  it('groups protocol fields, parameters, and conversions for WFS, WMS, and WMTS', () => {
+    const cases: { configuration: DatasetWebServiceConfigurationForm; parameterSections: number }[] = [{
+      configuration: {
+        type: 'WFS',
+        getFeatureTemplateUrl: 'https://example.org/wfs',
+        version: '2.0.0',
+        featureTypes: ['roads'],
+        defaultFeatureType: 'roads',
+        outputFormats: ['application/geo+json'],
+        defaultOutputFormat: 'application/geo+json',
+        resultLimit: '100',
+        resultLimitEditable: false,
+        parameters: []
+      },
+      parameterSections: 1
+    }, {
+      configuration: {
+        type: 'WMS',
+        capabilitiesUrl: 'https://example.org/wms',
+        defaultLayer: 'roads',
+        layers: [{ name: 'roads', defaultStyle: '', styles: [] }],
+        transparencyEditable: false,
+        defaultTransparency: true,
+        getMapParameters: [],
+        getFeatureInfoParameters: []
+      },
+      parameterSections: 2
+    }, {
+      configuration: {
+        type: 'WMTS',
+        capabilitiesUrl: 'https://example.org/wmts',
+        defaultLayer: 'roads',
+        layers: [{ name: 'roads', defaultStyle: '', styles: [] }],
+        getTileParameters: [],
+        getFeatureInfoParameters: []
+      },
+      parameterSections: 2
+    }];
+
+    for (const testCase of cases) {
+      const fixture = TestBed.createComponent(WebServiceComponent);
+      fixture.componentRef.setInput('model', { ...webServiceModel(), configuration: testCase.configuration });
+      fixture.componentRef.setInput('distributionId', 'distribution-id');
+      fixture.detectChanges();
+
+      const card = fixture.nativeElement.querySelector(
+        `[aria-label="${testCase.configuration.type} configuration"]`
+      ) as HTMLElement;
+      const parameters = card.querySelectorAll('app-web-service-parameters');
+      const conversions = fixture.nativeElement.querySelectorAll('app-distribution-conversions');
+
+      expect(parameters).toHaveLength(testCase.parameterSections);
+      expect(Array.from(parameters).every((section) => card.contains(section))).toBe(true);
+      expect(Array.from(parameters).every((section) => !(section.querySelector('details') as HTMLDetailsElement).open)).toBe(true);
+      expect(conversions).toHaveLength(1);
+      expect(card.contains(conversions[0])).toBe(true);
+
+      fixture.destroy();
+    }
   });
 
   it('adds multiple WMS layers from comma or newline separated names', async () => {

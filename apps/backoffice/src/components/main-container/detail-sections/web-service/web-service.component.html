@@ -61,8 +61,13 @@
         <ng-container *ngTemplateOutlet="httpConfiguration; context: { configuration: model.configuration, dynamic: true }"></ng-container>
       }
       @case ('WFS') {
+        <section class="webservice-request-card" aria-label="WFS configuration">
+          <header class="webservice-request-header">
+            <span class="distribution-subtitle">WFS configuration</span>
+          </header>
+          <div class="webservice-request-content">
         @if (readonlyView) {
-          <div class="detail-form-grid">
+          <div class="detail-form-grid webservice-request-fields">
             <app-readonly-field label="GetFeature template URL" [value]="model.configuration.getFeatureTemplateUrl" info="templateUrl" [full]="true" />
             <app-readonly-field label="Version" [value]="model.configuration.version" info="version" />
             <app-readonly-field label="Feature types" [value]="model.configuration.featureTypes" info="featureTypes" />
@@ -73,7 +78,7 @@
             <app-readonly-field label="Result limit editable" [value]="model.configuration.resultLimitEditable" info="resultLimitEditable" />
           </div>
         } @else {
-        <fieldset class="detail-fieldset" [disabled]="disabled">
+        <fieldset class="detail-fieldset webservice-request-fields" [disabled]="disabled">
           <div class="detail-form-grid">
             <label class="detail-field detail-field--full">
               <span class="detail-label">GetFeature template URL * <app-field-info field="templateUrl" /></span>
@@ -92,23 +97,53 @@
           </div>
         </fieldset>
         }
+            <app-web-service-parameters [model]="model.configuration.parameters" [comparisonModel]="comparisonParameters('parameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.parameters = $event; emitModelChange()" />
+            @if (distributionId) {
+              <app-distribution-conversions [distributionId]="distributionId" [nativeFormats]="nativeFormats" [disabled]="disabled" [readonlyView]="readonlyView" />
+            }
+          </div>
+        </section>
       }
       @case ('WMS') {
-        <ng-container *ngTemplateOutlet="layerConfiguration; context: { configuration: model.configuration }"></ng-container>
+        <section class="webservice-request-card" aria-label="WMS configuration">
+          <header class="webservice-request-header">
+            <span class="distribution-subtitle">WMS configuration</span>
+          </header>
+          <div class="webservice-request-content">
+            <ng-container *ngTemplateOutlet="layerConfiguration; context: { configuration: model.configuration }"></ng-container>
         @if (readonlyView) {
-          <div class="detail-form-grid">
+          <div class="detail-form-grid webservice-request-fields">
             <app-readonly-field label="Transparency editable" [value]="model.configuration.transparencyEditable" info="transparencyEditable" />
             <app-readonly-field label="Default transparency" [value]="model.configuration.defaultTransparency" info="defaultTransparency" />
           </div>
         } @else {
-        <fieldset class="detail-fieldset" [disabled]="disabled"><div class="detail-form-grid">
+        <fieldset class="detail-fieldset webservice-request-fields" [disabled]="disabled"><div class="detail-form-grid">
           <label class="detail-field web-service-checkbox-field"><span class="detail-label">Transparency editable <app-field-info field="transparencyEditable" /></span><input type="checkbox" [(ngModel)]="model.configuration.transparencyEditable" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
           <label class="detail-field web-service-checkbox-field"><span class="detail-label">Default transparency <app-field-info field="defaultTransparency" /></span><input type="checkbox" [(ngModel)]="model.configuration.defaultTransparency" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
         </div></fieldset>
         }
+            <app-web-service-parameters sectionTitle="GetMap parameters" [model]="model.configuration.getMapParameters" [comparisonModel]="comparisonParameters('getMapParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getMapParameters = $event; emitModelChange()" />
+            <app-web-service-parameters sectionTitle="GetFeatureInfo parameters" [model]="model.configuration.getFeatureInfoParameters" [comparisonModel]="comparisonParameters('getFeatureInfoParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getFeatureInfoParameters = $event; emitModelChange()" />
+            @if (distributionId) {
+              <app-distribution-conversions [distributionId]="distributionId" [nativeFormats]="nativeFormats" [disabled]="disabled" [readonlyView]="readonlyView" />
+            }
+          </div>
+        </section>
       }
       @case ('WMTS') {
-        <ng-container *ngTemplateOutlet="layerConfiguration; context: { configuration: model.configuration }"></ng-container>
+        <section class="webservice-request-card" aria-label="WMTS configuration">
+          <header class="webservice-request-header">
+            <span class="distribution-subtitle">WMTS configuration</span>
+          </header>
+          <div class="webservice-request-content">
+            <ng-container *ngTemplateOutlet="layerConfiguration; context: { configuration: model.configuration }"></ng-container>
+            <app-web-service-parameters sectionTitle="GetTile parameters" [model]="model.configuration.getTileParameters" [comparisonModel]="comparisonParameters('getTileParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getTileParameters = $event; emitModelChange()" />
+            <app-web-service-parameters sectionTitle="GetFeatureInfo parameters" [model]="model.configuration.getFeatureInfoParameters" [comparisonModel]="comparisonParameters('getFeatureInfoParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getFeatureInfoParameters = $event; emitModelChange()" />
+            @if (distributionId) {
+              <app-distribution-conversions [distributionId]="distributionId" [nativeFormats]="nativeFormats" [disabled]="disabled" [readonlyView]="readonlyView" />
+            }
+          </div>
+        </section>
       }
     }
 
@@ -152,29 +187,6 @@
       </div>
     </details>
 
-    @switch (model.configuration.type) {
-      @case ('HTTP') {
-        <app-web-service-parameters [model]="model.configuration.parameters" [comparisonModel]="comparisonParameters('parameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.parameters = $event; emitModelChange()" />
-      }
-      @case ('DYNAMIC') {
-        <app-web-service-parameters [model]="model.configuration.parameters" [comparisonModel]="comparisonParameters('parameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" [dynamic]="true" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.parameters = $event; emitModelChange()" />
-      }
-      @case ('WFS') {
-        <app-web-service-parameters [model]="model.configuration.parameters" [comparisonModel]="comparisonParameters('parameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.parameters = $event; emitModelChange()" />
-      }
-      @case ('WMS') {
-        <app-web-service-parameters sectionTitle="GetMap parameters" [model]="model.configuration.getMapParameters" [comparisonModel]="comparisonParameters('getMapParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getMapParameters = $event; emitModelChange()" />
-        <app-web-service-parameters sectionTitle="GetFeatureInfo parameters" [model]="model.configuration.getFeatureInfoParameters" [comparisonModel]="comparisonParameters('getFeatureInfoParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getFeatureInfoParameters = $event; emitModelChange()" />
-      }
-      @case ('WMTS') {
-        <app-web-service-parameters sectionTitle="GetTile parameters" [model]="model.configuration.getTileParameters" [comparisonModel]="comparisonParameters('getTileParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getTileParameters = $event; emitModelChange()" />
-        <app-web-service-parameters sectionTitle="GetFeatureInfo parameters" [model]="model.configuration.getFeatureInfoParameters" [comparisonModel]="comparisonParameters('getFeatureInfoParameters')" [disabled]="disabled" [readonlyView]="readonlyView" [comparisonMode]="comparisonMode" [comparisonSide]="comparisonSide" [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId" [reversed]="comparisonMode && comparisonSide === 'right'" (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)" (modelChange)="model.configuration.getFeatureInfoParameters = $event; emitModelChange()" />
-      }
-    }
-
-    @if (distributionId) {
-      <app-distribution-conversions [distributionId]="distributionId" [nativeFormats]="nativeFormats" [disabled]="disabled" [readonlyView]="readonlyView" />
-    }
   }
 </div>
 
@@ -199,16 +211,21 @@
 </ng-template>
 
 <ng-template #httpConfiguration let-configuration="configuration" let-dynamic="dynamic">
+  <section class="webservice-request-card" aria-label="HTTP request configuration">
+    <header class="webservice-request-header">
+      <span class="distribution-subtitle">Request configuration</span>
+    </header>
+    <div class="webservice-request-content">
   @if (readonlyView) {
-    <div class="detail-form-grid">
-      <app-readonly-field label="Template URL" [value]="configuration.templateUrl" info="templateUrl" />
+    <div class="detail-form-grid webservice-request-fields">
+      <app-readonly-field label="Template URL" [value]="configuration.templateUrl" info="templateUrl" [full]="true" />
       <app-readonly-field label="Method" [value]="configuration.method" info="method" />
       <app-readonly-field label="Format" [value]="configuration.format" info="format" />
     </div>
   } @else {
-  <fieldset class="detail-fieldset" [disabled]="disabled">
+  <fieldset class="detail-fieldset webservice-request-fields" [disabled]="disabled">
     <div class="detail-form-grid">
-      <label class="detail-field">
+      <label class="detail-field detail-field--full">
         <span class="detail-label">Template URL * <app-field-info field="templateUrl" /></span>
         <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(configuration.templateUrl, 'Template URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(configuration.templateUrl, 'Template URL', true) ? true : null" type="text" [(ngModel)]="configuration.templateUrl" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
         @if (httpUrlValidationMessage(configuration.templateUrl, 'Template URL', true); as error) {
@@ -228,7 +245,6 @@
     </div>
   </fieldset>
   }
-  <ng-container *ngTemplateOutlet="documentation"></ng-container>
   <details id="webservice-body" class="webservice-subsection">
     <summary class="webservice-subsection-summary">
       <span class="distribution-subtitle">Request Body</span>
@@ -263,11 +279,31 @@
       <app-scalar-parameters-editor [model]="configuration.bodyParameters" [disabled]="disabled" [readonlyView]="readonlyView" [dynamic]="dynamic" (modelChange)="onBodyParametersChange($event)" />
     </div>
   </details>
+  <app-web-service-parameters
+    [model]="configuration.parameters"
+    [comparisonModel]="comparisonParameters('parameters')"
+    [disabled]="disabled"
+    [readonlyView]="readonlyView"
+    [comparisonMode]="comparisonMode"
+    [comparisonSide]="comparisonSide"
+    [comparisonSelectedParameterResourceId]="comparisonSelectedParameterResourceId"
+    [reversed]="comparisonMode && comparisonSide === 'right'"
+    [dynamic]="dynamic"
+    [initiallyOpen]="true"
+    (comparisonSelectedParameterResourceIdChange)="comparisonSelectedParameterResourceIdChange.emit($event)"
+    (modelChange)="configuration.parameters = $event; emitModelChange()"
+  />
+  @if (distributionId) {
+    <app-distribution-conversions [distributionId]="distributionId" [nativeFormats]="nativeFormats" [disabled]="disabled" [readonlyView]="readonlyView" />
+  }
+    </div>
+  </section>
+  <ng-container *ngTemplateOutlet="documentation"></ng-container>
 </ng-template>
 
 <ng-template #layerConfiguration let-configuration="configuration">
   @if (readonlyView) {
-    <div class="detail-form-grid">
+    <div class="detail-form-grid webservice-request-fields">
       <app-readonly-field label="Capabilities URL" [value]="configuration.capabilitiesUrl" info="capabilitiesUrl" [full]="true" />
       <app-readonly-field label="Default layer" [value]="configuration.defaultLayer" info="defaultLayer" />
     </div>
@@ -289,7 +325,7 @@
       </div>
     </section>
   } @else {
-  <fieldset class="detail-fieldset" [disabled]="disabled">
+  <fieldset class="detail-fieldset webservice-request-fields" [disabled]="disabled">
     <div class="detail-form-grid">
       <label class="detail-field detail-field--full">
         <span class="detail-label">Capabilities URL * <app-field-info field="capabilitiesUrl" /></span>
