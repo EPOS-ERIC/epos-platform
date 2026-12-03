@@ -25,7 +25,6 @@ jobs:
               "unfurl_links": false,
               "unfurl_media": false,
               "blocks": [
-                {"type": "divider"},
                 {
                   "type": "section",
                   "text": {
@@ -37,6 +36,7 @@ jobs:
                     "text": {"type": "plain_text", "text": "View PR"},
                     "url": ${{ toJSON(github.event.pull_request.html_url) }}
                   }
-                }${{ github.event.pull_request.body && format(',{{"type":"divider"}},{{"type":"markdown","text":{0}}}', toJSON(github.event.pull_request.body)) || '' }}
+                }${{ github.event.pull_request.body && format(',{{"type":"divider"}},{{"type":"markdown","text":{0}}}', toJSON(github.event.pull_request.body)) || '' }},
+                {"type": "divider"}
               ]
             }
