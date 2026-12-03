@@ -69,7 +69,7 @@ func run() error {
 	}
 	defer database.Close()
 	repository := dbcatalogue.New(database.Pool)
-	manager, err := plugin.New(cfg.PluginsPath, cfg.MaxBytes, cfg.Timeout, repository)
+	manager, err := plugin.New(cfg.PluginsPath, cfg.MaxBytes, cfg.Timeout, repository, log)
 	if err != nil {
 		return err
 	}
