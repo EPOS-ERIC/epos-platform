@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/url"
 	"os"
 	"os/exec"
@@ -48,9 +49,10 @@ type Manager struct {
 	max     int64
 	timeout time.Duration
 	store   installationStore
+	log     *slog.Logger
 }
 
-func New(root string, maxBytes int64, timeout time.Duration, store installationStore) (*Manager, error) {
+func New(root string, maxBytes int64, timeout time.Duration, store installationStore, log *slog.Logger) (*Manager, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return nil, fmt.Errorf("resolve plugin directory: %w", err)
@@ -58,7 +60,13 @@ func New(root string, maxBytes int64, timeout time.Duration, store installationS
 	if err := os.MkdirAll(root, 0o750); err != nil {
 		return nil, fmt.Errorf("create plugin directory: %w", err)
 	}
-	return &Manager{root: root, max: maxBytes, timeout: timeout, store: store}, nil
+	return &Manager{
+		root:    root,
+		max:     maxBytes,
+		timeout: timeout,
+		store:   store,
+		log:     log,
+	}, nil
 }
 
 func (m *Manager) Status(ctx context.Context, id uuid.UUID) (Status, error) {
@@ -226,6 +234,7 @@ func (m *Manager) Execute(ctx context.Context, id uuid.UUID, args []string, inpu
 	}
 	ctx, cancel := context.WithTimeout(ctx, m.timeout)
 	defer cancel()
+	started := time.Now()
 
 	cmd, err := command(ctx, installed.Runtime, dir, args)
 	if err != nil {
@@ -234,12 +243,25 @@ func (m *Manager) Execute(ctx context.Context, id uuid.UUID, args []string, inpu
 
 	// output uses memory up to the configured limit per conversion; use disk buffering if concurrency grows.
 	var buffer bytes.Buffer
+	var stderr bytes.Buffer
 	out := &limitedWriter{w: &buffer, remaining: m.max}
 	cmd.Stdin = input
 	cmd.Stdout = out
-	// TODO: Capture and log plugin stderr and log it
+	cmd.Stderr = &stderr
 
 	if err := cmd.Run(); err != nil {
+		var exitCode int
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
+			exitCode = exitErr.ExitCode()
+		}
+		m.log.ErrorContext(ctx, "plugin execution failed",
+			"plugin_id", id.String(),
+			"runtime", installed.Runtime,
+			"duration", time.Since(started),
+			"exit_code", exitCode,
+			"timed_out", errors.Is(ctx.Err(), context.DeadlineExceeded),
+			"stderr", stderr.String(),
+		)
 		switch {
 		case out.exceeded:
 			return nil, apperror.New(apperror.CodeRequestTooLarge, "Converted output exceeds the configured limit.")
