@@ -39,6 +39,7 @@
 
 - Treat `Tiltfile` and its referenced Docker Compose configuration as the source of truth for the local development stack.
 - Expect the user to run `tilt up` with the development stack deployed. Code changes should be reflected in the running environment through the existing development workflow.
+- Use the configured `playwright` MCP to inspect and debug browser behavior in locally running apps. It runs in Docker and maps `host.docker.internal` to the host gateway for Linux and macOS; use that hostname in browser URLs when connecting to host services.
 - Agents may inspect container logs, execute commands in local containers, and read or edit local development database tables when required for the task.
 - Local development data and containers are volatile and must not be treated as persistent or production data.
 - Use `make get-dev-token` to get admin token to use the local tilt environment.
