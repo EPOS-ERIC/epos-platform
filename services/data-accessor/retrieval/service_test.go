@@ -91,10 +91,13 @@ func TestServiceStreamsAndFinalizesCompletePayload(t *testing.T) {
 	resourceID := uuid.MustParse("2f1d18c5-bb8a-4f2d-84f2-0a1af16dc192")
 	versionID := uuid.MustParse("67f6f345-5a27-467b-967b-0aa9e7f85bb1")
 	repo := &stubRepository{}
-	service := New(repo, &stubUpstreamClient{response: &UpstreamResponse{
+	service, err := New(repo, &stubUpstreamClient{response: &UpstreamResponse{
 		Head: domain.ResponseHead{StatusCode: 200, ContentType: "application/json", ContentLength: int64(len(payload))},
 		Body: io.NopCloser(strings.NewReader(payload)),
 	}}, slog.Default(), 1024, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
 	sink := &recordingSink{}
 	input := domain.RetrievalInput{
 		ResourceID: resourceID,
@@ -125,7 +128,10 @@ func TestServiceStreamsResponseWhenRedirectHasNoLocation(t *testing.T) {
 		Body: io.NopCloser(strings.NewReader(body)),
 	}}
 	repo := &stubRepository{}
-	service := New(repo, client, slog.Default(), 1024, 1024)
+	service, err := New(repo, client, slog.Default(), 1024, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
 	sink := &recordingSink{}
 	input := domain.RetrievalInput{
 		ResourceID: uuid.New(),
@@ -148,7 +154,10 @@ func TestServiceReadFailureMarksRetrievalIncomplete(t *testing.T) {
 		Body: failingBody{},
 	}}
 	repo := &stubRepository{}
-	service := New(repo, client, slog.Default(), 1024, 1024)
+	service, err := New(repo, client, slog.Default(), 1024, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
 	input := domain.RetrievalInput{
 		ResourceID: uuid.New(),
 		VersionID:  uuid.New(),
@@ -156,7 +165,7 @@ func TestServiceReadFailureMarksRetrievalIncomplete(t *testing.T) {
 		URL:        "https://example.test/data",
 	}
 
-	err := service.Retrieve(t.Context(), input, &recordingSink{})
+	err = service.Retrieve(t.Context(), input, &recordingSink{})
 	if !apperror.IsCode(err, apperror.CodeInternal) {
 		t.Fatalf("Retrieve() error = %v, want internal error", err)
 	}

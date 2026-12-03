@@ -56,13 +56,17 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Identity, err
 
 	identity, err := s.Validate(ctx, token)
 	if err != nil {
-		s.log.ErrorContext(ctx, "auth token validation failed", "error", err)
 		if apperror.IsCode(err, apperror.CodeUnauthenticated) {
+			s.log.DebugContext(ctx, "invalid auth token", "error", err)
 			return Identity{}, err
 		}
+
+		s.log.ErrorContext(ctx, "auth token validation failed", "error", err)
+
 		if errors.Is(err, context.DeadlineExceeded) {
 			return Identity{}, apperror.Wrap(apperror.CodeUpstreamTimeout, "", fmt.Errorf("validate access token: %w", err))
 		}
+
 		return Identity{}, apperror.Wrap(apperror.CodeUpstreamUnavailable, "", fmt.Errorf("validate access token: %w", err))
 	}
 

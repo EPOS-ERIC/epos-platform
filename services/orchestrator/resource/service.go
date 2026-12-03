@@ -74,7 +74,7 @@ func (s *Service) Copy(ctx context.Context, actor, group string, kind metadatav1
 	}
 
 	if err := s.converter.CopyRelations(ctx, actor, pairs); err != nil {
-		s.log.ErrorContext(ctx, "copy converter relations failed", "resource_id", id, "distribution_pairs", pairs, "error", err)
+		s.log.ErrorContext(ctx, "copy converter relations failed", "resource_id", id, "distribution_pairs", distributionPairsAsStrings(pairs), "error", err)
 	}
 
 	return response, nil
@@ -87,7 +87,7 @@ func (s *Service) DraftPublication(ctx context.Context, actor string, kind metad
 	}
 
 	if err := s.converter.CopyRelations(ctx, actor, pairs); err != nil {
-		s.log.ErrorContext(ctx, "copy converter relations failed", "resource_id", id, "distribution_pairs", pairs, "error", err)
+		s.log.ErrorContext(ctx, "copy converter relations failed", "resource_id", id, "distribution_pairs", distributionPairsAsStrings(pairs), "error", err)
 	}
 
 	return response, nil
@@ -100,7 +100,7 @@ func (s *Service) DraftArchive(ctx context.Context, actor string, kind metadatav
 	}
 
 	if err := s.converter.CopyRelations(ctx, actor, pairs); err != nil {
-		s.log.ErrorContext(ctx, "copy converter relations failed", "resource_id", id, "distribution_pairs", pairs, "error", err)
+		s.log.ErrorContext(ctx, "copy converter relations failed", "resource_id", id, "distribution_pairs", distributionPairsAsStrings(pairs), "error", err)
 	}
 
 	return response, nil
@@ -113,7 +113,7 @@ func (s *Service) Replace(ctx context.Context, actor, id, version string, reques
 	}
 
 	if err := s.converter.RemoveRelations(ctx, actor, removed); err != nil {
-		s.log.ErrorContext(ctx, "remove converter relations failed", "resource_id", id, "removed_distribution_ids", removed, "error", err)
+		s.log.ErrorContext(ctx, "remove converter relations failed", "resource_id", id, "removed_distribution_ids", distributionIDsAsStrings(removed), "error", err)
 	}
 
 	return response, nil
@@ -126,8 +126,24 @@ func (s *Service) Discard(ctx context.Context, actor string, kind metadatav1.Res
 	}
 
 	if err := s.converter.RemoveRelations(ctx, actor, removed); err != nil {
-		s.log.ErrorContext(ctx, "remove converter relations failed", "resource_id", id, "removed_distribution_ids", removed, "error", err)
+		s.log.ErrorContext(ctx, "remove converter relations failed", "resource_id", id, "removed_distribution_ids", distributionIDsAsStrings(removed), "error", err)
 	}
 
 	return nil
+}
+
+func distributionPairsAsStrings(pairs map[uuid.UUID]uuid.UUID) map[string]string {
+	formatted := make(map[string]string, len(pairs))
+	for source, target := range pairs {
+		formatted[source.String()] = target.String()
+	}
+	return formatted
+}
+
+func distributionIDsAsStrings(ids []uuid.UUID) []string {
+	formatted := make([]string, len(ids))
+	for i, id := range ids {
+		formatted[i] = id.String()
+	}
+	return formatted
 }

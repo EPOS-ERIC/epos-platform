@@ -54,7 +54,7 @@ func (s *Service) CreatePlugin(ctx context.Context, input domain.PluginInput, ac
 		return domain.Plugin{}, err
 	}
 	if err := s.manager.Sync(ctx, definition(record), false); err != nil {
-		s.log.ErrorContext(ctx, "initial plugin sync failed", "plugin_id", record.ID, "error", err)
+		s.log.ErrorContext(ctx, "initial plugin sync failed", "plugin_id", record.ID.String(), "error", err)
 	}
 	return record, nil
 }
@@ -74,7 +74,7 @@ func (s *Service) UpdatePlugin(ctx context.Context, id uuid.UUID, input domain.P
 	}
 	if previous.Repository.String() != input.Repository.String() || previous.Branch != input.Branch || previous.Runtime != input.Runtime {
 		if err := s.manager.Sync(ctx, definition(record), true); err != nil {
-			s.log.ErrorContext(ctx, "updated plugin sync failed", "plugin_id", id, "error", err)
+			s.log.ErrorContext(ctx, "updated plugin sync failed", "plugin_id", id.String(), "error", err)
 		}
 	}
 	return record, nil
@@ -199,7 +199,7 @@ func (s *Service) syncAll(ctx context.Context) {
 			span.RecordError(err)
 			span.SetStatus(codes.Error, "synchronize plugin")
 
-			s.log.ErrorContext(ctx, "synchronize plugin", "plugin_id", record.ID, "error", err)
+			s.log.ErrorContext(ctx, "synchronize plugin", "plugin_id", record.ID.String(), "error", err)
 		}
 	}
 }
