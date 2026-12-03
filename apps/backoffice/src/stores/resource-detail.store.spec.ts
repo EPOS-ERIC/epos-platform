@@ -62,6 +62,7 @@ describe('ResourceDetailStore', () => {
     setValidationError: vi.fn((message: string) => actionError.set(message)),
     sidebarActions: vi.fn<(...args: unknown[]) => ResourceActionItem[]>(() => []),
     save: vi.fn(),
+    saveAndSubmit: vi.fn(),
     submit: vi.fn(),
     publish: vi.fn(),
     reject: vi.fn(),
@@ -78,9 +79,12 @@ describe('ResourceDetailStore', () => {
     vi.clearAllMocks();
     resourceActions.sidebarActions.mockReset().mockReturnValue([] as ResourceActionItem[]);
     resourceActions.save.mockReset();
+    resourceActions.saveAndSubmit.mockReset();
     resourceActions.submit.mockReset();
+    resourceActions.saving.set(false);
     actionError.set('');
     copyGroups.set([]);
+    currentUserStore.groupPermissions.mockReturnValue(['group.resource.edit', 'group.resource.submit', 'group.resource.discard']);
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion()));
     apiService.getUser.mockReturnValue(of(user()));
     apiService.listResourceVersions.mockReturnValue(of([]));
@@ -238,11 +242,107 @@ describe('ResourceDetailStore', () => {
 
     expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).toBe(true);
     store.submit();
-    expect(resourceActions.submit).not.toHaveBeenCalled();
+    expect(resourceActions.saveAndSubmit).not.toHaveBeenCalled();
 
     store.save();
 
     expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
+  });
+
+  it('saves the current form values before submitting', () => {
+    const savedVersion = datasetVersion({
+      revision: 2,
+      metadata: { ...datasetMetadata, title: 'Updated before submit' }
+    });
+    resourceActions.saveAndSubmit.mockReturnValue(of({
+      savedVersion,
+      submitResult: { id: 'dataset-id', resourceType: 'dataset', status: 'SUBMITTED' }
+    }));
+    store.load(context('dataset', 'dataset-id'));
+    const loadedRevision = store.datasetVersion()?.revision;
+    const form = structuredClone(store.datasetForm()!);
+    form.title = 'Updated before submit';
+    store.setDatasetForm(form);
+
+    store.submit();
+
+    expect(resourceActions.saveAndSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceType: 'dataset',
+        resourceId: 'dataset-id',
+        versionId: 'version-id',
+        payload: expect.objectContaining({
+          revision: loadedRevision,
+          metadata: expect.objectContaining({ title: 'Updated before submit' })
+        })
+      }),
+      'Updated before submit'
+    );
+    expect(apiService.getResourceVersion).toHaveBeenCalledTimes(2);
+  });
+
+  it('submits without saving when the user has submit permission only', () => {
+    currentUserStore.groupPermissions.mockReturnValue(['group.resource.submit']);
+    resourceActions.submit.mockReturnValue(of({
+      id: 'dataset-id',
+      resourceType: 'dataset',
+      status: 'SUBMITTED'
+    }));
+    store.load(context('dataset', 'dataset-id'));
+
+    store.submit();
+
+    expect(resourceActions.saveAndSubmit).not.toHaveBeenCalled();
+    expect(resourceActions.submit).toHaveBeenCalledWith(expect.objectContaining({
+      resourceType: 'dataset',
+      resourceId: 'dataset-id',
+      versionId: 'version-id'
+    }), 'Mapped dataset');
+    expect(apiService.getResourceVersion).toHaveBeenCalledTimes(2);
+  });
+
+  it('disables submit when its preliminary save fails', () => {
+    resourceActions.sidebarActions.mockReturnValue([
+      { key: 'save', label: 'Save' },
+      { key: 'submit', label: 'Submit' }
+    ] as ResourceActionItem[]);
+    resourceActions.saveAndSubmit.mockReturnValue(of({ savedVersion: null, submitResult: null }));
+    store.load(context('dataset', 'dataset-id'));
+
+    store.submit();
+
+    expect(apiService.getResourceVersion).toHaveBeenCalledTimes(1);
+    expect(store.sidebarActions().find((action) => action.key === 'submit')).toMatchObject({
+      disabled: true,
+      disabledReason: 'Submit will be available after the next successful save.'
+    });
+  });
+
+  it('keeps the saved revision when submit fails after a successful save', () => {
+    resourceActions.sidebarActions.mockReturnValue([
+      { key: 'save', label: 'Save' },
+      { key: 'submit', label: 'Submit' }
+    ] as ResourceActionItem[]);
+    resourceActions.saveAndSubmit.mockReturnValue(of({
+      savedVersion: datasetVersion({ revision: 2 }),
+      submitResult: null
+    }));
+    store.load(context('dataset', 'dataset-id'));
+
+    store.submit();
+
+    expect(store.datasetVersion()?.revision).toBe(2);
+    expect(apiService.getResourceVersion).toHaveBeenCalledTimes(1);
+    expect(store.sidebarActions().find((action) => action.key === 'submit')?.disabled).not.toBe(true);
+  });
+
+  it('disables editing while save or submit is pending', () => {
+    store.load(context('dataset', 'dataset-id'));
+    expect(store.canEdit()).toBe(true);
+
+    resourceActions.saving.set(true);
+
+    expect(store.canEdit()).toBe(false);
   });
 
   it('ignores a failed save after navigating to another resource', () => {
