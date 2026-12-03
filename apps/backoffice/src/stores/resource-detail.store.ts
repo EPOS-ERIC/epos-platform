@@ -575,11 +575,7 @@ export class ResourceDetailStore {
       return;
     }
 
-    this.resourceActions.clearError();
-    const validationIssues = this.saveValidationIssues();
-    if (validationIssues.length) {
-      this.saveFailedState.set(true);
-      this.resourceActions.setValidationError('Fix invalid fields before saving.', validationIssues);
+    if (!this.validateBeforeSave()) {
       return;
     }
     const saveContext = this.buildSaveContext();
@@ -626,6 +622,18 @@ export class ResourceDetailStore {
     return sourceCodeForm ? softwareSourceCodeUrlValidationIssues(sourceCodeForm) : [];
   }
 
+  private validateBeforeSave(): boolean {
+    this.resourceActions.clearError();
+    const validationIssues = this.saveValidationIssues();
+    if (!validationIssues.length) {
+      return true;
+    }
+
+    this.saveFailedState.set(true);
+    this.resourceActions.setValidationError('Fix invalid fields before saving.', validationIssues);
+    return false;
+  }
+
   submit(): void {
     if (this.saving() || this.deleting() || this.saveFailedState() || !this.capabilities().submit) {
       return;
@@ -635,11 +643,7 @@ export class ResourceDetailStore {
       return;
     }
 
-    this.resourceActions.clearError();
-    const validationIssues = this.saveValidationIssues();
-    if (validationIssues.length) {
-      this.saveFailedState.set(true);
-      this.resourceActions.setValidationError('Fix invalid fields before saving.', validationIssues);
+    if (!this.validateBeforeSave()) {
       return;
     }
     const saveContext = this.buildSaveContext();
