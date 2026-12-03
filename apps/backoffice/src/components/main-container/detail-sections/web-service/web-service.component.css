@@ -38,6 +38,34 @@
   font-size: 0.8rem;
 }
 
+.webservice-request-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--olive-600);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.webservice-request-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.webservice-request-content {
+  padding: 0 14px 14px;
+}
+
+.webservice-request-fields {
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+}
+
+.webservice-request-content app-web-service-parameters {
+  display: block;
+}
+
 .layer-editor {
   margin-top: 16px;
   overflow: visible;
