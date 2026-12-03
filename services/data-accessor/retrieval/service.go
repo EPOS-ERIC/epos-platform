@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"hash"
 	"io"
 	"log/slog"
@@ -17,6 +18,9 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/data-accessor/domain"
 	"github.com/EPOS-ERIC/epos-platform/services/data-accessor/schema"
 	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/metric"
 )
 
 const streamChunkSize = 64 * 1024
@@ -46,15 +50,33 @@ type Service struct {
 	repo             Repository
 	client           UpstreamClient
 	log              *slog.Logger
+	responseBodySize metric.Int64Histogram
 	schemaBudget     uint64
 	maxResponseBytes uint64
 }
 
-func New(repo Repository, client UpstreamClient, log *slog.Logger, schemaBudget, maxResponseBytes uint64) *Service {
+func New(repo Repository, client UpstreamClient, log *slog.Logger, schemaBudget, maxResponseBytes uint64) (*Service, error) {
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Service{repo: repo, client: client, log: log, schemaBudget: schemaBudget, maxResponseBytes: maxResponseBytes}
+
+	responseBodySize, err := otel.Meter("github.com/EPOS-ERIC/epos-platform/services/data-accessor/retrieval").Int64Histogram(
+		"http.client.response.body.size",
+		metric.WithUnit("By"),
+		metric.WithDescription("Size of response bodies passed through from upstream HTTP requests."),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("create upstream response body size histogram: %w", err)
+	}
+
+	return &Service{
+		repo:             repo,
+		client:           client,
+		log:              log,
+		responseBodySize: responseBodySize,
+		schemaBudget:     schemaBudget,
+		maxResponseBytes: maxResponseBytes,
+	}, nil
 }
 
 func (s *Service) Get(ctx context.Context, id int64) (domain.RetrievalRecord, error) {
@@ -72,15 +94,34 @@ func (s *Service) Retrieve(ctx context.Context, input domain.RetrievalInput, sin
 
 	response, err := s.client.ExecuteStream(ctx, prepared)
 	if err != nil {
+		s.log.DebugContext(ctx, "upstream request failed",
+			"method", prepared.Method,
+			"url", prepared.URL,
+			"headers", prepared.Headers,
+			"body", string(prepared.Body),
+			"error", err,
+		)
 		return upstreamError(ctx, err)
 	}
 	defer func() { _ = response.Body.Close() }()
 
+	var size int64
+	defer func() {
+		s.responseBodySize.Record(ctx, size, metric.WithAttributes(
+			attribute.String("http.request.method", prepared.Method),
+			attribute.Int("http.response.status_code", response.Head.StatusCode),
+		))
+	}()
+
 	if response.Head.StatusCode >= http.StatusBadRequest {
-		s.log.InfoContext(ctx, "upstream HTTP request failed",
+		s.log.DebugContext(ctx, "upstream request failed",
+			"method", prepared.Method,
+			"url", prepared.URL,
+			"headers", prepared.Headers,
+			"body", string(prepared.Body),
 			"status", response.Head.StatusCode,
-			"resource_id", prepared.ResourceID,
-			"version_id", prepared.VersionID,
+			"resource_id", prepared.ResourceID.String(),
+			"version_id", prepared.VersionID.String(),
 		)
 	}
 
@@ -105,7 +146,6 @@ func (s *Service) Retrieve(ctx context.Context, input domain.RetrievalInput, sin
 	if !prepared.SkipPersistence {
 		payloadHash = sha256.New()
 	}
-	var size int64
 	var sample []byte
 	overBudget := prepared.SkipPersistence || s.schemaBudget == 0
 	buffer := make([]byte, streamChunkSize)

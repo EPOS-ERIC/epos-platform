@@ -144,7 +144,7 @@ func (s *Server) SyncPlugin(ctx context.Context, request *converterv1.SyncPlugin
 	}
 	record, err := s.service.SyncPlugin(ctx, id)
 	if err != nil {
-		s.log.ErrorContext(ctx, "manual plugin sync failed", "plugin_id", id, "error", err)
+		s.log.ErrorContext(ctx, "manual plugin sync failed", "plugin_id", id.String(), "error", err)
 		return nil, err
 	}
 	status, err := s.service.Status(ctx, id)

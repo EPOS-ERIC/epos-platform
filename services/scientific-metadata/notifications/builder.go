@@ -132,7 +132,7 @@ func (s *Service) render(ctx context.Context, event domain.NotificationEvent) (s
 func (s *Service) groupLabel(ctx context.Context, id uuid.UUID) string {
 	group, err := s.store.GetNotificationGroupContext(ctx, id)
 	if err != nil {
-		s.log.WarnContext(ctx, "resolve notification group failed", "group_id", id, "error", err)
+		s.log.WarnContext(ctx, "resolve notification group failed", "group_id", id.String(), "error", err)
 		return fmt.Sprintf("Unknown group (concept: unknown, group ID: %s)", id)
 	}
 
