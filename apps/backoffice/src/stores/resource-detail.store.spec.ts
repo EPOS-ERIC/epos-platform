@@ -84,6 +84,7 @@ describe('ResourceDetailStore', () => {
     resourceActions.saving.set(false);
     actionError.set('');
     copyGroups.set([]);
+    currentUserStore.groupPermissions.mockReturnValue(['group.resource.edit', 'group.resource.submit', 'group.resource.discard']);
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion()));
     apiService.getUser.mockReturnValue(of(user()));
     apiService.listResourceVersions.mockReturnValue(of([]));
@@ -277,6 +278,26 @@ describe('ResourceDetailStore', () => {
       }),
       'Updated before submit'
     );
+    expect(apiService.getResourceVersion).toHaveBeenCalledTimes(2);
+  });
+
+  it('submits without saving when the user has submit permission only', () => {
+    currentUserStore.groupPermissions.mockReturnValue(['group.resource.submit']);
+    resourceActions.submit.mockReturnValue(of({
+      id: 'dataset-id',
+      resourceType: 'dataset',
+      status: 'SUBMITTED'
+    }));
+    store.load(context('dataset', 'dataset-id'));
+
+    store.submit();
+
+    expect(resourceActions.saveAndSubmit).not.toHaveBeenCalled();
+    expect(resourceActions.submit).toHaveBeenCalledWith(expect.objectContaining({
+      resourceType: 'dataset',
+      resourceId: 'dataset-id',
+      versionId: 'version-id'
+    }), 'Mapped dataset');
     expect(apiService.getResourceVersion).toHaveBeenCalledTimes(2);
   });
 

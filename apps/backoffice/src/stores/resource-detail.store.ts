@@ -630,6 +630,10 @@ export class ResourceDetailStore {
     if (this.saving() || this.deleting() || this.saveFailedState() || !this.capabilities().submit) {
       return;
     }
+    if (!this.capabilities().edit) {
+      this.runAndReload((context) => this.resourceActions.submit(context, this.title()));
+      return;
+    }
 
     this.resourceActions.clearError();
     const validationIssues = this.saveValidationIssues();
