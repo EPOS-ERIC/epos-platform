@@ -36,13 +36,19 @@
     <fieldset class="detail-fieldset" [disabled]="disabled">
       <div class="detail-form-grid">
         <label class="detail-field">
-          <span class="detail-label">Title <app-field-info field="title" /></span>
-          <input class="app-input" type="text" [(ngModel)]="model.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          <span class="detail-label">Title * <app-field-info field="title" /></span>
+          <input class="app-input" [class.app-input--invalid]="requiredFieldMessage(model.name, 'Title')" [attr.aria-invalid]="requiredFieldMessage(model.name, 'Title') ? true : null" type="text" [(ngModel)]="model.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
+          @if (requiredFieldMessage(model.name, 'Title'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <label class="detail-field detail-field--full">
-          <span class="detail-label">Description <app-field-info field="description" /></span>
-          <textarea class="app-input detail-textarea" rows="4" [(ngModel)]="model.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea>
+          <span class="detail-label">Description * <app-field-info field="description" /></span>
+          <textarea class="app-input detail-textarea" [class.app-input--invalid]="requiredFieldMessage(model.description, 'Description')" [attr.aria-invalid]="requiredFieldMessage(model.description, 'Description') ? true : null" rows="4" [(ngModel)]="model.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
+          @if (requiredFieldMessage(model.description, 'Description'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <div class="detail-field">
@@ -132,13 +138,19 @@
     <fieldset class="detail-fieldset" [disabled]="disabled">
       <div class="detail-form-grid">
         <label class="detail-field">
-          <span class="detail-label">Title <app-field-info field="title" /></span>
-          <input class="app-input" type="text" [(ngModel)]="model.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+          <span class="detail-label">Title * <app-field-info field="title" /></span>
+          <input class="app-input" [class.app-input--invalid]="requiredFieldMessage(model.name, 'Title')" [attr.aria-invalid]="requiredFieldMessage(model.name, 'Title') ? true : null" type="text" [(ngModel)]="model.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
+          @if (requiredFieldMessage(model.name, 'Title'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <label class="detail-field detail-field--full">
-          <span class="detail-label">Description <app-field-info field="description" /></span>
-          <textarea class="app-input detail-textarea" rows="4" [(ngModel)]="model.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea>
+          <span class="detail-label">Description * <app-field-info field="description" /></span>
+          <textarea class="app-input detail-textarea" [class.app-input--invalid]="requiredFieldMessage(model.description, 'Description')" [attr.aria-invalid]="requiredFieldMessage(model.description, 'Description') ? true : null" rows="4" [(ngModel)]="model.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required></textarea>
+          @if (requiredFieldMessage(model.description, 'Description'); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
         </label>
 
         <div class="detail-field">

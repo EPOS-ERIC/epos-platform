@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isSoftwareDescriptionValid,
   softwareApplicationUrlValidationIssues,
+  softwareRequiredFieldValidationIssues,
   softwareSourceCodeUrlValidationIssues,
   toSoftwareApplicationSaveRequest,
   toSoftwareSourceCodeSaveRequest
@@ -14,7 +15,7 @@ import {
 function applicationForm(): SoftwareApplicationResourceMetadata {
   return {
     resource_type: 'software-application',
-    name: '',
+    name: 'Application name',
     description: 'Application description',
     keywords: ['catalogue'],
     license: '   ',
@@ -42,7 +43,7 @@ function applicationForm(): SoftwareApplicationResourceMetadata {
 function sourceCodeForm(): SoftwareSourceCodeResourceMetadata {
   return {
     resource_type: 'software-source-code',
-    name: '',
+    name: 'Source code name',
     description: 'Source description',
     programming_language: 'TypeScript',
     keywords: ['source'],
@@ -60,12 +61,12 @@ function sourceCodeForm(): SoftwareSourceCodeResourceMetadata {
 }
 
 describe('software save request mappers', () => {
-  it('applies the application name fallback and current blank/reference filtering', () => {
+  it('maps the application name and applies current blank/reference filtering', () => {
     expect(toSoftwareApplicationSaveRequest(applicationForm(), 4)).toEqual({
       resource_type: 'software-application',
       revision: 4,
       metadata: {
-        name: 'Untitled software application',
+        name: 'Application name',
         description: 'Application description',
         keywords: ['catalogue'],
         license: undefined,
@@ -82,12 +83,12 @@ describe('software save request mappers', () => {
     });
   });
 
-  it('applies the source-code name fallback and current blank/reference filtering', () => {
+  it('maps the source-code name and applies current blank/reference filtering', () => {
     expect(toSoftwareSourceCodeSaveRequest(sourceCodeForm(), 5)).toEqual({
       resource_type: 'software-source-code',
       revision: 5,
       metadata: {
-        name: 'Untitled software source code',
+        name: 'Source code name',
         description: 'Source description',
         keywords: ['source'],
         repository: undefined,
@@ -118,6 +119,24 @@ describe('isSoftwareDescriptionValid', () => {
     sourceCode.description = '';
     expect(isSoftwareDescriptionValid(application)).toBe(false);
     expect(isSoftwareDescriptionValid(sourceCode)).toBe(false);
+  });
+});
+
+describe('softwareRequiredFieldValidationIssues', () => {
+  it('requires a non-blank title and description for both software types', () => {
+    const application = applicationForm();
+    application.name = ' ';
+    application.description = '';
+    const sourceCode = sourceCodeForm();
+    sourceCode.name = '';
+    sourceCode.description = '   ';
+
+    const expected = [
+      { label: 'Title', message: 'Title is required.', target: 'metadata.name' },
+      { label: 'Description', message: 'Description is required.', target: 'metadata.description' }
+    ];
+    expect(softwareRequiredFieldValidationIssues(application)).toEqual(expected);
+    expect(softwareRequiredFieldValidationIssues(sourceCode)).toEqual(expected);
   });
 });
 

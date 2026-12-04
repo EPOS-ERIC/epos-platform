@@ -21,6 +21,7 @@ import {
 } from '../mappers/dataset-detail-form.mapper';
 import {
   softwareApplicationUrlValidationIssues,
+  softwareRequiredFieldValidationIssues,
   softwareSourceCodeUrlValidationIssues,
   toSoftwareApplicationSaveRequest,
   toSoftwareSourceCodeSaveRequest
@@ -620,6 +621,7 @@ export class ResourceDetailStore {
     const applicationForm = this.softwareApplicationForm();
     if (applicationForm) {
       return [
+        ...softwareRequiredFieldValidationIssues(applicationForm),
         ...softwareApplicationUrlValidationIssues(applicationForm),
         ...identifierPairValidationIssues(applicationForm.identifiers, 'identifiers')
       ];
@@ -628,6 +630,7 @@ export class ResourceDetailStore {
     const sourceCodeForm = this.softwareSourceCodeForm();
     return sourceCodeForm
       ? [
+          ...softwareRequiredFieldValidationIssues(sourceCodeForm),
           ...softwareSourceCodeUrlValidationIssues(sourceCodeForm),
           ...identifierPairValidationIssues(sourceCodeForm.identifiers, 'identifiers')
         ]
