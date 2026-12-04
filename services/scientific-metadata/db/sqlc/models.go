@@ -1296,10 +1296,7 @@ type WfsService struct {
 	Version               string
 	FeatureTypes          []string
 	DefaultFeatureType    string
-	OutputFormats         []string
-	DefaultOutputFormat   string
-	ResultLimit           *int64
-	ResultLimitEditable   bool
+	Format                string
 }
 
 type WmsLayer struct {

@@ -235,11 +235,6 @@ func TestNewWebServiceInputRejectsInvalidType(t *testing.T) {
 		if err := persisted.Normalize(); !apperror.IsCode(err, apperror.CodeInternal) {
 			t.Fatalf("typed-nil %T error = %v, want internal", service, err)
 		}
-		if executable, ok := service.(ExecutableWebService); ok {
-			if _, err := executable.PrepareAccess(DistributionAccessInput{}); !apperror.IsCode(err, apperror.CodeInternal) {
-				t.Fatalf("typed-nil %T access error = %v, want internal", service, err)
-			}
-		}
 	}
 }
 
@@ -336,8 +331,7 @@ func TestNewWebServiceNormalizesTypeAndVisibleOn(t *testing.T) {
 		Version:               "2.0.0",
 		FeatureTypes:          []string{"station"},
 		DefaultFeatureType:    "station",
-		OutputFormats:         []string{"application/json"},
-		DefaultOutputFormat:   "application/json",
+		Format:                "application/json",
 	}
 	if err := wfs.Normalize(); err != nil {
 		t.Fatalf("WFS normalize: %v", err)

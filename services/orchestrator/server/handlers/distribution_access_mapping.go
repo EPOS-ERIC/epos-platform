@@ -12,70 +12,95 @@ import (
 	"github.com/google/uuid"
 )
 
-func fromAPIDistributionAccess(
-	request orchestratorapi.DistributionAccessRequest,
-	distributionID uuid.UUID,
-	outputFormat orchestratorapi.OptString,
-	conversionID orchestratorapi.OptUUID,
-) (domain.AccessRequest, error) {
-	input := domain.AccessRequest{
-		DistributionID: distributionID,
-	}
-	var parameters []orchestratorapi.DistributionAccessParameter
+type distributionRequestFields interface {
+	GetParameters() orchestratorapi.DistributionAccessParameters
+	GetOutputFormat() orchestratorapi.OptDistributionOutputFormat
+	GetBbox() orchestratorapi.DistributionBBox
+	GetTemporalRange() orchestratorapi.OptDistributionTemporalRange
+}
+
+func fromAPIDistributionAccess(request orchestratorapi.DistributionAccessRequest, id uuid.UUID) (domain.AccessRequest, error) {
+	var fields distributionRequestFields
+	var variant domain.WebServiceAccessInput
+	var conversionID orchestratorapi.OptDistributionConversionID
 	switch request.Type {
 	case orchestratorapi.HTTPDistributionAccessRequestDistributionAccessRequest:
-		parameters = request.HTTPDistributionAccessRequest.Parameters
+		value := &request.HTTPDistributionAccessRequest
+		fields, conversionID = value, value.ConversionID
+		variant = domain.HTTPAccessInput{}
 	case orchestratorapi.DynamicDistributionAccessRequestDistributionAccessRequest:
-		parameters = request.DynamicDistributionAccessRequest.Parameters
+		value := &request.DynamicDistributionAccessRequest
+		fields, conversionID = value, value.ConversionID
+		variant = domain.DynamicAccessInput{Longitude: value.Longitude, Latitude: value.Latitude}
 	case orchestratorapi.WFSDistributionAccessRequestDistributionAccessRequest:
-		parameters = request.WFSDistributionAccessRequest.Parameters
+		value := &request.WFSDistributionAccessRequest
+		fields, conversionID = value, value.ConversionID
+		variant = fromAPIWFSAccessOptions(value.FeatureType)
 	default:
 		return domain.AccessRequest{}, apperror.Field("type", "Request type is not supported.", nil)
 	}
-	mapped := make([]domain.AccessParameter, len(parameters))
-
-	if value, ok := outputFormat.Get(); ok {
-		input.OutputFormat = new(value)
+	input, err := fromAPIDistributionRequest(id, fields, variant)
+	if err != nil {
+		return domain.AccessRequest{}, err
 	}
-
 	if value, ok := conversionID.Get(); ok {
-		input.ConversionID = new(value)
+		input.ConversionID = new(uuid.UUID(value))
 	}
+	return input, nil
+}
 
+func fromAPIDistributionPrepare(request orchestratorapi.DistributionPrepareRequest, id uuid.UUID) (domain.AccessRequest, error) {
+	switch request.Type {
+	case orchestratorapi.HTTPDistributionPrepareRequestDistributionPrepareRequest:
+		return fromAPIDistributionRequest(id, &request.HTTPDistributionPrepareRequest, domain.HTTPAccessInput{})
+	case orchestratorapi.DynamicDistributionPrepareRequestDistributionPrepareRequest:
+		value := &request.DynamicDistributionPrepareRequest
+		return fromAPIDistributionRequest(id, value, domain.DynamicAccessInput{Longitude: value.Longitude, Latitude: value.Latitude})
+	case orchestratorapi.WFSDistributionPrepareRequestDistributionPrepareRequest:
+		value := &request.WFSDistributionPrepareRequest
+		return fromAPIDistributionRequest(id, value, fromAPIWFSAccessOptions(value.FeatureType))
+	default:
+		return domain.AccessRequest{}, apperror.Field("type", "Request type is not supported.", nil)
+	}
+}
+
+func fromAPIWFSAccessOptions(featureType orchestratorapi.OptString) domain.WFSAccessInput {
+	var input domain.WFSAccessInput
+	if value, ok := featureType.Get(); ok {
+		input.FeatureType = new(value)
+	}
+	return input
+}
+
+func fromAPIDistributionRequest(id uuid.UUID, fields distributionRequestFields, variant domain.WebServiceAccessInput) (domain.AccessRequest, error) {
+	input := domain.AccessRequest{DistributionID: id}
+	if value, ok := fields.GetOutputFormat().Get(); ok {
+		input.OutputFormat = new(string(value))
+	}
+	if value := fields.GetBbox(); value != nil {
+		if len(value) != 4 {
+			return domain.AccessRequest{}, apperror.Field("bbox", "Bounds must contain west, south, east and north.", nil)
+		}
+		input.BBox = &domain.BoundingBox{
+			West:  value[0],
+			South: value[1],
+			East:  value[2],
+			North: value[3],
+		}
+	}
+	if value, ok := fields.GetTemporalRange().Get(); ok {
+		input.TemporalRange = &domain.TemporalRange{Start: value.Start, End: value.End}
+	}
+	parameters := fields.GetParameters()
+	input.Parameters = make([]domain.AccessParameter, len(parameters))
 	for i, parameter := range parameters {
 		value, err := fromAPIAccessValue(parameter.Value)
 		if err != nil {
 			return domain.AccessRequest{}, apperror.Default(apperror.CodeInternal)
 		}
-		mapped[i] = domain.AccessParameter{ID: parameter.ID, Value: value}
+		input.Parameters[i] = domain.AccessParameter{ID: parameter.ID, Value: value}
 	}
-	switch request.Type {
-	case orchestratorapi.HTTPDistributionAccessRequestDistributionAccessRequest:
-		input.Input = domain.HTTPAccessInput{Parameters: mapped}
-	case orchestratorapi.DynamicDistributionAccessRequestDistributionAccessRequest:
-		value := request.DynamicDistributionAccessRequest
-		input.Input = domain.DynamicAccessInput{Longitude: value.Longitude, Latitude: value.Latitude, Parameters: mapped}
-	case orchestratorapi.WFSDistributionAccessRequestDistributionAccessRequest:
-		value := request.WFSDistributionAccessRequest
-		wfs := domain.WFSAccessInput{Parameters: mapped}
-		if selected, ok := value.FeatureType.Get(); ok {
-			wfs.FeatureType = new(selected)
-		}
-		if limit, ok := value.ResultLimit.Get(); ok {
-			wfs.ResultLimit = new(limit)
-		}
-		if value.Bbox != nil {
-			if len(value.Bbox) != 4 {
-				return domain.AccessRequest{}, apperror.Field("bbox", "Bounds must contain west, south, east and north.", nil)
-			}
-			wfs.BBox = &domain.WFSBoundingBox{
-				West: value.Bbox[0], South: value.Bbox[1], East: value.Bbox[2], North: value.Bbox[3],
-			}
-		}
-		input.Input = wfs
-	default:
-		return domain.AccessRequest{}, apperror.Field("type", "Request type is not supported.", nil)
-	}
+	input.Input = variant
 
 	return input, nil
 }

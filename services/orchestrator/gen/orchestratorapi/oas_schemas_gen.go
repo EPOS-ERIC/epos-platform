@@ -5256,6 +5256,8 @@ func NewDistributionAccessScalarArrayDistributionAccessParameterValue(v []Distri
 	return s
 }
 
+type DistributionAccessParameters []DistributionAccessParameter
+
 // Ref: #/components/schemas/DistributionAccessRequest
 // DistributionAccessRequest represents sum type.
 type DistributionAccessRequest struct {
@@ -5445,6 +5447,10 @@ func NewFloat64DistributionAccessScalar(v float64) DistributionAccessScalar {
 	s.SetFloat64(v)
 	return s
 }
+
+type DistributionBBox []float64
+
+type DistributionConversionID uuid.UUID
 
 // Ref: #/components/schemas/DistributionConversionPlugin
 type DistributionConversionPlugin struct {
@@ -5677,6 +5683,133 @@ func NewDownloadableFileDistributionDraftDistributionDraft(v DownloadableFileDis
 	var s DistributionDraft
 	s.SetDownloadableFileDistributionDraft(v)
 	return s
+}
+
+type DistributionOutputFormat string
+
+// Ref: #/components/schemas/DistributionPrepareRequest
+// DistributionPrepareRequest represents sum type.
+type DistributionPrepareRequest struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                              DistributionPrepareRequestType
+	HTTPDistributionPrepareRequest    HTTPDistributionPrepareRequest
+	DynamicDistributionPrepareRequest DynamicDistributionPrepareRequest
+	WFSDistributionPrepareRequest     WFSDistributionPrepareRequest
+}
+
+// DistributionPrepareRequestType is oneOf type of DistributionPrepareRequest.
+type DistributionPrepareRequestType string
+
+// Possible values for DistributionPrepareRequestType.
+const (
+	HTTPDistributionPrepareRequestDistributionPrepareRequest    DistributionPrepareRequestType = "HTTP"
+	DynamicDistributionPrepareRequestDistributionPrepareRequest DistributionPrepareRequestType = "DYNAMIC"
+	WFSDistributionPrepareRequestDistributionPrepareRequest     DistributionPrepareRequestType = "WFS"
+)
+
+// IsHTTPDistributionPrepareRequest reports whether DistributionPrepareRequest is HTTPDistributionPrepareRequest.
+func (s DistributionPrepareRequest) IsHTTPDistributionPrepareRequest() bool {
+	return s.Type == HTTPDistributionPrepareRequestDistributionPrepareRequest
+}
+
+// IsDynamicDistributionPrepareRequest reports whether DistributionPrepareRequest is DynamicDistributionPrepareRequest.
+func (s DistributionPrepareRequest) IsDynamicDistributionPrepareRequest() bool {
+	return s.Type == DynamicDistributionPrepareRequestDistributionPrepareRequest
+}
+
+// IsWFSDistributionPrepareRequest reports whether DistributionPrepareRequest is WFSDistributionPrepareRequest.
+func (s DistributionPrepareRequest) IsWFSDistributionPrepareRequest() bool {
+	return s.Type == WFSDistributionPrepareRequestDistributionPrepareRequest
+}
+
+// SetHTTPDistributionPrepareRequest sets DistributionPrepareRequest to HTTPDistributionPrepareRequest.
+func (s *DistributionPrepareRequest) SetHTTPDistributionPrepareRequest(v HTTPDistributionPrepareRequest) {
+	s.Type = HTTPDistributionPrepareRequestDistributionPrepareRequest
+	s.HTTPDistributionPrepareRequest = v
+}
+
+// GetHTTPDistributionPrepareRequest returns HTTPDistributionPrepareRequest and true boolean if DistributionPrepareRequest is HTTPDistributionPrepareRequest.
+func (s DistributionPrepareRequest) GetHTTPDistributionPrepareRequest() (v HTTPDistributionPrepareRequest, ok bool) {
+	if !s.IsHTTPDistributionPrepareRequest() {
+		return v, false
+	}
+	return s.HTTPDistributionPrepareRequest, true
+}
+
+// NewHTTPDistributionPrepareRequestDistributionPrepareRequest returns new DistributionPrepareRequest from HTTPDistributionPrepareRequest.
+func NewHTTPDistributionPrepareRequestDistributionPrepareRequest(v HTTPDistributionPrepareRequest) DistributionPrepareRequest {
+	var s DistributionPrepareRequest
+	s.SetHTTPDistributionPrepareRequest(v)
+	return s
+}
+
+// SetDynamicDistributionPrepareRequest sets DistributionPrepareRequest to DynamicDistributionPrepareRequest.
+func (s *DistributionPrepareRequest) SetDynamicDistributionPrepareRequest(v DynamicDistributionPrepareRequest) {
+	s.Type = DynamicDistributionPrepareRequestDistributionPrepareRequest
+	s.DynamicDistributionPrepareRequest = v
+}
+
+// GetDynamicDistributionPrepareRequest returns DynamicDistributionPrepareRequest and true boolean if DistributionPrepareRequest is DynamicDistributionPrepareRequest.
+func (s DistributionPrepareRequest) GetDynamicDistributionPrepareRequest() (v DynamicDistributionPrepareRequest, ok bool) {
+	if !s.IsDynamicDistributionPrepareRequest() {
+		return v, false
+	}
+	return s.DynamicDistributionPrepareRequest, true
+}
+
+// NewDynamicDistributionPrepareRequestDistributionPrepareRequest returns new DistributionPrepareRequest from DynamicDistributionPrepareRequest.
+func NewDynamicDistributionPrepareRequestDistributionPrepareRequest(v DynamicDistributionPrepareRequest) DistributionPrepareRequest {
+	var s DistributionPrepareRequest
+	s.SetDynamicDistributionPrepareRequest(v)
+	return s
+}
+
+// SetWFSDistributionPrepareRequest sets DistributionPrepareRequest to WFSDistributionPrepareRequest.
+func (s *DistributionPrepareRequest) SetWFSDistributionPrepareRequest(v WFSDistributionPrepareRequest) {
+	s.Type = WFSDistributionPrepareRequestDistributionPrepareRequest
+	s.WFSDistributionPrepareRequest = v
+}
+
+// GetWFSDistributionPrepareRequest returns WFSDistributionPrepareRequest and true boolean if DistributionPrepareRequest is WFSDistributionPrepareRequest.
+func (s DistributionPrepareRequest) GetWFSDistributionPrepareRequest() (v WFSDistributionPrepareRequest, ok bool) {
+	if !s.IsWFSDistributionPrepareRequest() {
+		return v, false
+	}
+	return s.WFSDistributionPrepareRequest, true
+}
+
+// NewWFSDistributionPrepareRequestDistributionPrepareRequest returns new DistributionPrepareRequest from WFSDistributionPrepareRequest.
+func NewWFSDistributionPrepareRequestDistributionPrepareRequest(v WFSDistributionPrepareRequest) DistributionPrepareRequest {
+	var s DistributionPrepareRequest
+	s.SetWFSDistributionPrepareRequest(v)
+	return s
+}
+
+// RFC 3339 timestamps. The server applies each provider parameter's configured date layout.
+// Ref: #/components/schemas/DistributionTemporalRange
+type DistributionTemporalRange struct {
+	Start time.Time `json:"start"`
+	End   time.Time `json:"end"`
+}
+
+// GetStart returns the value of Start.
+func (s *DistributionTemporalRange) GetStart() time.Time {
+	return s.Start
+}
+
+// GetEnd returns the value of End.
+func (s *DistributionTemporalRange) GetEnd() time.Time {
+	return s.End
+}
+
+// SetStart sets the value of Start.
+func (s *DistributionTemporalRange) SetStart(val time.Time) {
+	s.Start = val
+}
+
+// SetEnd sets the value of End.
+func (s *DistributionTemporalRange) SetEnd(val time.Time) {
+	s.End = val
 }
 
 type DownloadDistribution2XX struct {
@@ -5989,12 +6122,14 @@ func (s *DownloadableFileDistributionType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/DynamicDistributionAccessRequest
 type DynamicDistributionAccessRequest struct {
-	Type      DynamicDistributionAccessRequestType `json:"type"`
-	Longitude float64                              `json:"longitude"`
-	Latitude  float64                              `json:"latitude"`
-	// Ordinary parameter values. Do not include the parameter IDs assigned LONGITUDE or LATITUDE roles;
-	// their values are supplied by longitude and latitude.
-	Parameters []DistributionAccessParameter `json:"parameters"`
+	Type          DynamicDistributionAccessRequestType `json:"type"`
+	Longitude     float64                              `json:"longitude"`
+	Latitude      float64                              `json:"latitude"`
+	Parameters    DistributionAccessParameters         `json:"parameters"`
+	OutputFormat  OptDistributionOutputFormat          `json:"output_format"`
+	ConversionID  OptDistributionConversionID          `json:"conversion_id"`
+	Bbox          DistributionBBox                     `json:"bbox"`
+	TemporalRange OptDistributionTemporalRange         `json:"temporal_range"`
 }
 
 // GetType returns the value of Type.
@@ -6013,8 +6148,28 @@ func (s *DynamicDistributionAccessRequest) GetLatitude() float64 {
 }
 
 // GetParameters returns the value of Parameters.
-func (s *DynamicDistributionAccessRequest) GetParameters() []DistributionAccessParameter {
+func (s *DynamicDistributionAccessRequest) GetParameters() DistributionAccessParameters {
 	return s.Parameters
+}
+
+// GetOutputFormat returns the value of OutputFormat.
+func (s *DynamicDistributionAccessRequest) GetOutputFormat() OptDistributionOutputFormat {
+	return s.OutputFormat
+}
+
+// GetConversionID returns the value of ConversionID.
+func (s *DynamicDistributionAccessRequest) GetConversionID() OptDistributionConversionID {
+	return s.ConversionID
+}
+
+// GetBbox returns the value of Bbox.
+func (s *DynamicDistributionAccessRequest) GetBbox() DistributionBBox {
+	return s.Bbox
+}
+
+// GetTemporalRange returns the value of TemporalRange.
+func (s *DynamicDistributionAccessRequest) GetTemporalRange() OptDistributionTemporalRange {
+	return s.TemporalRange
 }
 
 // SetType sets the value of Type.
@@ -6033,8 +6188,28 @@ func (s *DynamicDistributionAccessRequest) SetLatitude(val float64) {
 }
 
 // SetParameters sets the value of Parameters.
-func (s *DynamicDistributionAccessRequest) SetParameters(val []DistributionAccessParameter) {
+func (s *DynamicDistributionAccessRequest) SetParameters(val DistributionAccessParameters) {
 	s.Parameters = val
+}
+
+// SetOutputFormat sets the value of OutputFormat.
+func (s *DynamicDistributionAccessRequest) SetOutputFormat(val OptDistributionOutputFormat) {
+	s.OutputFormat = val
+}
+
+// SetConversionID sets the value of ConversionID.
+func (s *DynamicDistributionAccessRequest) SetConversionID(val OptDistributionConversionID) {
+	s.ConversionID = val
+}
+
+// SetBbox sets the value of Bbox.
+func (s *DynamicDistributionAccessRequest) SetBbox(val DistributionBBox) {
+	s.Bbox = val
+}
+
+// SetTemporalRange sets the value of TemporalRange.
+func (s *DynamicDistributionAccessRequest) SetTemporalRange(val OptDistributionTemporalRange) {
+	s.TemporalRange = val
 }
 
 type DynamicDistributionAccessRequestType string
@@ -6071,6 +6246,121 @@ func (s *DynamicDistributionAccessRequestType) UnmarshalText(data []byte) error 
 	}
 }
 
+// Ref: #/components/schemas/DynamicDistributionPrepareRequest
+type DynamicDistributionPrepareRequest struct {
+	Type          DynamicDistributionPrepareRequestType `json:"type"`
+	Longitude     float64                               `json:"longitude"`
+	Latitude      float64                               `json:"latitude"`
+	Parameters    DistributionAccessParameters          `json:"parameters"`
+	OutputFormat  OptDistributionOutputFormat           `json:"output_format"`
+	Bbox          DistributionBBox                      `json:"bbox"`
+	TemporalRange OptDistributionTemporalRange          `json:"temporal_range"`
+}
+
+// GetType returns the value of Type.
+func (s *DynamicDistributionPrepareRequest) GetType() DynamicDistributionPrepareRequestType {
+	return s.Type
+}
+
+// GetLongitude returns the value of Longitude.
+func (s *DynamicDistributionPrepareRequest) GetLongitude() float64 {
+	return s.Longitude
+}
+
+// GetLatitude returns the value of Latitude.
+func (s *DynamicDistributionPrepareRequest) GetLatitude() float64 {
+	return s.Latitude
+}
+
+// GetParameters returns the value of Parameters.
+func (s *DynamicDistributionPrepareRequest) GetParameters() DistributionAccessParameters {
+	return s.Parameters
+}
+
+// GetOutputFormat returns the value of OutputFormat.
+func (s *DynamicDistributionPrepareRequest) GetOutputFormat() OptDistributionOutputFormat {
+	return s.OutputFormat
+}
+
+// GetBbox returns the value of Bbox.
+func (s *DynamicDistributionPrepareRequest) GetBbox() DistributionBBox {
+	return s.Bbox
+}
+
+// GetTemporalRange returns the value of TemporalRange.
+func (s *DynamicDistributionPrepareRequest) GetTemporalRange() OptDistributionTemporalRange {
+	return s.TemporalRange
+}
+
+// SetType sets the value of Type.
+func (s *DynamicDistributionPrepareRequest) SetType(val DynamicDistributionPrepareRequestType) {
+	s.Type = val
+}
+
+// SetLongitude sets the value of Longitude.
+func (s *DynamicDistributionPrepareRequest) SetLongitude(val float64) {
+	s.Longitude = val
+}
+
+// SetLatitude sets the value of Latitude.
+func (s *DynamicDistributionPrepareRequest) SetLatitude(val float64) {
+	s.Latitude = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *DynamicDistributionPrepareRequest) SetParameters(val DistributionAccessParameters) {
+	s.Parameters = val
+}
+
+// SetOutputFormat sets the value of OutputFormat.
+func (s *DynamicDistributionPrepareRequest) SetOutputFormat(val OptDistributionOutputFormat) {
+	s.OutputFormat = val
+}
+
+// SetBbox sets the value of Bbox.
+func (s *DynamicDistributionPrepareRequest) SetBbox(val DistributionBBox) {
+	s.Bbox = val
+}
+
+// SetTemporalRange sets the value of TemporalRange.
+func (s *DynamicDistributionPrepareRequest) SetTemporalRange(val OptDistributionTemporalRange) {
+	s.TemporalRange = val
+}
+
+type DynamicDistributionPrepareRequestType string
+
+const (
+	DynamicDistributionPrepareRequestTypeDYNAMIC DynamicDistributionPrepareRequestType = "DYNAMIC"
+)
+
+// AllValues returns all DynamicDistributionPrepareRequestType values.
+func (DynamicDistributionPrepareRequestType) AllValues() []DynamicDistributionPrepareRequestType {
+	return []DynamicDistributionPrepareRequestType{
+		DynamicDistributionPrepareRequestTypeDYNAMIC,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DynamicDistributionPrepareRequestType) MarshalText() ([]byte, error) {
+	switch s {
+	case DynamicDistributionPrepareRequestTypeDYNAMIC:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DynamicDistributionPrepareRequestType) UnmarshalText(data []byte) error {
+	switch DynamicDistributionPrepareRequestType(data) {
+	case DynamicDistributionPrepareRequestTypeDYNAMIC:
+		*s = DynamicDistributionPrepareRequestTypeDYNAMIC
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Merged schema.
 // Ref: #/components/schemas/DynamicWebService
 type DynamicWebService struct {
@@ -6096,6 +6386,10 @@ type DynamicWebService struct {
 	// is unavailable, only native formats are returned. Converted formats identify the provider input
 	// format separately from the converted output format.
 	AvailableFormats []AvailableFormat `json:"available_formats"`
+	// Whether the distribution accepts bbox through configured parameter roles.
+	SupportsBbox bool `json:"supports_bbox"`
+	// Whether the distribution accepts temporal_range through custom date roles.
+	SupportsTemporalRange bool `json:"supports_temporal_range"`
 }
 
 // GetID returns the value of ID.
@@ -6183,6 +6477,16 @@ func (s *DynamicWebService) GetAvailableFormats() []AvailableFormat {
 	return s.AvailableFormats
 }
 
+// GetSupportsBbox returns the value of SupportsBbox.
+func (s *DynamicWebService) GetSupportsBbox() bool {
+	return s.SupportsBbox
+}
+
+// GetSupportsTemporalRange returns the value of SupportsTemporalRange.
+func (s *DynamicWebService) GetSupportsTemporalRange() bool {
+	return s.SupportsTemporalRange
+}
+
 // SetID sets the value of ID.
 func (s *DynamicWebService) SetID(val uuid.UUID) {
 	s.ID = val
@@ -6266,6 +6570,16 @@ func (s *DynamicWebService) SetType(val DynamicWebServiceType) {
 // SetAvailableFormats sets the value of AvailableFormats.
 func (s *DynamicWebService) SetAvailableFormats(val []AvailableFormat) {
 	s.AvailableFormats = val
+}
+
+// SetSupportsBbox sets the value of SupportsBbox.
+func (s *DynamicWebService) SetSupportsBbox(val bool) {
+	s.SupportsBbox = val
+}
+
+// SetSupportsTemporalRange sets the value of SupportsTemporalRange.
+func (s *DynamicWebService) SetSupportsTemporalRange(val bool) {
+	s.SupportsTemporalRange = val
 }
 
 // Merged schema.
@@ -8112,8 +8426,12 @@ func (s *GroupRole) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/HTTPDistributionAccessRequest
 type HTTPDistributionAccessRequest struct {
-	Type       HTTPDistributionAccessRequestType `json:"type"`
-	Parameters []DistributionAccessParameter     `json:"parameters"`
+	Type          HTTPDistributionAccessRequestType `json:"type"`
+	Parameters    DistributionAccessParameters      `json:"parameters"`
+	OutputFormat  OptDistributionOutputFormat       `json:"output_format"`
+	ConversionID  OptDistributionConversionID       `json:"conversion_id"`
+	Bbox          DistributionBBox                  `json:"bbox"`
+	TemporalRange OptDistributionTemporalRange      `json:"temporal_range"`
 }
 
 // GetType returns the value of Type.
@@ -8122,8 +8440,28 @@ func (s *HTTPDistributionAccessRequest) GetType() HTTPDistributionAccessRequestT
 }
 
 // GetParameters returns the value of Parameters.
-func (s *HTTPDistributionAccessRequest) GetParameters() []DistributionAccessParameter {
+func (s *HTTPDistributionAccessRequest) GetParameters() DistributionAccessParameters {
 	return s.Parameters
+}
+
+// GetOutputFormat returns the value of OutputFormat.
+func (s *HTTPDistributionAccessRequest) GetOutputFormat() OptDistributionOutputFormat {
+	return s.OutputFormat
+}
+
+// GetConversionID returns the value of ConversionID.
+func (s *HTTPDistributionAccessRequest) GetConversionID() OptDistributionConversionID {
+	return s.ConversionID
+}
+
+// GetBbox returns the value of Bbox.
+func (s *HTTPDistributionAccessRequest) GetBbox() DistributionBBox {
+	return s.Bbox
+}
+
+// GetTemporalRange returns the value of TemporalRange.
+func (s *HTTPDistributionAccessRequest) GetTemporalRange() OptDistributionTemporalRange {
+	return s.TemporalRange
 }
 
 // SetType sets the value of Type.
@@ -8132,8 +8470,28 @@ func (s *HTTPDistributionAccessRequest) SetType(val HTTPDistributionAccessReques
 }
 
 // SetParameters sets the value of Parameters.
-func (s *HTTPDistributionAccessRequest) SetParameters(val []DistributionAccessParameter) {
+func (s *HTTPDistributionAccessRequest) SetParameters(val DistributionAccessParameters) {
 	s.Parameters = val
+}
+
+// SetOutputFormat sets the value of OutputFormat.
+func (s *HTTPDistributionAccessRequest) SetOutputFormat(val OptDistributionOutputFormat) {
+	s.OutputFormat = val
+}
+
+// SetConversionID sets the value of ConversionID.
+func (s *HTTPDistributionAccessRequest) SetConversionID(val OptDistributionConversionID) {
+	s.ConversionID = val
+}
+
+// SetBbox sets the value of Bbox.
+func (s *HTTPDistributionAccessRequest) SetBbox(val DistributionBBox) {
+	s.Bbox = val
+}
+
+// SetTemporalRange sets the value of TemporalRange.
+func (s *HTTPDistributionAccessRequest) SetTemporalRange(val OptDistributionTemporalRange) {
+	s.TemporalRange = val
 }
 
 type HTTPDistributionAccessRequestType string
@@ -8170,6 +8528,99 @@ func (s *HTTPDistributionAccessRequestType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/HTTPDistributionPrepareRequest
+type HTTPDistributionPrepareRequest struct {
+	Type          HTTPDistributionPrepareRequestType `json:"type"`
+	Parameters    DistributionAccessParameters       `json:"parameters"`
+	OutputFormat  OptDistributionOutputFormat        `json:"output_format"`
+	Bbox          DistributionBBox                   `json:"bbox"`
+	TemporalRange OptDistributionTemporalRange       `json:"temporal_range"`
+}
+
+// GetType returns the value of Type.
+func (s *HTTPDistributionPrepareRequest) GetType() HTTPDistributionPrepareRequestType {
+	return s.Type
+}
+
+// GetParameters returns the value of Parameters.
+func (s *HTTPDistributionPrepareRequest) GetParameters() DistributionAccessParameters {
+	return s.Parameters
+}
+
+// GetOutputFormat returns the value of OutputFormat.
+func (s *HTTPDistributionPrepareRequest) GetOutputFormat() OptDistributionOutputFormat {
+	return s.OutputFormat
+}
+
+// GetBbox returns the value of Bbox.
+func (s *HTTPDistributionPrepareRequest) GetBbox() DistributionBBox {
+	return s.Bbox
+}
+
+// GetTemporalRange returns the value of TemporalRange.
+func (s *HTTPDistributionPrepareRequest) GetTemporalRange() OptDistributionTemporalRange {
+	return s.TemporalRange
+}
+
+// SetType sets the value of Type.
+func (s *HTTPDistributionPrepareRequest) SetType(val HTTPDistributionPrepareRequestType) {
+	s.Type = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *HTTPDistributionPrepareRequest) SetParameters(val DistributionAccessParameters) {
+	s.Parameters = val
+}
+
+// SetOutputFormat sets the value of OutputFormat.
+func (s *HTTPDistributionPrepareRequest) SetOutputFormat(val OptDistributionOutputFormat) {
+	s.OutputFormat = val
+}
+
+// SetBbox sets the value of Bbox.
+func (s *HTTPDistributionPrepareRequest) SetBbox(val DistributionBBox) {
+	s.Bbox = val
+}
+
+// SetTemporalRange sets the value of TemporalRange.
+func (s *HTTPDistributionPrepareRequest) SetTemporalRange(val OptDistributionTemporalRange) {
+	s.TemporalRange = val
+}
+
+type HTTPDistributionPrepareRequestType string
+
+const (
+	HTTPDistributionPrepareRequestTypeHTTP HTTPDistributionPrepareRequestType = "HTTP"
+)
+
+// AllValues returns all HTTPDistributionPrepareRequestType values.
+func (HTTPDistributionPrepareRequestType) AllValues() []HTTPDistributionPrepareRequestType {
+	return []HTTPDistributionPrepareRequestType{
+		HTTPDistributionPrepareRequestTypeHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTTPDistributionPrepareRequestType) MarshalText() ([]byte, error) {
+	switch s {
+	case HTTPDistributionPrepareRequestTypeHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTTPDistributionPrepareRequestType) UnmarshalText(data []byte) error {
+	switch HTTPDistributionPrepareRequestType(data) {
+	case HTTPDistributionPrepareRequestTypeHTTP:
+		*s = HTTPDistributionPrepareRequestTypeHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Merged schema.
 // Ref: #/components/schemas/HttpWebService
 type HttpWebService struct {
@@ -8195,6 +8646,10 @@ type HttpWebService struct {
 	// is unavailable, only native formats are returned. Converted formats identify the provider input
 	// format separately from the converted output format.
 	AvailableFormats []AvailableFormat `json:"available_formats"`
+	// Whether the distribution accepts bbox through configured parameter roles.
+	SupportsBbox bool `json:"supports_bbox"`
+	// Whether the distribution accepts temporal_range through custom date roles.
+	SupportsTemporalRange bool `json:"supports_temporal_range"`
 }
 
 // GetID returns the value of ID.
@@ -8282,6 +8737,16 @@ func (s *HttpWebService) GetAvailableFormats() []AvailableFormat {
 	return s.AvailableFormats
 }
 
+// GetSupportsBbox returns the value of SupportsBbox.
+func (s *HttpWebService) GetSupportsBbox() bool {
+	return s.SupportsBbox
+}
+
+// GetSupportsTemporalRange returns the value of SupportsTemporalRange.
+func (s *HttpWebService) GetSupportsTemporalRange() bool {
+	return s.SupportsTemporalRange
+}
+
 // SetID sets the value of ID.
 func (s *HttpWebService) SetID(val uuid.UUID) {
 	s.ID = val
@@ -8365,6 +8830,16 @@ func (s *HttpWebService) SetType(val HttpWebServiceType) {
 // SetAvailableFormats sets the value of AvailableFormats.
 func (s *HttpWebService) SetAvailableFormats(val []AvailableFormat) {
 	s.AvailableFormats = val
+}
+
+// SetSupportsBbox sets the value of SupportsBbox.
+func (s *HttpWebService) SetSupportsBbox(val bool) {
+	s.SupportsBbox = val
+}
+
+// SetSupportsTemporalRange sets the value of SupportsTemporalRange.
+func (s *HttpWebService) SetSupportsTemporalRange(val bool) {
+	s.SupportsTemporalRange = val
 }
 
 // Merged schema.
@@ -11086,6 +11561,144 @@ func (o OptDateTime) Or(d time.Time) time.Time {
 	return d
 }
 
+// NewOptDistributionConversionID returns new OptDistributionConversionID with value set to v.
+func NewOptDistributionConversionID(v DistributionConversionID) OptDistributionConversionID {
+	return OptDistributionConversionID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDistributionConversionID is optional DistributionConversionID.
+type OptDistributionConversionID struct {
+	Value DistributionConversionID
+	Set   bool
+}
+
+// IsSet returns true if OptDistributionConversionID was set.
+func (o OptDistributionConversionID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDistributionConversionID) Reset() {
+	var v DistributionConversionID
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDistributionConversionID) SetTo(v DistributionConversionID) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDistributionConversionID) Get() (v DistributionConversionID, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDistributionConversionID) Or(d DistributionConversionID) DistributionConversionID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDistributionOutputFormat returns new OptDistributionOutputFormat with value set to v.
+func NewOptDistributionOutputFormat(v DistributionOutputFormat) OptDistributionOutputFormat {
+	return OptDistributionOutputFormat{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDistributionOutputFormat is optional DistributionOutputFormat.
+type OptDistributionOutputFormat struct {
+	Value DistributionOutputFormat
+	Set   bool
+}
+
+// IsSet returns true if OptDistributionOutputFormat was set.
+func (o OptDistributionOutputFormat) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDistributionOutputFormat) Reset() {
+	var v DistributionOutputFormat
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDistributionOutputFormat) SetTo(v DistributionOutputFormat) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDistributionOutputFormat) Get() (v DistributionOutputFormat, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDistributionOutputFormat) Or(d DistributionOutputFormat) DistributionOutputFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDistributionTemporalRange returns new OptDistributionTemporalRange with value set to v.
+func NewOptDistributionTemporalRange(v DistributionTemporalRange) OptDistributionTemporalRange {
+	return OptDistributionTemporalRange{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDistributionTemporalRange is optional DistributionTemporalRange.
+type OptDistributionTemporalRange struct {
+	Value DistributionTemporalRange
+	Set   bool
+}
+
+// IsSet returns true if OptDistributionTemporalRange was set.
+func (o OptDistributionTemporalRange) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDistributionTemporalRange) Reset() {
+	var v DistributionTemporalRange
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDistributionTemporalRange) SetTo(v DistributionTemporalRange) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDistributionTemporalRange) Get() (v DistributionTemporalRange, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDistributionTemporalRange) Or(d DistributionTemporalRange) DistributionTemporalRange {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptGeologicalTemporalCoverage returns new OptGeologicalTemporalCoverage with value set to v.
 func NewOptGeologicalTemporalCoverage(v GeologicalTemporalCoverage) OptGeologicalTemporalCoverage {
 	return OptGeologicalTemporalCoverage{
@@ -11172,52 +11785,6 @@ func (o OptInt32) Get() (v int32, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt32) Or(d int32) int32 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptInt64 returns new OptInt64 with value set to v.
-func NewOptInt64(v int64) OptInt64 {
-	return OptInt64{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptInt64 is optional int64.
-type OptInt64 struct {
-	Value int64
-	Set   bool
-}
-
-// IsSet returns true if OptInt64 was set.
-func (o OptInt64) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptInt64) Reset() {
-	var v int64
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptInt64) SetTo(v int64) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptInt64) Get() (v int64, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptInt64) Or(d int64) int64 {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -18172,13 +18739,13 @@ func (s *VersioningStatus) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/WFSDistributionAccessRequest
 type WFSDistributionAccessRequest struct {
-	Type        WFSDistributionAccessRequestType `json:"type"`
-	FeatureType OptString                        `json:"feature_type"`
-	ResultLimit OptInt64                         `json:"result_limit"`
-	// Optional CRS84 bounds [west, south, east, north] in degrees, longitude first. Passed to provider
-	// without geographic validation or antimeridian handling. Output CRS is always CRS84.
-	Bbox       []float64                     `json:"bbox"`
-	Parameters []DistributionAccessParameter `json:"parameters"`
+	Type          WFSDistributionAccessRequestType `json:"type"`
+	FeatureType   OptString                        `json:"feature_type"`
+	Parameters    DistributionAccessParameters     `json:"parameters"`
+	OutputFormat  OptDistributionOutputFormat      `json:"output_format"`
+	ConversionID  OptDistributionConversionID      `json:"conversion_id"`
+	Bbox          DistributionBBox                 `json:"bbox"`
+	TemporalRange OptDistributionTemporalRange     `json:"temporal_range"`
 }
 
 // GetType returns the value of Type.
@@ -18191,19 +18758,29 @@ func (s *WFSDistributionAccessRequest) GetFeatureType() OptString {
 	return s.FeatureType
 }
 
-// GetResultLimit returns the value of ResultLimit.
-func (s *WFSDistributionAccessRequest) GetResultLimit() OptInt64 {
-	return s.ResultLimit
+// GetParameters returns the value of Parameters.
+func (s *WFSDistributionAccessRequest) GetParameters() DistributionAccessParameters {
+	return s.Parameters
+}
+
+// GetOutputFormat returns the value of OutputFormat.
+func (s *WFSDistributionAccessRequest) GetOutputFormat() OptDistributionOutputFormat {
+	return s.OutputFormat
+}
+
+// GetConversionID returns the value of ConversionID.
+func (s *WFSDistributionAccessRequest) GetConversionID() OptDistributionConversionID {
+	return s.ConversionID
 }
 
 // GetBbox returns the value of Bbox.
-func (s *WFSDistributionAccessRequest) GetBbox() []float64 {
+func (s *WFSDistributionAccessRequest) GetBbox() DistributionBBox {
 	return s.Bbox
 }
 
-// GetParameters returns the value of Parameters.
-func (s *WFSDistributionAccessRequest) GetParameters() []DistributionAccessParameter {
-	return s.Parameters
+// GetTemporalRange returns the value of TemporalRange.
+func (s *WFSDistributionAccessRequest) GetTemporalRange() OptDistributionTemporalRange {
+	return s.TemporalRange
 }
 
 // SetType sets the value of Type.
@@ -18216,19 +18793,29 @@ func (s *WFSDistributionAccessRequest) SetFeatureType(val OptString) {
 	s.FeatureType = val
 }
 
-// SetResultLimit sets the value of ResultLimit.
-func (s *WFSDistributionAccessRequest) SetResultLimit(val OptInt64) {
-	s.ResultLimit = val
+// SetParameters sets the value of Parameters.
+func (s *WFSDistributionAccessRequest) SetParameters(val DistributionAccessParameters) {
+	s.Parameters = val
+}
+
+// SetOutputFormat sets the value of OutputFormat.
+func (s *WFSDistributionAccessRequest) SetOutputFormat(val OptDistributionOutputFormat) {
+	s.OutputFormat = val
+}
+
+// SetConversionID sets the value of ConversionID.
+func (s *WFSDistributionAccessRequest) SetConversionID(val OptDistributionConversionID) {
+	s.ConversionID = val
 }
 
 // SetBbox sets the value of Bbox.
-func (s *WFSDistributionAccessRequest) SetBbox(val []float64) {
+func (s *WFSDistributionAccessRequest) SetBbox(val DistributionBBox) {
 	s.Bbox = val
 }
 
-// SetParameters sets the value of Parameters.
-func (s *WFSDistributionAccessRequest) SetParameters(val []DistributionAccessParameter) {
-	s.Parameters = val
+// SetTemporalRange sets the value of TemporalRange.
+func (s *WFSDistributionAccessRequest) SetTemporalRange(val OptDistributionTemporalRange) {
+	s.TemporalRange = val
 }
 
 type WFSDistributionAccessRequestType string
@@ -18259,6 +18846,110 @@ func (s *WFSDistributionAccessRequestType) UnmarshalText(data []byte) error {
 	switch WFSDistributionAccessRequestType(data) {
 	case WFSDistributionAccessRequestTypeWFS:
 		*s = WFSDistributionAccessRequestTypeWFS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/WFSDistributionPrepareRequest
+type WFSDistributionPrepareRequest struct {
+	Type          WFSDistributionPrepareRequestType `json:"type"`
+	FeatureType   OptString                         `json:"feature_type"`
+	Parameters    DistributionAccessParameters      `json:"parameters"`
+	OutputFormat  OptDistributionOutputFormat       `json:"output_format"`
+	Bbox          DistributionBBox                  `json:"bbox"`
+	TemporalRange OptDistributionTemporalRange      `json:"temporal_range"`
+}
+
+// GetType returns the value of Type.
+func (s *WFSDistributionPrepareRequest) GetType() WFSDistributionPrepareRequestType {
+	return s.Type
+}
+
+// GetFeatureType returns the value of FeatureType.
+func (s *WFSDistributionPrepareRequest) GetFeatureType() OptString {
+	return s.FeatureType
+}
+
+// GetParameters returns the value of Parameters.
+func (s *WFSDistributionPrepareRequest) GetParameters() DistributionAccessParameters {
+	return s.Parameters
+}
+
+// GetOutputFormat returns the value of OutputFormat.
+func (s *WFSDistributionPrepareRequest) GetOutputFormat() OptDistributionOutputFormat {
+	return s.OutputFormat
+}
+
+// GetBbox returns the value of Bbox.
+func (s *WFSDistributionPrepareRequest) GetBbox() DistributionBBox {
+	return s.Bbox
+}
+
+// GetTemporalRange returns the value of TemporalRange.
+func (s *WFSDistributionPrepareRequest) GetTemporalRange() OptDistributionTemporalRange {
+	return s.TemporalRange
+}
+
+// SetType sets the value of Type.
+func (s *WFSDistributionPrepareRequest) SetType(val WFSDistributionPrepareRequestType) {
+	s.Type = val
+}
+
+// SetFeatureType sets the value of FeatureType.
+func (s *WFSDistributionPrepareRequest) SetFeatureType(val OptString) {
+	s.FeatureType = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *WFSDistributionPrepareRequest) SetParameters(val DistributionAccessParameters) {
+	s.Parameters = val
+}
+
+// SetOutputFormat sets the value of OutputFormat.
+func (s *WFSDistributionPrepareRequest) SetOutputFormat(val OptDistributionOutputFormat) {
+	s.OutputFormat = val
+}
+
+// SetBbox sets the value of Bbox.
+func (s *WFSDistributionPrepareRequest) SetBbox(val DistributionBBox) {
+	s.Bbox = val
+}
+
+// SetTemporalRange sets the value of TemporalRange.
+func (s *WFSDistributionPrepareRequest) SetTemporalRange(val OptDistributionTemporalRange) {
+	s.TemporalRange = val
+}
+
+type WFSDistributionPrepareRequestType string
+
+const (
+	WFSDistributionPrepareRequestTypeWFS WFSDistributionPrepareRequestType = "WFS"
+)
+
+// AllValues returns all WFSDistributionPrepareRequestType values.
+func (WFSDistributionPrepareRequestType) AllValues() []WFSDistributionPrepareRequestType {
+	return []WFSDistributionPrepareRequestType{
+		WFSDistributionPrepareRequestTypeWFS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WFSDistributionPrepareRequestType) MarshalText() ([]byte, error) {
+	switch s {
+	case WFSDistributionPrepareRequestTypeWFS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WFSDistributionPrepareRequestType) UnmarshalText(data []byte) error {
+	switch WFSDistributionPrepareRequestType(data) {
+	case WFSDistributionPrepareRequestTypeWFS:
+		*s = WFSDistributionPrepareRequestTypeWFS
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -18847,19 +19538,17 @@ type WfsWebService struct {
 	Version               WfsWebServiceVersion `json:"version"`
 	FeatureTypes          []string             `json:"feature_types"`
 	DefaultFeatureType    string               `json:"default_feature_type"`
-	// Exact provider outputFormat values, advertised as native formats.
-	OutputFormats       []string `json:"output_formats"`
-	DefaultOutputFormat string   `json:"default_output_format"`
-	// Optional default feature limit. Omitted or null means no configured limit.
-	ResultLimit OptNilInt64 `json:"result_limit"`
-	// Whether callers may supply a different limit. False with no configured limit prevents callers from
-	// adding one.
-	ResultLimitEditable bool        `json:"result_limit_editable"`
-	Parameters          []Parameter `json:"parameters"`
+	// Provider's native format when no FORMAT role is configured.
+	Format     string      `json:"format"`
+	Parameters []Parameter `json:"parameters"`
 	// Derived native formats and conversions whose plugins are enabled and locally installed. If converter
 	// is unavailable, only native formats are returned. Converted formats identify the provider input
 	// format separately from the converted output format.
 	AvailableFormats []AvailableFormat `json:"available_formats"`
+	// Whether the distribution accepts bbox through configured parameter roles.
+	SupportsBbox bool `json:"supports_bbox"`
+	// Whether the distribution accepts temporal_range through custom date roles.
+	SupportsTemporalRange bool `json:"supports_temporal_range"`
 }
 
 // GetID returns the value of ID.
@@ -18922,24 +19611,9 @@ func (s *WfsWebService) GetDefaultFeatureType() string {
 	return s.DefaultFeatureType
 }
 
-// GetOutputFormats returns the value of OutputFormats.
-func (s *WfsWebService) GetOutputFormats() []string {
-	return s.OutputFormats
-}
-
-// GetDefaultOutputFormat returns the value of DefaultOutputFormat.
-func (s *WfsWebService) GetDefaultOutputFormat() string {
-	return s.DefaultOutputFormat
-}
-
-// GetResultLimit returns the value of ResultLimit.
-func (s *WfsWebService) GetResultLimit() OptNilInt64 {
-	return s.ResultLimit
-}
-
-// GetResultLimitEditable returns the value of ResultLimitEditable.
-func (s *WfsWebService) GetResultLimitEditable() bool {
-	return s.ResultLimitEditable
+// GetFormat returns the value of Format.
+func (s *WfsWebService) GetFormat() string {
+	return s.Format
 }
 
 // GetParameters returns the value of Parameters.
@@ -18950,6 +19624,16 @@ func (s *WfsWebService) GetParameters() []Parameter {
 // GetAvailableFormats returns the value of AvailableFormats.
 func (s *WfsWebService) GetAvailableFormats() []AvailableFormat {
 	return s.AvailableFormats
+}
+
+// GetSupportsBbox returns the value of SupportsBbox.
+func (s *WfsWebService) GetSupportsBbox() bool {
+	return s.SupportsBbox
+}
+
+// GetSupportsTemporalRange returns the value of SupportsTemporalRange.
+func (s *WfsWebService) GetSupportsTemporalRange() bool {
+	return s.SupportsTemporalRange
 }
 
 // SetID sets the value of ID.
@@ -19012,24 +19696,9 @@ func (s *WfsWebService) SetDefaultFeatureType(val string) {
 	s.DefaultFeatureType = val
 }
 
-// SetOutputFormats sets the value of OutputFormats.
-func (s *WfsWebService) SetOutputFormats(val []string) {
-	s.OutputFormats = val
-}
-
-// SetDefaultOutputFormat sets the value of DefaultOutputFormat.
-func (s *WfsWebService) SetDefaultOutputFormat(val string) {
-	s.DefaultOutputFormat = val
-}
-
-// SetResultLimit sets the value of ResultLimit.
-func (s *WfsWebService) SetResultLimit(val OptNilInt64) {
-	s.ResultLimit = val
-}
-
-// SetResultLimitEditable sets the value of ResultLimitEditable.
-func (s *WfsWebService) SetResultLimitEditable(val bool) {
-	s.ResultLimitEditable = val
+// SetFormat sets the value of Format.
+func (s *WfsWebService) SetFormat(val string) {
+	s.Format = val
 }
 
 // SetParameters sets the value of Parameters.
@@ -19040,6 +19709,16 @@ func (s *WfsWebService) SetParameters(val []Parameter) {
 // SetAvailableFormats sets the value of AvailableFormats.
 func (s *WfsWebService) SetAvailableFormats(val []AvailableFormat) {
 	s.AvailableFormats = val
+}
+
+// SetSupportsBbox sets the value of SupportsBbox.
+func (s *WfsWebService) SetSupportsBbox(val bool) {
+	s.SupportsBbox = val
+}
+
+// SetSupportsTemporalRange sets the value of SupportsTemporalRange.
+func (s *WfsWebService) SetSupportsTemporalRange(val bool) {
+	s.SupportsTemporalRange = val
 }
 
 // Merged schema.
@@ -19059,17 +19738,10 @@ type WfsWebServiceDraft struct {
 	Version               WfsWebServiceDraftVersion `json:"version"`
 	FeatureTypes          []string                  `json:"feature_types"`
 	DefaultFeatureType    string                    `json:"default_feature_type"`
-	// Exact provider outputFormat values, advertised as native formats.
-	OutputFormats       []string `json:"output_formats"`
-	DefaultOutputFormat string   `json:"default_output_format"`
-	// Optional maximum features requested in one upstream request. Omitted or null means no configured
-	// limit; count/maxFeatures is omitted unless an editable limit is supplied during access. No automatic
-	// pagination.
-	ResultLimit OptNilInt64 `json:"result_limit"`
-	// Whether callers may supply a different limit. False with no configured limit prevents callers from
-	// adding one.
-	ResultLimitEditable bool             `json:"result_limit_editable"`
-	Parameters          []ParameterDraft `json:"parameters"`
+	// Provider's native format when no FORMAT role is configured.
+	Format string `json:"format"`
+	// Optional WFS and provider parameters. A query parameter named outputFormat must use the FORMAT role.
+	Parameters []ParameterDraft `json:"parameters"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -19127,24 +19799,9 @@ func (s *WfsWebServiceDraft) GetDefaultFeatureType() string {
 	return s.DefaultFeatureType
 }
 
-// GetOutputFormats returns the value of OutputFormats.
-func (s *WfsWebServiceDraft) GetOutputFormats() []string {
-	return s.OutputFormats
-}
-
-// GetDefaultOutputFormat returns the value of DefaultOutputFormat.
-func (s *WfsWebServiceDraft) GetDefaultOutputFormat() string {
-	return s.DefaultOutputFormat
-}
-
-// GetResultLimit returns the value of ResultLimit.
-func (s *WfsWebServiceDraft) GetResultLimit() OptNilInt64 {
-	return s.ResultLimit
-}
-
-// GetResultLimitEditable returns the value of ResultLimitEditable.
-func (s *WfsWebServiceDraft) GetResultLimitEditable() bool {
-	return s.ResultLimitEditable
+// GetFormat returns the value of Format.
+func (s *WfsWebServiceDraft) GetFormat() string {
+	return s.Format
 }
 
 // GetParameters returns the value of Parameters.
@@ -19207,24 +19864,9 @@ func (s *WfsWebServiceDraft) SetDefaultFeatureType(val string) {
 	s.DefaultFeatureType = val
 }
 
-// SetOutputFormats sets the value of OutputFormats.
-func (s *WfsWebServiceDraft) SetOutputFormats(val []string) {
-	s.OutputFormats = val
-}
-
-// SetDefaultOutputFormat sets the value of DefaultOutputFormat.
-func (s *WfsWebServiceDraft) SetDefaultOutputFormat(val string) {
-	s.DefaultOutputFormat = val
-}
-
-// SetResultLimit sets the value of ResultLimit.
-func (s *WfsWebServiceDraft) SetResultLimit(val OptNilInt64) {
-	s.ResultLimit = val
-}
-
-// SetResultLimitEditable sets the value of ResultLimitEditable.
-func (s *WfsWebServiceDraft) SetResultLimitEditable(val bool) {
-	s.ResultLimitEditable = val
+// SetFormat sets the value of Format.
+func (s *WfsWebServiceDraft) SetFormat(val string) {
+	s.Format = val
 }
 
 // SetParameters sets the value of Parameters.

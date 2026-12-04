@@ -2,6 +2,7 @@ package domain
 
 import (
 	"io"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -53,6 +54,9 @@ type AccessRequest struct {
 	DistributionID uuid.UUID
 	OutputFormat   *string
 	ConversionID   *uuid.UUID
+	BBox           *BoundingBox
+	TemporalRange  *TemporalRange
+	Parameters     []AccessParameter
 	Input          WebServiceAccessInput
 }
 
@@ -60,34 +64,33 @@ type WebServiceAccessInput interface {
 	webServiceAccessInput()
 }
 
-type HTTPAccessInput struct {
-	Parameters []AccessParameter
-}
+type HTTPAccessInput struct{}
 
 func (HTTPAccessInput) webServiceAccessInput() {}
 
 type DynamicAccessInput struct {
-	Longitude  float64
-	Latitude   float64
-	Parameters []AccessParameter
+	Longitude float64
+	Latitude  float64
 }
 
 func (DynamicAccessInput) webServiceAccessInput() {}
 
 type WFSAccessInput struct {
 	FeatureType *string
-	ResultLimit *int64
-	BBox        *WFSBoundingBox
-	Parameters  []AccessParameter
 }
 
 func (WFSAccessInput) webServiceAccessInput() {}
 
-type WFSBoundingBox struct {
+type BoundingBox struct {
 	West  float64
 	South float64
 	East  float64
 	North float64
+}
+
+type TemporalRange struct {
+	Start time.Time
+	End   time.Time
 }
 
 type AccessParameter struct {

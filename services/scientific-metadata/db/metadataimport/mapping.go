@@ -183,10 +183,7 @@ func toWebServiceInput(value domain.WebService) (domain.WebServiceInput, error) 
 			Version:               service.Version,
 			FeatureTypes:          service.FeatureTypes,
 			DefaultFeatureType:    service.DefaultFeatureType,
-			OutputFormats:         service.OutputFormats,
-			DefaultOutputFormat:   service.DefaultOutputFormat,
-			ResultLimit:           service.ResultLimit,
-			ResultLimitEditable:   service.ResultLimitEditable,
+			Format:                service.Format,
 			Parameters:            parameterInputs(service.Parameters),
 		}, nil
 	case *domain.WMSWebService:

@@ -34,13 +34,15 @@ func toProtoWebService(value domain.WebService) *scientificmetadatav1.WebService
 	case *domain.DynamicWebService:
 		generic := toProtoHTTPWebService(service.GenericWebService)
 		result.Service = &scientificmetadatav1.WebService_Dynamic{Dynamic: &scientificmetadatav1.DynamicWebService{
-			Common:        commonOutput,
-			TemplateUrl:   generic.TemplateUrl,
-			Format:        generic.Format,
-			Method:        generic.Method,
-			Parameters:    generic.Parameters,
-			Body:          generic.Body,
-			NativeFormats: toProtoNativeFormats(service.NativeFormats()),
+			Common:                commonOutput,
+			TemplateUrl:           generic.TemplateUrl,
+			Format:                generic.Format,
+			Method:                generic.Method,
+			Parameters:            generic.Parameters,
+			Body:                  generic.Body,
+			NativeFormats:         toProtoNativeFormats(service.NativeFormats()),
+			SupportsBbox:          generic.SupportsBbox,
+			SupportsTemporalRange: generic.SupportsTemporalRange,
 		}}
 	case *domain.WFSWebService:
 		mapped := toProtoWFSWebServiceConfiguration(service)
@@ -61,9 +63,11 @@ func toProtoWebService(value domain.WebService) *scientificmetadatav1.WebService
 
 func toProtoHTTPWebService(value domain.GenericWebService) *scientificmetadatav1.HTTPWebService {
 	result := &scientificmetadatav1.HTTPWebService{
-		TemplateUrl: value.TemplateURL,
-		Format:      value.Format,
-		Method:      webServiceMethodOutput(value.Method),
+		TemplateUrl:           value.TemplateURL,
+		Format:                value.Format,
+		Method:                webServiceMethodOutput(value.Method),
+		SupportsBbox:          value.SupportsBBox(),
+		SupportsTemporalRange: value.SupportsTemporalRange(),
 	}
 	for _, parameter := range value.Parameters {
 		result.Parameters = append(result.Parameters, parameterOutput(parameter))
@@ -87,10 +91,9 @@ func toProtoWFSWebServiceConfiguration(value *domain.WFSWebService) *scientificm
 		Version:               value.Version,
 		FeatureTypes:          value.FeatureTypes,
 		DefaultFeatureType:    value.DefaultFeatureType,
-		OutputFormats:         value.OutputFormats,
-		DefaultOutputFormat:   value.DefaultOutputFormat,
-		ResultLimit:           value.ResultLimit,
-		ResultLimitEditable:   value.ResultLimitEditable,
+		Format:                value.Format,
+		SupportsBbox:          value.SupportsBBox(),
+		SupportsTemporalRange: value.SupportsTemporalRange(),
 	}
 	for _, parameter := range value.Parameters {
 		result.Parameters = append(result.Parameters, parameterOutput(parameter))
@@ -276,10 +279,7 @@ func toDomainWFSWebServiceInput(value *scientificmetadatav1.WFSWebServiceInput) 
 		Version:               value.GetVersion(),
 		FeatureTypes:          value.GetFeatureTypes(),
 		DefaultFeatureType:    value.GetDefaultFeatureType(),
-		OutputFormats:         value.GetOutputFormats(),
-		DefaultOutputFormat:   value.GetDefaultOutputFormat(),
-		ResultLimit:           value.ResultLimit,
-		ResultLimitEditable:   value.GetResultLimitEditable(),
+		Format:                value.GetFormat(),
 		Parameters:            parameters,
 	}, nil
 }

@@ -421,7 +421,9 @@ paths:
       tags: [Access]
       summary: Access a web-service distribution
       description: |-
-        Executes an HTTP, DYNAMIC, or WFS web-service distribution using parameter IDs and values, with optional native format selection. Dynamic requests require longitude and latitude values; coordinate parameter IDs must not be repeated in parameters. WMS and WMTS clients must access providers directly using the distribution configuration; these endpoints do not support them. Published versions allow anonymous access; other states require existing dataset permissions. Successful responses are streamed; upstream HTTP failures return a 503 Orchestrator Problem with upstream_response. Downloadable-file distributions use the download endpoint.
+        Executes an HTTP, DYNAMIC, or WFS web-service distribution with optional filters and native format or conversion selection. Omitted optional fields retain their default behavior. Sending an unsupported filter returns 400 on bbox or temporal_range. WMS and WMTS clients must access providers directly using the distribution configuration; these endpoints do not support them. Published versions allow anonymous access; other states require existing dataset permissions. Successful responses are streamed; upstream HTTP failures return a 503 Orchestrator Problem with upstream_response. Downloadable-file distributions use the download endpoint.
+
+        Parameters with a configured role use dedicated request fields. Including their IDs in `parameters` returns `400` at `parameters[i].id`.
       operationId: accessDistribution
       security:
         - bearerAuth: []
@@ -430,14 +432,6 @@ paths:
         - name: distributionId
           in: path
           required: true
-          schema: { type: string, format: uuid }
-        - name: output_format
-          in: query
-          description: Exact native format selector. Cannot be repeated or combined with conversion_id.
-          schema: { type: string, minLength: 1 }
-        - name: conversion_id
-          in: query
-          description: Conversion relation UUID for this distribution. Cannot be repeated or combined with output_format.
           schema: { type: string, format: uuid }
       requestBody:
         required: true
@@ -479,7 +473,9 @@ paths:
       tags: [Access]
       summary: Prepare a web-service request without executing it
       description: |-
-        Prepares an HTTP, DYNAMIC, or WFS web-service distribution request using parameter IDs and values, with optional native format selection. Dynamic requests require longitude and latitude values; coordinate parameter IDs must not be repeated in parameters. WMS and WMTS clients must access providers directly using the distribution configuration; these endpoints do not support them. Published versions allow anonymous access; other states require existing dataset permissions. Returns the provider request without executing it. Downloadable-file distributions are not supported.
+        Prepares an HTTP, DYNAMIC, or WFS web-service distribution request with optional filters and native format selection. Omitted optional fields retain their default behavior. Sending an unsupported filter returns 400 on bbox or temporal_range. WMS and WMTS clients must access providers directly using the distribution configuration; these endpoints do not support them. Published versions allow anonymous access; other states require existing dataset permissions. Returns the provider request without executing it. Downloadable-file distributions are not supported.
+
+        Parameters with a configured role use dedicated request fields. Including their IDs in `parameters` returns `400` at `parameters[i].id`.
       operationId: prepareDistribution
       security:
         - bearerAuth: []
@@ -489,20 +485,12 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
-        - name: output_format
-          in: query
-          description: Exact native format selector. Cannot be repeated or combined with conversion_id.
-          schema: { type: string, minLength: 1 }
-        - name: conversion_id
-          in: query
-          description: Not supported for preparation; requests containing this parameter are rejected.
-          schema: { type: string, format: uuid }
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DistributionAccessRequest"
+              $ref: "#/components/schemas/DistributionPrepareRequest"
             examples:
               defaults:
                 value: { type: HTTP, parameters: [] }
@@ -3176,10 +3164,11 @@ components:
       required: [type, parameters]
       properties:
         type: { type: string, enum: [HTTP] }
-        parameters:
-          type: array
-          items:
-            $ref: "#/components/schemas/DistributionAccessParameter"
+        parameters: { $ref: "#/components/schemas/DistributionAccessParameters" }
+        output_format: { $ref: "#/components/schemas/DistributionOutputFormat" }
+        conversion_id: { $ref: "#/components/schemas/DistributionConversionID" }
+        bbox: { $ref: "#/components/schemas/DistributionBBox" }
+        temporal_range: { $ref: "#/components/schemas/DistributionTemporalRange" }
 
     DynamicDistributionAccessRequest:
       type: object
@@ -3189,11 +3178,11 @@ components:
         type: { type: string, enum: [DYNAMIC] }
         longitude: { type: number, format: double }
         latitude: { type: number, format: double }
-        parameters:
-          type: array
-          description: Ordinary parameter values. Do not include the parameter IDs assigned LONGITUDE or LATITUDE roles; their values are supplied by longitude and latitude.
-          items:
-            $ref: "#/components/schemas/DistributionAccessParameter"
+        parameters: { $ref: "#/components/schemas/DistributionAccessParameters" }
+        output_format: { $ref: "#/components/schemas/DistributionOutputFormat" }
+        conversion_id: { $ref: "#/components/schemas/DistributionConversionID" }
+        bbox: { $ref: "#/components/schemas/DistributionBBox" }
+        temporal_range: { $ref: "#/components/schemas/DistributionTemporalRange" }
 
     WFSDistributionAccessRequest:
       type: object
@@ -3202,17 +3191,91 @@ components:
       properties:
         type: { type: string, enum: [WFS] }
         feature_type: { type: string }
-        result_limit: { type: integer, format: int64, minimum: 1 }
-        bbox:
-          type: array
-          minItems: 4
-          maxItems: 4
-          description: Optional CRS84 bounds [west, south, east, north] in degrees, longitude first. Passed to provider without geographic validation or antimeridian handling. Output CRS is always CRS84.
-          items: { type: number, format: double }
-        parameters:
-          type: array
-          items:
-            $ref: "#/components/schemas/DistributionAccessParameter"
+        parameters: { $ref: "#/components/schemas/DistributionAccessParameters" }
+        output_format: { $ref: "#/components/schemas/DistributionOutputFormat" }
+        conversion_id: { $ref: "#/components/schemas/DistributionConversionID" }
+        bbox: { $ref: "#/components/schemas/DistributionBBox" }
+        temporal_range: { $ref: "#/components/schemas/DistributionTemporalRange" }
+
+    DistributionPrepareRequest:
+      oneOf:
+        - $ref: "#/components/schemas/HTTPDistributionPrepareRequest"
+        - $ref: "#/components/schemas/DynamicDistributionPrepareRequest"
+        - $ref: "#/components/schemas/WFSDistributionPrepareRequest"
+      discriminator:
+        propertyName: type
+        mapping:
+          HTTP: "#/components/schemas/HTTPDistributionPrepareRequest"
+          DYNAMIC: "#/components/schemas/DynamicDistributionPrepareRequest"
+          WFS: "#/components/schemas/WFSDistributionPrepareRequest"
+
+    HTTPDistributionPrepareRequest:
+      type: object
+      additionalProperties: false
+      required: [type, parameters]
+      properties:
+        type: { type: string, enum: [HTTP] }
+        parameters: { $ref: "#/components/schemas/DistributionAccessParameters" }
+        output_format: { $ref: "#/components/schemas/DistributionOutputFormat" }
+        bbox: { $ref: "#/components/schemas/DistributionBBox" }
+        temporal_range: { $ref: "#/components/schemas/DistributionTemporalRange" }
+
+    DynamicDistributionPrepareRequest:
+      type: object
+      additionalProperties: false
+      required: [type, longitude, latitude, parameters]
+      properties:
+        type: { type: string, enum: [DYNAMIC] }
+        longitude: { type: number, format: double }
+        latitude: { type: number, format: double }
+        parameters: { $ref: "#/components/schemas/DistributionAccessParameters" }
+        output_format: { $ref: "#/components/schemas/DistributionOutputFormat" }
+        bbox: { $ref: "#/components/schemas/DistributionBBox" }
+        temporal_range: { $ref: "#/components/schemas/DistributionTemporalRange" }
+
+    WFSDistributionPrepareRequest:
+      type: object
+      additionalProperties: false
+      required: [type, parameters]
+      properties:
+        type: { type: string, enum: [WFS] }
+        feature_type: { type: string }
+        parameters: { $ref: "#/components/schemas/DistributionAccessParameters" }
+        output_format: { $ref: "#/components/schemas/DistributionOutputFormat" }
+        bbox: { $ref: "#/components/schemas/DistributionBBox" }
+        temporal_range: { $ref: "#/components/schemas/DistributionTemporalRange" }
+
+    DistributionOutputFormat:
+      type: string
+      minLength: 1
+      description: Exact native format selector. Mutually exclusive with conversion_id on access.
+
+    DistributionConversionID:
+      type: string
+      format: uuid
+      description: Conversion relation UUID for this distribution. Mutually exclusive with output_format.
+
+    DistributionBBox:
+      type: array
+      minItems: 4
+      maxItems: 4
+      description: >-
+        Bounds as [west, south, east, north].
+      items: { type: number, format: double }
+
+    DistributionTemporalRange:
+      type: object
+      additionalProperties: false
+      required: [start, end]
+      description: RFC 3339 timestamps. The server applies each provider parameter's configured date layout.
+      properties:
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+
+    DistributionAccessParameters:
+      type: array
+      description: Values for parameters without a configured role.
+      items: { $ref: "#/components/schemas/DistributionAccessParameter" }
 
     DistributionAccessParameter:
       type: object
@@ -3752,7 +3815,7 @@ components:
     WfsWebServiceConfigurationDraft:
       type: object
       required:
-        [type, get_feature_template_url, version, feature_types, default_feature_type, output_formats, default_output_format, result_limit_editable, parameters]
+        [type, get_feature_template_url, version, feature_types, default_feature_type, format, parameters]
       properties:
         type: { type: string, enum: [WFS] }
         get_feature_template_url:
@@ -3766,24 +3829,13 @@ components:
           uniqueItems: true
           items: { type: string }
         default_feature_type: { type: string }
-        output_formats:
-          type: array
-          minItems: 1
-          uniqueItems: true
-          description: Exact provider outputFormat values, advertised as native formats.
-          items: { type: string }
-        default_output_format: { type: string }
-        result_limit:
-          type: integer
-          format: int64
-          nullable: true
-          minimum: 1
-          description: Optional maximum features requested in one upstream request. Omitted or null means no configured limit; count/maxFeatures is omitted unless an editable limit is supplied during access. No automatic pagination.
-        result_limit_editable:
-          type: boolean
-          description: Whether callers may supply a different limit. False with no configured limit prevents callers from adding one.
+        format:
+          type: string
+          minLength: 1
+          description: Provider's native format when no FORMAT role is configured.
         parameters:
           type: array
+          description: Optional WFS and provider parameters. A query parameter named outputFormat must use the FORMAT role.
           items: { $ref: "#/components/schemas/ParameterDraft" }
 
     WmsWebServiceConfigurationDraft:
@@ -5010,23 +5062,39 @@ components:
           description: Derived native formats and conversions whose plugins are enabled and locally installed. If converter is unavailable, only native formats are returned. Converted formats identify the provider input format separately from the converted output format.
           items: { $ref: "#/components/schemas/AvailableFormat" }
 
+    WebServiceFilterCapabilities:
+      type: object
+      required: [supports_bbox, supports_temporal_range]
+      properties:
+        supports_bbox:
+          type: boolean
+          readOnly: true
+          description: Whether the distribution accepts bbox through configured parameter roles.
+        supports_temporal_range:
+          type: boolean
+          readOnly: true
+          description: Whether the distribution accepts temporal_range through custom date roles.
+
     HttpWebService:
       allOf:
         - $ref: "#/components/schemas/WebServiceCommon"
         - $ref: "#/components/schemas/GenericWebServiceConfiguration"
         - $ref: "#/components/schemas/WebServiceAvailableFormats"
+        - $ref: "#/components/schemas/WebServiceFilterCapabilities"
 
     DynamicWebService:
       allOf:
         - $ref: "#/components/schemas/WebServiceCommon"
         - $ref: "#/components/schemas/DynamicWebServiceConfiguration"
         - $ref: "#/components/schemas/WebServiceAvailableFormats"
+        - $ref: "#/components/schemas/WebServiceFilterCapabilities"
 
     WfsWebService:
       allOf:
         - $ref: "#/components/schemas/WebServiceCommon"
         - $ref: "#/components/schemas/WfsWebServiceConfiguration"
         - $ref: "#/components/schemas/WebServiceAvailableFormats"
+        - $ref: "#/components/schemas/WebServiceFilterCapabilities"
 
     WmsWebService:
       allOf:
@@ -5077,7 +5145,7 @@ components:
     WfsWebServiceConfiguration:
       type: object
       required:
-        [type, get_feature_template_url, version, feature_types, default_feature_type, output_formats, default_output_format, result_limit_editable, parameters]
+        [type, get_feature_template_url, version, feature_types, default_feature_type, format, parameters]
       properties:
         type: { type: string, enum: [WFS] }
         get_feature_template_url: { type: string, minLength: 1 }
@@ -5088,22 +5156,10 @@ components:
           uniqueItems: true
           items: { type: string }
         default_feature_type: { type: string }
-        output_formats:
-          type: array
-          minItems: 1
-          uniqueItems: true
-          description: Exact provider outputFormat values, advertised as native formats.
-          items: { type: string }
-        default_output_format: { type: string }
-        result_limit:
-          type: integer
-          format: int64
-          nullable: true
-          minimum: 1
-          description: Optional default feature limit. Omitted or null means no configured limit.
-        result_limit_editable:
-          type: boolean
-          description: Whether callers may supply a different limit. False with no configured limit prevents callers from adding one.
+        format:
+          type: string
+          minLength: 1
+          description: Provider's native format when no FORMAT role is configured.
         parameters:
           type: array
           items: { $ref: "#/components/schemas/Parameter" }

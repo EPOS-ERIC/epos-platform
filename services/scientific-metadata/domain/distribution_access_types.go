@@ -2,50 +2,69 @@ package domain
 
 import (
 	"strconv"
+	"time"
 
 	"github.com/google/uuid"
 )
 
-// DistributionAccessInput contains caller-supplied values, not upstream metadata.
+// DistributionAccessInput combines service-specific input with optional native format and filters.
+// Nil selectors and filters leave the stored defaults in effect.
 type DistributionAccessInput struct {
-	Input        WebServiceAccessInput
-	OutputFormat *string
+	Input         WebServiceAccessInput
+	OutputFormat  *string
+	BBox          *BoundingBox
+	TemporalRange *TemporalRange
+	Parameters    []DistributionAccessParameter
 }
 
+// WebServiceAccessInput is the service-specific part of an access request.
+// Its concrete type must match the stored distribution type.
 type WebServiceAccessInput interface {
 	webServiceAccessInput()
 }
 
-type HTTPAccessInput struct {
-	Parameters []DistributionAccessParameter
-}
+// HTTPAccessInput identifies an HTTP access request.
+type HTTPAccessInput struct{}
 
+// webServiceAccessInput marks HTTPAccessInput as an access request variant.
 func (HTTPAccessInput) webServiceAccessInput() {}
 
+// DynamicAccessInput contains the required point.
 type DynamicAccessInput struct {
-	Longitude  float64
-	Latitude   float64
-	Parameters []DistributionAccessParameter
+	Longitude float64
+	Latitude  float64
 }
 
+// webServiceAccessInput marks DynamicAccessInput as an access request variant.
 func (DynamicAccessInput) webServiceAccessInput() {}
 
+// WFSAccessInput contains optional GetFeature overrides.
 type WFSAccessInput struct {
 	FeatureType *string
-	ResultLimit *int64
-	BBox        *WFSBoundingBox
-	Parameters  []DistributionAccessParameter
 }
 
+// webServiceAccessInput marks WFSAccessInput as an access request variant.
 func (WFSAccessInput) webServiceAccessInput() {}
 
-type WFSBoundingBox struct {
-	West  float64
+// BoundingBox names the four bounds. The platform does not reproject the coordinates.
+type BoundingBox struct {
+	// West is equivalent to minimum longigude
+	West float64
+	// South is equivalent to minimum latitude
 	South float64
-	East  float64
+	// East is equivalent to maximum longigude
+	East float64
+	// North is equivalent to maximum latitude
 	North float64
 }
 
+// TemporalRange holds the two instants before provider-specific date formatting.
+type TemporalRange struct {
+	Start time.Time
+	End   time.Time
+}
+
+// DistributionAccessParameter assigns a value to a role-free parameter by its configured ID.
 type DistributionAccessParameter struct {
 	ID    uuid.UUID
 	Value AccessValue
@@ -74,22 +93,47 @@ type (
 	AccessArray   []AccessScalar
 )
 
-func (AccessString) accessValue()  {}
+// accessValue marks AccessString as a supported assignment value.
+func (AccessString) accessValue() {}
+
+// accessValue marks AccessBoolean as a supported assignment value.
 func (AccessBoolean) accessValue() {}
+
+// accessValue marks AccessInteger as a supported assignment value.
 func (AccessInteger) accessValue() {}
-func (AccessFloat) accessValue()   {}
-func (AccessArray) accessValue()   {}
 
-func (AccessString) TypeName() string  { return "string" }
+// accessValue marks AccessFloat as a supported assignment value.
+func (AccessFloat) accessValue() {}
+
+// accessValue marks AccessArray as a supported assignment value.
+func (AccessArray) accessValue() {}
+
+// TypeName returns the validation label for strings.
+func (AccessString) TypeName() string { return "string" }
+
+// TypeName returns the validation label for booleans.
 func (AccessBoolean) TypeName() string { return "boolean" }
-func (AccessInteger) TypeName() string { return "integer" }
-func (AccessFloat) TypeName() string   { return "float" }
-func (AccessArray) TypeName() string   { return "array" }
 
-func (AccessString) accessScalar()  {}
+// TypeName returns the validation label for integers.
+func (AccessInteger) TypeName() string { return "integer" }
+
+// TypeName returns the validation label for floating-point numbers.
+func (AccessFloat) TypeName() string { return "float" }
+
+// TypeName returns the validation label for arrays.
+func (AccessArray) TypeName() string { return "array" }
+
+// accessScalar marks AccessString as a valid scalar or array element.
+func (AccessString) accessScalar() {}
+
+// accessScalar marks AccessBoolean as a valid scalar or array element.
 func (AccessBoolean) accessScalar() {}
+
+// accessScalar marks AccessInteger as a valid scalar or array element.
 func (AccessInteger) accessScalar() {}
-func (AccessFloat) accessScalar()   {}
+
+// accessScalar marks AccessFloat as a valid scalar or array element.
+func (AccessFloat) accessScalar() {}
 
 // Text returns the string unchanged, without URL or JSON escaping.
 func (value AccessString) Text() string { return string(value) }
@@ -111,6 +155,7 @@ type PreparedHTTPRequest struct {
 	Body    []byte
 }
 
+// DistributionAccess identifies the resource and version whose metadata produced the rendered request.
 type DistributionAccess struct {
 	ResourceID uuid.UUID
 	VersionID  uuid.UUID

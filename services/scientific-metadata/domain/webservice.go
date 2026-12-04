@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 )
 
+// HTTPMethod is the method of a prepared upstream request.
 type HTTPMethod string
 
 const (
@@ -17,6 +18,7 @@ const (
 	HTTPMethodDelete HTTPMethod = "DELETE"
 )
 
+// Valid reports whether the platform supports this method for upstream requests.
 func (m HTTPMethod) Valid() bool {
 	switch m {
 	case HTTPMethodGet, HTTPMethodPost, HTTPMethodPut, HTTPMethodDelete:
@@ -26,6 +28,7 @@ func (m HTTPMethod) Valid() bool {
 	}
 }
 
+// WebServiceType is the discriminator for draft and stored service configurations.
 type WebServiceType string
 
 const (
@@ -36,6 +39,7 @@ const (
 	WebServiceTypeDynamic WebServiceType = "DYNAMIC"
 )
 
+// Valid reports whether the discriminator names a supported service configuration.
 func (t WebServiceType) Valid() bool {
 	switch t {
 	case WebServiceTypeWMS, WebServiceTypeHTTP, WebServiceTypeWMTS, WebServiceTypeWFS, WebServiceTypeDynamic:
@@ -45,6 +49,7 @@ func (t WebServiceType) Valid() bool {
 	}
 }
 
+// WebServiceVisibleOn identifies a view where clients may display the distribution.
 type WebServiceVisibleOn string
 
 const (
@@ -53,6 +58,7 @@ const (
 	WebServiceVisibleOnMap   WebServiceVisibleOn = "MAP"
 )
 
+// Valid reports whether the view is a supported display target.
 func (v WebServiceVisibleOn) Valid() bool {
 	switch v {
 	case WebServiceVisibleOnGraph, WebServiceVisibleOnTable, WebServiceVisibleOnMap:
@@ -62,6 +68,7 @@ func (v WebServiceVisibleOn) Valid() bool {
 	}
 }
 
+// isTypedNilWebService detects a nil concrete value held in a non-nil interface.
 func isTypedNilWebService(value any) bool {
 	if value == nil {
 		return false
@@ -75,18 +82,23 @@ func isTypedNilWebService(value any) bool {
 	return false
 }
 
+// WebService is a stored service configuration, including variants that clients access directly.
+// Normalize validates and canonicalizes its stored metadata in place.
 type WebService interface {
 	ServiceType() WebServiceType
 	Common() *WebServiceCommon
 	Normalize() error
 }
 
+// ExecutableWebService is a stored service for which the backend can prepare an upstream request.
+// PrepareAccess only renders the request; retrieval is handled separately.
 type ExecutableWebService interface {
 	WebService
 	NativeFormats() []NativeFormat
 	PrepareAccess(DistributionAccessInput) (PreparedHTTPRequest, error)
 }
 
+// WebServiceCommon holds stored identity, display settings and provider metadata shared by all variants.
 type WebServiceCommon struct {
 	ID               uuid.UUID
 	ResourceID       uuid.UUID
@@ -97,10 +109,12 @@ type WebServiceCommon struct {
 	Keywords         []string
 }
 
+// Common returns the shared metadata so callers need not inspect the concrete variant.
 func (w *WebServiceCommon) Common() *WebServiceCommon {
 	return w
 }
 
+// Normalize validates the stored service ID and references and normalizes display and documentation metadata.
 func (w *WebServiceCommon) Normalize() error {
 	if w.ID == uuid.Nil {
 		return fmt.Errorf("web service ID is required: %w", apperror.Default(apperror.CodeValidationFailed))
@@ -135,6 +149,7 @@ func (w *WebServiceCommon) Normalize() error {
 
 // ########### INPUT ###########
 
+// WebServiceInput is draft configuration with validation errors targeted at caller-controlled fields.
 type WebServiceInput interface {
 	ServiceType() WebServiceType
 	CommonInput() *WebServiceCommonInput
@@ -151,10 +166,12 @@ type WebServiceCommonInput struct {
 	Keywords         []string
 }
 
+// CommonInput returns the shared draft fields without inspecting the concrete variant.
 func (w *WebServiceCommonInput) CommonInput() *WebServiceCommonInput {
 	return w
 }
 
+// Normalize validates draft references and normalizes shared display and documentation metadata.
 func (w *WebServiceCommonInput) Normalize() error {
 	visibleOn, err := normalizeWebServiceVisibleOn(w.VisibleOn)
 	if err != nil {

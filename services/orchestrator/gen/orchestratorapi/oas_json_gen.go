@@ -8060,26 +8060,8 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 				e.Str(s.DefaultFeatureType)
 			}
 			{
-				e.FieldStart("output_formats")
-				e.ArrStart()
-				for _, elem := range s.OutputFormats {
-					e.Str(elem)
-				}
-				e.ArrEnd()
-			}
-			{
-				e.FieldStart("default_output_format")
-				e.Str(s.DefaultOutputFormat)
-			}
-			{
-				if s.ResultLimit.Set {
-					e.FieldStart("result_limit")
-					s.ResultLimit.Encode(e)
-				}
-			}
-			{
-				e.FieldStart("result_limit_editable")
-				e.Bool(s.ResultLimitEditable)
+				e.FieldStart("format")
+				e.Str(s.Format)
 			}
 			{
 				e.FieldStart("parameters")
@@ -8096,6 +8078,14 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 					elem.Encode(e)
 				}
 				e.ArrEnd()
+			}
+			{
+				e.FieldStart("supports_bbox")
+				e.Bool(s.SupportsBbox)
+			}
+			{
+				e.FieldStart("supports_temporal_range")
+				e.Bool(s.SupportsTemporalRange)
 			}
 		}
 	case HttpWebServiceDatasetWebService:
@@ -8207,6 +8197,14 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 				}
 				e.ArrEnd()
 			}
+			{
+				e.FieldStart("supports_bbox")
+				e.Bool(s.SupportsBbox)
+			}
+			{
+				e.FieldStart("supports_temporal_range")
+				e.Bool(s.SupportsTemporalRange)
+			}
 		}
 	case DynamicWebServiceDatasetWebService:
 		e.FieldStart("type")
@@ -8316,6 +8314,14 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 					elem.Encode(e)
 				}
 				e.ArrEnd()
+			}
+			{
+				e.FieldStart("supports_bbox")
+				e.Bool(s.SupportsBbox)
+			}
+			{
+				e.FieldStart("supports_temporal_range")
+				e.Bool(s.SupportsTemporalRange)
 			}
 		}
 	}
@@ -11013,6 +11019,56 @@ func (s *DistributionAccessParameterValue) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes DistributionAccessParameters as json.
+func (s DistributionAccessParameters) Encode(e *jx.Encoder) {
+	unwrapped := []DistributionAccessParameter(s)
+
+	e.ArrStart()
+	for _, elem := range unwrapped {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
+}
+
+// Decode decodes DistributionAccessParameters from json.
+func (s *DistributionAccessParameters) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DistributionAccessParameters to nil")
+	}
+	var unwrapped []DistributionAccessParameter
+	if err := func() error {
+		unwrapped = make([]DistributionAccessParameter, 0)
+		if err := d.Arr(func(d *jx.Decoder) error {
+			var elem DistributionAccessParameter
+			if err := elem.Decode(d); err != nil {
+				return err
+			}
+			unwrapped = append(unwrapped, elem)
+			return nil
+		}); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = DistributionAccessParameters(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DistributionAccessParameters) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DistributionAccessParameters) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes DistributionAccessRequest as json.
 func (s DistributionAccessRequest) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -11029,11 +11085,31 @@ func (s DistributionAccessRequest) encodeFields(e *jx.Encoder) {
 			s := s.HTTPDistributionAccessRequest
 			{
 				e.FieldStart("parameters")
-				e.ArrStart()
-				for _, elem := range s.Parameters {
-					elem.Encode(e)
+				s.Parameters.Encode(e)
+			}
+			{
+				if s.OutputFormat.Set {
+					e.FieldStart("output_format")
+					s.OutputFormat.Encode(e)
 				}
-				e.ArrEnd()
+			}
+			{
+				if s.ConversionID.Set {
+					e.FieldStart("conversion_id")
+					s.ConversionID.Encode(e)
+				}
+			}
+			{
+				if s.Bbox != nil {
+					e.FieldStart("bbox")
+					s.Bbox.Encode(e)
+				}
+			}
+			{
+				if s.TemporalRange.Set {
+					e.FieldStart("temporal_range")
+					s.TemporalRange.Encode(e)
+				}
 			}
 		}
 	case DynamicDistributionAccessRequestDistributionAccessRequest:
@@ -11051,11 +11127,31 @@ func (s DistributionAccessRequest) encodeFields(e *jx.Encoder) {
 			}
 			{
 				e.FieldStart("parameters")
-				e.ArrStart()
-				for _, elem := range s.Parameters {
-					elem.Encode(e)
+				s.Parameters.Encode(e)
+			}
+			{
+				if s.OutputFormat.Set {
+					e.FieldStart("output_format")
+					s.OutputFormat.Encode(e)
 				}
-				e.ArrEnd()
+			}
+			{
+				if s.ConversionID.Set {
+					e.FieldStart("conversion_id")
+					s.ConversionID.Encode(e)
+				}
+			}
+			{
+				if s.Bbox != nil {
+					e.FieldStart("bbox")
+					s.Bbox.Encode(e)
+				}
+			}
+			{
+				if s.TemporalRange.Set {
+					e.FieldStart("temporal_range")
+					s.TemporalRange.Encode(e)
+				}
 			}
 		}
 	case WFSDistributionAccessRequestDistributionAccessRequest:
@@ -11070,28 +11166,32 @@ func (s DistributionAccessRequest) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.ResultLimit.Set {
-					e.FieldStart("result_limit")
-					s.ResultLimit.Encode(e)
+				e.FieldStart("parameters")
+				s.Parameters.Encode(e)
+			}
+			{
+				if s.OutputFormat.Set {
+					e.FieldStart("output_format")
+					s.OutputFormat.Encode(e)
+				}
+			}
+			{
+				if s.ConversionID.Set {
+					e.FieldStart("conversion_id")
+					s.ConversionID.Encode(e)
 				}
 			}
 			{
 				if s.Bbox != nil {
 					e.FieldStart("bbox")
-					e.ArrStart()
-					for _, elem := range s.Bbox {
-						e.Float64(elem)
-					}
-					e.ArrEnd()
+					s.Bbox.Encode(e)
 				}
 			}
 			{
-				e.FieldStart("parameters")
-				e.ArrStart()
-				for _, elem := range s.Parameters {
-					elem.Encode(e)
+				if s.TemporalRange.Set {
+					e.FieldStart("temporal_range")
+					s.TemporalRange.Encode(e)
 				}
-				e.ArrEnd()
 			}
 		}
 	}
@@ -11229,6 +11329,103 @@ func (s DistributionAccessScalar) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DistributionAccessScalar) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DistributionBBox as json.
+func (s DistributionBBox) Encode(e *jx.Encoder) {
+	unwrapped := []float64(s)
+	if unwrapped == nil {
+		e.ArrEmpty()
+		return
+	}
+	if unwrapped != nil {
+		e.ArrStart()
+		for _, elem := range unwrapped {
+			e.Float64(elem)
+		}
+		e.ArrEnd()
+	}
+}
+
+// Decode decodes DistributionBBox from json.
+func (s *DistributionBBox) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DistributionBBox to nil")
+	}
+	var unwrapped []float64
+	if err := func() error {
+		unwrapped = make([]float64, 0)
+		if err := d.Arr(func(d *jx.Decoder) error {
+			var elem float64
+			v, err := d.Float64()
+			elem = float64(v)
+			if err != nil {
+				return err
+			}
+			unwrapped = append(unwrapped, elem)
+			return nil
+		}); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = DistributionBBox(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DistributionBBox) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DistributionBBox) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DistributionConversionID as json.
+func (s DistributionConversionID) Encode(e *jx.Encoder) {
+	unwrapped := uuid.UUID(s)
+
+	json.EncodeUUID(e, unwrapped)
+}
+
+// Decode decodes DistributionConversionID from json.
+func (s *DistributionConversionID) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DistributionConversionID to nil")
+	}
+	var unwrapped uuid.UUID
+	if err := func() error {
+		v, err := json.DecodeUUID(d)
+		unwrapped = v
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = DistributionConversionID(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DistributionConversionID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DistributionConversionID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -11804,6 +12001,346 @@ func (s DistributionDraft) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DistributionDraft) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DistributionOutputFormat as json.
+func (s DistributionOutputFormat) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes DistributionOutputFormat from json.
+func (s *DistributionOutputFormat) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DistributionOutputFormat to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = DistributionOutputFormat(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DistributionOutputFormat) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DistributionOutputFormat) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DistributionPrepareRequest as json.
+func (s DistributionPrepareRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s DistributionPrepareRequest) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case HTTPDistributionPrepareRequestDistributionPrepareRequest:
+		e.FieldStart("type")
+		e.Str("HTTP")
+		{
+			s := s.HTTPDistributionPrepareRequest
+			{
+				e.FieldStart("parameters")
+				s.Parameters.Encode(e)
+			}
+			{
+				if s.OutputFormat.Set {
+					e.FieldStart("output_format")
+					s.OutputFormat.Encode(e)
+				}
+			}
+			{
+				if s.Bbox != nil {
+					e.FieldStart("bbox")
+					s.Bbox.Encode(e)
+				}
+			}
+			{
+				if s.TemporalRange.Set {
+					e.FieldStart("temporal_range")
+					s.TemporalRange.Encode(e)
+				}
+			}
+		}
+	case DynamicDistributionPrepareRequestDistributionPrepareRequest:
+		e.FieldStart("type")
+		e.Str("DYNAMIC")
+		{
+			s := s.DynamicDistributionPrepareRequest
+			{
+				e.FieldStart("longitude")
+				e.Float64(s.Longitude)
+			}
+			{
+				e.FieldStart("latitude")
+				e.Float64(s.Latitude)
+			}
+			{
+				e.FieldStart("parameters")
+				s.Parameters.Encode(e)
+			}
+			{
+				if s.OutputFormat.Set {
+					e.FieldStart("output_format")
+					s.OutputFormat.Encode(e)
+				}
+			}
+			{
+				if s.Bbox != nil {
+					e.FieldStart("bbox")
+					s.Bbox.Encode(e)
+				}
+			}
+			{
+				if s.TemporalRange.Set {
+					e.FieldStart("temporal_range")
+					s.TemporalRange.Encode(e)
+				}
+			}
+		}
+	case WFSDistributionPrepareRequestDistributionPrepareRequest:
+		e.FieldStart("type")
+		e.Str("WFS")
+		{
+			s := s.WFSDistributionPrepareRequest
+			{
+				if s.FeatureType.Set {
+					e.FieldStart("feature_type")
+					s.FeatureType.Encode(e)
+				}
+			}
+			{
+				e.FieldStart("parameters")
+				s.Parameters.Encode(e)
+			}
+			{
+				if s.OutputFormat.Set {
+					e.FieldStart("output_format")
+					s.OutputFormat.Encode(e)
+				}
+			}
+			{
+				if s.Bbox != nil {
+					e.FieldStart("bbox")
+					s.Bbox.Encode(e)
+				}
+			}
+			{
+				if s.TemporalRange.Set {
+					e.FieldStart("temporal_range")
+					s.TemporalRange.Encode(e)
+				}
+			}
+		}
+	}
+}
+
+// Decode decodes DistributionPrepareRequest from json.
+func (s *DistributionPrepareRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DistributionPrepareRequest to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "type":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "HTTP":
+					s.Type = HTTPDistributionPrepareRequestDistributionPrepareRequest
+					found = true
+				case "DYNAMIC":
+					s.Type = DynamicDistributionPrepareRequestDistributionPrepareRequest
+					found = true
+				case "WFS":
+					s.Type = WFSDistributionPrepareRequestDistributionPrepareRequest
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case HTTPDistributionPrepareRequestDistributionPrepareRequest:
+		if err := s.HTTPDistributionPrepareRequest.Decode(d); err != nil {
+			return err
+		}
+	case DynamicDistributionPrepareRequestDistributionPrepareRequest:
+		if err := s.DynamicDistributionPrepareRequest.Decode(d); err != nil {
+			return err
+		}
+	case WFSDistributionPrepareRequestDistributionPrepareRequest:
+		if err := s.WFSDistributionPrepareRequest.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DistributionPrepareRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DistributionPrepareRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *DistributionTemporalRange) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *DistributionTemporalRange) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("start")
+		json.EncodeDateTime(e, s.Start)
+	}
+	{
+		e.FieldStart("end")
+		json.EncodeDateTime(e, s.End)
+	}
+}
+
+var jsonFieldsNameOfDistributionTemporalRange = [2]string{
+	0: "start",
+	1: "end",
+}
+
+// Decode decodes DistributionTemporalRange from json.
+func (s *DistributionTemporalRange) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DistributionTemporalRange to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "start":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.Start = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"start\"")
+			}
+		case "end":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.End = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"end\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode DistributionTemporalRange")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfDistributionTemporalRange) {
+					name = jsonFieldsNameOfDistributionTemporalRange[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *DistributionTemporalRange) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DistributionTemporalRange) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -12425,19 +12962,43 @@ func (s *DynamicDistributionAccessRequest) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("parameters")
-		e.ArrStart()
-		for _, elem := range s.Parameters {
-			elem.Encode(e)
+		s.Parameters.Encode(e)
+	}
+	{
+		if s.OutputFormat.Set {
+			e.FieldStart("output_format")
+			s.OutputFormat.Encode(e)
 		}
-		e.ArrEnd()
+	}
+	{
+		if s.ConversionID.Set {
+			e.FieldStart("conversion_id")
+			s.ConversionID.Encode(e)
+		}
+	}
+	{
+		if s.Bbox != nil {
+			e.FieldStart("bbox")
+			s.Bbox.Encode(e)
+		}
+	}
+	{
+		if s.TemporalRange.Set {
+			e.FieldStart("temporal_range")
+			s.TemporalRange.Encode(e)
+		}
 	}
 }
 
-var jsonFieldsNameOfDynamicDistributionAccessRequest = [4]string{
+var jsonFieldsNameOfDynamicDistributionAccessRequest = [8]string{
 	0: "type",
 	1: "longitude",
 	2: "latitude",
 	3: "parameters",
+	4: "output_format",
+	5: "conversion_id",
+	6: "bbox",
+	7: "temporal_range",
 }
 
 // Decode decodes DynamicDistributionAccessRequest from json.
@@ -12486,20 +13047,51 @@ func (s *DynamicDistributionAccessRequest) Decode(d *jx.Decoder) error {
 		case "parameters":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				s.Parameters = make([]DistributionAccessParameter, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem DistributionAccessParameter
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Parameters = append(s.Parameters, elem)
-					return nil
-				}); err != nil {
+				if err := s.Parameters.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"parameters\"")
+			}
+		case "output_format":
+			if err := func() error {
+				s.OutputFormat.Reset()
+				if err := s.OutputFormat.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output_format\"")
+			}
+		case "conversion_id":
+			if err := func() error {
+				s.ConversionID.Reset()
+				if err := s.ConversionID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversion_id\"")
+			}
+		case "bbox":
+			if err := func() error {
+				if err := s.Bbox.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bbox\"")
+			}
+		case "temporal_range":
+			if err := func() error {
+				s.TemporalRange.Reset()
+				if err := s.TemporalRange.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"temporal_range\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -12591,6 +13183,237 @@ func (s DynamicDistributionAccessRequestType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DynamicDistributionAccessRequestType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *DynamicDistributionPrepareRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *DynamicDistributionPrepareRequest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("longitude")
+		e.Float64(s.Longitude)
+	}
+	{
+		e.FieldStart("latitude")
+		e.Float64(s.Latitude)
+	}
+	{
+		e.FieldStart("parameters")
+		s.Parameters.Encode(e)
+	}
+	{
+		if s.OutputFormat.Set {
+			e.FieldStart("output_format")
+			s.OutputFormat.Encode(e)
+		}
+	}
+	{
+		if s.Bbox != nil {
+			e.FieldStart("bbox")
+			s.Bbox.Encode(e)
+		}
+	}
+	{
+		if s.TemporalRange.Set {
+			e.FieldStart("temporal_range")
+			s.TemporalRange.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfDynamicDistributionPrepareRequest = [7]string{
+	0: "type",
+	1: "longitude",
+	2: "latitude",
+	3: "parameters",
+	4: "output_format",
+	5: "bbox",
+	6: "temporal_range",
+}
+
+// Decode decodes DynamicDistributionPrepareRequest from json.
+func (s *DynamicDistributionPrepareRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DynamicDistributionPrepareRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "longitude":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Float64()
+				s.Longitude = float64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"longitude\"")
+			}
+		case "latitude":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Float64()
+				s.Latitude = float64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"latitude\"")
+			}
+		case "parameters":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Parameters.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameters\"")
+			}
+		case "output_format":
+			if err := func() error {
+				s.OutputFormat.Reset()
+				if err := s.OutputFormat.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output_format\"")
+			}
+		case "bbox":
+			if err := func() error {
+				if err := s.Bbox.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bbox\"")
+			}
+		case "temporal_range":
+			if err := func() error {
+				s.TemporalRange.Reset()
+				if err := s.TemporalRange.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"temporal_range\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode DynamicDistributionPrepareRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfDynamicDistributionPrepareRequest) {
+					name = jsonFieldsNameOfDynamicDistributionPrepareRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *DynamicDistributionPrepareRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DynamicDistributionPrepareRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DynamicDistributionPrepareRequestType as json.
+func (s DynamicDistributionPrepareRequestType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes DynamicDistributionPrepareRequestType from json.
+func (s *DynamicDistributionPrepareRequestType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DynamicDistributionPrepareRequestType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch DynamicDistributionPrepareRequestType(v) {
+	case DynamicDistributionPrepareRequestTypeDYNAMIC:
+		*s = DynamicDistributionPrepareRequestTypeDYNAMIC
+	default:
+		*s = DynamicDistributionPrepareRequestType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DynamicDistributionPrepareRequestType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DynamicDistributionPrepareRequestType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -12712,9 +13535,17 @@ func (s *DynamicWebService) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("supports_bbox")
+		e.Bool(s.SupportsBbox)
+	}
+	{
+		e.FieldStart("supports_temporal_range")
+		e.Bool(s.SupportsTemporalRange)
+	}
 }
 
-var jsonFieldsNameOfDynamicWebService = [17]string{
+var jsonFieldsNameOfDynamicWebService = [19]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
@@ -12732,6 +13563,8 @@ var jsonFieldsNameOfDynamicWebService = [17]string{
 	14: "format",
 	15: "type",
 	16: "available_formats",
+	17: "supports_bbox",
+	18: "supports_temporal_range",
 }
 
 // Decode decodes DynamicWebService from json.
@@ -12959,6 +13792,30 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"available_formats\"")
 			}
+		case "supports_bbox":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsBbox = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_bbox\"")
+			}
+		case "supports_temporal_range":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsTemporalRange = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_temporal_range\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -12971,7 +13828,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b10000011,
 		0b11000001,
-		0b00000001,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -15837,17 +16694,41 @@ func (s *HTTPDistributionAccessRequest) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("parameters")
-		e.ArrStart()
-		for _, elem := range s.Parameters {
-			elem.Encode(e)
+		s.Parameters.Encode(e)
+	}
+	{
+		if s.OutputFormat.Set {
+			e.FieldStart("output_format")
+			s.OutputFormat.Encode(e)
 		}
-		e.ArrEnd()
+	}
+	{
+		if s.ConversionID.Set {
+			e.FieldStart("conversion_id")
+			s.ConversionID.Encode(e)
+		}
+	}
+	{
+		if s.Bbox != nil {
+			e.FieldStart("bbox")
+			s.Bbox.Encode(e)
+		}
+	}
+	{
+		if s.TemporalRange.Set {
+			e.FieldStart("temporal_range")
+			s.TemporalRange.Encode(e)
+		}
 	}
 }
 
-var jsonFieldsNameOfHTTPDistributionAccessRequest = [2]string{
+var jsonFieldsNameOfHTTPDistributionAccessRequest = [6]string{
 	0: "type",
 	1: "parameters",
+	2: "output_format",
+	3: "conversion_id",
+	4: "bbox",
+	5: "temporal_range",
 }
 
 // Decode decodes HTTPDistributionAccessRequest from json.
@@ -15872,20 +16753,51 @@ func (s *HTTPDistributionAccessRequest) Decode(d *jx.Decoder) error {
 		case "parameters":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.Parameters = make([]DistributionAccessParameter, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem DistributionAccessParameter
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Parameters = append(s.Parameters, elem)
-					return nil
-				}); err != nil {
+				if err := s.Parameters.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"parameters\"")
+			}
+		case "output_format":
+			if err := func() error {
+				s.OutputFormat.Reset()
+				if err := s.OutputFormat.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output_format\"")
+			}
+		case "conversion_id":
+			if err := func() error {
+				s.ConversionID.Reset()
+				if err := s.ConversionID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversion_id\"")
+			}
+		case "bbox":
+			if err := func() error {
+				if err := s.Bbox.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bbox\"")
+			}
+		case "temporal_range":
+			if err := func() error {
+				s.TemporalRange.Reset()
+				if err := s.TemporalRange.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"temporal_range\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -15977,6 +16889,203 @@ func (s HTTPDistributionAccessRequestType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *HTTPDistributionAccessRequestType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *HTTPDistributionPrepareRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *HTTPDistributionPrepareRequest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("parameters")
+		s.Parameters.Encode(e)
+	}
+	{
+		if s.OutputFormat.Set {
+			e.FieldStart("output_format")
+			s.OutputFormat.Encode(e)
+		}
+	}
+	{
+		if s.Bbox != nil {
+			e.FieldStart("bbox")
+			s.Bbox.Encode(e)
+		}
+	}
+	{
+		if s.TemporalRange.Set {
+			e.FieldStart("temporal_range")
+			s.TemporalRange.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfHTTPDistributionPrepareRequest = [5]string{
+	0: "type",
+	1: "parameters",
+	2: "output_format",
+	3: "bbox",
+	4: "temporal_range",
+}
+
+// Decode decodes HTTPDistributionPrepareRequest from json.
+func (s *HTTPDistributionPrepareRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HTTPDistributionPrepareRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "parameters":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Parameters.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameters\"")
+			}
+		case "output_format":
+			if err := func() error {
+				s.OutputFormat.Reset()
+				if err := s.OutputFormat.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output_format\"")
+			}
+		case "bbox":
+			if err := func() error {
+				if err := s.Bbox.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bbox\"")
+			}
+		case "temporal_range":
+			if err := func() error {
+				s.TemporalRange.Reset()
+				if err := s.TemporalRange.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"temporal_range\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode HTTPDistributionPrepareRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfHTTPDistributionPrepareRequest) {
+					name = jsonFieldsNameOfHTTPDistributionPrepareRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *HTTPDistributionPrepareRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HTTPDistributionPrepareRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes HTTPDistributionPrepareRequestType as json.
+func (s HTTPDistributionPrepareRequestType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes HTTPDistributionPrepareRequestType from json.
+func (s *HTTPDistributionPrepareRequestType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HTTPDistributionPrepareRequestType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch HTTPDistributionPrepareRequestType(v) {
+	case HTTPDistributionPrepareRequestTypeHTTP:
+		*s = HTTPDistributionPrepareRequestTypeHTTP
+	default:
+		*s = HTTPDistributionPrepareRequestType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s HTTPDistributionPrepareRequestType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HTTPDistributionPrepareRequestType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -16098,9 +17207,17 @@ func (s *HttpWebService) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("supports_bbox")
+		e.Bool(s.SupportsBbox)
+	}
+	{
+		e.FieldStart("supports_temporal_range")
+		e.Bool(s.SupportsTemporalRange)
+	}
 }
 
-var jsonFieldsNameOfHttpWebService = [17]string{
+var jsonFieldsNameOfHttpWebService = [19]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
@@ -16118,6 +17235,8 @@ var jsonFieldsNameOfHttpWebService = [17]string{
 	14: "format",
 	15: "type",
 	16: "available_formats",
+	17: "supports_bbox",
+	18: "supports_temporal_range",
 }
 
 // Decode decodes HttpWebService from json.
@@ -16345,6 +17464,30 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"available_formats\"")
 			}
+		case "supports_bbox":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsBbox = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_bbox\"")
+			}
+		case "supports_temporal_range":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsTemporalRange = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_temporal_range\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -16357,7 +17500,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b10000011,
 		0b11000001,
-		0b00000001,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -21515,6 +22658,105 @@ func (s *OptDateTime) UnmarshalJSON(data []byte) error {
 	return s.Decode(d, json.DecodeDateTime)
 }
 
+// Encode encodes DistributionConversionID as json.
+func (o OptDistributionConversionID) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes DistributionConversionID from json.
+func (o *OptDistributionConversionID) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptDistributionConversionID to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptDistributionConversionID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptDistributionConversionID) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DistributionOutputFormat as json.
+func (o OptDistributionOutputFormat) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes DistributionOutputFormat from json.
+func (o *OptDistributionOutputFormat) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptDistributionOutputFormat to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptDistributionOutputFormat) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptDistributionOutputFormat) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DistributionTemporalRange as json.
+func (o OptDistributionTemporalRange) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes DistributionTemporalRange from json.
+func (o *OptDistributionTemporalRange) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptDistributionTemporalRange to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptDistributionTemporalRange) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptDistributionTemporalRange) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes GeologicalTemporalCoverage as json.
 func (o OptGeologicalTemporalCoverage) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -21579,41 +22821,6 @@ func (s OptInt32) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptInt32) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes int64 as json.
-func (o OptInt64) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Int64(int64(o.Value))
-}
-
-// Decode decodes int64 from json.
-func (o *OptInt64) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptInt64 to nil")
-	}
-	o.Set = true
-	v, err := d.Int64()
-	if err != nil {
-		return err
-	}
-	o.Value = int64(v)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptInt64) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptInt64) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -35250,37 +36457,43 @@ func (s *WFSDistributionAccessRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ResultLimit.Set {
-			e.FieldStart("result_limit")
-			s.ResultLimit.Encode(e)
+		e.FieldStart("parameters")
+		s.Parameters.Encode(e)
+	}
+	{
+		if s.OutputFormat.Set {
+			e.FieldStart("output_format")
+			s.OutputFormat.Encode(e)
+		}
+	}
+	{
+		if s.ConversionID.Set {
+			e.FieldStart("conversion_id")
+			s.ConversionID.Encode(e)
 		}
 	}
 	{
 		if s.Bbox != nil {
 			e.FieldStart("bbox")
-			e.ArrStart()
-			for _, elem := range s.Bbox {
-				e.Float64(elem)
-			}
-			e.ArrEnd()
+			s.Bbox.Encode(e)
 		}
 	}
 	{
-		e.FieldStart("parameters")
-		e.ArrStart()
-		for _, elem := range s.Parameters {
-			elem.Encode(e)
+		if s.TemporalRange.Set {
+			e.FieldStart("temporal_range")
+			s.TemporalRange.Encode(e)
 		}
-		e.ArrEnd()
 	}
 }
 
-var jsonFieldsNameOfWFSDistributionAccessRequest = [5]string{
+var jsonFieldsNameOfWFSDistributionAccessRequest = [7]string{
 	0: "type",
 	1: "feature_type",
-	2: "result_limit",
-	3: "bbox",
-	4: "parameters",
+	2: "parameters",
+	3: "output_format",
+	4: "conversion_id",
+	5: "bbox",
+	6: "temporal_range",
 }
 
 // Decode decodes WFSDistributionAccessRequest from json.
@@ -35312,52 +36525,54 @@ func (s *WFSDistributionAccessRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"feature_type\"")
 			}
-		case "result_limit":
+		case "parameters":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.ResultLimit.Reset()
-				if err := s.ResultLimit.Decode(d); err != nil {
+				if err := s.Parameters.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"result_limit\"")
+				return errors.Wrap(err, "decode field \"parameters\"")
+			}
+		case "output_format":
+			if err := func() error {
+				s.OutputFormat.Reset()
+				if err := s.OutputFormat.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output_format\"")
+			}
+		case "conversion_id":
+			if err := func() error {
+				s.ConversionID.Reset()
+				if err := s.ConversionID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversion_id\"")
 			}
 		case "bbox":
 			if err := func() error {
-				s.Bbox = make([]float64, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem float64
-					v, err := d.Float64()
-					elem = float64(v)
-					if err != nil {
-						return err
-					}
-					s.Bbox = append(s.Bbox, elem)
-					return nil
-				}); err != nil {
+				if err := s.Bbox.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"bbox\"")
 			}
-		case "parameters":
-			requiredBitSet[0] |= 1 << 4
+		case "temporal_range":
 			if err := func() error {
-				s.Parameters = make([]DistributionAccessParameter, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem DistributionAccessParameter
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Parameters = append(s.Parameters, elem)
-					return nil
-				}); err != nil {
+				s.TemporalRange.Reset()
+				if err := s.TemporalRange.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"parameters\"")
+				return errors.Wrap(err, "decode field \"temporal_range\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -35369,7 +36584,7 @@ func (s *WFSDistributionAccessRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00010001,
+		0b00000101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -35449,6 +36664,220 @@ func (s WFSDistributionAccessRequestType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *WFSDistributionAccessRequestType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WFSDistributionPrepareRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WFSDistributionPrepareRequest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		if s.FeatureType.Set {
+			e.FieldStart("feature_type")
+			s.FeatureType.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("parameters")
+		s.Parameters.Encode(e)
+	}
+	{
+		if s.OutputFormat.Set {
+			e.FieldStart("output_format")
+			s.OutputFormat.Encode(e)
+		}
+	}
+	{
+		if s.Bbox != nil {
+			e.FieldStart("bbox")
+			s.Bbox.Encode(e)
+		}
+	}
+	{
+		if s.TemporalRange.Set {
+			e.FieldStart("temporal_range")
+			s.TemporalRange.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWFSDistributionPrepareRequest = [6]string{
+	0: "type",
+	1: "feature_type",
+	2: "parameters",
+	3: "output_format",
+	4: "bbox",
+	5: "temporal_range",
+}
+
+// Decode decodes WFSDistributionPrepareRequest from json.
+func (s *WFSDistributionPrepareRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WFSDistributionPrepareRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "feature_type":
+			if err := func() error {
+				s.FeatureType.Reset()
+				if err := s.FeatureType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"feature_type\"")
+			}
+		case "parameters":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Parameters.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameters\"")
+			}
+		case "output_format":
+			if err := func() error {
+				s.OutputFormat.Reset()
+				if err := s.OutputFormat.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output_format\"")
+			}
+		case "bbox":
+			if err := func() error {
+				if err := s.Bbox.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bbox\"")
+			}
+		case "temporal_range":
+			if err := func() error {
+				s.TemporalRange.Reset()
+				if err := s.TemporalRange.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"temporal_range\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WFSDistributionPrepareRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000101,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWFSDistributionPrepareRequest) {
+					name = jsonFieldsNameOfWFSDistributionPrepareRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WFSDistributionPrepareRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WFSDistributionPrepareRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WFSDistributionPrepareRequestType as json.
+func (s WFSDistributionPrepareRequestType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WFSDistributionPrepareRequestType from json.
+func (s *WFSDistributionPrepareRequestType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WFSDistributionPrepareRequestType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WFSDistributionPrepareRequestType(v) {
+	case WFSDistributionPrepareRequestTypeWFS:
+		*s = WFSDistributionPrepareRequestTypeWFS
+	default:
+		*s = WFSDistributionPrepareRequestType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WFSDistributionPrepareRequestType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WFSDistributionPrepareRequestType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -36185,26 +37614,8 @@ func (s WebServiceDraft) encodeFields(e *jx.Encoder) {
 				e.Str(s.DefaultFeatureType)
 			}
 			{
-				e.FieldStart("output_formats")
-				e.ArrStart()
-				for _, elem := range s.OutputFormats {
-					e.Str(elem)
-				}
-				e.ArrEnd()
-			}
-			{
-				e.FieldStart("default_output_format")
-				e.Str(s.DefaultOutputFormat)
-			}
-			{
-				if s.ResultLimit.Set {
-					e.FieldStart("result_limit")
-					s.ResultLimit.Encode(e)
-				}
-			}
-			{
-				e.FieldStart("result_limit_editable")
-				e.Bool(s.ResultLimitEditable)
+				e.FieldStart("format")
+				e.Str(s.Format)
 			}
 			{
 				e.FieldStart("parameters")
@@ -36721,26 +38132,8 @@ func (s *WfsWebService) encodeFields(e *jx.Encoder) {
 		e.Str(s.DefaultFeatureType)
 	}
 	{
-		e.FieldStart("output_formats")
-		e.ArrStart()
-		for _, elem := range s.OutputFormats {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("default_output_format")
-		e.Str(s.DefaultOutputFormat)
-	}
-	{
-		if s.ResultLimit.Set {
-			e.FieldStart("result_limit")
-			s.ResultLimit.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("result_limit_editable")
-		e.Bool(s.ResultLimitEditable)
+		e.FieldStart("format")
+		e.Str(s.Format)
 	}
 	{
 		e.FieldStart("parameters")
@@ -36758,9 +38151,17 @@ func (s *WfsWebService) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("supports_bbox")
+		e.Bool(s.SupportsBbox)
+	}
+	{
+		e.FieldStart("supports_temporal_range")
+		e.Bool(s.SupportsTemporalRange)
+	}
 }
 
-var jsonFieldsNameOfWfsWebService = [18]string{
+var jsonFieldsNameOfWfsWebService = [17]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
@@ -36773,12 +38174,11 @@ var jsonFieldsNameOfWfsWebService = [18]string{
 	9:  "version",
 	10: "feature_types",
 	11: "default_feature_type",
-	12: "output_formats",
-	13: "default_output_format",
-	14: "result_limit",
-	15: "result_limit_editable",
-	16: "parameters",
-	17: "available_formats",
+	12: "format",
+	13: "parameters",
+	14: "available_formats",
+	15: "supports_bbox",
+	16: "supports_temporal_range",
 }
 
 // Decode decodes WfsWebService from json.
@@ -36944,62 +38344,20 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"default_feature_type\"")
 			}
-		case "output_formats":
+		case "format":
 			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
-				s.OutputFormats = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.OutputFormats = append(s.OutputFormats, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"output_formats\"")
-			}
-		case "default_output_format":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
 				v, err := d.Str()
-				s.DefaultOutputFormat = string(v)
+				s.Format = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"default_output_format\"")
-			}
-		case "result_limit":
-			if err := func() error {
-				s.ResultLimit.Reset()
-				if err := s.ResultLimit.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"result_limit\"")
-			}
-		case "result_limit_editable":
-			requiredBitSet[1] |= 1 << 7
-			if err := func() error {
-				v, err := d.Bool()
-				s.ResultLimitEditable = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"result_limit_editable\"")
+				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "parameters":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				s.Parameters = make([]Parameter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -37017,7 +38375,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"parameters\"")
 			}
 		case "available_formats":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				s.AvailableFormats = make([]AvailableFormat, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -37034,6 +38392,30 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"available_formats\"")
 			}
+		case "supports_bbox":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsBbox = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_bbox\"")
+			}
+		case "supports_temporal_range":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsTemporalRange = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_temporal_range\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -37045,8 +38427,8 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b10000011,
-		0b10111111,
-		0b00000011,
+		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -37170,26 +38552,8 @@ func (s *WfsWebServiceDraft) encodeFields(e *jx.Encoder) {
 		e.Str(s.DefaultFeatureType)
 	}
 	{
-		e.FieldStart("output_formats")
-		e.ArrStart()
-		for _, elem := range s.OutputFormats {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("default_output_format")
-		e.Str(s.DefaultOutputFormat)
-	}
-	{
-		if s.ResultLimit.Set {
-			e.FieldStart("result_limit")
-			s.ResultLimit.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("result_limit_editable")
-		e.Bool(s.ResultLimitEditable)
+		e.FieldStart("format")
+		e.Str(s.Format)
 	}
 	{
 		e.FieldStart("parameters")
@@ -37201,7 +38565,7 @@ func (s *WfsWebServiceDraft) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWfsWebServiceDraft = [16]string{
+var jsonFieldsNameOfWfsWebServiceDraft = [13]string{
 	0:  "resource_id",
 	1:  "visible_on",
 	2:  "provider",
@@ -37213,11 +38577,8 @@ var jsonFieldsNameOfWfsWebServiceDraft = [16]string{
 	8:  "version",
 	9:  "feature_types",
 	10: "default_feature_type",
-	11: "output_formats",
-	12: "default_output_format",
-	13: "result_limit",
-	14: "result_limit_editable",
-	15: "parameters",
+	11: "format",
+	12: "parameters",
 }
 
 // Decode decodes WfsWebServiceDraft from json.
@@ -37369,62 +38730,20 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"default_feature_type\"")
 			}
-		case "output_formats":
+		case "format":
 			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
-				s.OutputFormats = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.OutputFormats = append(s.OutputFormats, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"output_formats\"")
-			}
-		case "default_output_format":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
 				v, err := d.Str()
-				s.DefaultOutputFormat = string(v)
+				s.Format = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"default_output_format\"")
-			}
-		case "result_limit":
-			if err := func() error {
-				s.ResultLimit.Reset()
-				if err := s.ResultLimit.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"result_limit\"")
-			}
-		case "result_limit_editable":
-			requiredBitSet[1] |= 1 << 6
-			if err := func() error {
-				v, err := d.Bool()
-				s.ResultLimitEditable = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"result_limit_editable\"")
+				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "parameters":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Parameters = make([]ParameterDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -37452,7 +38771,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11000000,
-		0b11011111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

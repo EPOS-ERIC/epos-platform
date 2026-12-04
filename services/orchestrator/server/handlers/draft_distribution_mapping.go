@@ -130,12 +130,9 @@ func toProtoWFSWebServiceConfigurationDraft(value orchestratorapi.WfsWebServiceD
 		GetFeatureTemplateUrl: value.GetFeatureTemplateURL,
 		Version:               string(value.Version),
 		DefaultFeatureType:    value.DefaultFeatureType,
-		DefaultOutputFormat:   value.DefaultOutputFormat,
-		ResultLimit:           protoOptionalInt64(value.ResultLimit),
-		ResultLimitEditable:   value.ResultLimitEditable,
+		Format:                value.Format,
 	}
 	result.FeatureTypes = value.FeatureTypes
-	result.OutputFormats = value.OutputFormats
 	for _, parameter := range value.Parameters {
 		result.Parameters = append(result.Parameters, toProtoParameterDraft(parameter))
 	}

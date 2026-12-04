@@ -8,10 +8,18 @@ from client import SCHEMA, OrchestratorClient
 from fixtures import assert_problem, create_group
 
 
-def parameter(name: str = "value", kind: str = "STRING", **fields: Any) -> dict[str, Any]:
+def parameter(
+    name: str = "value", kind: str = "STRING", **fields: Any
+) -> dict[str, Any]:
     result = {
-        "kind": kind, "position": 0, "name": name, "label": name,
-        "required": False, "read_only": False, "location": "QUERY", "explode": False,
+        "kind": kind,
+        "position": 0,
+        "name": name,
+        "label": name,
+        "required": False,
+        "read_only": False,
+        "location": "QUERY",
+        "explode": False,
     }
     if kind not in ("BOOLEAN", "DATETIME", "TEMPLATE"):
         result["multiple_values"] = False
@@ -29,16 +37,30 @@ def child(name: str = "value", kind: str = "STRING", **fields: Any) -> dict[str,
     return result
 
 
+def bbox_parameters(position: int = 0) -> list[dict[str, Any]]:
+    return [
+        parameter("west", "FLOAT", position=position, role="MIN_LON"),
+        parameter("south", "FLOAT", position=position + 1, role="MIN_LAT"),
+        parameter("east", "INTEGER", position=position + 2, role="MAX_LON"),
+        parameter("north", "INTEGER", position=position + 3, role="MAX_LAT"),
+    ]
+
+
 def web_distribution(
-    parameters: list[dict[str, Any]] | None = None, **service: Any,
+    parameters: list[dict[str, Any]] | None = None,
+    **service: Any,
 ) -> dict[str, Any]:
     return {
-        "title": "prepared-service", "description": "Synthetic preparation contract",
+        "title": "prepared-service",
+        "description": "Synthetic preparation contract",
         "type": "WEB_SERVICE",
         "web_service": {
             "template_url": "https://provider.invalid/query",
-            "method": "GET", "type": "HTTP", "format": "application/json",
-            "parameters": parameters or [], **service,
+            "method": "GET",
+            "type": "HTTP",
+            "format": "application/json",
+            "parameters": parameters or [],
+            **service,
         },
     }
 
@@ -47,15 +69,19 @@ class DistributionContractTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.orchestrator = OrchestratorClient(
-            SCHEMA, os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"), get_token(),
+            SCHEMA,
+            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
+            get_token(),
         )
 
     def create_draft(
-        self, distributions: list[dict[str, Any]],
+        self,
+        distributions: list[dict[str, Any]],
     ) -> dict[str, Any]:
         group_id = create_group(self.orchestrator, f"prepare-{uuid4().hex}")
         response = self.orchestrator.post(
-            "/groups/{groupId}/resources", groupId=group_id,
+            "/groups/{groupId}/resources",
+            groupId=group_id,
             json={
                 "resource_type": "dataset",
                 "metadata": {
@@ -71,7 +97,9 @@ class DistributionContractTestCase(unittest.TestCase):
 
     def version(self, resource_id: str, status: str) -> dict[str, Any]:
         response = self.orchestrator.get(
-            "/resources/{resourceType}/{id}/versions", resourceType="dataset", id=resource_id,
+            "/resources/{resourceType}/{id}/versions",
+            resourceType="dataset",
+            id=resource_id,
         )
         self.assertEqual(response.status_code, 200)
         matches = [item for item in response.json() if item["status"] == status]
@@ -80,34 +108,55 @@ class DistributionContractTestCase(unittest.TestCase):
 
     def details(self, resource_id: str, version_id: str) -> dict[str, Any]:
         response = self.orchestrator.get(
-            "/resources/{resourceType}/{id}/versions/{versionId}", resourceType="dataset",
-            id=resource_id, versionId=version_id,
+            "/resources/{resourceType}/{id}/versions/{versionId}",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=version_id,
         )
         self.assertEqual(response.status_code, 200)
         return response.json()
 
     def replace_response(self, detail: dict[str, Any], metadata: dict[str, Any]) -> Any:
         return self.orchestrator.put(
-            "/resources/{id}/versions/{versionId}/draft", id=detail["resource_id"],
+            "/resources/{id}/versions/{versionId}/draft",
+            id=detail["resource_id"],
             versionId=detail["id"],
-            json={"resource_type": "dataset", "revision": detail["revision"], "metadata": metadata},
+            json={
+                "resource_type": "dataset",
+                "revision": detail["revision"],
+                "metadata": metadata,
+            },
         )
 
     def transition(self, detail: dict[str, Any], action: str, **kwargs: Any) -> None:
         response = self.orchestrator.post(
             "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
-            resourceType="dataset", id=detail["resource_id"], versionId=detail["id"],
+            resourceType="dataset",
+            id=detail["resource_id"],
+            versionId=detail["id"],
             **kwargs,
         )
         self.assertEqual(response.status_code, 200)
 
     def prepare_response(
-        self, distribution: dict[str, Any], values: dict[str, Any] | None = None,
-        *, orchestrator: OrchestratorClient | None = None, **kwargs: Any,
+        self,
+        distribution: dict[str, Any],
+        values: dict[str, Any] | None = None,
+        *,
+        fields: dict[str, Any] | None = None,
+        orchestrator: OrchestratorClient | None = None,
+        **kwargs: Any,
     ) -> Any:
         return (orchestrator or self.orchestrator).post(
-            "/distributions/{distributionId}/prepare", distributionId=distribution["id"],
-            json={"type": "HTTP", "parameters": [{"id": key, "value": value} for key, value in (values or {}).items()]},
+            "/distributions/{distributionId}/prepare",
+            distributionId=distribution["id"],
+            json={
+                "type": (distribution.get("web_service") or {}).get("type", "HTTP"),
+                "parameters": [
+                    {"id": key, "value": value} for key, value in (values or {}).items()
+                ],
+                **(fields or {}),
+            },
             **kwargs,
         )
 
@@ -115,17 +164,26 @@ class DistributionContractTestCase(unittest.TestCase):
         response = self.prepare_response(distribution, **kwargs)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers.get("Cache-Control"), "no-store")
-        self.assertEqual(response.headers["Content-Type"].split(";")[0], "application/json")
+        self.assertEqual(
+            response.headers["Content-Type"].split(";")[0], "application/json"
+        )
         result = response.json()
         self.assertEqual(set(result), {"method", "url", "headers", "body"})
         return result
 
     def assert_prepare_problem(
-        self, response: Any, status: int = 400, code: str = "validation_failed",
-        *, target: str | None = None, secrets: tuple[str, ...] = (),
+        self,
+        response: Any,
+        status: int = 400,
+        code: str = "validation_failed",
+        *,
+        target: str | None = None,
+        secrets: tuple[str, ...] = (),
     ) -> dict[str, Any]:
         problem = assert_problem(self, response, status, code)
-        self.assertEqual(response.headers["Content-Type"].split(";")[0], "application/problem+json")
+        self.assertEqual(
+            response.headers["Content-Type"].split(";")[0], "application/problem+json"
+        )
         self.assertTrue(problem.get("instance"))
         self.assertTrue(problem.get("detail"))
         self.assertNotIn("upstream_response", problem)
@@ -138,11 +196,14 @@ class DistributionContractTestCase(unittest.TestCase):
 
     def create_user(self, label: str) -> tuple[OrchestratorClient, str]:
         credentials = register_user(
-            name="Preparation", surname=label, email=f"prepare-{uuid4().hex}@example.org",
+            name="Preparation",
+            surname=label,
+            email=f"prepare-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
         orchestrator = OrchestratorClient(
-            SCHEMA, self.orchestrator.base_url,
+            SCHEMA,
+            self.orchestrator.base_url,
             get_token(username=credentials.username, password=credentials.password),
         )
         response = orchestrator.get("/users/{id}", id="self")

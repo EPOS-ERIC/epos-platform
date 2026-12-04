@@ -170,10 +170,7 @@ func readWebServiceRows(ctx context.Context, q *sqlc.Queries, rows []sqlc.WebSer
 		service.Version = row.Version
 		service.FeatureTypes = row.FeatureTypes
 		service.DefaultFeatureType = row.DefaultFeatureType
-		service.OutputFormats = row.OutputFormats
-		service.DefaultOutputFormat = row.DefaultOutputFormat
-		service.ResultLimit = row.ResultLimit
-		service.ResultLimitEditable = row.ResultLimitEditable
+		service.Format = row.Format
 	}
 
 	wms, err := q.ListLifecycleWMSServices(ctx, ids)
