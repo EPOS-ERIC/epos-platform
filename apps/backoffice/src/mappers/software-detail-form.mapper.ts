@@ -18,7 +18,7 @@ export function toSoftwareApplicationSaveRequest(
     resource_type: 'software-application',
     revision,
     metadata: {
-      name: form.name || 'Untitled software application',
+      name: form.name,
       description: form.description,
       keywords: form.keywords,
       license: undefinedIfBlank(form.license),
@@ -49,7 +49,7 @@ export function toSoftwareSourceCodeSaveRequest(
     resource_type: 'software-source-code',
     revision,
     metadata: {
-      name: form.name || 'Untitled software source code',
+      name: form.name,
       description: form.description,
       keywords: form.keywords,
       repository: normalizedOptionalUrl(form.repository),
@@ -75,6 +75,17 @@ export function toSoftwareSourceCodeSaveRequest(
 
 export function isSoftwareDescriptionValid(form: SoftwareDetailForm): boolean {
   return Boolean(form.description.trim());
+}
+
+export function softwareRequiredFieldValidationIssues(form: SoftwareDetailForm): FormValidationIssue[] {
+  const issues: FormValidationIssue[] = [];
+  if (!form.name.trim()) {
+    issues.push({ label: 'Title', message: 'Title is required.', target: 'metadata.name' });
+  }
+  if (!form.description.trim()) {
+    issues.push({ label: 'Description', message: 'Description is required.', target: 'metadata.description' });
+  }
+  return issues;
 }
 
 export function softwareApplicationUrlValidationIssues(

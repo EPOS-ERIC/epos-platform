@@ -266,6 +266,23 @@ describe('ResourceDetailStore', () => {
     expect(resourceActions.save).not.toHaveBeenCalled();
   });
 
+  it('blocks blank software title and description with targeted validation issues', () => {
+    apiService.getResourceVersion.mockReturnValue(of(softwareVersion()));
+    store.load(context('software-application', 'software-id'));
+    const form = structuredClone(store.softwareApplicationForm()!);
+    form.name = ' ';
+    form.description = '';
+    store.updateSoftwareApplicationForm(form);
+
+    store.save();
+
+    expect(resourceActions.setValidationError).toHaveBeenCalledWith('Fix invalid fields before saving.', [
+      { label: 'Title', message: 'Title is required.', target: 'metadata.name' },
+      { label: 'Description', message: 'Description is required.', target: 'metadata.description' }
+    ]);
+    expect(resourceActions.save).not.toHaveBeenCalled();
+  });
+
   it('disables submit after a failed save until a later save succeeds', () => {
     resourceActions.sidebarActions.mockReturnValue([
       { key: 'save', label: 'Save' },

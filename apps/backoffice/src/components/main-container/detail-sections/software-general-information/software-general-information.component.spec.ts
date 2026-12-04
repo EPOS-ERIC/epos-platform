@@ -61,6 +61,21 @@ describe('SoftwareGeneralInformationComponent', () => {
       'Webpage must be an absolute HTTP(S) URL with a host.'
     );
   });
+
+  it('marks blank required fields as invalid', () => {
+    const fixture = TestBed.createComponent(SoftwareGeneralInformationComponent);
+    fixture.componentRef.setInput('model', {
+      ...applicationMetadata(),
+      name: ' ',
+      description: ''
+    });
+    fixture.detectChanges();
+
+    const invalidFields = fixture.nativeElement.querySelectorAll('.app-input--invalid') as NodeListOf<HTMLElement>;
+    expect(invalidFields).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain('Title is required.');
+    expect(fixture.nativeElement.textContent).toContain('Description is required.');
+  });
 });
 
 function applicationMetadata(creators = [{ id: 'creator-id', name: 'Creator Organization' }]): SoftwareApplicationResourceMetadata {

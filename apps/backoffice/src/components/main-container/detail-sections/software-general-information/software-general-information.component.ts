@@ -43,6 +43,10 @@ export class SoftwareGeneralInformationComponent {
     }
   }
 
+  protected requiredFieldMessage(value: string, label: string): string | null {
+    return value.trim() ? null : `${label} is required.`;
+  }
+
   protected updateKeywords(keywords: string[]): void {
     if (!this.model) return;
     this.model.keywords = keywords;
