@@ -49,6 +49,20 @@
   border-bottom: 1px solid var(--line);
 }
 
+.category-tree-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-tree-copy {
+  display: grid;
+}
+
+.category-tree-copy small {
+  color: var(--text-muted);
+}
+
 .category-action {
   flex: 0 0 auto;
   white-space: nowrap;

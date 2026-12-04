@@ -31,7 +31,7 @@
       <section class="categories-box">
         <div class="categories-box-header">
           <h3><span class="app-badge category-badge--available">Available Categories</span></h3>
-          <span class="webservice-summary-hint">{{ availableCategories().length }}</span>
+          <span class="webservice-summary-hint">{{ availableCategoryRows().length }}</span>
         </div>
 
         <label class="detail-field">
@@ -43,20 +43,30 @@
           <div class="detail-empty">Loading categories...</div>
         } @else if (error()) {
           <div class="detail-empty">{{ error() }}</div>
-        } @else if (availableCategories().length) {
+        } @else if (availableCategoryRows().length) {
           <ul class="categories-list">
-            @for (category of availableCategories(); track category.id) {
-              <li class="category-row">
-                <strong>{{ category.name }}</strong>
-                @if (isSelected(category.id)) {
+            @for (row of availableCategoryRows(); track row.category.id) {
+              <li class="category-row" [attr.data-category-id]="row.category.id" [attr.data-category-depth]="row.depth">
+                <div class="category-tree-label" [style.padding-left.px]="row.depth * 20">
+                  <span
+                    class="tree-connector"
+                    style="width: 9px; height: 9px; border: 2px solid var(--olive-600); border-radius: 999px; background: var(--surface)"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="category-tree-copy">
+                    <strong>{{ row.category.name }}</strong>
+                    <small>{{ row.parentName ? 'Child of ' + row.parentName : 'Top-level category' }}</small>
+                  </span>
+                </div>
+                @if (isSelected(row.category.id)) {
                   <span class="category-state"><span aria-hidden="true">&#10003;</span> Added</span>
                 } @else {
                   <button
                     type="button"
                     class="app-button app-button--ghost category-action"
-                    (click)="addCategory(category)"
+                    (click)="addCategory(row.category)"
                     [disabled]="disabled"
-                    [attr.aria-label]="'Add category ' + category.name"
+                    [attr.aria-label]="'Add category ' + row.category.name"
                   >Add Category</button>
                 }
               </li>
