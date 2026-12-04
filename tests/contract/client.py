@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, cast
 from urllib.parse import quote
 
 import requests
 import schemathesis
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = schemathesis.openapi.from_path(ROOT / "services/orchestrator/docs/openapi.yaml")
+SCHEMA = schemathesis.openapi.from_path(
+    ROOT / "services/orchestrator/docs/openapi.yaml"
+)
 DEFAULT_TIMEOUT = 30
 PATH_PARAMETER = re.compile(r"{([^{}]+)}")
 
@@ -42,9 +44,10 @@ class OrchestratorClient:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         data: Any = None,
-        headers: Mapping[str, str] | None = None,
+        headers: Mapping[str, str | None] | None = None,
         **path_parameters: object,
     ) -> requests.Response:
+        """Send a request; a None header value removes the corresponding session header."""
         method = method.upper()
         operation = self._operation(path_template, method)
         url = self._url(path_template, path_parameters)
@@ -54,7 +57,8 @@ class OrchestratorClient:
             params=params,
             json=json,
             data=data,
-            headers=headers,
+            # Requests drops None-valued session overrides, but its stubs omit that case.
+            headers=cast(Mapping[str, str] | None, headers),
             timeout=DEFAULT_TIMEOUT,
         )
         operation.validate_response(response)
@@ -65,7 +69,7 @@ class OrchestratorClient:
         path_template: str,
         *,
         params: Mapping[str, Any] | None = None,
-        headers: Mapping[str, str] | None = None,
+        headers: Mapping[str, str | None] | None = None,
         **path_parameters: object,
     ) -> requests.Response:
         return self.request(
@@ -83,7 +87,7 @@ class OrchestratorClient:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         data: Any = None,
-        headers: Mapping[str, str] | None = None,
+        headers: Mapping[str, str | None] | None = None,
         **path_parameters: object,
     ) -> requests.Response:
         return self.request(
@@ -103,7 +107,7 @@ class OrchestratorClient:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         data: Any = None,
-        headers: Mapping[str, str] | None = None,
+        headers: Mapping[str, str | None] | None = None,
         **path_parameters: object,
     ) -> requests.Response:
         return self.request(
@@ -123,7 +127,7 @@ class OrchestratorClient:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         data: Any = None,
-        headers: Mapping[str, str] | None = None,
+        headers: Mapping[str, str | None] | None = None,
         **path_parameters: object,
     ) -> requests.Response:
         return self.request(
@@ -143,7 +147,7 @@ class OrchestratorClient:
         params: Mapping[str, Any] | None = None,
         json: Any = None,
         data: Any = None,
-        headers: Mapping[str, str] | None = None,
+        headers: Mapping[str, str | None] | None = None,
         **path_parameters: object,
     ) -> requests.Response:
         return self.request(

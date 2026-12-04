@@ -56,31 +56,55 @@ func toDomainDistributionAccessInput(value *scientificmetadatav1.PrepareDistribu
 	if value == nil {
 		return domain.DistributionAccessInput{}, apperror.Field("type", "Request type is required.", nil)
 	}
-	var parameters []*scientificmetadatav1.DistributionAccessParameterInput
+	result := domain.DistributionAccessInput{
+		OutputFormat: value.OutputFormat,
+	}
 	switch input := value.Input.(type) {
 	case *scientificmetadatav1.PrepareDistributionAccessRequest_Http:
 		if input.Http == nil {
 			return domain.DistributionAccessInput{}, apperror.Field("http", "HTTP input is required.", nil)
 		}
-		parameters = input.Http.Parameters
+		result.Input = domain.HTTPAccessInput{}
 	case *scientificmetadatav1.PrepareDistributionAccessRequest_Wfs:
 		if input.Wfs == nil {
 			return domain.DistributionAccessInput{}, apperror.Field("wfs", "WFS input is required.", nil)
 		}
-		parameters = input.Wfs.Parameters
+		result.Input = domain.WFSAccessInput{FeatureType: input.Wfs.FeatureType}
 	case *scientificmetadatav1.PrepareDistributionAccessRequest_Dynamic:
 		if input.Dynamic == nil {
 			return domain.DistributionAccessInput{}, apperror.Field("dynamic", "DYNAMIC input is required.", nil)
 		}
-		parameters = input.Dynamic.Parameters
+		result.Input = domain.DynamicAccessInput{Longitude: input.Dynamic.Longitude, Latitude: input.Dynamic.Latitude}
 	default:
 		return domain.DistributionAccessInput{}, apperror.Field("type", "Request type is required.", nil)
 	}
-	result := domain.DistributionAccessInput{
-		OutputFormat: value.OutputFormat,
+	if bbox := value.Bbox; bbox != nil {
+		result.BBox = &domain.BoundingBox{
+			West:  bbox.West,
+			South: bbox.South,
+			East:  bbox.East,
+			North: bbox.North,
+		}
 	}
-	mappedParameters := make([]domain.DistributionAccessParameter, len(parameters))
-	for i, parameter := range parameters {
+	if temporalRange := value.TemporalRange; temporalRange != nil {
+		start, err := timestampInput(temporalRange.Start)
+		if err != nil {
+			return domain.DistributionAccessInput{}, apperror.PrefixTarget(err, "temporal_range.start")
+		}
+		if start == nil {
+			return domain.DistributionAccessInput{}, apperror.Field("temporal_range.start", "Start date is required.", nil)
+		}
+		end, err := timestampInput(temporalRange.End)
+		if err != nil {
+			return domain.DistributionAccessInput{}, apperror.PrefixTarget(err, "temporal_range.end")
+		}
+		if end == nil {
+			return domain.DistributionAccessInput{}, apperror.Field("temporal_range.end", "End date is required.", nil)
+		}
+		result.TemporalRange = &domain.TemporalRange{Start: *start, End: *end}
+	}
+	result.Parameters = make([]domain.DistributionAccessParameter, len(value.Parameters))
+	for i, parameter := range value.Parameters {
 		target := fmt.Sprintf("parameters[%d]", i)
 		if parameter == nil {
 			return domain.DistributionAccessInput{}, apperror.Field(target, "Parameter is required.", nil)
@@ -118,29 +142,7 @@ func toDomainDistributionAccessInput(value *scientificmetadatav1.PrepareDistribu
 			return domain.DistributionAccessInput{}, apperror.PrefixTarget(err, target)
 		}
 
-		mappedParameters[i] = domain.DistributionAccessParameter{ID: id, Value: mapped}
-	}
-	switch input := value.Input.(type) {
-	case *scientificmetadatav1.PrepareDistributionAccessRequest_Http:
-		result.Input = domain.HTTPAccessInput{Parameters: mappedParameters}
-	case *scientificmetadatav1.PrepareDistributionAccessRequest_Wfs:
-		wfs := domain.WFSAccessInput{
-			FeatureType: input.Wfs.FeatureType,
-			ResultLimit: input.Wfs.ResultLimit,
-			Parameters:  mappedParameters,
-		}
-		if bbox := input.Wfs.Bbox; bbox != nil {
-			wfs.BBox = &domain.WFSBoundingBox{
-				West: bbox.West, South: bbox.South, East: bbox.East, North: bbox.North,
-			}
-		}
-		result.Input = wfs
-	case *scientificmetadatav1.PrepareDistributionAccessRequest_Dynamic:
-		result.Input = domain.DynamicAccessInput{
-			Longitude:  input.Dynamic.Longitude,
-			Latitude:   input.Dynamic.Latitude,
-			Parameters: mappedParameters,
-		}
+		result.Parameters[i] = domain.DistributionAccessParameter{ID: id, Value: mapped}
 	}
 
 	return result, nil

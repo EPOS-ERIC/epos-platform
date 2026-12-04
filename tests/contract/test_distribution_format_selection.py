@@ -1,6 +1,10 @@
 from uuid import uuid4
 
-from distribution_fixtures import DistributionContractTestCase, parameter, web_distribution
+from distribution_fixtures import (
+    DistributionContractTestCase,
+    parameter,
+    web_distribution,
+)
 
 
 class DistributionFormatSelectionContractTest(DistributionContractTestCase):
@@ -8,14 +12,24 @@ class DistributionFormatSelectionContractTest(DistributionContractTestCase):
         """Verify native selectors override managed PATH, QUERY and HEADER encoding values."""
         distributions = []
         for location in ("PATH", "QUERY", "HEADER"):
-            distribution = web_distribution([parameter(
-                "format", location=location, required=location == "PATH", read_only=True,
-                role="FORMAT", default="xml",
-                enum=[{"value": "xml"}, {"value": "json"}],
-            )], template_url=(
-                "https://provider.invalid/{format}" if location == "PATH"
-                else "https://provider.invalid/query"
-            ))
+            distribution = web_distribution(
+                [
+                    parameter(
+                        "format",
+                        location=location,
+                        required=location == "PATH",
+                        read_only=True,
+                        role="FORMAT",
+                        default="xml",
+                        enum=[{"value": "xml"}, {"value": "json"}],
+                    )
+                ],
+                template_url=(
+                    "https://provider.invalid/{format}"
+                    if location == "PATH"
+                    else "https://provider.invalid/query"
+                ),
+            )
             distribution["title"] = location
             distributions.append(distribution)
         detail = self.create_draft(distributions)
@@ -23,23 +37,32 @@ class DistributionFormatSelectionContractTest(DistributionContractTestCase):
             location = distribution["title"]
             for selected in (None, "json"):
                 with self.subTest(location=location, selected=selected):
-                    kwargs = {} if selected is None else {"params": {"output_format": selected}}
-                    prepared = self.prepare(distribution, **kwargs)
+                    fields = {} if selected is None else {"output_format": selected}
+                    prepared = self.prepare(distribution, fields=fields)
                     value = selected or "xml"
                     if location == "PATH":
-                        self.assertEqual(prepared["url"], f"https://provider.invalid/{value}")
+                        self.assertEqual(
+                            prepared["url"], f"https://provider.invalid/{value}"
+                        )
                         self.assertEqual(prepared["headers"], {})
                     elif location == "QUERY":
-                        self.assertEqual(prepared["url"], f"https://provider.invalid/query?format={value}")
+                        self.assertEqual(
+                            prepared["url"],
+                            f"https://provider.invalid/query?format={value}",
+                        )
                         self.assertEqual(prepared["headers"], {})
                     else:
-                        self.assertEqual(prepared["url"], "https://provider.invalid/query")
+                        self.assertEqual(
+                            prepared["url"], "https://provider.invalid/query"
+                        )
                         self.assertEqual(prepared["headers"], {"Format": value})
             identifier = distribution["web_service"]["parameters"][0]["id"]
             for selectors in ({}, {"output_format": "json"}):
                 with self.subTest(location=location, bypass=selectors):
                     self.assert_prepare_problem(
-                        self.prepare_response(distribution, {identifier: "json"}, params=selectors),
+                        self.prepare_response(
+                            distribution, {identifier: "json"}, fields=selectors
+                        ),
                         target="parameters[0].id",
                     )
 
@@ -62,26 +85,30 @@ class DistributionFormatSelectionContractTest(DistributionContractTestCase):
         by_title = {item["title"]: item for item in detail["metadata"]["distributions"]}
         distribution = by_title["fixed-parameter"]
         expected = self.prepare(distribution)
-        self.assertEqual(self.prepare(distribution, params={"output_format": "xml"}), expected)
+        self.assertEqual(
+            self.prepare(distribution, fields={"output_format": "xml"}), expected
+        )
         service = by_title["fixed-service"]
         self.assertEqual(
-            self.prepare(service, params={"output_format": "Application/JSON"}), self.prepare(service),
+            self.prepare(service, fields={"output_format": "Application/JSON"}),
+            self.prepare(service),
         )
         self.assertEqual(self.prepare(service)["headers"], {})
-        for target, params in (
+        for target, fields in (
             ("output_format", {"output_format": "unsupported"}),
             ("output_format", {"output_format": "XML"}),
             ("output_format", {"output_format": ""}),
             ("output_format", {"output_format": ["xml", "xml"]}),
-            ("output_format", {"output_format": ["xml", "json"]}),
-            ("conversion_id", {"output_format": "xml", "conversion_id": str(uuid4())}),
-            ("conversion_id", {"conversion_id": "invalid-uuid"}),
+            (None, {"output_format": "xml", "conversion_id": str(uuid4())}),
         ):
-            with self.subTest(params=params):
+            with self.subTest(fields=fields):
                 self.assert_prepare_problem(
-                    self.prepare_response(distribution, params=params), target=target,
+                    self.prepare_response(distribution, fields=fields),
+                    target=target,
                 )
         self.assert_prepare_problem(
-            self.prepare_response(service, params={"output_format": "application/json"}),
+            self.prepare_response(
+                service, fields={"output_format": "application/json"}
+            ),
             target="output_format",
         )

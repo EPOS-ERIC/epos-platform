@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from auth import get_token, register_user
 from client import SCHEMA, OrchestratorClient
-from distribution_fixtures import child, parameter, web_distribution
+from distribution_fixtures import bbox_parameters, child, parameter, web_distribution
 from fixtures import create_group
 
 
@@ -38,7 +38,9 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return client, response.json()["id"]
 
-    def add_membership(self, client: OrchestratorClient, group_id: str, role: str) -> str:
+    def add_membership(
+        self, client: OrchestratorClient, group_id: str, role: str
+    ) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
             groupId=group_id,
@@ -210,7 +212,11 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             },
             {
                 "start": "START_DATE",
+                "end": "END_DATE",
                 "west": "MIN_LON",
+                "south": "MIN_LAT",
+                "east": "MAX_LON",
+                "north": "MAX_LAT",
             },
         )
 
@@ -223,7 +229,10 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         metadata = {
             "title": f"Dataset {suffix}",
             "description": "Dataset with web-service body parameter",
-            "data_source": ["https://example.org/source/one", "http://example.org/source/two"],
+            "data_source": [
+                "https://example.org/source/one",
+                "http://example.org/source/two",
+            ],
             "conforms_to": "standard",
             "provenance": "source",
             "type": "GEOSPATIAL",
@@ -249,7 +258,9 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "dataset", resource_id, published_version["id"]
         )
         source_distribution = published_details["metadata"]["distributions"][0]
-        self.assertEqual(published_details["metadata"]["data_source"], metadata["data_source"])
+        self.assertEqual(
+            published_details["metadata"]["data_source"], metadata["data_source"]
+        )
         source_service = source_distribution["web_service"]
         source_parameter = source_service["body_parameters"][0]
 
@@ -327,7 +338,9 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         resource_id = created.json()["id"]
         draft = self.version("dataset", resource_id, "DRAFT")
         self.assertEqual(
-            self.details("dataset", resource_id, draft["id"])["metadata"]["data_source"],
+            self.details("dataset", resource_id, draft["id"])["metadata"][
+                "data_source"
+            ],
             metadata["data_source"],
         )
 
@@ -336,7 +349,11 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=draft["id"],
-            json={"resource_type": "dataset", "revision": draft["revision"], "metadata": invalid},
+            json={
+                "resource_type": "dataset",
+                "revision": draft["revision"],
+                "metadata": invalid,
+            },
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn("data_source[1]", response.json().get("target", ""))
@@ -346,7 +363,11 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=draft["id"],
-            json={"resource_type": "dataset", "revision": draft["revision"], "metadata": replacement},
+            json={
+                "resource_type": "dataset",
+                "revision": draft["revision"],
+                "metadata": replacement,
+            },
         )
         self.assertEqual(response.status_code, 200)
         details = self.details("dataset", resource_id, draft["id"])
@@ -359,7 +380,11 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "/resources/{id}/versions/{versionId}/draft",
             id=resource_id,
             versionId=draft["id"],
-            json={"resource_type": "dataset", "revision": draft["revision"], "metadata": replacement},
+            json={
+                "resource_type": "dataset",
+                "revision": draft["revision"],
+                "metadata": replacement,
+            },
         )
         self.assertEqual(response.status_code, 200)
         details = self.details("dataset", resource_id, draft["id"])["metadata"]
@@ -409,7 +434,8 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         role_distribution = web_distribution(
             [
                 parameter("start", "DATETIME", role="START_DATE"),
-                parameter("west", "FLOAT", position=1, role="MIN_LON"),
+                parameter("end", "DATETIME", position=1, role="END_DATE"),
+                *bbox_parameters(2),
             ]
         )
         role_distribution["title"] = f"Role metadata {suffix}"

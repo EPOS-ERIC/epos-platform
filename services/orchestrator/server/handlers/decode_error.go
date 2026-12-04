@@ -24,6 +24,32 @@ func decodedURITarget(err error) string {
 		return ""
 	}
 
+	fields := decodedBodyFields(err)
+	if len(fields) == 0 {
+		return ""
+	}
+
+	var body any
+	if json.Unmarshal(bodyErr.Body, &body) != nil {
+		return ""
+	}
+
+	matches := uriTargets(body, fields, uriErr.URL, "")
+	if len(matches) != 1 {
+		return ""
+	}
+
+	return matches[0]
+}
+
+// Ogen wraps decode failures in a chain of field names. Structured validation
+// errors may supply additional path segments after these decoded fields.
+func decodedBodyFields(err error) []string {
+	bodyErr, ok := errors.AsType[*ogenerrors.DecodeBodyError](err)
+	if !ok {
+		return nil
+	}
+
 	var fields []string
 	for current := bodyErr.Err; current != nil; current = errors.Unwrap(current) {
 		next := errors.Unwrap(current)
@@ -40,23 +66,11 @@ func decodedURITarget(err error) string {
 		}
 		field, err := strconv.Unquote(quoted)
 		if err != nil {
-			return ""
+			return nil
 		}
 		fields = append(fields, field)
 	}
-	if len(fields) == 0 {
-		return ""
-	}
-
-	var body any
-	if json.Unmarshal(bodyErr.Body, &body) != nil {
-		return ""
-	}
-	matches := uriTargets(body, fields, uriErr.URL, "")
-	if len(matches) != 1 {
-		return ""
-	}
-	return matches[0]
+	return fields
 }
 
 func uriTargets(value any, fields []string, invalid, path string) []string {

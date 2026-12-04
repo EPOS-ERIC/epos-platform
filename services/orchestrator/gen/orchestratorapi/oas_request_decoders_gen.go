@@ -895,7 +895,7 @@ func (s *Server) decodeImportTurtleMetadataRequest(r *http.Request) (
 }
 
 func (s *Server) decodePrepareDistributionRequest(r *http.Request) (
-	req DistributionAccessRequest,
+	req DistributionPrepareRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -942,7 +942,7 @@ func (s *Server) decodePrepareDistributionRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request DistributionAccessRequest
+		var request DistributionPrepareRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

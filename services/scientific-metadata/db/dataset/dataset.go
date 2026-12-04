@@ -626,10 +626,7 @@ func persistChildren(ctx context.Context, q *sqlc.Queries, versionID uuid.UUID, 
 				Version:               configuration.Version,
 				FeatureTypes:          configuration.FeatureTypes,
 				DefaultFeatureType:    configuration.DefaultFeatureType,
-				OutputFormats:         configuration.OutputFormats,
-				DefaultOutputFormat:   configuration.DefaultOutputFormat,
-				ResultLimit:           configuration.ResultLimit,
-				ResultLimitEditable:   configuration.ResultLimitEditable,
+				Format:                configuration.Format,
 			}); err != nil {
 				return fmt.Errorf("add WFS configuration: %w", err)
 			}

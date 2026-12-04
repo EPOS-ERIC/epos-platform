@@ -35,13 +35,16 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 
 // handleAccessDistributionRequest handles accessDistribution operation.
 //
-// Executes an HTTP, DYNAMIC, or WFS web-service distribution using parameter IDs and values, with
-// optional native format selection. Dynamic requests require longitude and latitude values; coordinate
-// parameter IDs must not be repeated in parameters. WMS and WMTS clients must access providers
+// Executes an HTTP, DYNAMIC, or WFS web-service distribution with optional filters and native format
+// or conversion selection. Omitted optional fields retain their default behavior. Sending an
+// unsupported filter returns 400 on bbox or temporal_range. WMS and WMTS clients must access providers
 // directly using the distribution configuration; these endpoints do not support them. Published
 // versions allow anonymous access; other states require existing dataset permissions. Successful
 // responses are streamed; upstream HTTP failures return a 503 Orchestrator Problem with
 // upstream_response. Downloadable-file distributions use the download endpoint.
+//
+// Parameters with a configured role use dedicated request fields. Including their IDs in `parameters`
+// returns `400` at `parameters[i].id`.
 //
 // POST /distributions/{distributionId}/access
 func (s *Server) handleAccessDistributionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -204,14 +207,6 @@ func (s *Server) handleAccessDistributionRequest(args [1]string, argsEscaped boo
 					Name: "distributionId",
 					In:   "path",
 				}: params.DistributionId,
-				{
-					Name: "output_format",
-					In:   "query",
-				}: params.OutputFormat,
-				{
-					Name: "conversion_id",
-					In:   "query",
-				}: params.ConversionID,
 			},
 			Raw: r,
 		}
@@ -11985,13 +11980,15 @@ func (s *Server) handleListUsersRequest(args [0]string, argsEscaped bool, w http
 
 // handlePrepareDistributionRequest handles prepareDistribution operation.
 //
-// Prepares an HTTP, DYNAMIC, or WFS web-service distribution request using parameter IDs and values,
-// with optional native format selection. Dynamic requests require longitude and latitude values;
-// coordinate parameter IDs must not be repeated in parameters. WMS and WMTS clients must access
-// providers directly using the distribution configuration; these endpoints do not support them.
-// Published versions allow anonymous access; other states require existing dataset permissions.
-// Returns the provider request without executing it. Downloadable-file distributions are not
-// supported.
+// Prepares an HTTP, DYNAMIC, or WFS web-service distribution request with optional filters and native
+// format selection. Omitted optional fields retain their default behavior. Sending an unsupported
+// filter returns 400 on bbox or temporal_range. WMS and WMTS clients must access providers directly
+// using the distribution configuration; these endpoints do not support them. Published versions allow
+// anonymous access; other states require existing dataset permissions. Returns the provider request
+// without executing it. Downloadable-file distributions are not supported.
+//
+// Parameters with a configured role use dedicated request fields. Including their IDs in `parameters`
+// returns `400` at `parameters[i].id`.
 //
 // POST /distributions/{distributionId}/prepare
 func (s *Server) handlePrepareDistributionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -12154,20 +12151,12 @@ func (s *Server) handlePrepareDistributionRequest(args [1]string, argsEscaped bo
 					Name: "distributionId",
 					In:   "path",
 				}: params.DistributionId,
-				{
-					Name: "output_format",
-					In:   "query",
-				}: params.OutputFormat,
-				{
-					Name: "conversion_id",
-					In:   "query",
-				}: params.ConversionID,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = DistributionAccessRequest
+			Request  = DistributionPrepareRequest
 			Params   = PrepareDistributionParams
 			Response = *PrepareDistributionOKHeaders
 		)

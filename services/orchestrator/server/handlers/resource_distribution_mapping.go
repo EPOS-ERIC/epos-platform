@@ -151,6 +151,8 @@ func toAPIWebService(value *scientificmetadatav1.WebService) (orchestratorapi.Da
 			return orchestratorapi.DatasetWebService{}, err
 		}
 		result.Type = orchestratorapi.HttpWebServiceTypeHTTP
+		result.SupportsBbox = service.Http.GetSupportsBbox()
+		result.SupportsTemporalRange = service.Http.GetSupportsTemporalRange()
 		return orchestratorapi.NewHttpWebServiceDatasetWebService(result), nil
 	case *scientificmetadatav1.WebService_Dynamic:
 		if service.Dynamic == nil {
@@ -162,23 +164,25 @@ func toAPIWebService(value *scientificmetadatav1.WebService) (orchestratorapi.Da
 			return orchestratorapi.DatasetWebService{}, err
 		}
 		result := orchestratorapi.DynamicWebService{
-			ID:               generic.ID,
-			ResourceID:       generic.ResourceID,
-			VisibleOn:        generic.VisibleOn,
-			Provider:         generic.Provider,
-			DocumentationURI: generic.DocumentationURI,
-			ContactPoints:    generic.ContactPoints,
-			Keywords:         generic.Keywords,
-			Type:             orchestratorapi.DynamicWebServiceTypeDYNAMIC,
-			TemplateURL:      generic.TemplateURL,
-			Method:           generic.Method,
-			Parameters:       generic.Parameters,
-			BodyContentType:  generic.BodyContentType,
-			BodyTemplate:     generic.BodyTemplate,
-			BodyRequired:     generic.BodyRequired,
-			BodyParameters:   generic.BodyParameters,
-			Format:           generic.Format,
-			AvailableFormats: generic.AvailableFormats,
+			ID:                    generic.ID,
+			ResourceID:            generic.ResourceID,
+			VisibleOn:             generic.VisibleOn,
+			Provider:              generic.Provider,
+			DocumentationURI:      generic.DocumentationURI,
+			ContactPoints:         generic.ContactPoints,
+			Keywords:              generic.Keywords,
+			Type:                  orchestratorapi.DynamicWebServiceTypeDYNAMIC,
+			TemplateURL:           generic.TemplateURL,
+			Method:                generic.Method,
+			Parameters:            generic.Parameters,
+			BodyContentType:       generic.BodyContentType,
+			BodyTemplate:          generic.BodyTemplate,
+			BodyRequired:          generic.BodyRequired,
+			BodyParameters:        generic.BodyParameters,
+			Format:                generic.Format,
+			AvailableFormats:      generic.AvailableFormats,
+			SupportsBbox:          v.GetSupportsBbox(),
+			SupportsTemporalRange: v.GetSupportsTemporalRange(),
 		}
 		return orchestratorapi.NewDynamicWebServiceDatasetWebService(result), nil
 	case *scientificmetadatav1.WebService_Wfs:
@@ -282,12 +286,11 @@ func toAPIWFSWebServiceConfiguration(value *scientificmetadatav1.WFSWebService) 
 		GetFeatureTemplateURL: value.GetGetFeatureTemplateUrl(),
 		Version:               version,
 		DefaultFeatureType:    value.GetDefaultFeatureType(),
-		DefaultOutputFormat:   value.GetDefaultOutputFormat(),
-		ResultLimit:           toAPINilInt64(value.ResultLimit),
-		ResultLimitEditable:   value.GetResultLimitEditable(),
+		Format:                value.GetFormat(),
+		SupportsBbox:          value.GetSupportsBbox(),
+		SupportsTemporalRange: value.GetSupportsTemporalRange(),
 	}
 	result.FeatureTypes = value.GetFeatureTypes()
-	result.OutputFormats = value.GetOutputFormats()
 	result.Parameters, err = toAPIParameters(value.GetParameters())
 	if err != nil {
 		return orchestratorapi.WfsWebService{}, err

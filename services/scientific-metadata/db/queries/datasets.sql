@@ -514,10 +514,7 @@ inserted_wfs_services AS (
             version,
             feature_types,
             default_feature_type,
-            output_formats,
-            default_output_format,
-            result_limit,
-            result_limit_editable
+            format
         )
     SELECT
         target.id,
@@ -525,10 +522,7 @@ inserted_wfs_services AS (
         source.version,
         source.feature_types,
         source.default_feature_type,
-        source.output_formats,
-        source.default_output_format,
-        source.result_limit,
-        source.result_limit_editable
+        source.format
     FROM
         wfs_services AS source
         JOIN inserted_web_services AS target ON target.id = uuid_generate_v5(
@@ -1225,10 +1219,7 @@ INSERT INTO
         version,
         feature_types,
         default_feature_type,
-        output_formats,
-        default_output_format,
-        result_limit,
-        result_limit_editable
+        format
     )
 VALUES
     (
@@ -1237,10 +1228,7 @@ VALUES
         sqlc.arg(version),
         sqlc.arg(feature_types),
         sqlc.arg(default_feature_type),
-        sqlc.arg(output_formats),
-        sqlc.arg(default_output_format),
-        sqlc.narg(result_limit),
-        sqlc.arg(result_limit_editable)
+        sqlc.arg(format)
     );
 
 -- name: AddLifecycleWMSService :exec
@@ -1736,10 +1724,7 @@ SELECT
     version,
     feature_types,
     default_feature_type,
-    output_formats,
-    default_output_format,
-    result_limit,
-    result_limit_editable
+    format
 FROM
     wfs_services
 WHERE

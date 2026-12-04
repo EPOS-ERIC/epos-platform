@@ -100,6 +100,9 @@ message DistributionAccessArrayValue {
 message PrepareDistributionAccessRequest {
   string distribution_id = 1 [(buf.validate.field).string.uuid = true];
   optional string output_format = 2 [(buf.validate.field).string.min_len = 1];
+  repeated DistributionAccessParameterInput parameters = 6;
+  DistributionBoundingBox bbox = 7;
+  DistributionTemporalRange temporal_range = 8;
   oneof input {
     option (buf.validate.oneof).required = true;
     HTTPDistributionAccessInput http = 3;
@@ -108,28 +111,27 @@ message PrepareDistributionAccessRequest {
   }
 }
 
-message HTTPDistributionAccessInput {
-  repeated DistributionAccessParameterInput parameters = 1;
-}
+message HTTPDistributionAccessInput {}
 
 message WFSDistributionAccessInput {
   optional string feature_type = 1 [(buf.validate.field).string.min_len = 1];
-  optional int64 result_limit = 2 [(buf.validate.field).int64.gt = 0];
-  WFSBoundingBox bbox = 3;
-  repeated DistributionAccessParameterInput parameters = 4;
 }
 
 message DynamicDistributionAccessInput {
   double longitude = 1 [(buf.validate.field).double.finite = true];
   double latitude = 2 [(buf.validate.field).double.finite = true];
-  repeated DistributionAccessParameterInput parameters = 3;
 }
 
-message WFSBoundingBox {
+message DistributionBoundingBox {
   double west = 1 [(buf.validate.field).double.finite = true];
   double south = 2 [(buf.validate.field).double.finite = true];
   double east = 3 [(buf.validate.field).double.finite = true];
   double north = 4 [(buf.validate.field).double.finite = true];
+}
+
+message DistributionTemporalRange {
+  google.protobuf.Timestamp start = 1 [(buf.validate.field).required = true];
+  google.protobuf.Timestamp end = 2 [(buf.validate.field).required = true];
 }
 
 message PrepareDistributionAccessResponse {
@@ -571,6 +573,8 @@ message HTTPWebService {
   WebServiceMethod method = 4 [(buf.validate.field).enum.defined_only = true];
   RequestBody body = 5;
   repeated NativeFormat native_formats = 10;
+  bool supports_bbox = 11;
+  bool supports_temporal_range = 12;
 }
 
 message DynamicWebService {
@@ -581,10 +585,12 @@ message DynamicWebService {
   WebServiceMethod method = 4 [(buf.validate.field).enum.defined_only = true];
   RequestBody body = 5;
   repeated NativeFormat native_formats = 10;
+  bool supports_bbox = 11;
+  bool supports_temporal_range = 12;
 }
 
 message WFSWebServiceInput {
-  WebServiceCommonInput common = 10;
+  WebServiceCommonInput common = 7;
   string get_feature_template_url = 1 [(buf.validate.field).string.min_len = 1];
   string version = 2 [
     (buf.validate.field).string.in = "1.1.0",
@@ -592,16 +598,13 @@ message WFSWebServiceInput {
   ];
   repeated string feature_types = 3 [(buf.validate.field).repeated.min_items = 1];
   string default_feature_type = 4 [(buf.validate.field).string.min_len = 1];
-  repeated string output_formats = 5 [(buf.validate.field).repeated.min_items = 1];
-  string default_output_format = 6 [(buf.validate.field).string.min_len = 1];
-  optional int64 result_limit = 7 [(buf.validate.field).int64.gt = 0];
-  bool result_limit_editable = 8;
-  repeated ParameterInput parameters = 9;
+  repeated ParameterInput parameters = 5;
+  string format = 6 [(buf.validate.field).string.min_len = 1];
 }
 
 message WFSWebService {
-  WebServiceCommon common = 10 [(buf.validate.field).required = true];
-  repeated NativeFormat native_formats = 11;
+  WebServiceCommon common = 7 [(buf.validate.field).required = true];
+  repeated NativeFormat native_formats = 8;
   string get_feature_template_url = 1 [(buf.validate.field).string.min_len = 1];
   string version = 2 [
     (buf.validate.field).string.in = "1.1.0",
@@ -609,11 +612,10 @@ message WFSWebService {
   ];
   repeated string feature_types = 3 [(buf.validate.field).repeated.min_items = 1];
   string default_feature_type = 4 [(buf.validate.field).string.min_len = 1];
-  repeated string output_formats = 5 [(buf.validate.field).repeated.min_items = 1];
-  string default_output_format = 6 [(buf.validate.field).string.min_len = 1];
-  optional int64 result_limit = 7 [(buf.validate.field).int64.gt = 0];
-  bool result_limit_editable = 8;
-  repeated Parameter parameters = 9;
+  repeated Parameter parameters = 5;
+  string format = 6 [(buf.validate.field).string.min_len = 1];
+  bool supports_bbox = 9;
+  bool supports_temporal_range = 10;
 }
 
 message WMSWebServiceInput {

@@ -6,11 +6,26 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
 )
 
+// NativeFormat is an exact provider format selector and its display label.
 type NativeFormat struct {
 	OutputFormat string
 	Label        string
 }
 
+// bboxRoles follows the public bounds order: west, south, east, north.
+var bboxRoles = [...]WebServiceParameterRole{
+	WebServiceParameterRoleMinLon,
+	WebServiceParameterRoleMinLat,
+	WebServiceParameterRoleMaxLon,
+	WebServiceParameterRoleMaxLat,
+}
+
+var temporalRoles = [...]WebServiceParameterRole{
+	WebServiceParameterRoleStartDate,
+	WebServiceParameterRoleEndDate,
+}
+
+// validateWebServiceParameterRoles checks role configuration without the WFS standard BBOX option.
 func validateWebServiceParameterRoles(serviceType WebServiceType, parameters []WebServiceParameterInput, field string, body []ParameterInput) error {
 	seen := map[WebServiceParameterRole]struct{}{}
 	for i, parameter := range parameters {
@@ -38,9 +53,58 @@ func validateWebServiceParameterRoles(serviceType WebServiceType, parameters []W
 			}
 		}
 	}
+	switch serviceType {
+	case WebServiceTypeHTTP, WebServiceTypeDynamic, WebServiceTypeWFS:
+		bboxCount := countRoles(seen, bboxRoles[:])
+		if bboxCount != 0 && bboxCount != len(bboxRoles) {
+			return apperror.Field(field, "Bbox roles require MIN_LON, MIN_LAT, MAX_LON and MAX_LAT together.", nil)
+		}
+		dateCount := countRoles(seen, temporalRoles[:])
+		if dateCount != 0 && dateCount != len(temporalRoles) {
+			return apperror.Field(field, "Temporal roles require START_DATE and END_DATE together.", nil)
+		}
+	case WebServiceTypeWMS, WebServiceTypeWMTS:
+		fallthrough
+	default:
+		return nil
+	}
 	return nil
 }
 
+// countRoles counts configured roles from one group so validation can distinguish absent and partial groups.
+func countRoles(seen map[WebServiceParameterRole]struct{}, roles []WebServiceParameterRole) int {
+	count := 0
+	for _, role := range roles {
+		if _, exists := seen[role]; exists {
+			count++
+		}
+	}
+	return count
+}
+
+// hasRoles reports whether every role in a group has an editable parameter.
+func (w GenericWebService) hasRoles(roles []WebServiceParameterRole) bool {
+	for _, role := range roles {
+		parameter := w.parameterWithRole(role)
+		if parameter == nil || parameter.ReadOnly {
+			return false
+		}
+	}
+	return true
+}
+
+// SupportsBBox reports whether all four custom bbox roles are configured and editable.
+func (w GenericWebService) SupportsBBox() bool {
+	return w.hasRoles(bboxRoles[:])
+}
+
+// SupportsTemporalRange reports whether both custom date roles are configured and editable.
+func (w GenericWebService) SupportsTemporalRange() bool {
+	return w.hasRoles(temporalRoles[:])
+}
+
+// validateParameterRole records a role in the service-wide set and checks whether its parameter schema
+// and service type can represent that role.
 func validateParameterRole(serviceType WebServiceType, parameter ParameterInput, target string, seen map[WebServiceParameterRole]struct{}) error {
 	if parameter.Role == nil {
 		return nil

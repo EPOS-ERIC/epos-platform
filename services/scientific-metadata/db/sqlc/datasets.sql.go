@@ -529,10 +529,7 @@ INSERT INTO
         version,
         feature_types,
         default_feature_type,
-        output_formats,
-        default_output_format,
-        result_limit,
-        result_limit_editable
+        format
     )
 VALUES
     (
@@ -541,10 +538,7 @@ VALUES
         $3,
         $4,
         $5,
-        $6,
-        $7,
-        $8,
-        $9
+        $6
     )
 `
 
@@ -554,10 +548,7 @@ type AddLifecycleWFSServiceParams struct {
 	Version               string
 	FeatureTypes          []string
 	DefaultFeatureType    string
-	OutputFormats         []string
-	DefaultOutputFormat   string
-	ResultLimit           *int64
-	ResultLimitEditable   bool
+	Format                string
 }
 
 func (q *Queries) AddLifecycleWFSService(ctx context.Context, arg AddLifecycleWFSServiceParams) error {
@@ -567,10 +558,7 @@ func (q *Queries) AddLifecycleWFSService(ctx context.Context, arg AddLifecycleWF
 		arg.Version,
 		arg.FeatureTypes,
 		arg.DefaultFeatureType,
-		arg.OutputFormats,
-		arg.DefaultOutputFormat,
-		arg.ResultLimit,
-		arg.ResultLimitEditable,
+		arg.Format,
 	)
 	return err
 }
@@ -1088,10 +1076,7 @@ inserted_wfs_services AS (
             version,
             feature_types,
             default_feature_type,
-            output_formats,
-            default_output_format,
-            result_limit,
-            result_limit_editable
+            format
         )
     SELECT
         target.id,
@@ -1099,10 +1084,7 @@ inserted_wfs_services AS (
         source.version,
         source.feature_types,
         source.default_feature_type,
-        source.output_formats,
-        source.default_output_format,
-        source.result_limit,
-        source.result_limit_editable
+        source.format
     FROM
         wfs_services AS source
         JOIN inserted_web_services AS target ON target.id = uuid_generate_v5(
@@ -3132,10 +3114,7 @@ SELECT
     version,
     feature_types,
     default_feature_type,
-    output_formats,
-    default_output_format,
-    result_limit,
-    result_limit_editable
+    format
 FROM
     wfs_services
 WHERE
@@ -3159,10 +3138,7 @@ func (q *Queries) ListLifecycleWFSServices(ctx context.Context, webServiceIds []
 			&i.Version,
 			&i.FeatureTypes,
 			&i.DefaultFeatureType,
-			&i.OutputFormats,
-			&i.DefaultOutputFormat,
-			&i.ResultLimit,
-			&i.ResultLimitEditable,
+			&i.Format,
 		); err != nil {
 			return nil, err
 		}

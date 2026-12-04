@@ -8,6 +8,7 @@ import (
 	scientificmetadatav1 "github.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/google/uuid"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func fromProtoPreparedDistributionDownload(response *scientificmetadatav1.PrepareDistributionDownloadResponse) (domain.DownloadTarget, error) {
@@ -37,19 +38,8 @@ func fromProtoPreparedDistributionDownload(response *scientificmetadatav1.Prepar
 }
 
 func toProtoDistributionAccess(request domain.AccessRequest) (*scientificmetadatav1.PrepareDistributionAccessRequest, error) {
-	var assignments []domain.AccessParameter
-	switch input := request.Input.(type) {
-	case domain.HTTPAccessInput:
-		assignments = input.Parameters
-	case domain.DynamicAccessInput:
-		assignments = input.Parameters
-	case domain.WFSAccessInput:
-		assignments = input.Parameters
-	default:
-		return nil, apperror.Default(apperror.CodeInternal)
-	}
-	parameters := make([]*scientificmetadatav1.DistributionAccessParameterInput, len(assignments))
-	for i, parameter := range assignments {
+	parameters := make([]*scientificmetadatav1.DistributionAccessParameterInput, len(request.Parameters))
+	for i, parameter := range request.Parameters {
 		value, err := toProtoAccessParameter(parameter)
 		if err != nil {
 			return nil, err
@@ -59,32 +49,41 @@ func toProtoDistributionAccess(request domain.AccessRequest) (*scientificmetadat
 	result := &scientificmetadatav1.PrepareDistributionAccessRequest{
 		DistributionId: request.DistributionID.String(),
 		OutputFormat:   request.OutputFormat,
+		Parameters:     parameters,
+	}
+	if bounds := request.BBox; bounds != nil {
+		result.Bbox = &scientificmetadatav1.DistributionBoundingBox{
+			West:  bounds.West,
+			South: bounds.South,
+			East:  bounds.East,
+			North: bounds.North,
+		}
+	}
+	if dates := request.TemporalRange; dates != nil {
+		result.TemporalRange = &scientificmetadatav1.DistributionTemporalRange{
+			Start: timestamppb.New(dates.Start),
+			End:   timestamppb.New(dates.End),
+		}
 	}
 	switch input := request.Input.(type) {
 	case domain.HTTPAccessInput:
 		result.Input = &scientificmetadatav1.PrepareDistributionAccessRequest_Http{
-			Http: &scientificmetadatav1.HTTPDistributionAccessInput{Parameters: parameters},
+			Http: &scientificmetadatav1.HTTPDistributionAccessInput{},
 		}
 	case domain.DynamicAccessInput:
 		result.Input = &scientificmetadatav1.PrepareDistributionAccessRequest_Dynamic{
 			Dynamic: &scientificmetadatav1.DynamicDistributionAccessInput{
-				Longitude:  input.Longitude,
-				Latitude:   input.Latitude,
-				Parameters: parameters,
+				Longitude: input.Longitude,
+				Latitude:  input.Latitude,
 			},
 		}
 	case domain.WFSAccessInput:
 		wfs := &scientificmetadatav1.WFSDistributionAccessInput{
 			FeatureType: input.FeatureType,
-			ResultLimit: input.ResultLimit,
-			Parameters:  parameters,
-		}
-		if input.BBox != nil {
-			wfs.Bbox = &scientificmetadatav1.WFSBoundingBox{
-				West: input.BBox.West, South: input.BBox.South, East: input.BBox.East, North: input.BBox.North,
-			}
 		}
 		result.Input = &scientificmetadatav1.PrepareDistributionAccessRequest_Wfs{Wfs: wfs}
+	default:
+		return nil, apperror.Default(apperror.CodeInternal)
 	}
 	return result, nil
 }

@@ -8,7 +8,7 @@ import (
 )
 
 func (h *ogenHandler) AccessDistribution(ctx context.Context, request orchestratorapi.DistributionAccessRequest, params orchestratorapi.AccessDistributionParams) (*orchestratorapi.AccessDistribution2XXStatusCode, error) {
-	input, err := fromAPIDistributionAccess(request, params.DistributionId, params.OutputFormat, params.ConversionID)
+	input, err := fromAPIDistributionAccess(request, params.DistributionId)
 	if err != nil {
 		return nil, err
 	}
@@ -33,8 +33,8 @@ func (h *ogenHandler) AccessDistribution(ctx context.Context, request orchestrat
 	return response, nil
 }
 
-func (h *ogenHandler) PrepareDistribution(ctx context.Context, request orchestratorapi.DistributionAccessRequest, params orchestratorapi.PrepareDistributionParams) (*orchestratorapi.PrepareDistributionOKHeaders, error) {
-	input, err := fromAPIDistributionAccess(request, params.DistributionId, params.OutputFormat, params.ConversionID)
+func (h *ogenHandler) PrepareDistribution(ctx context.Context, request orchestratorapi.DistributionPrepareRequest, params orchestratorapi.PrepareDistributionParams) (*orchestratorapi.PrepareDistributionOKHeaders, error) {
+	input, err := fromAPIDistributionPrepare(request, params.DistributionId)
 	if err != nil {
 		return nil, err
 	}

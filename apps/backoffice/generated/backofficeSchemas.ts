@@ -308,7 +308,11 @@ export type DistributionAccessRequest =
 
 export type HTTPDistributionAccessRequest = {
   type: "HTTP";
-  parameters: DistributionAccessParameter[];
+  parameters: DistributionAccessParameters;
+  output_format?: DistributionOutputFormat;
+  conversion_id?: DistributionConversionID;
+  bbox?: DistributionBBox;
+  temporal_range?: DistributionTemporalRange;
 };
 
 export type DynamicDistributionAccessRequest = {
@@ -321,29 +325,101 @@ export type DynamicDistributionAccessRequest = {
    * @format double
    */
   latitude: number;
-  /**
-   * Ordinary parameter values. Do not include the parameter IDs assigned LONGITUDE or LATITUDE roles; their values are supplied by longitude and latitude.
-   */
-  parameters: DistributionAccessParameter[];
+  parameters: DistributionAccessParameters;
+  output_format?: DistributionOutputFormat;
+  conversion_id?: DistributionConversionID;
+  bbox?: DistributionBBox;
+  temporal_range?: DistributionTemporalRange;
 };
 
 export type WFSDistributionAccessRequest = {
   type: "WFS";
   feature_type?: string;
-  /**
-   * @format int64
-   * @minimum 1
-   */
-  result_limit?: number;
-  /**
-   * Optional CRS84 bounds [west, south, east, north] in degrees, longitude first. Passed to provider without geographic validation or antimeridian handling. Output CRS is always CRS84.
-   *
-   * @minItems 4
-   * @maxItems 4
-   */
-  bbox?: number[];
-  parameters: DistributionAccessParameter[];
+  parameters: DistributionAccessParameters;
+  output_format?: DistributionOutputFormat;
+  conversion_id?: DistributionConversionID;
+  bbox?: DistributionBBox;
+  temporal_range?: DistributionTemporalRange;
 };
+
+export type DistributionPrepareRequest =
+  | HTTPDistributionPrepareRequest
+  | DynamicDistributionPrepareRequest
+  | WFSDistributionPrepareRequest;
+
+export type HTTPDistributionPrepareRequest = {
+  type: "HTTP";
+  parameters: DistributionAccessParameters;
+  output_format?: DistributionOutputFormat;
+  bbox?: DistributionBBox;
+  temporal_range?: DistributionTemporalRange;
+};
+
+export type DynamicDistributionPrepareRequest = {
+  type: "DYNAMIC";
+  /**
+   * @format double
+   */
+  longitude: number;
+  /**
+   * @format double
+   */
+  latitude: number;
+  parameters: DistributionAccessParameters;
+  output_format?: DistributionOutputFormat;
+  bbox?: DistributionBBox;
+  temporal_range?: DistributionTemporalRange;
+};
+
+export type WFSDistributionPrepareRequest = {
+  type: "WFS";
+  feature_type?: string;
+  parameters: DistributionAccessParameters;
+  output_format?: DistributionOutputFormat;
+  bbox?: DistributionBBox;
+  temporal_range?: DistributionTemporalRange;
+};
+
+/**
+ * Exact native format selector. Mutually exclusive with conversion_id on access.
+ *
+ * @minLength 1
+ */
+export type DistributionOutputFormat = string;
+
+/**
+ * Conversion relation UUID for this distribution. Mutually exclusive with output_format.
+ *
+ * @format uuid
+ */
+export type DistributionConversionID = string;
+
+/**
+ * Bounds as [west, south, east, north].
+ *
+ * @minItems 4
+ * @maxItems 4
+ */
+export type DistributionBBox = number[];
+
+/**
+ * RFC 3339 timestamps. The server applies each provider parameter's configured date layout.
+ */
+export type DistributionTemporalRange = {
+  /**
+   * @format date-time
+   */
+  start: string;
+  /**
+   * @format date-time
+   */
+  end: string;
+};
+
+/**
+ * Values for parameters without a configured role.
+ */
+export type DistributionAccessParameters = DistributionAccessParameter[];
 
 export type DistributionAccessParameter = {
   /**
@@ -872,24 +948,14 @@ export type WfsWebServiceConfigurationDraft = {
   feature_types: string[];
   default_feature_type: string;
   /**
-   * Exact provider outputFormat values, advertised as native formats.
+   * Provider's native format when no FORMAT role is configured.
    *
-   * @minItems 1
-   * @uniqueItems true
+   * @minLength 1
    */
-  output_formats: string[];
-  default_output_format: string;
+  format: string;
   /**
-   * Optional maximum features requested in one upstream request. Omitted or null means no configured limit; count/maxFeatures is omitted unless an editable limit is supplied during access. No automatic pagination.
-   *
-   * @format int64
-   * @minimum 1
+   * Optional WFS and provider parameters. A query parameter named outputFormat must use the FORMAT role.
    */
-  result_limit?: number | null;
-  /**
-   * Whether callers may supply a different limit. False with no configured limit prevents callers from adding one.
-   */
-  result_limit_editable: boolean;
   parameters: ParameterDraft[];
 };
 
@@ -2117,20 +2183,34 @@ export type WebServiceAvailableFormats = {
   available_formats: AvailableFormat[];
 };
 
+export type WebServiceFilterCapabilities = {
+  /**
+   * Whether the distribution accepts bbox through configured parameter roles.
+   */
+  supports_bbox: boolean;
+  /**
+   * Whether the distribution accepts temporal_range through custom date roles.
+   */
+  supports_temporal_range: boolean;
+};
+
 export type HttpWebService = WebServiceCommon &
   GenericWebServiceConfiguration &
-  WebServiceAvailableFormats;
+  WebServiceAvailableFormats &
+  WebServiceFilterCapabilities;
 
 /**
  * HTTP configuration with exactly one LONGITUDE and one LATITUDE FLOAT parameter across top-level parameters, template children, and body_parameters.
  */
 export type DynamicWebService = WebServiceCommon &
   DynamicWebServiceConfiguration &
-  WebServiceAvailableFormats;
+  WebServiceAvailableFormats &
+  WebServiceFilterCapabilities;
 
 export type WfsWebService = WebServiceCommon &
   WfsWebServiceConfiguration &
-  WebServiceAvailableFormats;
+  WebServiceAvailableFormats &
+  WebServiceFilterCapabilities;
 
 /**
  * WMS layers, styles and request defaults. Provider capabilities are checked by the client, not on write.
@@ -2181,24 +2261,11 @@ export type WfsWebServiceConfiguration = {
   feature_types: string[];
   default_feature_type: string;
   /**
-   * Exact provider outputFormat values, advertised as native formats.
+   * Provider's native format when no FORMAT role is configured.
    *
-   * @minItems 1
-   * @uniqueItems true
+   * @minLength 1
    */
-  output_formats: string[];
-  default_output_format: string;
-  /**
-   * Optional default feature limit. Omitted or null means no configured limit.
-   *
-   * @format int64
-   * @minimum 1
-   */
-  result_limit?: number | null;
-  /**
-   * Whether callers may supply a different limit. False with no configured limit prevents callers from adding one.
-   */
-  result_limit_editable: boolean;
+  format: string;
   parameters: Parameter[];
 };
 

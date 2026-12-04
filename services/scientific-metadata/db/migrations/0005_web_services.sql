@@ -192,12 +192,8 @@ CREATE TABLE wfs_services (
     version                  nonblank_text NOT NULL CHECK (version IN ('1.1.0', '2.0.0')),
     feature_types            text[] NOT NULL CHECK (is_valid_wfs_choices(feature_types)),
     default_feature_type     nonblank_text NOT NULL,
-    output_formats           text[] NOT NULL CHECK (is_valid_wfs_choices(output_formats)),
-    default_output_format    nonblank_text NOT NULL,
-    result_limit             bigint CHECK (result_limit > 0),
-    result_limit_editable    boolean NOT NULL,
-    CHECK (default_feature_type = ANY(feature_types)),
-    CHECK (default_output_format = ANY(output_formats))
+    format                   nonblank_text NOT NULL,
+    CHECK (default_feature_type = ANY(feature_types))
 );
 
 CREATE TABLE wms_services (

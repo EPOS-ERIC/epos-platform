@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
@@ -128,17 +129,31 @@ func applicationError(err error) *apperror.AppError {
 		return apperror.Field(target, validationDetail(fieldErr), err)
 	}
 
+	requestErr, decodeRequest := errors.AsType[*ogenerrors.DecodeRequestError](err)
+	var bodyTarget string
+	if decodeRequest {
+		switch orchestratorapi.OperationName(requestErr.OperationName()) {
+		case orchestratorapi.AccessDistributionOperation, orchestratorapi.PrepareDistributionOperation:
+			bodyTarget = strings.Join(decodedBodyFields(err), ".")
+		}
+	}
+
 	validationErr, ok := errors.AsType[*validate.Error](err)
 	if ok && len(validationErr.Fields) > 0 {
-		target, fieldErr := validationLeaf(err, "")
+		target, fieldErr := validationLeaf(validationErr, bodyTarget)
 		return apperror.Field(target, validationDetail(fieldErr), err)
 	}
 
-	_, decodeRequest := errors.AsType[*ogenerrors.DecodeRequestError](err)
 	_, decodeParams := errors.AsType[*ogenerrors.DecodeParamsError](err)
 	if decodeRequest || decodeParams {
 		if target := decodedURITarget(err); target != "" {
 			return apperror.Field(target, "Value must be a valid URI.", err)
+		}
+		if bodyTarget != "" {
+			if _, ok := errors.AsType[*time.ParseError](err); ok {
+				return apperror.Field(bodyTarget, "Value must be a valid RFC 3339 timestamp.", err)
+			}
+			return apperror.Field(bodyTarget, "Value is invalid.", err)
 		}
 		return apperror.New(apperror.CodeValidationFailed, "The request is invalid.")
 	}

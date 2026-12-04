@@ -9,6 +9,8 @@ import (
 	"github.com/google/uuid"
 )
 
+// WMSLayerInput describes an allowed layer and its styles on a draft.
+// An empty style name denotes the provider's default style.
 type WMSLayerInput struct {
 	ResourceID   *uuid.UUID
 	Name         string
@@ -16,6 +18,7 @@ type WMSLayerInput struct {
 	Styles       []string
 }
 
+// WMSLayer is a stored layer choice and its allowed styles, with version and resource identities.
 type WMSLayer struct {
 	ID           uuid.UUID
 	ResourceID   uuid.UUID
@@ -34,6 +37,8 @@ var (
 	)
 )
 
+// parseWMSParameters normalizes one operation's custom parameters.
+// Only query parameters are allowed, and standard keys for that operation are reserved.
 func parseWMSParameters(values []WebServiceParameterInput, field string, reserved map[string]struct{}) ([]WebServiceParameterInput, error) {
 	parameters, err := parseWebServiceParameterInputs(values, field)
 	if err != nil {
@@ -54,6 +59,8 @@ func parseWMSParameters(values []WebServiceParameterInput, field string, reserve
 	return parameters, nil
 }
 
+// normalizeWMSURL trims whitespace and drops the fragment, preserving provider query options.
+// It requires the result to be an absolute HTTP(S) URL.
 func normalizeWMSURL(value *string) error {
 	normalized, _, _ := strings.Cut(strings.TrimSpace(*value), "#")
 	if normalized == "" {
@@ -69,6 +76,7 @@ func normalizeWMSURL(value *string) error {
 
 // ############### INPUT ###############
 
+// WMSWebServiceInput holds draft layer and transparency choices and separate settings for GetMap and GetFeatureInfo.
 type WMSWebServiceInput struct {
 	WebServiceCommonInput
 	CapabilitiesURL          string
@@ -80,10 +88,12 @@ type WMSWebServiceInput struct {
 	GetFeatureInfoParameters []WebServiceParameterInput
 }
 
+// ServiceType identifies this draft as WMS.
 func (*WMSWebServiceInput) ServiceType() WebServiceType {
 	return WebServiceTypeWMS
 }
 
+// Normalize validates the draft and each operation's parameters and template defaults independently.
 func (value *WMSWebServiceInput) Normalize() error {
 	if value == nil {
 		return apperror.Default(apperror.CodeInternal)
@@ -113,6 +123,8 @@ func (value *WMSWebServiceInput) Normalize() error {
 	return validateTemplateDefaults("get_feature_info_parameters", featureInfoParameters, nil)
 }
 
+// validateWMSLayers checks that layer names are unique and each layer has unique styles.
+// The default layer and each default style must be among the configured choices.
 func validateWMSLayers(defaultLayer string, layers []WMSLayerInput) error {
 	if strings.TrimSpace(defaultLayer) == "" {
 		return apperror.Field("default_layer", "Default layer must not be blank.", nil)
@@ -162,6 +174,8 @@ func validateWMSLayers(defaultLayer string, layers []WMSLayerInput) error {
 
 // ############### END INPUT ###############
 
+// WMSWebService stores metadata that clients use to build GetMap and GetFeatureInfo requests.
+// Clients call the provider directly for these operations.
 type WMSWebService struct {
 	WebServiceCommon
 	CapabilitiesURL          string
@@ -173,10 +187,14 @@ type WMSWebService struct {
 	GetFeatureInfoParameters []WebServiceParameter
 }
 
+// ServiceType identifies the stored service as WMS.
 func (w *WMSWebService) ServiceType() WebServiceType {
 	return WebServiceTypeWMS
 }
 
+// Normalize validates stored layer and operation settings while preserving parameter identities.
+// Invalid stored metadata is reported as an internal error.
+//
 //nolint:dupl // WMS and WMTS intentionally share validation structure.
 func (w *WMSWebService) Normalize() (err error) {
 	if w == nil {
@@ -208,6 +226,8 @@ func (w *WMSWebService) Normalize() (err error) {
 	return err
 }
 
+// normalizePersistedOperationParameters validates stored identities, applies the operation's draft rules,
+// and copies normalized values back onto the stored parameters.
 func normalizePersistedOperationParameters(values []WebServiceParameter, field string, reserved map[string]struct{}, parse func([]WebServiceParameterInput, string, map[string]struct{}) ([]WebServiceParameterInput, error)) ([]WebServiceParameter, error) {
 	if err := validatePersistedWebServiceParameters(values); err != nil {
 		return nil, err
