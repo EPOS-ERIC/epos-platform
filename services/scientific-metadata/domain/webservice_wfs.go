@@ -97,7 +97,7 @@ func (value *WFSWebServiceInput) Normalize() error {
 }
 
 // validateWFSParameters checks role compatibility and matches URL path placeholders to declared parameters.
-// Platform-owned query keys are reserved in both parameter definitions and the URL.
+// Platform-owned query keys are reserved in parameter definitions; the URL cannot contain a query.
 func validateWFSParameters(templateURL string, parameters []WebServiceParameterInput) error {
 	err := validateWebServiceParameterRoles(WebServiceTypeWFS, parameters, "parameters", nil)
 	if err != nil {
@@ -122,29 +122,12 @@ func validateWFSParameters(templateURL string, parameters []WebServiceParameterI
 		}
 	}
 
-	endpoint, err := url.Parse(templateURL)
-	if err != nil || endpoint.Host == "" || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || endpoint.Fragment != "" {
-		return apperror.Field("get_feature_template_url", "URL must be an absolute HTTP(S) URL without a fragment.", err)
-	}
-
-	if pathPlaceholderPattern.MatchString(endpoint.Host) || pathPlaceholderPattern.MatchString(endpoint.RawQuery) {
-		return apperror.Field("get_feature_template_url", "Placeholders are only supported in the URL path.", nil)
+	if err := validateRequestTemplateURL(templateURL, "get_feature_template_url"); err != nil {
+		return err
 	}
 
 	if err := validatePathParameters(templateURL, pathParameterNames(parameters)); err != nil {
 		return apperror.Field("get_feature_template_url", "Template URL placeholders must match declared path parameters.", err)
-	}
-
-	query, err := url.ParseQuery(endpoint.RawQuery)
-	if err != nil {
-		return apperror.Field("get_feature_template_url", "URL query must be valid.", err)
-	}
-
-	for name := range query {
-		_, reserved := wfsReservedParameters[strings.ToUpper(name)]
-		if reserved {
-			return apperror.Field("get_feature_template_url", "Platform-generated WFS parameters must not appear in the URL query.", nil)
-		}
 	}
 
 	return nil
@@ -220,12 +203,12 @@ func (w *WFSWebService) Normalize() (err error) {
 	return err
 }
 
-// SupportsBBox reports whether the service has all four bbox roles.
+// SupportsBBox reports whether the service has all four editable bbox roles.
 func (w *WFSWebService) SupportsBBox() bool {
 	return (GenericWebService{Parameters: w.Parameters}).SupportsBBox()
 }
 
-// SupportsTemporalRange reports whether the service has both custom date roles.
+// SupportsTemporalRange reports whether the service has both editable date roles.
 func (w *WFSWebService) SupportsTemporalRange() bool {
 	return (GenericWebService{Parameters: w.Parameters}).SupportsTemporalRange()
 }

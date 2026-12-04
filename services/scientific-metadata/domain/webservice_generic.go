@@ -29,6 +29,24 @@ type GenericWebServiceInput struct {
 	Format      string
 }
 
+// validateRequestTemplateURL allows placeholders only in the path and requires query parameters to be configured separately.
+func validateRequestTemplateURL(value, field string) error {
+	endpoint, err := url.Parse(value)
+	if err != nil || endpoint.Host == "" || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || endpoint.Fragment != "" {
+		return apperror.Field(field, "URL must be an absolute HTTP(S) URL without a fragment.", err)
+	}
+
+	if endpoint.RawQuery != "" {
+		return apperror.Field(field, "URL must not contain query parameters; configure them separately.", nil)
+	}
+
+	if pathPlaceholderPattern.MatchString(endpoint.Host) {
+		return apperror.Field(field, "Placeholders are only supported in the URL path.", nil)
+	}
+
+	return nil
+}
+
 // normalize validates draft URL, method, parameters, roles and templates in place.
 // It takes the concrete service type so HTTP and DYNAMIC can enforce different role rules.
 func (w *GenericWebServiceInput) normalize(serviceType WebServiceType) error {
@@ -41,13 +59,8 @@ func (w *GenericWebServiceInput) normalize(serviceType WebServiceType) error {
 	if w.TemplateURL == "" {
 		return apperror.Field("template_url", "Template URL must not be blank.", nil)
 	}
-	endpoint, err := url.Parse(w.TemplateURL)
-	if err != nil || endpoint.Host == "" || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || endpoint.Fragment != "" {
-		return apperror.Field("template_url", "URL must be an absolute HTTP(S) URL without a fragment.", err)
-	}
-
-	if pathPlaceholderPattern.MatchString(endpoint.Host) || pathPlaceholderPattern.MatchString(endpoint.RawQuery) {
-		return apperror.Field("template_url", "Placeholders are only supported in the URL path.", nil)
+	if err := validateRequestTemplateURL(w.TemplateURL, "template_url"); err != nil {
+		return err
 	}
 
 	if w.Format == "" {
@@ -104,6 +117,9 @@ func (w *GenericWebService) normalize(serviceType WebServiceType) error {
 	w.Method = HTTPMethod(strings.ToUpper(strings.TrimSpace(string(w.Method))))
 	if w.TemplateURL == "" {
 		return apperror.Field("template_url", "Template URL must not be blank.", nil)
+	}
+	if err := validateRequestTemplateURL(w.TemplateURL, "template_url"); err != nil {
+		return err
 	}
 	if w.Format == "" {
 		return apperror.Field("format", "Format must not be blank.", nil)
@@ -345,7 +361,7 @@ func (w GenericWebService) prepareHTTPRequest(values accessValues) (PreparedHTTP
 		return PreparedHTTPRequest{}, internalValidationError(err)
 	}
 
-	if pathPlaceholderPattern.MatchString(templateURL.Host) || pathPlaceholderPattern.MatchString(templateURL.RawQuery) {
+	if pathPlaceholderPattern.MatchString(templateURL.Host) || templateURL.RawQuery != "" {
 		return PreparedHTTPRequest{}, apperror.Default(apperror.CodeInternal)
 	}
 

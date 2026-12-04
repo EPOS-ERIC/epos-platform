@@ -82,22 +82,23 @@ func countRoles(seen map[WebServiceParameterRole]struct{}, roles []WebServicePar
 	return count
 }
 
-// hasRoles reports whether every role in a group has a configured parameter.
+// hasRoles reports whether every role in a group has an editable parameter.
 func (w GenericWebService) hasRoles(roles []WebServiceParameterRole) bool {
 	for _, role := range roles {
-		if w.parameterWithRole(role) == nil {
+		parameter := w.parameterWithRole(role)
+		if parameter == nil || parameter.ReadOnly {
 			return false
 		}
 	}
 	return true
 }
 
-// SupportsBBox reports whether all four custom bbox roles are configured.
+// SupportsBBox reports whether all four custom bbox roles are configured and editable.
 func (w GenericWebService) SupportsBBox() bool {
 	return w.hasRoles(bboxRoles[:])
 }
 
-// SupportsTemporalRange reports whether both custom date roles are configured.
+// SupportsTemporalRange reports whether both custom date roles are configured and editable.
 func (w GenericWebService) SupportsTemporalRange() bool {
 	return w.hasRoles(temporalRoles[:])
 }

@@ -120,7 +120,6 @@ class DistributionRequestValidationContractTest(DistributionContractTestCase):
         bounds = bbox_parameters()
         bounds[0]["minimum"] = -20
         bounds[2]["enum"] = [{"value": 20}]
-        bounds[3].update(read_only=True, default=[30])
         supported = web_distribution(
             [
                 *bounds,
@@ -150,7 +149,6 @@ class DistributionRequestValidationContractTest(DistributionContractTestCase):
             ({"bbox": [-10, 0, 20.5, 30]}, "bbox[2]"),
             ({"bbox": [-21, 0, 20, 30]}, "bbox[0]"),
             ({"bbox": [-10, 0, 19, 30]}, "bbox[2]"),
-            ({"bbox": [-10, 0, 20, 30]}, "bbox[3]"),
             ({"temporal_range": {"start": start}}, "temporal_range.end"),
             (
                 {"temporal_range": {"start": "2021-01-01", "end": end}},

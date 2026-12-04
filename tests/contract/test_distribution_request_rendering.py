@@ -1,4 +1,10 @@
+from copy import deepcopy
+from uuid import uuid4
+
 from distribution_fixtures import DistributionContractTestCase, child, parameter, web_distribution
+from fixtures import assert_problem, create_group
+from test_dynamic_web_services import coordinate, dynamic_distribution
+from test_wfs import wfs_distribution
 
 
 class DistributionRequestRenderingContractTest(DistributionContractTestCase):
@@ -27,7 +33,7 @@ class DistributionRequestRenderingContractTest(DistributionContractTestCase):
             parameter("q name/&", position=2),
             parameter("repeat", position=3, multiple_values=True, explode=True, enum=choices),
             parameter("joined", position=4, multiple_values=True, enum=choices),
-        ], template_url="https://provider.invalid/base%2Fkept/{path}/{path}/{another}?existing=a%2Fb&existing=two")])
+        ], template_url="https://provider.invalid/base%2Fkept/{path}/{path}/{another}")])
         distribution = detail["metadata"]["distributions"][0]
         identifiers = {item["name"]: item["id"] for item in distribution["web_service"]["parameters"]}
         values = {
@@ -41,9 +47,38 @@ class DistributionRequestRenderingContractTest(DistributionContractTestCase):
         self.assertEqual(
             prepared["url"],
             f"https://provider.invalid/base%2Fkept/{escaped}/{escaped}/done"
-            "?existing=a%2Fb&existing=two&q+name%2F%26=one%2Ftwo+%26%25"
+            "?q+name%2F%26=one%2Ftwo+%26%25"
             "&repeat=a%2Cb&repeat=c%2Fd&joined=a%2Cb,c%2Fd",
         )
+
+    def test_template_urls_reject_query_parameters(self) -> None:
+        """Regression: fixed query parameters bypass configured roles and can conflict with selected formats."""
+        group_id = create_group(self.orchestrator, f"template-query-{uuid4().hex}")
+        cases = [
+            (web_distribution(), "template_url"),
+            (dynamic_distribution([
+                coordinate("lon", "LONGITUDE"), coordinate("lat", "LATITUDE", position=1),
+            ]), "template_url"),
+            (wfs_distribution(), "get_feature_template_url"),
+        ]
+        for source, field in cases:
+            detail = self.create_draft([source])
+            for query in ("outputFormat=GML3", "%6FutputFormat=GML3", "custom=value", "custom={value}"):
+                with self.subTest(service=source["web_service"]["type"], query=query):
+                    distribution = deepcopy(source)
+                    distribution["web_service"][field] = f"https://provider.invalid/query?{query}"
+                    metadata = {
+                        "title": f"template-query-{uuid4().hex}",
+                        "description": "Template query validation",
+                        "distributions": [distribution],
+                    }
+                    created = self.orchestrator.post(
+                        "/groups/{groupId}/resources", groupId=group_id,
+                        json={"resource_type": "dataset", "metadata": metadata},
+                    )
+                    self.assertTrue(assert_problem(self, created, 400, "validation_failed").get("target", "").endswith(field))
+                    replaced = self.replace_response(detail, metadata)
+                    self.assertTrue(assert_problem(self, replaced, 400, "validation_failed").get("target", "").endswith(field))
 
     def test_headers_body_and_authentication_are_independent(self) -> None:
         """Verify literal header arrays, explicit upstream auth and body content type behavior."""

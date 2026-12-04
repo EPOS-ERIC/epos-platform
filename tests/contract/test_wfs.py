@@ -65,12 +65,19 @@ class WFSContractTest(DistributionContractTestCase):
         replacement = wfs_distribution(
             default_feature_type="example:quakes",
             format="csv",
-            parameters=[parameter("BBOX", "TEMPLATE", template="{{.west}},{{.south}},{{.east}},{{.north}}", parameters=[
-                child("west", "FLOAT", role="MIN_LON", default=-10),
-                child("south", "FLOAT", position=1, role="MIN_LAT", default=20),
-                child("east", "FLOAT", position=2, role="MAX_LON", default=30),
-                child("north", "FLOAT", position=3, role="MAX_LAT", default=40),
-            ])],
+            parameters=[
+                parameter(
+                    "BBOX",
+                    "TEMPLATE",
+                    template="{{.west}},{{.south}},{{.east}},{{.north}}",
+                    parameters=[
+                        child("west", "FLOAT", role="MIN_LON", default=-10),
+                        child("south", "FLOAT", position=1, role="MIN_LAT", default=20),
+                        child("east", "FLOAT", position=2, role="MAX_LON", default=30),
+                        child("north", "FLOAT", position=3, role="MAX_LAT", default=40),
+                    ],
+                )
+            ],
         )
         metadata = {
             "title": detail["metadata"]["title"],
@@ -117,20 +124,38 @@ class WFSContractTest(DistributionContractTestCase):
         for version in ("1.1.0", "2.0.0"):
             distribution = wfs_distribution(
                 version=version,
-                get_feature_template_url="https://provider.invalid/{workspace}/ows?existing=a%2Fb&existing=two",
+                get_feature_template_url="https://provider.invalid/{workspace}/ows",
                 parameters=[
                     parameter(
                         "workspace", location="PATH", required=True, default="a/b"
                     ),
                     parameter("custom", position=1, default="a & b"),
-                    parameter("outputFormat", position=2, role="FORMAT", read_only=True, default="GEOJSON",
-                              enum=[{"value": "GEOJSON"}, {"value": "csv"}]),
-                    parameter("BBOX", "TEMPLATE", position=3, template="{{.west}},{{.south}},{{.east}},{{.north}}", parameters=[
-                        child("west", "FLOAT", role="MIN_LON", default=-1),
-                        child("south", "FLOAT", position=1, role="MIN_LAT", default=-2),
-                        child("east", "FLOAT", position=2, role="MAX_LON", default=3),
-                        child("north", "FLOAT", position=3, role="MAX_LAT", default=4),
-                    ]),
+                    parameter(
+                        "outputFormat",
+                        position=2,
+                        role="FORMAT",
+                        read_only=True,
+                        default="GEOJSON",
+                        enum=[{"value": "GEOJSON"}, {"value": "csv"}],
+                    ),
+                    parameter(
+                        "BBOX",
+                        "TEMPLATE",
+                        position=3,
+                        template="{{.west}},{{.south}},{{.east}},{{.north}}",
+                        parameters=[
+                            child("west", "FLOAT", role="MIN_LON", default=-1),
+                            child(
+                                "south", "FLOAT", position=1, role="MIN_LAT", default=-2
+                            ),
+                            child(
+                                "east", "FLOAT", position=2, role="MAX_LON", default=3
+                            ),
+                            child(
+                                "north", "FLOAT", position=3, role="MAX_LAT", default=4
+                            ),
+                        ],
+                    ),
                 ],
             )
             distribution["title"] = version
@@ -155,10 +180,6 @@ class WFSContractTest(DistributionContractTestCase):
                     query = parse_qs(url.query)
                     self.assertEqual(url.hostname, "provider.invalid")
                     self.assertEqual(url.path, "/a%2Fb/ows")
-                    self.assertTrue(
-                        url.query.startswith("existing=a%2Fb&existing=two&")
-                    )
-                    self.assertEqual(query["existing"], ["a/b", "two"])
                     self.assertEqual(query["custom"], ["a & b"])
                     self.assertEqual(query["SERVICE"], ["WFS"])
                     self.assertEqual(query["REQUEST"], ["GetFeature"])
@@ -184,9 +205,12 @@ class WFSContractTest(DistributionContractTestCase):
         distributions = []
         for version in ("1.1.0", "2.0.0"):
             key = "maxFeatures" if version == "1.1.0" else "count"
-            distribution = wfs_distribution(version=version, parameters=[
-                parameter(key, "INTEGER", default=50, minimum=1, maximum=100),
-            ])
+            distribution = wfs_distribution(
+                version=version,
+                parameters=[
+                    parameter(key, "INTEGER", default=50, minimum=1, maximum=100),
+                ],
+            )
             distribution["title"] = version
             distributions.append(distribution)
         detail = self.create_draft(distributions)
@@ -203,13 +227,16 @@ class WFSContractTest(DistributionContractTestCase):
                         continue
                     self.assertEqual(response.status_code, 200)
                     query = parse_qs(urlsplit(response.json()["url"]).query)
-                    self.assertEqual(query[key], [str(supplied if supplied is not None else 50)])
+                    self.assertEqual(
+                        query[key], [str(supplied if supplied is not None else 50)]
+                    )
                     self.assertNotIn(
                         "count" if key == "maxFeatures" else "maxFeatures", query
                     )
             for endpoint in ("prepare", "access"):
                 response = self.orchestrator.post(
-                    "/distributions/{distributionId}/" + endpoint, distributionId=distribution["id"],
+                    "/distributions/{distributionId}/" + endpoint,
+                    distributionId=distribution["id"],
                     json={"type": "WFS", "parameters": [], "result_limit": 50},
                 )
                 self.assert_prepare_problem(response)
@@ -245,7 +272,12 @@ class WFSContractTest(DistributionContractTestCase):
         """Verify platform-owned keys are reserved and outputFormat requires the FORMAT role."""
         group_id = create_group(self.orchestrator, f"wfs-validation-{uuid4().hex}")
         cases = [
-            ("output format without role", wfs_distribution(parameters=[parameter("outputFormat", default="json")])),
+            (
+                "output format without role",
+                wfs_distribution(
+                    parameters=[parameter("outputFormat", default="json")]
+                ),
+            ),
         ]
         for key in (
             "service",
@@ -289,11 +321,12 @@ class WFSContractTest(DistributionContractTestCase):
         detail = self.create_draft(
             [
                 wfs_distribution(
-                    get_feature_template_url="https://provider.invalid/ows?FILTER_LANGUAGE=ogc&sortBy=date",
                     parameters=[
                         parameter("FILTER", default="provider-filter"),
                         parameter("PROPERTYNAME", position=1, default="date"),
                         parameter("srsName", position=2, default="EPSG:4326"),
+                        parameter("FILTER_LANGUAGE", position=3, default="ogc"),
+                        parameter("sortBy", position=4, default="date"),
                     ],
                 )
             ]

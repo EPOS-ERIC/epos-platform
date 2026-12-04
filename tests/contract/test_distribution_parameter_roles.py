@@ -4,6 +4,7 @@ from uuid import uuid4
 from distribution_fixtures import (
     DistributionContractTestCase,
     bbox_parameters,
+    child,
     parameter,
     web_distribution,
 )
@@ -132,6 +133,88 @@ class DistributionParameterRolesContractTest(DistributionContractTestCase):
                             ),
                             target="parameters[0].id",
                         )
+
+    def test_read_only_filter_roles_are_not_advertised(self) -> None:
+        """Regression: a read-only role made a filter appear usable although requests were rejected."""
+        for locked in ("bbox", "temporal_range", "both"):
+            roles = [
+                child(
+                    "west",
+                    "FLOAT",
+                    role="MIN_LON",
+                    read_only=locked in ("bbox", "both"),
+                    default=-1,
+                ),
+                child("south", "FLOAT", position=1, role="MIN_LAT", default=-2),
+                child("east", "FLOAT", position=2, role="MAX_LON", default=3),
+                child("north", "FLOAT", position=3, role="MAX_LAT", default=4),
+                child(
+                    "start",
+                    "DATETIME",
+                    position=4,
+                    role="START_DATE",
+                    read_only=locked in ("temporal_range", "both"),
+                    default="2020-01-01T00:00:00Z",
+                ),
+                child(
+                    "end",
+                    "DATETIME",
+                    position=5,
+                    role="END_DATE",
+                    default="2021-01-01T00:00:00Z",
+                ),
+            ]
+            template = parameter(
+                "filter",
+                "TEMPLATE",
+                required=True,
+                template="{{.west}},{{.south}},{{.east}},{{.north}},{{.start}},{{.end}}",
+                parameters=roles,
+            )
+            distributions = self.service_variants([template])
+            for index, distribution in enumerate(distributions):
+                distribution["title"] = f"{locked}-{index}"
+            detail = self.create_draft(distributions)
+            for distribution in detail["metadata"]["distributions"]:
+                config = distribution["web_service"]
+                fields = (
+                    {"longitude": 1, "latitude": 2}
+                    if config["type"] == "DYNAMIC"
+                    else {}
+                )
+                with self.subTest(locked=locked, service=config["type"]):
+                    self.assertIs(
+                        config["supports_bbox"], locked not in ("bbox", "both")
+                    )
+                    self.assertIs(
+                        config["supports_temporal_range"],
+                        locked not in ("temporal_range", "both"),
+                    )
+                    self.prepare(distribution, fields=fields)
+                    for field, value in (
+                        ("bbox", [-10, -5, 10, 5]),
+                        (
+                            "temporal_range",
+                            {
+                                "start": "2020-02-01T00:00:00Z",
+                                "end": "2020-03-01T00:00:00Z",
+                            },
+                        ),
+                    ):
+                        response = self.prepare_response(
+                            distribution, fields={**fields, field: value}
+                        )
+                        supported = config[
+                            (
+                                "supports_bbox"
+                                if field == "bbox"
+                                else "supports_temporal_range"
+                            )
+                        ]
+                        if supported:
+                            self.assertEqual(response.status_code, 200)
+                        else:
+                            self.assert_prepare_problem(response, target=field)
 
     def service_variants(self, roles: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [
