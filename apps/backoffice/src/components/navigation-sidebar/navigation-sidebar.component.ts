@@ -220,7 +220,7 @@ export class NavigationSidebarComponent {
     const target = this.document.getElementById(anchor);
     this.setActiveDetailAnchor(anchor);
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    this.document.location.hash = anchor;
+    this.replaceCurrentFragment(anchor);
   }
 
   protected emitDetailAction(key: ResourceActionKey): void {
@@ -270,6 +270,17 @@ export class NavigationSidebarComponent {
     if (this.detailRootItems.some((item) => this.containsAnchor(item, anchor))) {
       this.detailRootExpanded.set(true);
     }
+  }
+
+  private replaceCurrentFragment(anchor: string): void {
+    const window = this.document.defaultView;
+    if (!window) {
+      return;
+    }
+
+    const url = new URL(this.document.location.href);
+    url.hash = anchor;
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }
 
   private flattenDetailAnchors(items: NavigationItem[]): string[] {

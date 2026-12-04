@@ -107,6 +107,28 @@ describe('NavigationSidebarComponent', () => {
     expect(distributions.closest('.nav-tree-item')?.parentElement).toBe(detailSection);
   });
 
+  it('preserves the current detail route and query parameters when selecting a section', async () => {
+    await TestBed.configureTestingModule({
+      imports: [NavigationSidebarComponent],
+      providers: [provideRouter([])]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(NavigationSidebarComponent);
+    fixture.componentRef.setInput('detailRootLabel', 'Dataset');
+    fixture.componentRef.setInput('detailItems', [
+      { label: 'General Information', anchor: 'general-information' }
+    ]);
+    fixture.detectChanges();
+    const previousUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.history.replaceState({}, '', '/data/resource-id/version-id?groupId=group-id&dataType=dataset');
+
+    (fixture.nativeElement.querySelector('[href="#general-information"]') as HTMLAnchorElement).click();
+
+    expect(window.location.pathname).toBe('/data/resource-id/version-id');
+    expect(window.location.search).toBe('?groupId=group-id&dataType=dataset');
+    expect(window.location.hash).toBe('#general-information');
+    window.history.replaceState({}, '', previousUrl);
+  });
+
   it('keeps the active detail item in sync with manual scrolling', async () => {
     await TestBed.configureTestingModule({
       imports: [NavigationSidebarComponent],
