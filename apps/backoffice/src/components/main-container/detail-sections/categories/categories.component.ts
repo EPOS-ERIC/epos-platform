@@ -7,6 +7,12 @@ import type { Category, ResourceVersionReference } from '../../../../../generate
 import { ApiService } from '../../../../services/api.service';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 
+type CategoryRow = {
+  category: Category;
+  depth: number;
+  parentName: string;
+};
+
 @Component({
   selector: 'app-categories',
   imports: [FieldInfoComponent, FormsModule],
@@ -23,11 +29,46 @@ export class CategoriesComponent {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly searchTerm = signal('');
-  protected readonly availableCategories = computed(() => {
+  protected readonly categoryRows = computed<CategoryRow[]>(() => {
+    const categories = this.categories();
+    const byId = new Map(categories.map((category) => [category.id, category]));
+    const byParent = new Map<string | null, Category[]>();
+
+    for (const category of categories) {
+      const parentId = category.parent_category_id && byId.has(category.parent_category_id)
+        ? category.parent_category_id
+        : null;
+      byParent.set(parentId, [...(byParent.get(parentId) ?? []), category]);
+    }
+    for (const children of byParent.values()) {
+      children.sort((left, right) => left.name.localeCompare(right.name));
+    }
+
+    const rows: CategoryRow[] = [];
+    const visited = new Set<string>();
+    const append = (category: Category, depth: number): void => {
+      if (visited.has(category.id)) return;
+
+      visited.add(category.id);
+      rows.push({
+        category,
+        depth,
+        parentName: category.parent_category_id ? (byId.get(category.parent_category_id)?.name ?? '') : ''
+      });
+      for (const child of byParent.get(category.id) ?? []) {
+        append(child, depth + 1);
+      }
+    };
+
+    for (const root of byParent.get(null) ?? []) append(root, 0);
+    for (const category of categories) append(category, 0);
+    return rows;
+  });
+  protected readonly availableCategoryRows = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
     return search
-      ? this.categories().filter((category) => category.name.toLowerCase().includes(search))
-      : this.categories();
+      ? this.categoryRows().filter(({ category }) => category.name.toLowerCase().includes(search))
+      : this.categoryRows();
   });
 
   @Input() model: ResourceVersionReference[] = [];
