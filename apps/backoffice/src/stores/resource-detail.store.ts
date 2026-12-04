@@ -43,6 +43,7 @@ import type {
 } from '../models/resource-actions';
 import { resourceCapabilities } from '../models/resource-capabilities';
 import { orderVersionsByCreatedAt } from '../models/resource-version-comparison';
+import type { FormValidationIssue } from '../shared/http-url';
 import { ApiService, type ResourceVersionResponse } from '../services/api.service';
 import { DialogService } from '../services/dialog.service';
 import { ResourceActionsService } from '../services/resource-actions.service';
@@ -611,15 +612,26 @@ export class ResourceDetailStore {
     if (datasetForm) {
       return [
         ...datasetRequiredFieldValidationIssues(datasetForm),
-        ...datasetUrlValidationIssues(datasetForm)
+        ...datasetUrlValidationIssues(datasetForm),
+        ...identifierPairValidationIssues(datasetForm.persistentIdentifiers, 'persistent_identifiers')
       ];
     }
 
     const applicationForm = this.softwareApplicationForm();
-    if (applicationForm) return softwareApplicationUrlValidationIssues(applicationForm);
+    if (applicationForm) {
+      return [
+        ...softwareApplicationUrlValidationIssues(applicationForm),
+        ...identifierPairValidationIssues(applicationForm.identifiers, 'identifiers')
+      ];
+    }
 
     const sourceCodeForm = this.softwareSourceCodeForm();
-    return sourceCodeForm ? softwareSourceCodeUrlValidationIssues(sourceCodeForm) : [];
+    return sourceCodeForm
+      ? [
+          ...softwareSourceCodeUrlValidationIssues(sourceCodeForm),
+          ...identifierPairValidationIssues(sourceCodeForm.identifiers, 'identifiers')
+        ]
+      : [];
   }
 
   private validateBeforeSave(): boolean {
@@ -914,4 +926,24 @@ export class ResourceDetailStore {
       savedVersion as ResourceVersionResponse<DiscoveryResourceType>
     ));
   }
+}
+
+function identifierPairValidationIssues(
+  identifiers: readonly { type: string; value: string }[],
+  targetField: 'persistent_identifiers' | 'identifiers'
+): FormValidationIssue[] {
+  return identifiers.flatMap((identifier, index) => {
+    const hasType = Boolean(identifier.type.trim());
+    const hasValue = Boolean(identifier.value.trim());
+    if (hasType === hasValue) {
+      return [];
+    }
+
+    const missingField = hasType ? 'value' : 'type';
+    return [{
+      label: `Persistent identifier ${index + 1}`,
+      message: `Persistent identifier ${index + 1} requires both type and value.`,
+      target: `metadata.${targetField}.${index}.${missingField}`
+    }];
+  });
 }

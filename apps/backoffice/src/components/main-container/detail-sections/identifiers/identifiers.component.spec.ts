@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { IdentifiersComponent } from './identifiers.component';
 
 describe('IdentifiersComponent', () => {
-  it('marks the missing half of an incomplete identifier and explains that it will be discarded', () => {
+  it('marks the missing half of an incomplete identifier and explains that it blocks saving', () => {
     const fixture = TestBed.createComponent(IdentifiersComponent);
     fixture.componentRef.setInput('model', [{ type: 'DOI', value: '' }]);
     fixture.detectChanges();
@@ -13,7 +13,7 @@ describe('IdentifiersComponent', () => {
     expect(inputs[1].classList.contains('app-input--invalid')).toBe(true);
     expect(inputs[1].getAttribute('aria-invalid')).toBe('true');
     expect(fixture.nativeElement.querySelector('.identifier-incomplete-message')?.textContent).toContain(
-      'This identifier will not be saved.'
+      'Complete both fields before saving.'
     );
   });
 
