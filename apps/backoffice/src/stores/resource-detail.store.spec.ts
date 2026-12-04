@@ -18,6 +18,7 @@ import type { ResourceActionItem } from '../models/resource-actions';
 import { DialogService } from '../services/dialog.service';
 import { ResourceActionsService } from '../services/resource-actions.service';
 import { ResourceCreationDialogService } from '../services/resource-creation-dialog.service';
+import { ToastService } from '../services/toast.service';
 import { CurrentUserStore } from './current-user.store';
 import { ResourceDetailStore, type ResourceDetailRouteContext } from './resource-detail.store';
 
@@ -73,6 +74,7 @@ describe('ResourceDetailStore', () => {
   };
   const copyGroups = signal<Group[]>([]);
   const resourceCreationDialog = { groups: copyGroups, openCopy: vi.fn() };
+  const toastService = { dismiss: vi.fn() };
   let store: ResourceDetailStore;
 
   beforeEach(() => {
@@ -95,6 +97,7 @@ describe('ResourceDetailStore', () => {
         { provide: DialogService, useValue: dialogService },
         { provide: ResourceActionsService, useValue: resourceActions },
         { provide: ResourceCreationDialogService, useValue: resourceCreationDialog },
+        { provide: ToastService, useValue: toastService },
         { provide: CurrentUserStore, useValue: currentUserStore },
         { provide: Router, useValue: router }
       ]
@@ -566,9 +569,22 @@ describe('ResourceDetailStore', () => {
     store.openVersionHistory();
 
     expect(apiService.listResourceVersions).toHaveBeenCalledWith('dataset', 'loaded-resource');
+    expect(toastService.dismiss).toHaveBeenCalledOnce();
     expect(store.historyOpen()).toBe(true);
     expect(store.historyLoading()).toBe(false);
     expect(store.historyItems().map((item) => item.id)).toEqual(['newer', 'older']);
+  });
+
+  it('dismisses the current toast before opening the delete draft dialog', async () => {
+    dialogService.confirm.mockResolvedValue(false);
+    store.load(context('dataset', 'dataset-id'));
+
+    await store.openDeleteDialog();
+
+    expect(toastService.dismiss).toHaveBeenCalledOnce();
+    expect(dialogService.confirm).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Delete this draft?'
+    }));
   });
 
   it('selects at most two versions and enables comparison for exactly two', () => {
