@@ -49,6 +49,7 @@ import { ApiService, type ResourceVersionResponse } from '../services/api.servic
 import { DialogService } from '../services/dialog.service';
 import { ResourceActionsService } from '../services/resource-actions.service';
 import { ResourceCreationDialogService } from '../services/resource-creation-dialog.service';
+import { ToastService } from '../services/toast.service';
 import { CurrentUserStore } from './current-user.store';
 
 export type ResourceDetailRouteContext = {
@@ -153,6 +154,7 @@ export class ResourceDetailStore {
   private readonly dialogService = inject(DialogService);
   private readonly resourceActions = inject(ResourceActionsService);
   private readonly resourceCreationDialog = inject(ResourceCreationDialogService);
+  private readonly toastService = inject(ToastService);
   private readonly currentUserStore = inject(CurrentUserStore);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -363,6 +365,7 @@ export class ResourceDetailStore {
     }
 
     this.historySubscription?.unsubscribe();
+    this.toastService.dismiss();
     this.historyOpenState.set(true);
     this.historyLoadingState.set(true);
     this.historyItemsState.set([]);
@@ -808,6 +811,7 @@ export class ResourceDetailStore {
     }
 
     this.resourceActions.clearError();
+    this.toastService.dismiss();
     const confirmed = await this.dialogService.confirm({
       eyebrow: 'Confirm Delete',
       title: 'Delete this draft?',

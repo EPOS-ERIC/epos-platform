@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { NavigationStart, Router, type Event as RouterEvent } from '@angular/router';
+import { Subject } from 'rxjs';
 
 import { CapabilitiesService } from '../../services/capabilities.service';
 import { ToastService } from '../../services/toast.service';
@@ -9,6 +11,7 @@ describe('ToastOutletComponent', () => {
   const capabilitiesService = {
     issueTracker: () => issueTracker
   };
+  const routerEvents = new Subject<RouterEvent>();
 
   beforeEach(() => {
     issueTracker = {
@@ -17,7 +20,10 @@ describe('ToastOutletComponent', () => {
     };
     TestBed.configureTestingModule({
       imports: [ToastOutletComponent],
-      providers: [{ provide: CapabilitiesService, useValue: capabilitiesService }]
+      providers: [
+        { provide: CapabilitiesService, useValue: capabilitiesService },
+        { provide: Router, useValue: { events: routerEvents.asObservable() } }
+      ]
     });
   });
 
@@ -94,5 +100,16 @@ describe('ToastOutletComponent', () => {
 
     expect(element.querySelector('.toast-reference-help a')).toBeNull();
     expect(element.querySelector('.toast-reference-help')?.textContent).toContain('Include this error ID in your report.');
+  });
+
+  it('dismisses the current toast when router navigation starts', () => {
+    const fixture = TestBed.createComponent(ToastOutletComponent);
+    fixture.detectChanges();
+    const toastService = TestBed.inject(ToastService);
+    toastService.error('Failed to save resource version.', { duration: null });
+
+    routerEvents.next(new NavigationStart(1, '/data'));
+
+    expect(toastService.state()?.visible).toBe(false);
   });
 });

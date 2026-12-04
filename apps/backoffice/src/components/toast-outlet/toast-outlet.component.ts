@@ -1,5 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router } from '@angular/router';
 
 import { CapabilitiesService } from '../../services/capabilities.service';
 import { ToastService } from '../../services/toast.service';
@@ -46,6 +48,7 @@ export function toastTargetAnchor(target: string): string | null {
 export class ToastOutletComponent {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   private copyFeedbackTimeout?: ReturnType<typeof setTimeout>;
 
   protected readonly toastService = inject(ToastService);
@@ -54,6 +57,13 @@ export class ToastOutletComponent {
   protected readonly failedReference = signal<string | null>(null);
 
   constructor() {
+    this.router.events
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => {
+        if (event instanceof NavigationStart) {
+          this.toastService.dismiss();
+        }
+      });
     this.destroyRef.onDestroy(() => {
       if (this.copyFeedbackTimeout) {
         clearTimeout(this.copyFeedbackTimeout);
