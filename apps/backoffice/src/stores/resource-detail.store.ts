@@ -12,6 +12,7 @@ import type {
   VersioningStatus
 } from '../../generated/backofficeSchemas';
 import {
+  datasetParameterDefaultValidationIssues,
   datasetRequiredFieldValidationIssues,
   datasetUrlValidationIssues,
   temporalWarningKind,
@@ -615,6 +616,7 @@ export class ResourceDetailStore {
     const datasetForm = this.datasetForm();
     if (datasetForm) {
       return [
+        ...datasetParameterDefaultValidationIssues(datasetForm),
         ...datasetRequiredFieldValidationIssues(datasetForm),
         ...datasetUrlValidationIssues(datasetForm),
         ...identifierPairValidationIssues(datasetForm.persistentIdentifiers, 'persistent_identifiers')

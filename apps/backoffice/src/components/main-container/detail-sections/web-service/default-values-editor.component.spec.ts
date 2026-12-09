@@ -38,4 +38,28 @@ describe('DefaultValuesEditorComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.default-value-row input').length).toBe(1);
     expect(fixture.nativeElement.querySelector('.default-value-add')).toBeNull();
   });
+
+  it('shows an inline error when a default value does not match its numeric type', async () => {
+    await TestBed.configureTestingModule({ imports: [DefaultValuesEditorComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(DefaultValuesEditorComponent);
+    fixture.componentRef.setInput('kind', 'FLOAT');
+    fixture.componentRef.setInput('values', ['not-a-number']);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('.default-value-row input') as HTMLInputElement;
+    expect(input.classList.contains('app-input--invalid')).toBe(true);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.app-field-error')?.textContent)
+      .toContain('Default value must be a valid float.');
+
+    fixture.componentRef.setInput('kind', 'INTEGER');
+    fixture.componentRef.setInput('values', ['1.5']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.app-field-error')?.textContent)
+      .toContain('Default value must be a valid integer.');
+
+    fixture.componentRef.setInput('values', ['2']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.app-field-error')).toBeNull();
+  });
 });

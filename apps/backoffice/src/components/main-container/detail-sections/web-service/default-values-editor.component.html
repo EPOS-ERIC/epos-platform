@@ -6,17 +6,24 @@
   <div class="default-values-list">
     @for (value of displayedValues(); track $index) {
       <div class="default-value-row">
-        <input
-          class="app-input"
-          type="text"
-          [attr.inputmode]="kind === 'STRING' ? null : 'decimal'"
-          [attr.aria-label]="'Default value ' + ($index + 1)"
-          [ngModel]="value"
-          [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="updateValue($index, $event)"
-          [disabled]="disabled"
-          [placeholder]="'Default value ' + ($index + 1)"
-        />
+        <div class="default-value-field">
+          <input
+            class="app-input"
+            [class.app-input--invalid]="validationMessage(value)"
+            type="text"
+            [attr.inputmode]="kind === 'STRING' ? null : 'decimal'"
+            [attr.aria-label]="'Default value ' + ($index + 1)"
+            [attr.aria-invalid]="validationMessage(value) ? true : null"
+            [ngModel]="value"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="updateValue($index, $event)"
+            [disabled]="disabled"
+            [placeholder]="'Default value ' + ($index + 1)"
+          />
+          @if (validationMessage(value); as error) {
+            <span class="app-field-error" role="alert">{{ error }}</span>
+          }
+        </div>
         @if (!disabled && allowMultiple && displayedValues().length > 1) {
           <button type="button" class="default-value-remove" (click)="removeValue($index)">Remove</button>
         }

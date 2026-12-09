@@ -45,6 +45,10 @@ describe('WebServiceComponent', () => {
 
     expect(model.configuration.type).toBe('DYNAMIC');
     expect(fixture.nativeElement.querySelector('.web-service-type-select')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dynamic-configuration-hint')?.textContent)
+      .toContain('have a default value');
+    expect(fixture.nativeElement.querySelector('.dynamic-configuration-hint')?.textContent)
+      .not.toContain('have no default');
 
     const checkedDynamicCheckbox = fixture.nativeElement.querySelector(
       '.dynamic-web-service-field input[type="checkbox"]'
