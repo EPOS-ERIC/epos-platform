@@ -28,6 +28,8 @@
             "name": "INGV - Istituto Nazionale di Geofisica e Vulcanologia"
           },
           "type": "WFS",
+          "supports_bbox": false,
+          "supports_temporal_range": false,
           "get_feature_template_url": "https://services.seismofaults.eu/EFSM20/ows",
           "version": "2.0.0",
           "feature_types": [
@@ -38,23 +40,37 @@
             "efsm20_si_realizations"
           ],
           "default_feature_type": "efsm20_slabdepths",
-          "output_formats": [
-            "OGR-TAB",
-            "OGR-KML",
-            "gml3",
-            "json",
-            "KML",
-            "gml32",
-            "SHAPE-ZIP",
-            "OGR-CSV",
-            "OGR-MIF",
-            "csv",
-            "GML2"
+          "format": "json",
+          "parameters": [
+            {
+              "id": "48b68b83-e4b7-4e31-a90a-06e3a9dc9ea5",
+              "resource_id": "ee8f2ae6-724e-51ab-a5fb-30a842fb3743",
+              "kind": "STRING",
+              "position": 0,
+              "name": "outputFormat",
+              "label": "Output format",
+              "required": false,
+              "read_only": true,
+              "location": "QUERY",
+              "role": "FORMAT",
+              "explode": false,
+              "multiple_values": false,
+              "default": ["json"],
+              "enum": [
+                { "value": "OGR-TAB" },
+                { "value": "OGR-KML" },
+                { "value": "gml3" },
+                { "value": "json" },
+                { "value": "KML" },
+                { "value": "gml32" },
+                { "value": "SHAPE-ZIP" },
+                { "value": "OGR-CSV" },
+                { "value": "OGR-MIF" },
+                { "value": "csv" },
+                { "value": "GML2" }
+              ]
+            }
           ],
-          "default_output_format": "json",
-          "result_limit": null,
-          "result_limit_editable": false,
-          "parameters": [],
           "temporal_coverage": {
             "start": "2021-09-15T00:00:00Z"
           },

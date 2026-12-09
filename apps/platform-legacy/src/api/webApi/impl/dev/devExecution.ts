@@ -5,6 +5,7 @@ import { Rest } from 'api/webApi/classes/rest.interface';
 import { DistributionFormat } from 'api/webApi/data/distributionFormat.interface';
 import { ParameterValue } from 'api/webApi/data/parameterValue.interface';
 import { JSONDistributionFactory } from 'api/webApi/data/impl/jsonDistributionFactory';
+import * as moment from 'moment';
 
 /**
  * Responsible for triggering calls to the webApi module "execute" endpoint.
@@ -87,7 +88,7 @@ export class DevExecutionApi implements ExecutionApi {
       if (format.getType() === 'CONVERTED') {
         return Promise.reject(new Error('Converted formats do not support provider URL preparation.'));
       }
-      return this.rest.post(format.getUrl().replace('/access?', '/prepare?'), this.resourceRequest(format, params))
+      return this.rest.post(format.getUrl().replace(/\/access$/, '/prepare'), this.resourceRequest(format, params))
         .then((response: { url: string }) => response.url);
     }
 
@@ -116,15 +117,16 @@ export class DevExecutionApi implements ExecutionApi {
 
   private resourceRequest(format: DistributionFormat, params: null | Array<ParameterValue>): Record<string, unknown> {
     const access = format.resourceAccess!;
-    const values = params ?? [];
-    const coordinates: Record<string, number> = {};
-    const parameters = values.flatMap(param => {
+    const roleValues = new Map<string, string>();
+    const parameters = (params ?? []).flatMap(param => {
       const definition = access.parameters.find(item => (item.inputName ?? item.name) === param.name);
       if (definition == null) {
         throw new Error(`Unknown resource parameter: ${param.name}`);
       }
-      if (access.type === 'DYNAMIC' && (definition.role === 'LONGITUDE' || definition.role === 'LATITUDE')) {
-        coordinates[definition.role.toLowerCase()] = Number(param.value);
+      if (definition.role) {
+        if (param.value.trim() !== '') {
+          roleValues.set(definition.role, param.value);
+        }
         return [];
       }
       if (param.value === (definition.defaultValue ?? '')) {
@@ -135,7 +137,39 @@ export class DevExecutionApi implements ExecutionApi {
       const value = definition.multipleValues ? param.value.split(',').map(scalarValue) : scalarValue(param.value);
       return [{ id: definition.id, value }];
     });
-    return { type: access.type, ...coordinates, parameters };
+    const body: Record<string, unknown> = { type: access.type, parameters };
+    if (format.getType() === 'CONVERTED') {
+      body.conversion_id = access.conversionId;
+    } else {
+      body.output_format = format.getOriginalFormat();
+    }
+    if (access.type === 'DYNAMIC') {
+      for (const role of ['LONGITUDE', 'LATITUDE']) {
+        const value = roleValues.get(role);
+        if (value !== undefined) {
+          body[role.toLowerCase()] = Number(value);
+        }
+      }
+    }
+    if (access.supportsBbox) {
+      const bounds = ['MIN_LON', 'MIN_LAT', 'MAX_LON', 'MAX_LAT'].map(role => roleValues.get(role));
+      if (bounds.every(value => value !== undefined)) {
+        body.bbox = bounds.map(Number);
+      }
+    }
+    if (access.supportsTemporalRange) {
+      const start = roleValues.get('START_DATE');
+      const end = roleValues.get('END_DATE');
+      if (start !== undefined && end !== undefined) {
+        const startDate = moment.parseZone(start, moment.ISO_8601, true);
+        const endDate = moment.parseZone(end, moment.ISO_8601, true);
+        if (!startDate.isValid() || !endDate.isValid()) {
+          throw new Error('Invalid distribution temporal range.');
+        }
+        body.temporal_range = { start: startDate.toISOString(), end: endDate.toISOString() };
+      }
+    }
+    return body;
   }
 
   private paramsArrayToObject(params: Array<ParameterValue>): Record<string, unknown> {
