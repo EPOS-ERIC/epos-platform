@@ -14,6 +14,7 @@ import type {
   User
 } from '../../generated/backofficeSchemas';
 import { ApiService, type ResourceVersionResponse } from '../services/api.service';
+import type { DatasetDistributionForm } from '../models/dataset-detail-form';
 import type { ResourceActionItem } from '../models/resource-actions';
 import { DialogService } from '../services/dialog.service';
 import { ResourceActionsService } from '../services/resource-actions.service';
@@ -337,6 +338,48 @@ describe('ResourceDetailStore', () => {
       'Updated before submit'
     );
     expect(apiService.getResourceVersion).toHaveBeenCalledTimes(2);
+  });
+
+  it('resolves a newly created selected distribution to its backend resource id after save', () => {
+    const distributions: Array<Extract<DatasetDistributionForm, { kind: 'downloadable-file' }>> = ['First', 'Second', 'Third'].map((title) => ({
+      kind: 'downloadable-file',
+      type: 'DOWNLOADABLE_FILE',
+      title,
+      description: `${title} distribution`,
+      license: '',
+      byteSize: '',
+      downloadableFile: {
+        url: `https://example.test/${title.toLowerCase()}`,
+        format: 'text/csv'
+      }
+    }));
+    store.load(context('dataset', 'dataset-id'));
+    store.updateDatasetDistributions(distributions);
+    store.selectDistribution(distributions[2]);
+    distributions[2].title = 'Updated Third';
+    distributions[2].description = 'Updated third distribution';
+    distributions[2].downloadableFile.url = 'https://example.test/updated-third';
+    const savedDistributions = [distributions[1], distributions[2], distributions[0]].map((distribution, index) => ({
+      id: `distribution-version-${index}`,
+      resource_id: `${distribution.title.toLowerCase().replaceAll(' ', '-')}-resource-id`,
+      title: distribution.title,
+      description: distribution.description,
+      type: 'DOWNLOADABLE_FILE' as const,
+      downloadable_file: { ...distribution.downloadableFile }
+    }));
+    resourceActions.save.mockReturnValue(of(datasetVersion({
+      revision: 2,
+      metadata: { ...datasetMetadata, distributions: savedDistributions }
+    })));
+
+    store.save();
+
+    expect(store.selectedDistributionResourceId()).toBe('updated-third-resource-id');
+    expect(store.datasetForm()?.distributions.map((distribution) => distribution.title))
+      .toEqual(['Second', 'Updated Third', 'First']);
+
+    store.load(context('dataset', 'another-dataset-id'));
+    expect(store.selectedDistributionResourceId()).toBeNull();
   });
 
   it('submits without saving when the user has submit permission only', () => {

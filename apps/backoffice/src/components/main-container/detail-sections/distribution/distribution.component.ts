@@ -26,9 +26,12 @@ export class DistributionComponent implements OnChanges {
   @Input() readonlyView = false;
   @Input() comparisonMode = false;
   @Input() comparisonSide: 'left' | 'right' = 'left';
+  @Input() selectedDistributionResourceId: string | null = null;
   @Input() comparisonSelectedParameterResourceId: string | null = null;
   @Input() comparisonSelectedDistributionResourceId: string | null = null;
   @Output() modelChange = new EventEmitter<DatasetDistributionForm[]>();
+  @Output() selectedDistributionChange = new EventEmitter<DatasetDistributionForm | null>();
+  @Output() selectedDistributionResourceIdChange = new EventEmitter<string | null>();
   @Output() comparisonSelectedParameterResourceIdChange = new EventEmitter<string>();
   @Output() comparisonSelectedDistributionResourceIdChange = new EventEmitter<string>();
 
@@ -37,12 +40,17 @@ export class DistributionComponent implements OnChanges {
   protected newDistributionKind: DatasetDistributionForm['kind'] = 'web-service';
 
   ngOnChanges(): void {
-    if (this.comparisonSelectedDistributionResourceId) {
+    const selectedResourceId = this.comparisonMode
+      ? this.comparisonSelectedDistributionResourceId
+      : this.selectedDistributionResourceId;
+    if (selectedResourceId) {
       const selectedIndex = this.model.findIndex(
-        (distribution) => distribution.resourceId === this.comparisonSelectedDistributionResourceId
+        (distribution) => distribution.resourceId === selectedResourceId
       );
       if (selectedIndex >= 0) {
         this.distributionTabs = selectedIndex;
+      } else {
+        this.distributionTabs = Math.max(0, Math.min(this.distributionTabs, this.model.length - 1));
       }
       return;
     }
@@ -74,7 +82,10 @@ export class DistributionComponent implements OnChanges {
 
   protected selectDistributionTab(index: number): void {
     this.distributionTabs = index;
-    const resourceId = this.model[index]?.resourceId;
+    const distribution = this.model[index] ?? null;
+    const resourceId = distribution?.resourceId ?? null;
+    this.selectedDistributionChange.emit(distribution);
+    this.selectedDistributionResourceIdChange.emit(resourceId);
     if (this.comparisonMode && resourceId) {
       this.comparisonSelectedDistributionResourceIdChange.emit(resourceId);
     }
@@ -131,6 +142,8 @@ export class DistributionComponent implements OnChanges {
 
     const model = [...this.model, this.emptyDistribution(this.newDistributionKind)];
     this.distributionTabs = model.length - 1;
+    this.selectedDistributionChange.emit(model[this.distributionTabs]);
+    this.selectedDistributionResourceIdChange.emit(null);
     this.modelChange.emit(model);
   }
 
@@ -154,6 +167,9 @@ export class DistributionComponent implements OnChanges {
 
     const model = this.model.filter((_, index) => index !== selectedIndex);
     this.distributionTabs = Math.max(0, Math.min(selectedIndex, model.length - 1));
+    const selectedDistribution = model[this.distributionTabs] ?? null;
+    this.selectedDistributionChange.emit(selectedDistribution);
+    this.selectedDistributionResourceIdChange.emit(selectedDistribution?.resourceId ?? null);
     this.modelChange.emit(model);
   }
 

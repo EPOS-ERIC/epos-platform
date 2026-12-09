@@ -330,6 +330,42 @@ describe('DistributionComponent', () => {
     expect(fixture.nativeElement.querySelector('.distribution-level-title')?.textContent?.trim()).toBe('First');
   });
 
+  it('restores the selected distribution by resource id after the model is refetched', () => {
+    const fixture = TestBed.createComponent(DistributionComponent);
+    const first: DatasetDistributionForm = {
+      kind: 'downloadable-file',
+      type: 'DOWNLOADABLE_FILE',
+      resourceId: 'first-resource-id',
+      title: 'First',
+      description: '',
+      license: '',
+      byteSize: '',
+      downloadableFile: { url: 'https://example.test/first', format: 'text/csv' }
+    };
+    const second: DatasetDistributionForm = {
+      ...first,
+      resourceId: 'second-resource-id',
+      title: 'Second',
+      downloadableFile: { url: 'https://example.test/second', format: 'application/json' }
+    };
+    const selections: Array<string | null> = [];
+    fixture.componentInstance.selectedDistributionResourceIdChange.subscribe(
+      (resourceId) => selections.push(resourceId)
+    );
+    fixture.componentRef.setInput('model', [first, second]);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelectorAll('.tab-button')[1] as HTMLButtonElement).click();
+    expect(selections).toEqual(['second-resource-id']);
+
+    fixture.componentRef.setInput('selectedDistributionResourceId', 'second-resource-id');
+    fixture.componentRef.setInput('model', [structuredClone(second), structuredClone(first)]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.tab-button.active')?.textContent).toContain('Second');
+    expect(fixture.nativeElement.querySelector('.distribution-level-title')?.textContent).toContain('Second');
+  });
+
   it('marks added distributions and emits their resource id when selected', () => {
     const fixture = TestBed.createComponent(DistributionComponent);
     const selections: string[] = [];
