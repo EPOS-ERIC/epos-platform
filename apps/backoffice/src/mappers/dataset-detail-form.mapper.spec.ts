@@ -252,6 +252,12 @@ function coordinateParameter(
   };
 }
 
+function expectedDateTimeLocalValue(value: string): string {
+  const date = new Date(value);
+  const pad = (input: number): string => String(input).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 function formWithParameters(
   parameters: DatasetWebServiceParameterForm[],
   bodyParameters: DatasetWebServiceScalarParameterForm[] = [],
@@ -333,7 +339,8 @@ describe('toDatasetDetailForm', () => {
             position: 12,
             name: 'when',
             description: '',
-            defaultValue: '2026-01-01T00:00:00Z',
+            minimum: expectedDateTimeLocalValue('2025-01-01T00:00:00Z'),
+            defaultValue: expectedDateTimeLocalValue('2026-01-01T00:00:00Z'),
             layout: '2006-01-02',
           },
         ],
@@ -379,6 +386,43 @@ describe('toDatasetDetailForm', () => {
     const request = toDatasetSaveRequest(form, 3, metadata);
     expect(request.metadata.geological_temporal_coverage).toEqual({ start_mya: 145.5, end_mya: 0 });
     expect(request.metadata.temporal_coverage).toBeUndefined();
+  });
+
+  it('maps DATETIME parameter bounds to values accepted by datetime-local inputs', () => {
+    const metadata = datasetMetadata();
+    const distribution = metadata.distributions[0];
+    if (distribution.type !== WEB_SERVICE_TYPE || distribution.web_service.type !== 'HTTP') {
+      throw new Error('Expected HTTP web service configuration');
+    }
+    distribution.web_service.parameters = [{
+      id: 'datetime-parameter-id',
+      resource_id: 'datetime-parameter-resource-id',
+      kind: 'DATETIME',
+      position: 0,
+      name: 'observation-time',
+      label: 'Observation time',
+      description: null,
+      required: false,
+      location: 'QUERY',
+      explode: false,
+      read_only: false,
+      minimum: '2025-01-01T00:00:00Z',
+      maximum: '2025-12-31T23:30:00+02:00',
+      default: '2025-06-01T12:00:00Z',
+      layout: null,
+    }];
+
+    const form = toDatasetDetailForm(metadata);
+    const formDistribution = form.distributions[0];
+    if (formDistribution.kind !== 'web-service' || formDistribution.webService.configuration.type !== 'HTTP') {
+      throw new Error('Expected HTTP web service form');
+    }
+    expect(formDistribution.webService.configuration.parameters[0]).toMatchObject({
+      kind: 'DATETIME',
+      minimum: expectedDateTimeLocalValue('2025-01-01T00:00:00Z'),
+      maximum: expectedDateTimeLocalValue('2025-12-31T23:30:00+02:00'),
+      defaultValue: expectedDateTimeLocalValue('2025-06-01T12:00:00Z'),
+    });
   });
 
   it('preserves zero resolutions and clears blank resolution fields', () => {

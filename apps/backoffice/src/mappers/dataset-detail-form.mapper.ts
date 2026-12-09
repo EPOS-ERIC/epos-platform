@@ -642,9 +642,9 @@ function buildWebServiceParameterForm(parameter: Parameter): DatasetWebServicePa
       return {
         kind: 'DATETIME',
         ...common,
-        minimum: parameter.minimum ?? '',
-        maximum: parameter.maximum ?? '',
-        defaultValue: parameter.default ?? '',
+        minimum: parameter.minimum ? toDateTimeLocalValue(parameter.minimum) : '',
+        maximum: parameter.maximum ? toDateTimeLocalValue(parameter.maximum) : '',
+        defaultValue: parameter.default ? toDateTimeLocalValue(parameter.default) : '',
         layout: parameter.layout ?? '',
       };
     case 'TEMPLATE':
@@ -696,9 +696,9 @@ function buildWebServiceScalarParameterForm(
       return {
         kind: 'DATETIME',
         ...common,
-        minimum: parameter.minimum ?? '',
-        maximum: parameter.maximum ?? '',
-        defaultValue: parameter.default ?? '',
+        minimum: parameter.minimum ? toDateTimeLocalValue(parameter.minimum) : '',
+        maximum: parameter.maximum ? toDateTimeLocalValue(parameter.maximum) : '',
+        defaultValue: parameter.default ? toDateTimeLocalValue(parameter.default) : '',
         layout: parameter.layout ?? '',
       };
   }
