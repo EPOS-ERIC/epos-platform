@@ -166,6 +166,8 @@ export class ResourceDetailStore {
   private readonly historyItemsState = signal<ResourceVersionSummary[]>([]);
   private readonly historyErrorState = signal('');
   private readonly selectedVersionIdsState = signal<readonly string[]>([]);
+  private readonly selectedDistributionResourceIdState = signal<string | null>(null);
+  private readonly selectedDistributionState = signal<DatasetDistributionForm | null>(null);
   private readonly saveFailedState = signal(false);
   private historySubscription: Subscription | null = null;
   private loadGeneration = 0;
@@ -263,6 +265,7 @@ export class ResourceDetailStore {
   readonly historyItems = this.historyItemsState.asReadonly();
   readonly historyError = this.historyErrorState.asReadonly();
   readonly selectedVersionIds = this.selectedVersionIdsState.asReadonly();
+  readonly selectedDistributionResourceId = this.selectedDistributionResourceIdState.asReadonly();
   readonly canCompareVersions = computed(() => this.selectedVersionIds().length === 2);
   readonly sidebarActions = computed<ResourceActionItem[]>(() => {
     const context = this.context();
@@ -342,6 +345,8 @@ export class ResourceDetailStore {
 
   load(context: ResourceDetailRouteContext): void {
     this.loadGeneration += 1;
+    this.selectedDistributionResourceIdState.set(null);
+    this.selectedDistributionState.set(null);
     this.closeVersionHistory();
     this.saveFailedState.set(false);
     this.resourceActions.clearError();
@@ -351,6 +356,8 @@ export class ResourceDetailStore {
 
   clear(): void {
     this.loadGeneration += 1;
+    this.selectedDistributionResourceIdState.set(null);
+    this.selectedDistributionState.set(null);
     this.closeVersionHistory();
     this.saveFailedState.set(false);
     this.resourceActions.clearError();
@@ -501,6 +508,11 @@ export class ResourceDetailStore {
 
   updateDatasetDistributions(distributions: DatasetDistributionForm[]): void {
     this.updateDatasetForm((form) => ({ ...form, distributions }));
+  }
+
+  selectDistribution(distribution: DatasetDistributionForm | null): void {
+    this.selectedDistributionResourceIdState.set(distribution?.resourceId ?? null);
+    this.selectedDistributionState.set(distribution);
   }
 
   buildSaveContext(): SaveResourceContext | null {
@@ -930,11 +942,60 @@ export class ResourceDetailStore {
       return;
     }
 
-    this.state.set(this.loadedState(
+    const nextState = this.loadedState(
       { ...context, resourceType },
       savedVersion as ResourceVersionResponse<DiscoveryResourceType>
-    ));
+    );
+    if (nextState.kind === 'loaded-dataset') {
+      const selectedResourceId = this.selectedDistributionResourceIdState();
+      const selectedDistributionDraft = this.selectedDistributionState();
+      const selectedFingerprint = selectedDistributionDraft
+        ? distributionSelectionFingerprint(selectedDistributionDraft)
+        : null;
+      const selectedByResourceId = selectedResourceId
+        ? nextState.form.distributions.find((distribution) => distribution.resourceId === selectedResourceId)
+        : undefined;
+      const fingerprintMatches = !selectedByResourceId && selectedFingerprint
+        ? nextState.form.distributions.filter(
+            (distribution) => distributionSelectionFingerprint(distribution) === selectedFingerprint
+          )
+        : [];
+      const selectedDistribution = selectedByResourceId ?? (fingerprintMatches.length === 1 ? fingerprintMatches[0] : undefined);
+      this.selectedDistributionResourceIdState.set(selectedDistribution?.resourceId ?? null);
+      this.selectedDistributionState.set(selectedDistribution ?? null);
+    }
+    this.state.set(nextState);
   }
+}
+
+function distributionSelectionFingerprint(distribution: DatasetDistributionForm): string {
+  let endpoint: string;
+  if (distribution.kind === 'downloadable-file') {
+    endpoint = `${distribution.downloadableFile.url}\u0000${distribution.downloadableFile.format}`;
+  } else {
+    const configuration = distribution.webService.configuration;
+    switch (configuration.type) {
+      case 'HTTP':
+      case 'DYNAMIC':
+        endpoint = configuration.templateUrl;
+        break;
+      case 'WFS':
+        endpoint = configuration.getFeatureTemplateUrl;
+        break;
+      case 'WMS':
+      case 'WMTS':
+        endpoint = configuration.capabilitiesUrl;
+        break;
+    }
+  }
+
+  return JSON.stringify({
+    kind: distribution.kind,
+    type: distribution.type,
+    title: distribution.title.trim(),
+    description: distribution.description.trim(),
+    endpoint: endpoint.trim(),
+  });
 }
 
 function identifierPairValidationIssues(

@@ -111,8 +111,10 @@
       <app-distribution
         [model]="form.distributions"
         [groupId]="version.group_id"
+        [selectedDistributionResourceId]="store.selectedDistributionResourceId()"
         [disabled]="!store.canEdit()"
         [readonlyView]="!store.canEdit()"
+        (selectedDistributionChange)="store.selectDistribution($event)"
         (modelChange)="store.updateDatasetDistributions($event)"
       />
     </div>
