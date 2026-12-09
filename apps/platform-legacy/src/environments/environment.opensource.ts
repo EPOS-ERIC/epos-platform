@@ -55,7 +55,7 @@ export const environment = {
       },
       {
         name: 'EPOS API ',
-        url: window.location.href + '/api/v1/ui/',
+        url: window.location.href + '/v1/scalar',
         icon: 'cloud',
       },
     ],
