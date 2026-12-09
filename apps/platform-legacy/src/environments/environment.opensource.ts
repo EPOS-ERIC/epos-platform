@@ -16,7 +16,7 @@ export const environment = {
     showPoliciesPopup: false,
     showWelcomePopup: false,
     showGuidedTourNotificationOnStart: false,
-    showScientificExamples: false,
+    showScientificExamples: true,
     showFairAssessment: false,
     poweredByText: 'This Platform is Powered By EPOS Open Source',
     platformLogoPath: 'assets/img/logo/logo-opensource-1-light.png',
@@ -55,7 +55,7 @@ export const environment = {
       },
       {
         name: 'EPOS API ',
-        url: window.location.href + '/api/v1/ui/',
+        url: window.location.href + '/scalar/',
         icon: 'cloud',
       },
     ],
