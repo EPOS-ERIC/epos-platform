@@ -594,7 +594,7 @@ describe('ResourceDetailStore', () => {
 
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'PUBLISHED' })));
     store.load(context('dataset', 'dataset-id'));
-    expect(store.canViewHistory()).toBe(false);
+    expect(store.canViewHistory()).toBe(true);
   });
 
   it('loads and sorts version history using the loaded resource identity', () => {
