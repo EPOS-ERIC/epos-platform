@@ -157,10 +157,7 @@ export type DatasetWfsWebServiceConfigurationForm = {
   version: '1.1.0' | '2.0.0';
   featureTypes: string[];
   defaultFeatureType: string;
-  outputFormats: string[];
-  defaultOutputFormat: string;
-  resultLimit: string;
-  resultLimitEditable: boolean;
+  format: string;
   parameters: DatasetWebServiceParameterForm[];
 };
 

@@ -223,7 +223,7 @@ export class WebServiceComponent {
       case 'DYNAMIC':
         return { type, templateUrl: '', method: 'GET', format: '', bodyContentType: '', bodyTemplate: '', bodyRequired: true, bodyParameters: [], parameters: [] };
       case 'WFS':
-        return { type, getFeatureTemplateUrl: '', version: '2.0.0', featureTypes: [], defaultFeatureType: '', outputFormats: [], defaultOutputFormat: '', resultLimit: '', resultLimitEditable: false, parameters: [] };
+        return { type, getFeatureTemplateUrl: '', version: '2.0.0', featureTypes: [], defaultFeatureType: '', format: '', parameters: [] };
       case 'WMS':
         return { type, capabilitiesUrl: '', defaultLayer: '', layers: [{ name: '', defaultStyle: '', styles: [''] }], transparencyEditable: false, defaultTransparency: true, getMapParameters: [], getFeatureInfoParameters: [] };
       case 'WMTS':

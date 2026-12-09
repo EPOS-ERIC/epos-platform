@@ -58,6 +58,8 @@ function datasetMetadata(): DatasetResourceMetadata {
           method: 'POST',
           format: 'application/json',
           available_formats: [{ kind: 'ORIGINAL', output_format: 'application/json', label: 'JSON' }],
+          supports_bbox: false,
+          supports_temporal_range: false,
           body_required: false,
           body_content_type: 'application/json',
           body_template: '{"when":"{when}"}',
@@ -525,10 +527,9 @@ describe('toDatasetSaveRequest', () => {
         version: '2.0.0',
         feature_types: ['stations'],
         default_feature_type: 'stations',
-        output_formats: ['application/geo+json'],
-        default_output_format: 'application/geo+json',
-        result_limit: 500,
-        result_limit_editable: true,
+        format: 'application/geo+json',
+        supports_bbox: false,
+        supports_temporal_range: false,
         parameters: [],
       },
       {
@@ -585,6 +586,7 @@ describe('toDatasetSaveRequest', () => {
       expect(requestDistribution.web_service).not.toHaveProperty('available_formats');
       if (requestDistribution.web_service.type === 'WFS') {
         expect(requestDistribution.web_service.default_feature_type).toBe('stations');
+        expect(requestDistribution.web_service.format).toBe('application/geo+json');
       } else if (requestDistribution.web_service.type === 'WMS' || requestDistribution.web_service.type === 'WMTS') {
         expect(requestDistribution.web_service.layers[0]).toMatchObject({
           resource_id: `${requestDistribution.web_service.type.toLowerCase()}-layer-resource-id`,
