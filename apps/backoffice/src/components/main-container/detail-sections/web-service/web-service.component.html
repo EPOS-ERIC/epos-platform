@@ -5,7 +5,9 @@
     @if (readonlyView) {
       <div class="detail-form-grid">
         <app-readonly-field label="Web service type" [value]="model.configuration.type" info="serviceType" />
-        <app-readonly-field label="Dynamic web service" [value]="model.configuration.type === 'DYNAMIC'" info="dynamicService" [full]="true" />
+        @if (model.configuration.type === 'HTTP' || model.configuration.type === 'DYNAMIC') {
+          <app-readonly-field label="Dynamic web service" [value]="model.configuration.type === 'DYNAMIC'" info="dynamicService" [full]="true" />
+        }
         <app-readonly-field label="Visible on" [value]="model.visibleOn" info="visibleOn" [full]="true" />
         <app-readonly-field label="Keywords" [value]="model.keywords" info="keywords" [full]="true" />
       </div>
@@ -21,17 +23,19 @@
           </label>
         }
 
-        <div class="detail-field detail-field--full">
-          <span class="detail-label">Dynamic web service <app-field-info field="dynamicService" /></span>
-          <div class="web-service-choice-row">
-            <label><input type="checkbox" [checked]="model.configuration.type === 'DYNAMIC'" (change)="toggleDynamic($any($event.target).checked)" /> Enabled</label>
+        @if (model.configuration.type === 'HTTP' || model.configuration.type === 'DYNAMIC') {
+          <div class="detail-field detail-field--full dynamic-web-service-field">
+            <span class="detail-label">Dynamic web service <app-field-info field="dynamicService" /></span>
+            <div class="web-service-choice-row">
+              <label><input type="checkbox" [checked]="model.configuration.type === 'DYNAMIC'" (change)="toggleDynamic($any($event.target).checked)" /> Enabled</label>
+            </div>
+            @if (model.configuration.type === 'DYNAMIC') {
+              <p class="temporal-warning temporal-warning--warning dynamic-configuration-hint" role="note">
+                DYNAMIC services require exactly two coordinate parameters: one FLOAT with the LONGITUDE role and one FLOAT with the LATITUDE role. Both must be required, editable, single-value, and have no default or allowed values.
+              </p>
+            }
           </div>
-          @if (model.configuration.type === 'DYNAMIC') {
-            <p class="temporal-warning temporal-warning--warning dynamic-configuration-hint" role="note">
-              DYNAMIC services require exactly two coordinate parameters: one FLOAT with the LONGITUDE role and one FLOAT with the LATITUDE role. Both must be required, editable, single-value, and have no default or allowed values.
-            </p>
-          }
-        </div>
+        }
         <div class="detail-field detail-field--full">
           <span class="detail-label">Visible on <app-field-info field="visibleOn" /></span>
           <div class="web-service-choice-row">

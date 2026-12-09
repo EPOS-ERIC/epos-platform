@@ -36,7 +36,7 @@ describe('WebServiceComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.web-service-type-select')).not.toBeNull();
     const dynamicCheckbox = fixture.nativeElement.querySelector(
-      '.web-service-choice-row input[type="checkbox"]'
+      '.dynamic-web-service-field input[type="checkbox"]'
     ) as HTMLInputElement;
 
     dynamicCheckbox.checked = true;
@@ -47,7 +47,7 @@ describe('WebServiceComponent', () => {
     expect(fixture.nativeElement.querySelector('.web-service-type-select')).toBeNull();
 
     const checkedDynamicCheckbox = fixture.nativeElement.querySelector(
-      '.web-service-choice-row input[type="checkbox"]'
+      '.dynamic-web-service-field input[type="checkbox"]'
     ) as HTMLInputElement;
     checkedDynamicCheckbox.checked = false;
     checkedDynamicCheckbox.dispatchEvent(new Event('change'));
@@ -55,6 +55,46 @@ describe('WebServiceComponent', () => {
 
     expect(model.configuration.type).toBe('HTTP');
     expect(fixture.nativeElement.querySelector('.web-service-type-select')).not.toBeNull();
+  });
+
+  it('shows the Dynamic checkbox only for HTTP configurations', () => {
+    const configurations: DatasetWebServiceConfigurationForm[] = [
+      {
+        type: 'WFS',
+        getFeatureTemplateUrl: 'https://example.org/wfs',
+        version: '2.0.0',
+        featureTypes: ['roads'],
+        defaultFeatureType: 'roads',
+        format: 'application/geo+json',
+        parameters: []
+      },
+      {
+        type: 'WMS',
+        capabilitiesUrl: 'https://example.org/wms',
+        defaultLayer: 'roads',
+        layers: [{ name: 'roads', defaultStyle: '', styles: [] }],
+        transparencyEditable: false,
+        defaultTransparency: true,
+        getMapParameters: [],
+        getFeatureInfoParameters: []
+      },
+      {
+        type: 'WMTS',
+        capabilitiesUrl: 'https://example.org/wmts',
+        defaultLayer: 'roads',
+        layers: [{ name: 'roads', defaultStyle: '', styles: [] }],
+        getTileParameters: [],
+        getFeatureInfoParameters: []
+      }
+    ];
+
+    for (const configuration of configurations) {
+      const fixture = TestBed.createComponent(WebServiceComponent);
+      fixture.componentRef.setInput('model', { ...webServiceModel(), configuration });
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.dynamic-web-service-field')).toBeNull();
+    }
   });
 
   it('shows HTTP parameters expanded before the request body', () => {
