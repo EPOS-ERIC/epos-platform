@@ -37,6 +37,6 @@ export function resourceCapabilities(
     copy: status === 'PUBLISHED' && canCopyToTargetGroup,
     createDraft: (status === 'PUBLISHED' || status === 'ARCHIVED')
       && hasPermission(RESOURCE_ACTION_PERMISSIONS['create-new-draft']),
-    viewHistory: isDraft || status === 'SUBMITTED'
+    viewHistory: isDraft || status === 'SUBMITTED' || status === 'PUBLISHED'
   };
 }
