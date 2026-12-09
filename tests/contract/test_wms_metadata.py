@@ -6,6 +6,58 @@ from fixtures import create_group
 
 
 class WMSMetadataContractTest(DistributionContractTestCase):
+    def test_standard_parameters_survive_create_and_replace(self) -> None:
+        """Catch rejection or loss of allowed WMS standard parameters on writes."""
+        names = {
+            "get_map_parameters": ["crs", "BBOX", "width", "height", "FORMAT"],
+            "get_feature_info_parameters": [
+                "crs", "BBOX", "width", "height", "FORMAT", "INFO_FORMAT"
+            ],
+        }
+        configuration = {
+            "type": "WMS",
+            "visible_on": ["MAP"],
+            "capabilities_url": "https://provider.invalid/wms",
+            "default_layer": "layer",
+            "layers": [{"name": "layer", "default_style": "", "styles": [""]}],
+            "transparency_editable": False,
+            "default_transparency": False,
+            **{
+                field: [
+                    parameter(name, position=i, default=f"value-{i}")
+                    for i, name in enumerate(values)
+                ]
+                for field, values in names.items()
+            },
+        }
+        distribution = {
+            "title": "WMS standard parameters",
+            "description": "Allowed standard parameters",
+            "type": "WEB_SERVICE",
+            "web_service": configuration,
+        }
+        detail = self.create_draft([distribution])
+
+        def assert_parameters(saved: dict) -> None:
+            for field, values in names.items():
+                actual = saved["metadata"]["distributions"][0]["web_service"][field]
+                self.assertEqual(
+                    {item["name"]: item["default"] for item in actual},
+                    {name: [f"value-{i}"] for i, name in enumerate(values)},
+                )
+
+        assert_parameters(detail)
+        response = self.replace_response(
+            detail,
+            {
+                "title": detail["metadata"]["title"],
+                "description": "Replace allowed standard parameters",
+                "distributions": [distribution],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        assert_parameters(self.details(detail["resource_id"], detail["id"]))
+
     def test_manual_configuration_survives_create_and_replace(self) -> None:
         """Catch loss of WMS author choices on writes/copies; reject invalid intent without provider calls."""
         configuration = {
@@ -133,11 +185,6 @@ class WMSMetadataContractTest(DistributionContractTestCase):
                 "Request",
                 "LAYERS",
                 "styles",
-                "crs",
-                "BBOX",
-                "width",
-                "height",
-                "FORMAT",
                 "TRANSPARENT",
             ):
                 invalid_cases.append(
@@ -163,17 +210,6 @@ class WMSMetadataContractTest(DistributionContractTestCase):
                 invalid_cases.append(
                     (f"{field} {label}", {**configuration, field: parameters})
                 )
-        invalid_cases.append(
-            (
-                "reserved info parameter",
-                {
-                    **configuration,
-                    "get_feature_info_parameters": [
-                        parameter("INFO_FORMAT", default="text/plain")
-                    ],
-                },
-            )
-        )
         for label, invalid in invalid_cases:
             candidate = deepcopy(distribution)
             candidate["web_service"] = invalid
