@@ -28,6 +28,8 @@
             "name": "UBI - University of Beira Interior"
           },
           "type": "HTTP",
+          "supports_bbox": true,
+          "supports_temporal_range": false,
           "template_url": "https://gnssproducts.epos.ubi.pt/GlassFramework/webresources/stations/v2/station/bbox/{minLon}/{minLat}/{maxLon}/{maxLat}?with=2",
           "method": "GET",
           "format": "application/epos.geo+json",

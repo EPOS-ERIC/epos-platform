@@ -152,9 +152,9 @@ Cypress.Commands.add('interceptService', (service: Service) => {
       { fixture: service.detailsJson() }).as(service.detailsRequest.substring(1));
   });
   cy.intercept('POST', `**/distributions/${service.id}/access*`, (request) => {
-    const parameters = request.body.parameters as Array<{ value: unknown }>;
-    const hasBoundingBox = [-5.00977, 54.00777, 9.93164, 39.02772].every(value =>
-      parameters.some(parameter => Number(parameter.value).toFixed(5) === value.toFixed(5)));
+    const bbox = request.body.bbox as number[] | undefined;
+    const hasBoundingBox = bbox?.length === 4 && [-5.00977, 39.02772, 9.93164, 54.00777].every((value, index) =>
+      bbox[index].toFixed(5) === value.toFixed(5));
     request.alias = hasBoundingBox ? service.bboxFilteredRequest.substring(1) : service.dataRequest.substring(1);
     request.reply({ fixture: hasBoundingBox ? service.bboxFilteredJson() : service.dataJson() });
   });

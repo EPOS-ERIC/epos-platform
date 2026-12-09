@@ -28,6 +28,8 @@
             "name": "KOERI - Kandilli Observatory and Earthquake Research Institute"
           },
           "type": "HTTP",
+          "supports_bbox": true,
+          "supports_temporal_range": true,
           "template_url": "https://toros.boun.edu.tr/nfo_marsite/vpvs/query",
           "method": "GET",
           "format": "application/json",

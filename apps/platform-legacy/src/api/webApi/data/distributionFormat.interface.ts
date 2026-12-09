@@ -23,6 +23,8 @@ export interface DistributionFormat extends Usable {
     type: string;
     parameters: Array<ResourceParameter>;
     conversionId?: string;
+    supportsBbox?: boolean;
+    supportsTemporalRange?: boolean;
     plugin?: { id: string; name: string; description: string };
     capabilitiesUrl?: string;
     defaultLayer?: string;

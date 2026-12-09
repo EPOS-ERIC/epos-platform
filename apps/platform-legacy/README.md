@@ -35,7 +35,7 @@ The data portal creates its sidebar tabs in the order returned by `GET /api/v1/c
 
 ## Dataset web service formats
 
-HTTP, DYNAMIC and WFS use the flattened `web_service.available_formats`. Each download row retains its exact native format or conversion ID and plugin; provider URL preparation supports native formats only.
+HTTP, DYNAMIC and WFS use `web_service.available_formats`. Distribution requests send the exact native `output_format` or, for access only, `conversion_id` in the JSON body. When `supports_bbox` or `supports_temporal_range` is set, the corresponding filter is sent as `bbox` or `temporal_range`. The `parameters` array carries values for parameters without a configured role.
 
 WMS and WMTS use internal `SERVICE` descriptors to select map adapters, without advertising provider output formats or conversions. They access providers directly. WMS map and download image formats are checked against GetCapabilities; WMTS retains the existing TileJSON map path and does not advertise a whole-service download.
 

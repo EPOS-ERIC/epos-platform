@@ -158,8 +158,22 @@ export class JSONDistributionFactory {
     ];
     const scalarParameters = rawParameters.flatMap(parameter => parameter.kind === 'TEMPLATE'
       ? ObjectAccessUtility.getObjectArray<Record<string, unknown>>(parameter, 'parameters', false) ?? [] : [parameter]);
+    const supportsBbox = webService?.supports_bbox === true;
+    const supportsTemporalRange = webService?.supports_temporal_range === true;
     const serviceParameters: Array<Record<string, unknown>> = scalarParameters
-      .filter(parameter => webService?.type !== 'DYNAMIC' || !['LATITUDE', 'LONGITUDE'].includes(String(parameter.role)))
+      .filter(parameter => {
+        if (tileService) {
+          return true;
+        }
+        const role = String(parameter.role);
+        if (['MIN_LON', 'MIN_LAT', 'MAX_LON', 'MAX_LAT'].includes(role)) {
+          return supportsBbox;
+        }
+        if (['START_DATE', 'END_DATE'].includes(role)) {
+          return supportsTemporalRange;
+        }
+        return role !== 'LATITUDE' && role !== 'LONGITUDE';
+      })
       .map(parameter => ({ ...this.normalizeResourceParameter(parameter), name: inputName(parameter) }));
     if (webService?.type === 'WMS' && webService.transparency_editable === true) {
       serviceParameters.push({
@@ -175,24 +189,23 @@ export class JSONDistributionFactory {
       const kind = ObjectAccessUtility.getObjectValueString(availableFormat, 'kind', true);
       const outputFormat = ObjectAccessUtility.getObjectValueString(availableFormat, 'output_format', true);
       const plugin = ObjectAccessUtility.getObjectValue<Record<string, unknown>>(availableFormat, 'plugin', false);
-      const selector = kind === 'CONVERTED'
-        ? `conversion_id=${encodeURIComponent(ObjectAccessUtility.getObjectValueString(availableFormat, 'conversion_id', true))}`
-        : `output_format=${encodeURIComponent(outputFormat)}`;
       const wfsGeoJSON = webService?.type === 'WFS' && kind === 'ORIGINAL'
         && ['json', 'application/json'].includes(outputFormat.toLowerCase());
-      const formatType = wfsGeoJSON ? DistributionFormatType.APP_GEOJSON
+      const formatType = wfsGeoJSON || outputFormat.toLowerCase() === 'geojson' ? DistributionFormatType.APP_GEOJSON
         : outputFormat.toLowerCase() === 'application/covjson' ? DistributionFormatType.APP_COV_JSON : outputFormat;
       const format = SimpleDistributionFormat.make(
         kind === 'CONVERTED' ? ObjectAccessUtility.getObjectValueString(plugin!, 'name', true)
           : ObjectAccessUtility.getObjectValueString(availableFormat, 'label', true),
         formatType,
         kind === 'CONVERTED' ? ObjectAccessUtility.getObjectValueString(availableFormat, 'input_format', true) : outputFormat,
-        `${accessUrl}?${selector}`,
+        accessUrl,
         kind,
       );
       format.resourceAccess = {
         type: ObjectAccessUtility.getObjectValueString(webService!, 'type', true),
         parameters: scalarParameters.map(normalizeAccessParameter),
+        supportsBbox,
+        supportsTemporalRange,
         ...(kind === 'CONVERTED' ? {
           conversionId: ObjectAccessUtility.getObjectValueString(availableFormat, 'conversion_id', true),
           plugin: {
