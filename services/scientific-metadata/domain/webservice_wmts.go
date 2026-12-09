@@ -24,8 +24,33 @@ type WMTSLayer struct {
 }
 
 var (
-	wmtsGetTileReservedParameters        = reservedParameterNames("SERVICE", "REQUEST", "VERSION", "LAYER", "STYLE", "FORMAT", "TILEMATRIXSET", "TILEMATRIX", "TILEROW", "TILECOL")
-	wmtsGetFeatureInfoReservedParameters = reservedParameterNames("SERVICE", "REQUEST", "VERSION", "LAYER", "STYLE", "FORMAT", "TILEMATRIXSET", "TILEMATRIX", "TILEROW", "TILECOL", "INFOFORMAT", "I", "J")
+	wmtsGetTileReservedParameters = reservedParameterNames(
+		"SERVICE",
+		"REQUEST",
+		"VERSION",
+		"LAYER",
+		"STYLE",
+		"FORMAT",
+		"TILEMATRIXSET",
+		"TILEMATRIX",
+		"TILEROW",
+		"TILECOL",
+	)
+	wmtsGetFeatureInfoReservedParameters = reservedParameterNames(
+		"SERVICE",
+		"REQUEST",
+		"VERSION",
+		"LAYER",
+		"STYLE",
+		"FORMAT",
+		"TILEMATRIXSET",
+		"TILEMATRIX",
+		"TILEROW",
+		"TILECOL",
+		"INFOFORMAT",
+		"I",
+		"J",
+	)
 )
 
 func parseWMTSParameters(values []WebServiceParameterInput, field string, reserved map[string]struct{}) ([]WebServiceParameterInput, error) {

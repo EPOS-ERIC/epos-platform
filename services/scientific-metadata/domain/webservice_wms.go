@@ -29,11 +29,20 @@ type WMSLayer struct {
 
 var (
 	wmsGetMapReservedParameters = reservedParameterNames(
-		"SERVICE", "VERSION", "REQUEST", "LAYERS", "STYLES", "SRS", "CRS", "BBOX", "WIDTH", "HEIGHT", "FORMAT", "TRANSPARENT", "BGCOLOR", "EXCEPTIONS",
+		"SERVICE",
+		"VERSION",
+		"REQUEST",
+		"LAYERS",
+		"STYLES",
+		"TRANSPARENT",
 	)
 	wmsGetFeatureInfoReservedParameters = reservedParameterNames(
-		"SERVICE", "VERSION", "REQUEST", "LAYERS", "STYLES", "SRS", "CRS", "BBOX", "WIDTH", "HEIGHT", "FORMAT", "TRANSPARENT", "BGCOLOR", "EXCEPTIONS",
-		"QUERY_LAYERS", "INFO_FORMAT", "FEATURE_COUNT", "X", "Y", "I", "J",
+		"SERVICE",
+		"VERSION",
+		"REQUEST",
+		"LAYERS",
+		"STYLES",
+		"TRANSPARENT",
 	)
 )
 
