@@ -365,22 +365,7 @@ function webServiceConfigurationValidationError(
       if (!configuration.featureTypes.includes(configuration.defaultFeatureType)) {
         return 'WFS default feature type must be one of the configured feature types.';
       }
-      if (!configuration.outputFormats.some(hasIdentifierValue)) {
-        return 'at least one WFS output format is required.';
-      }
-      if (!hasIdentifierValue(configuration.defaultOutputFormat)) {
-        return 'WFS default output format is required.';
-      }
-      if (!configuration.outputFormats.includes(configuration.defaultOutputFormat)) {
-        return 'WFS default output format must be one of the configured output formats.';
-      }
-      if (
-        hasIdentifierValue(configuration.resultLimit) &&
-        (!Number.isInteger(toNumberOrNull(configuration.resultLimit)) ||
-          Number(configuration.resultLimit) < 1)
-      ) {
-        return 'WFS result limit must be a positive integer.';
-      }
+      if (!hasIdentifierValue(configuration.format)) return 'WFS format is required.';
       return null;
     case 'WMS':
     case 'WMTS': {
@@ -543,10 +528,7 @@ function buildWebServiceConfigurationForm(
         version: configuration.version,
         featureTypes: [...configuration.feature_types],
         defaultFeatureType: configuration.default_feature_type,
-        outputFormats: [...configuration.output_formats],
-        defaultOutputFormat: configuration.default_output_format,
-        resultLimit: configuration.result_limit == null ? '' : String(configuration.result_limit),
-        resultLimitEditable: configuration.result_limit_editable,
+        format: configuration.format,
         parameters: parameterForms(configuration.parameters),
       };
     case 'WMS':
@@ -803,10 +785,7 @@ function buildWebServiceConfigurationDraft(
         version: configuration.version,
         feature_types: configuration.featureTypes.filter(hasIdentifierValue),
         default_feature_type: configuration.defaultFeatureType,
-        output_formats: configuration.outputFormats.filter(hasIdentifierValue),
-        default_output_format: configuration.defaultOutputFormat,
-        result_limit: toNumberOrNull(configuration.resultLimit),
-        result_limit_editable: configuration.resultLimitEditable,
+        format: configuration.format,
         parameters: parameterDrafts(configuration.parameters),
       };
     case 'WMS':

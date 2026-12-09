@@ -99,10 +99,7 @@ describe('WebServiceComponent', () => {
         version: '2.0.0',
         featureTypes: ['roads'],
         defaultFeatureType: 'roads',
-        outputFormats: ['application/geo+json'],
-        defaultOutputFormat: 'application/geo+json',
-        resultLimit: '100',
-        resultLimitEditable: false,
+        format: 'application/geo+json',
         parameters: []
       },
       parameterSections: 1

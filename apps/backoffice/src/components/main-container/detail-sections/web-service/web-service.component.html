@@ -72,10 +72,7 @@
             <app-readonly-field label="Version" [value]="model.configuration.version" info="version" />
             <app-readonly-field label="Feature types" [value]="model.configuration.featureTypes" info="featureTypes" />
             <app-readonly-field label="Default feature type" [value]="model.configuration.defaultFeatureType" info="defaultFeatureType" />
-            <app-readonly-field label="Output formats" [value]="model.configuration.outputFormats" info="outputFormats" />
-            <app-readonly-field label="Default output format" [value]="model.configuration.defaultOutputFormat" info="defaultOutputFormat" />
-            <app-readonly-field label="Result limit" [value]="model.configuration.resultLimit" info="resultLimit" />
-            <app-readonly-field label="Result limit editable" [value]="model.configuration.resultLimitEditable" info="resultLimitEditable" />
+            <app-readonly-field label="Format" [value]="model.configuration.format" info="format" />
           </div>
         } @else {
         <fieldset class="detail-fieldset webservice-request-fields" [disabled]="disabled">
@@ -90,10 +87,7 @@
             <label class="detail-field"><span class="detail-label">Version <app-field-info field="version" /></span><select class="app-input" [(ngModel)]="model.configuration.version" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"><option value="1.1.0">1.1.0</option><option value="2.0.0">2.0.0</option></select></label>
             <label class="detail-field"><span class="detail-label">Feature types * <app-field-info field="featureTypes" /></span><input class="app-input" [ngModel]="joinValues(model.configuration.featureTypes)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="model.configuration.featureTypes = splitValues($event); emitModelChange()" placeholder="roads, stations" /></label>
             <label class="detail-field"><span class="detail-label">Default feature type * <app-field-info field="defaultFeatureType" /></span><input class="app-input" [(ngModel)]="model.configuration.defaultFeatureType" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-            <label class="detail-field"><span class="detail-label">Output formats * <app-field-info field="outputFormats" /></span><input class="app-input" [ngModel]="joinValues(model.configuration.outputFormats)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="model.configuration.outputFormats = splitValues($event); emitModelChange()" placeholder="application/geo+json" /></label>
-            <label class="detail-field"><span class="detail-label">Default output format * <app-field-info field="defaultOutputFormat" /></span><input class="app-input" [(ngModel)]="model.configuration.defaultOutputFormat" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-            <label class="detail-field"><span class="detail-label">Result limit <app-field-info field="resultLimit" /></span><input class="app-input" type="number" min="1" [(ngModel)]="model.configuration.resultLimit" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-            <label class="detail-field"><span class="detail-label">Result limit editable <app-field-info field="resultLimitEditable" /></span><input type="checkbox" [(ngModel)]="model.configuration.resultLimitEditable" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+            <label class="detail-field"><span class="detail-label">Format * <app-field-info field="format" /></span><input class="app-input" [(ngModel)]="model.configuration.format" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" placeholder="application/geo+json" required /></label>
           </div>
         </fieldset>
         }
