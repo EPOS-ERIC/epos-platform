@@ -22,6 +22,20 @@ export class DefaultValuesEditorComponent {
     return this.allowMultiple ? values : values.slice(0, 1);
   }
 
+  protected validationMessage(value: string): string | null {
+    const normalizedValue = value.trim().replace(',', '.');
+    if (!normalizedValue || this.kind === 'STRING') return null;
+
+    const numericValue = Number(normalizedValue);
+    if (this.kind === 'INTEGER' && !Number.isInteger(numericValue)) {
+      return 'Default value must be a valid integer.';
+    }
+    if (this.kind === 'FLOAT' && !Number.isFinite(numericValue)) {
+      return 'Default value must be a valid float.';
+    }
+    return null;
+  }
+
   protected updateValue(index: number, value: string): void {
     if (this.disabled || this.readonlyView) return;
 

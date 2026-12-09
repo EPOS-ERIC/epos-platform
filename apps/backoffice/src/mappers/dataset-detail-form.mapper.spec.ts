@@ -6,6 +6,7 @@ import type {
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
 import {
+  datasetParameterDefaultValidationIssues,
   datasetRequiredFieldValidationIssues,
   distributionValidationError,
   datasetUrlValidationIssues,
@@ -858,6 +859,21 @@ describe('dataset validation helpers', () => {
     expect(hasMultipleParameterWithoutAllowedValues(formWithParameters([multipleParameter]))).toBe(true);
     multipleParameter.allowedValues.push({ value: 'value', label: '' });
     expect(hasMultipleParameterWithoutAllowedValues(formWithParameters([multipleParameter]))).toBe(false);
+  });
+
+  it('reports numeric defaults that do not match the parameter type', () => {
+    const floatParameter = coordinateParameter('LONGITUDE');
+    floatParameter.defaultValue = ['not-a-number'];
+
+    expect(datasetParameterDefaultValidationIssues(formWithParameters([floatParameter])))
+      .toEqual([{
+        label: 'Distribution 1 parameter longitude',
+        message: 'Default value must be a valid float.',
+        target: 'metadata.distributions.0.web_service',
+      }]);
+
+    floatParameter.defaultValue = ['12,5'];
+    expect(datasetParameterDefaultValidationIssues(formWithParameters([floatParameter]))).toEqual([]);
   });
 
   it('requires explode parameters to be multiple-value query parameters', () => {

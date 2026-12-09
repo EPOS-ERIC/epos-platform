@@ -31,7 +31,7 @@
             </div>
             @if (model.configuration.type === 'DYNAMIC') {
               <p class="temporal-warning temporal-warning--warning dynamic-configuration-hint" role="note">
-                DYNAMIC services require exactly two coordinate parameters: one FLOAT with the LONGITUDE role and one FLOAT with the LATITUDE role. Both must be required, editable, single-value, and have no default or allowed values.
+                DYNAMIC services require exactly two coordinate parameters: one FLOAT with the LONGITUDE role and one FLOAT with the LATITUDE role. Both must be required, editable, single-value, have a default value, have no allowed values, and not use explode.
               </p>
             }
           </div>

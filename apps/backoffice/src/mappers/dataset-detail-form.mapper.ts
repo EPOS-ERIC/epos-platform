@@ -275,6 +275,27 @@ export function datasetRequiredFieldValidationIssues(form: DatasetDetailForm): F
   return issues;
 }
 
+export function datasetParameterDefaultValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
+  const issues: FormValidationIssue[] = [];
+
+  form.distributions.forEach((distribution, distributionIndex) => {
+    if (distribution.kind !== 'web-service') return;
+
+    invalidNumericDefaultParameters(webServiceAllParameters(distribution.webService.configuration))
+      .forEach((parameter) => {
+        const parameterName = parameter.name.trim() || parameter.label.trim() || 'Unnamed parameter';
+        const valueType = parameter.kind === 'INTEGER' ? 'integer' : 'float';
+        issues.push({
+          label: `Distribution ${distributionIndex + 1} parameter ${parameterName}`,
+          message: `Default value must be a valid ${valueType}.`,
+          target: `metadata.distributions.${distributionIndex}.web_service`,
+        });
+      });
+  });
+
+  return issues;
+}
+
 export function distributionValidationError(form: DatasetDetailForm): string | null {
   for (const [index, distribution] of form.distributions.entries()) {
     const label = `Distribution ${index + 1}`;
@@ -1045,6 +1066,24 @@ function hasScalarDefaultOutsideAllowedValues(
     const defaultValue = toNumberOrNull(value);
     return defaultValue !== null
       && !allowedValues.some((option) => toNumberOrNull(option.value) === defaultValue);
+  });
+}
+
+function invalidNumericDefaultParameters(
+  parameters: Array<DatasetWebServiceParameterForm | DatasetWebServiceScalarParameterForm>,
+): Array<Extract<DatasetWebServiceParameterForm | DatasetWebServiceScalarParameterForm, { kind: 'INTEGER' | 'FLOAT' }>> {
+  return parameters.flatMap((parameter) => {
+    if (parameter.kind === 'TEMPLATE') {
+      return invalidNumericDefaultParameters(parameter.parameters);
+    }
+    if (parameter.kind !== 'INTEGER' && parameter.kind !== 'FLOAT') return [];
+
+    const hasInvalidDefault = parameter.defaultValue.some((value) => {
+      if (!hasIdentifierValue(value)) return false;
+      const numericValue = toNumberOrNull(value);
+      return numericValue === null || (parameter.kind === 'INTEGER' && !Number.isInteger(numericValue));
+    });
+    return hasInvalidDefault ? [parameter] : [];
   });
 }
 
