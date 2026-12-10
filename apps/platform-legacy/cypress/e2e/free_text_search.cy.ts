@@ -37,12 +37,7 @@ describe('Free text search', () => {
     cy.getByDataCy('distribution-list-table > tbody')
       .children()
       .then(($rows) => {
-        expect($rows).to.have.length(expectedResults.length);
-
-        $rows.each((index, $row) => {
-          cy.wrap($row)
-            .should('contain', keyword[index]);
-        });
+        expect($rows.toArray().map(row => row.id)).to.have.members(expectedResults);
       });
   });
 });

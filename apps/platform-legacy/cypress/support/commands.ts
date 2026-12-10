@@ -144,6 +144,13 @@ Cypress.Commands.add('searchForService', (service: Service) => {
 });
 
 Cypress.Commands.add('interceptService', (service: Service) => {
+  if (service.id === GNSS_STATIONS_WITH_PRODUCTS.id) {
+    cy.intercept('GET', '**/api/v1/organizations/2f96f31e-5c82-46e1-877f-be595f68cd86', {
+      id: '2f96f31e-5c82-46e1-877f-be595f68cd86',
+      name: 'UBI - University of Beira Interior',
+      address: { country: 'PT' },
+    });
+  }
   // Intercept all the possible request for this service, stubbing them with the correct fixture and save a reference to the request to be able to wait on it
   // Details belong to the dataset version returned by discovery.
   cy.fixture(service.searchJson()).then((datasets: Array<{ resource_id: string; version_id: string }>) => {

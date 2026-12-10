@@ -59,7 +59,7 @@ describe('Test info popup', () => {
               expect(val).to.eq('GNSS Data and Products');
               break;
             case 'Categories':
-              expect(val).to.eq('Station Information');
+              expect(val).to.eq('Products > Station Information');
               break;
             case 'Description':
               expect(val).to.eq('Displays the GNSS stations that provide GNSS Products on the map. Returns their metadata as a json, geojson, or csv file.');
@@ -142,9 +142,9 @@ describe('Test info popup', () => {
     cy.getByDataCy('details-dialog-service-value').then(($values) => {
       cy.getByDataCy('details-dialog-service-key').then(($keys) => {
 
-        expect($values).to.have.length(4);
+        expect($values).to.have.length(3);
         expect([...$keys].map(key => key.textContent.trim())).to.deep.equal([
-          'Service Provider', 'Service Endpoint', 'Service Documentation', 'Service Type',
+          'Service Provider', 'Service Endpoint', 'Service Documentation',
         ]);
         // Check if the values are populated correctly
         $values.each((i, value) => {
@@ -153,16 +153,13 @@ describe('Test info popup', () => {
 
           switch (key) {
             case 'Service Provider':
-              expect(val).to.eq('UBI - University of Beira Interior');
+              expect(val).to.eq('UBI - University of Beira Interior - PT');
               break;
             case 'Service Endpoint':
               expect(val).to.eq('https://gnssproducts.epos.ubi.pt/GlassFramework/webresources/stations/v2/station/bbox/{minLon}/{minLat}/{maxLon}/{maxLat}?with=2');
               break;
             case 'Service Documentation':
               expect(val).to.eq('https://gnss-epos.eu/ics-tcs/');
-              break;
-            case 'Service Type':
-              expect(val).to.eq('HTTP');
               break;
             default:
               throw new Error('Unknown key: ' + key);

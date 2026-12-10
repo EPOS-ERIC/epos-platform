@@ -8,11 +8,6 @@ describe('Service card', () => {
   it('Test service card content', () => {
     // 🔧 Stub all calls for this service (as in the other test)
     cy.interceptService(GNSS_STATIONS_WITH_PRODUCTS);
-    cy.intercept('GET', '**/api/v1/organizations/2f96f31e-5c82-46e1-877f-be595f68cd86', {
-      id: '2f96f31e-5c82-46e1-877f-be595f68cd86',
-      name: 'UBI - University of Beira Interior',
-      address: { country: 'PT' },
-    });
     cy.log('Intercepted all service calls');
 
     // (optional) do the search first, it's fine
