@@ -14,29 +14,74 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Never check out or execute PR code in this secret-bearing workflow.
+      - name: Install Markdown converter
+        run: python3 -m pip install 'md2mrkdwn==0.4.5' 'wcwidth==0.9.6'
+
+      - name: Prepare Slack message
+        id: message
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          import re
+
+          from md2mrkdwn import convert
+
+          def description(body):
+              # GitHub HTML details have no Slack equivalent; retain their text.
+              body = re.sub(r'</?(?:details|summary)\b[^>]*>', '', body, flags=re.I)
+              body = re.sub(r'<br\s*/?>', '\n', body, flags=re.I)
+              body = re.sub(r'</?pre\b[^>]*>', '```', body, flags=re.I)
+              body = html.escape(html.unescape(body), quote=False)
+              text = convert(body).strip()
+              suffix = '\n\n… Description truncated; see PR for full text.'
+              if len(text) > 3000:
+                  text = text[:3000 - len(suffix)].rstrip() + suffix
+              return text
+
+          def message(title, author, body, url):
+              title = html.escape(title, quote=False).replace('\n', ' ')
+              author = html.escape(author, quote=False)
+              blocks = [{
+                  'type': 'section',
+                  'text': {'type': 'mrkdwn', 'text': f'> *{title}*\n> @{author}'},
+              }]
+              text = description(body)
+              if text:
+                  blocks.append({'type': 'section', 'text': {'type': 'mrkdwn', 'text': text}})
+              blocks.extend([
+                  {'type': 'actions', 'elements': [
+                      {'type': 'button', 'text': {'type': 'plain_text', 'text': 'View PR'}, 'url': url},
+                      {'type': 'button', 'text': {'type': 'plain_text', 'text': 'View changes'}, 'url': url + '/files'},
+                  ]},
+                  {'type': 'divider'},
+              ])
+              return {'unfurl_links': False, 'unfurl_media': False, 'blocks': blocks}
+
+          sample = message('Title', 'author', '<details><summary>Details</summary>\n**Fix**</details>', 'https://example.com/pr')
+          assert 'Details' in sample['blocks'][1]['text']['text']
+          assert '*Fix*' in sample['blocks'][1]['text']['text']
+          assert len(description('x' * 4000)) <= 3000
+          assert 'truncated' in description('x' * 4000)
+          assert message('Title', 'author', '', 'https://example.com/pr')['blocks'][1]['type'] == 'actions'
+          assert sample['blocks'][-2]['elements'][1]['url'].endswith('/files')
+          assert sample['blocks'][-1]['type'] == 'divider'
+
+          payload = message(os.environ['PR_TITLE'], os.environ['PR_AUTHOR'], os.environ['PR_BODY'], os.environ['PR_URL'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('payload=' + json.dumps(payload, ensure_ascii=True) + '\n')
+          PY
+
       - name: Post to Slack
         uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
           webhook-type: incoming-webhook
           errors: true
-          payload: |
-            {
-              "unfurl_links": false,
-              "unfurl_media": false,
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": ${{ toJSON(format('*{0}* — *@{1}*', github.event.pull_request.title, github.event.pull_request.user.login)) }}
-                  },
-                  "accessory": {
-                    "type": "button",
-                    "text": {"type": "plain_text", "text": "View PR"},
-                    "url": ${{ toJSON(github.event.pull_request.html_url) }}
-                  }
-                }${{ github.event.pull_request.body && format(',{{"type":"divider"}},{{"type":"markdown","text":{0}}}', toJSON(github.event.pull_request.body)) || '' }},
-                {"type": "divider"}
-              ]
-            }
+          payload: ${{ steps.message.outputs.payload }}
