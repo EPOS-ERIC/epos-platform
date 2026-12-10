@@ -800,7 +800,7 @@ function buildWebServiceConfigurationDraft(
       );
       return {
         type: configuration.type,
-        template_url: configuration.templateUrl,
+        template_url: configuration.templateUrl.trim(),
         method: configuration.method,
         format: configuration.format,
         parameters: parameterDrafts(configuration.parameters),
