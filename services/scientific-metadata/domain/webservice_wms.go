@@ -2,7 +2,6 @@ package domain
 
 import (
 	"fmt"
-	"net/url"
 	"strings"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
@@ -69,15 +68,11 @@ func parseWMSParameters(values []WebServiceParameterInput, field string, reserve
 }
 
 // normalizeWMSURL trims whitespace and drops the fragment, preserving provider query options.
-// It requires the result to be an absolute HTTP(S) URL.
+// It requires the result to be an absolute HTTPS URL.
 func normalizeWMSURL(value *string) error {
 	normalized, _, _ := strings.Cut(strings.TrimSpace(*value), "#")
-	if normalized == "" {
-		return apperror.Field("capabilities_url", "URL must not be blank.", nil)
-	}
-	parsed, err := url.Parse(normalized)
-	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
-		return apperror.Field("capabilities_url", "URL must be an absolute HTTP(S) URL.", err)
+	if err := normalizeHTTPSURL(&normalized, "capabilities_url"); err != nil {
+		return err
 	}
 	*value = normalized
 	return nil
