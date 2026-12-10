@@ -561,7 +561,7 @@ describe('toDatasetSaveRequest', () => {
         ...common,
         type: 'WFS',
         available_formats: [{ kind: 'ORIGINAL', output_format: 'application/geo+json', label: 'GeoJSON' }],
-        get_feature_template_url: 'https://example.test/wfs/{featureType}',
+        get_feature_template_url: '  https://example.test/wfs/{featureType}  ',
         version: '2.0.0',
         feature_types: ['stations'],
         default_feature_type: 'stations',
@@ -573,7 +573,7 @@ describe('toDatasetSaveRequest', () => {
       {
         ...common,
         type: 'WMS',
-        capabilities_url: 'https://example.test/wms?service=WMS&request=GetCapabilities',
+        capabilities_url: '  https://example.test/wms?service=WMS&request=GetCapabilities  ',
         default_layer: 'stations',
         layers: [{
           id: 'wms-layer-id',
@@ -590,7 +590,7 @@ describe('toDatasetSaveRequest', () => {
       {
         ...common,
         type: 'WMTS',
-        capabilities_url: 'https://example.test/wmts/capabilities.xml',
+        capabilities_url: '  https://example.test/wmts/capabilities.xml  ',
         default_layer: 'stations',
         layers: [{
           id: 'wmts-layer-id',
@@ -623,14 +623,43 @@ describe('toDatasetSaveRequest', () => {
       expect(requestDistribution.web_service).not.toHaveProperty('configuration');
       expect(requestDistribution.web_service).not.toHaveProperty('available_formats');
       if (requestDistribution.web_service.type === 'WFS') {
+        expect(requestDistribution.web_service.get_feature_template_url)
+          .toBe('https://example.test/wfs/{featureType}');
         expect(requestDistribution.web_service.default_feature_type).toBe('stations');
         expect(requestDistribution.web_service.format).toBe('application/geo+json');
       } else if (requestDistribution.web_service.type === 'WMS' || requestDistribution.web_service.type === 'WMTS') {
+        expect(requestDistribution.web_service.capabilities_url).toBe(
+          requestDistribution.web_service.type === 'WMS'
+            ? 'https://example.test/wms?service=WMS&request=GetCapabilities'
+            : 'https://example.test/wmts/capabilities.xml',
+        );
         expect(requestDistribution.web_service.layers[0]).toMatchObject({
           resource_id: `${requestDistribution.web_service.type.toLowerCase()}-layer-resource-id`,
           name: 'stations',
         });
       }
+    }
+  });
+
+  it('trims HTTP and DYNAMIC template URLs before saving', () => {
+    for (const type of ['HTTP', 'DYNAMIC'] as const) {
+      const form = formWithParameters([]);
+      const formDistribution = form.distributions[0];
+      if (formDistribution.kind !== 'web-service' || formDistribution.webService.configuration.type !== 'HTTP') {
+        throw new Error('Expected HTTP web service form');
+      }
+      formDistribution.webService.configuration.type = type;
+      formDistribution.webService.configuration.templateUrl = '  https://example.test/items/{id}  ';
+
+      const requestDistribution = toDatasetSaveRequest(form, 1, datasetMetadata()).metadata.distributions?.[0];
+      if (!requestDistribution || requestDistribution.type !== WEB_SERVICE_TYPE) {
+        throw new Error('Expected web service draft');
+      }
+      if (requestDistribution.web_service.type !== type) {
+        throw new Error(`Expected ${type} web service draft`);
+      }
+
+      expect(requestDistribution.web_service.template_url).toBe('https://example.test/items/{id}');
     }
   });
 

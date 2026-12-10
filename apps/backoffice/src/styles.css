@@ -39,6 +39,18 @@
   color-scheme: dark;
 }
 
+.webservice-summary-status--open {
+  display: none;
+}
+
+.webservice-subsection[open] > .webservice-subsection-summary > .webservice-summary-status--closed {
+  display: none;
+}
+
+.webservice-subsection[open] > .webservice-subsection-summary > .webservice-summary-status--open {
+  display: inline;
+}
+
 html,
 body {
   min-height: 100%;
