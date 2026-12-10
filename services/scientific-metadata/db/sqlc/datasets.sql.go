@@ -724,8 +724,7 @@ INSERT INTO
         TYPE,
         visible_on,
         provider_organization_id,
-        documentation_uri,
-        keywords
+        documentation_uri
     )
 VALUES
     (
@@ -735,8 +734,7 @@ VALUES
         $4,
         $5,
         $6,
-        $7,
-        $8
+        $7
     )
 `
 
@@ -748,7 +746,6 @@ type AddLifecycleWebServiceParams struct {
 	VisibleOn              []WebServiceVisibleOn
 	ProviderOrganizationID *uuid.UUID
 	DocumentationUri       *string
-	Keywords               []string
 }
 
 func (q *Queries) AddLifecycleWebService(ctx context.Context, arg AddLifecycleWebServiceParams) error {
@@ -760,7 +757,6 @@ func (q *Queries) AddLifecycleWebService(ctx context.Context, arg AddLifecycleWe
 		arg.VisibleOn,
 		arg.ProviderOrganizationID,
 		arg.DocumentationUri,
-		arg.Keywords,
 	)
 	return err
 }
@@ -1006,8 +1002,7 @@ inserted_web_services AS (
             TYPE,
             visible_on,
             provider_organization_id,
-            documentation_uri,
-            keywords
+            documentation_uri
         )
     SELECT
         uuid_generate_v5(
@@ -1037,8 +1032,7 @@ inserted_web_services AS (
         TYPE,
         visible_on,
         provider_organization_id,
-        documentation_uri,
-        keywords
+        documentation_uri
     FROM
         web_services AS source
     WHERE
@@ -3454,7 +3448,7 @@ func (q *Queries) ListLifecycleWebServiceParameters(ctx context.Context, webServ
 
 const listLifecycleWebServices = `-- name: ListLifecycleWebServices :many
 SELECT
-    service.id, service.resource_id, service.dataset_version_id, service.type, service.visible_on, service.provider_organization_id, service.documentation_uri, service.keywords
+    service.id, service.resource_id, service.dataset_version_id, service.type, service.visible_on, service.provider_organization_id, service.documentation_uri
 FROM
     web_services AS service
 WHERE
@@ -3484,7 +3478,6 @@ func (q *Queries) ListLifecycleWebServices(ctx context.Context, datasetVersionID
 			&i.WebService.VisibleOn,
 			&i.WebService.ProviderOrganizationID,
 			&i.WebService.DocumentationUri,
-			&i.WebService.Keywords,
 		); err != nil {
 			return nil, err
 		}

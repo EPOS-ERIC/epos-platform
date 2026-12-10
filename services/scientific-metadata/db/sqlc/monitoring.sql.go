@@ -57,7 +57,7 @@ func (q *Queries) ListMonitoringDatasetContactPoints(ctx context.Context, datase
 
 const listMonitoringWebServices = `-- name: ListMonitoringWebServices :many
 SELECT
-    service.id, service.resource_id, service.dataset_version_id, service.type, service.visible_on, service.provider_organization_id, service.documentation_uri, service.keywords
+    service.id, service.resource_id, service.dataset_version_id, service.type, service.visible_on, service.provider_organization_id, service.documentation_uri
 FROM
     web_services AS service
 WHERE
@@ -83,7 +83,6 @@ func (q *Queries) ListMonitoringWebServices(ctx context.Context, webServiceIds [
 			&i.VisibleOn,
 			&i.ProviderOrganizationID,
 			&i.DocumentationUri,
-			&i.Keywords,
 		); err != nil {
 			return nil, err
 		}

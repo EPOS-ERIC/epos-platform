@@ -7854,16 +7854,6 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
 				e.FieldStart("capabilities_url")
 				json.EncodeURI(e, s.CapabilitiesURL)
 			}
@@ -7946,16 +7936,6 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
 				e.FieldStart("capabilities_url")
 				json.EncodeURI(e, s.CapabilitiesURL)
 			}
@@ -8025,16 +8005,6 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 					e.ArrStart()
 					for _, elem := range s.ContactPoints {
 						json.EncodeUUID(e, elem)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
 					}
 					e.ArrEnd()
 				}
@@ -8125,16 +8095,6 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 					e.ArrStart()
 					for _, elem := range s.ContactPoints {
 						json.EncodeUUID(e, elem)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
 					}
 					e.ArrEnd()
 				}
@@ -8243,16 +8203,6 @@ func (s DatasetWebService) encodeFields(e *jx.Encoder) {
 					e.ArrStart()
 					for _, elem := range s.ContactPoints {
 						json.EncodeUUID(e, elem)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
 					}
 					e.ArrEnd()
 				}
@@ -13464,16 +13414,6 @@ func (s *DynamicWebService) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("template_url")
 		e.Str(s.TemplateURL)
 	}
@@ -13545,26 +13485,25 @@ func (s *DynamicWebService) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDynamicWebService = [19]string{
+var jsonFieldsNameOfDynamicWebService = [18]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
 	3:  "provider",
 	4:  "documentation_uri",
 	5:  "contact_points",
-	6:  "keywords",
-	7:  "template_url",
-	8:  "method",
-	9:  "parameters",
-	10: "body_content_type",
-	11: "body_template",
-	12: "body_required",
-	13: "body_parameters",
-	14: "format",
-	15: "type",
-	16: "available_formats",
-	17: "supports_bbox",
-	18: "supports_temporal_range",
+	6:  "template_url",
+	7:  "method",
+	8:  "parameters",
+	9:  "body_content_type",
+	10: "body_template",
+	11: "body_required",
+	12: "body_parameters",
+	13: "format",
+	14: "type",
+	15: "available_formats",
+	16: "supports_bbox",
+	17: "supports_temporal_range",
 }
 
 // Decode decodes DynamicWebService from json.
@@ -13649,25 +13588,8 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "template_url":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.TemplateURL = string(v)
@@ -13679,7 +13601,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"template_url\"")
 			}
 		case "method":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Method.Decode(d); err != nil {
 					return err
@@ -13753,7 +13675,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body_parameters\"")
 			}
 		case "format":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.Format = string(v)
@@ -13765,7 +13687,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "type":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -13775,7 +13697,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "available_formats":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.AvailableFormats = make([]AvailableFormat, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -13793,7 +13715,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"available_formats\"")
 			}
 		case "supports_bbox":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsBbox = bool(v)
@@ -13805,7 +13727,7 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_bbox\"")
 			}
 		case "supports_temporal_range":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsTemporalRange = bool(v)
@@ -13826,9 +13748,9 @@ func (s *DynamicWebService) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
-		0b10000011,
-		0b11000001,
-		0b00000111,
+		0b11000011,
+		0b11100000,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -13918,16 +13840,6 @@ func (s *DynamicWebServiceDraft) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("template_url")
 		e.Str(s.TemplateURL)
 	}
@@ -13983,22 +13895,21 @@ func (s *DynamicWebServiceDraft) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDynamicWebServiceDraft = [15]string{
+var jsonFieldsNameOfDynamicWebServiceDraft = [14]string{
 	0:  "resource_id",
 	1:  "visible_on",
 	2:  "provider",
 	3:  "documentation_uri",
 	4:  "contact_points",
-	5:  "keywords",
-	6:  "template_url",
-	7:  "method",
-	8:  "parameters",
-	9:  "body_content_type",
-	10: "body_template",
-	11: "body_required",
-	12: "body_parameters",
-	13: "format",
-	14: "type",
+	5:  "template_url",
+	6:  "method",
+	7:  "parameters",
+	8:  "body_content_type",
+	9:  "body_template",
+	10: "body_required",
+	11: "body_parameters",
+	12: "format",
+	13: "type",
 }
 
 // Decode decodes DynamicWebServiceDraft from json.
@@ -14069,25 +13980,8 @@ func (s *DynamicWebServiceDraft) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "template_url":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.TemplateURL = string(v)
@@ -14099,7 +13993,7 @@ func (s *DynamicWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"template_url\"")
 			}
 		case "method":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Method.Decode(d); err != nil {
 					return err
@@ -14173,7 +14067,7 @@ func (s *DynamicWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body_parameters\"")
 			}
 		case "format":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.Format = string(v)
@@ -14185,7 +14079,7 @@ func (s *DynamicWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "type":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -14204,8 +14098,8 @@ func (s *DynamicWebServiceDraft) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11000000,
 		0b01100000,
+		0b00110000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -17136,16 +17030,6 @@ func (s *HttpWebService) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("template_url")
 		e.Str(s.TemplateURL)
 	}
@@ -17217,26 +17101,25 @@ func (s *HttpWebService) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfHttpWebService = [19]string{
+var jsonFieldsNameOfHttpWebService = [18]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
 	3:  "provider",
 	4:  "documentation_uri",
 	5:  "contact_points",
-	6:  "keywords",
-	7:  "template_url",
-	8:  "method",
-	9:  "parameters",
-	10: "body_content_type",
-	11: "body_template",
-	12: "body_required",
-	13: "body_parameters",
-	14: "format",
-	15: "type",
-	16: "available_formats",
-	17: "supports_bbox",
-	18: "supports_temporal_range",
+	6:  "template_url",
+	7:  "method",
+	8:  "parameters",
+	9:  "body_content_type",
+	10: "body_template",
+	11: "body_required",
+	12: "body_parameters",
+	13: "format",
+	14: "type",
+	15: "available_formats",
+	16: "supports_bbox",
+	17: "supports_temporal_range",
 }
 
 // Decode decodes HttpWebService from json.
@@ -17321,25 +17204,8 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "template_url":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.TemplateURL = string(v)
@@ -17351,7 +17217,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"template_url\"")
 			}
 		case "method":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Method.Decode(d); err != nil {
 					return err
@@ -17425,7 +17291,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body_parameters\"")
 			}
 		case "format":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.Format = string(v)
@@ -17437,7 +17303,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "type":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -17447,7 +17313,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "available_formats":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.AvailableFormats = make([]AvailableFormat, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -17465,7 +17331,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"available_formats\"")
 			}
 		case "supports_bbox":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsBbox = bool(v)
@@ -17477,7 +17343,7 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_bbox\"")
 			}
 		case "supports_temporal_range":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsTemporalRange = bool(v)
@@ -17498,9 +17364,9 @@ func (s *HttpWebService) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
-		0b10000011,
-		0b11000001,
-		0b00000111,
+		0b11000011,
+		0b11100000,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -17590,16 +17456,6 @@ func (s *HttpWebServiceDraft) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("template_url")
 		e.Str(s.TemplateURL)
 	}
@@ -17655,22 +17511,21 @@ func (s *HttpWebServiceDraft) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfHttpWebServiceDraft = [15]string{
+var jsonFieldsNameOfHttpWebServiceDraft = [14]string{
 	0:  "resource_id",
 	1:  "visible_on",
 	2:  "provider",
 	3:  "documentation_uri",
 	4:  "contact_points",
-	5:  "keywords",
-	6:  "template_url",
-	7:  "method",
-	8:  "parameters",
-	9:  "body_content_type",
-	10: "body_template",
-	11: "body_required",
-	12: "body_parameters",
-	13: "format",
-	14: "type",
+	5:  "template_url",
+	6:  "method",
+	7:  "parameters",
+	8:  "body_content_type",
+	9:  "body_template",
+	10: "body_required",
+	11: "body_parameters",
+	12: "format",
+	13: "type",
 }
 
 // Decode decodes HttpWebServiceDraft from json.
@@ -17741,25 +17596,8 @@ func (s *HttpWebServiceDraft) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "template_url":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.TemplateURL = string(v)
@@ -17771,7 +17609,7 @@ func (s *HttpWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"template_url\"")
 			}
 		case "method":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Method.Decode(d); err != nil {
 					return err
@@ -17845,7 +17683,7 @@ func (s *HttpWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body_parameters\"")
 			}
 		case "format":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.Format = string(v)
@@ -17857,7 +17695,7 @@ func (s *HttpWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "type":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -17876,8 +17714,8 @@ func (s *HttpWebServiceDraft) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11000000,
 		0b01100000,
+		0b00110000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -37412,16 +37250,6 @@ func (s WebServiceDraft) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
 				e.FieldStart("capabilities_url")
 				json.EncodeURI(e, s.CapabilitiesURL)
 			}
@@ -37502,16 +37330,6 @@ func (s WebServiceDraft) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
 				e.FieldStart("capabilities_url")
 				json.EncodeURI(e, s.CapabilitiesURL)
 			}
@@ -37584,16 +37402,6 @@ func (s WebServiceDraft) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
 				e.FieldStart("get_feature_template_url")
 				e.Str(s.GetFeatureTemplateURL)
 			}
@@ -37661,16 +37469,6 @@ func (s WebServiceDraft) encodeFields(e *jx.Encoder) {
 					e.ArrStart()
 					for _, elem := range s.ContactPoints {
 						json.EncodeUUID(e, elem)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
 					}
 					e.ArrEnd()
 				}
@@ -37761,16 +37559,6 @@ func (s WebServiceDraft) encodeFields(e *jx.Encoder) {
 					e.ArrStart()
 					for _, elem := range s.ContactPoints {
 						json.EncodeUUID(e, elem)
-					}
-					e.ArrEnd()
-				}
-			}
-			{
-				if s.Keywords != nil {
-					e.FieldStart("keywords")
-					e.ArrStart()
-					for _, elem := range s.Keywords {
-						elem.Encode(e)
 					}
 					e.ArrEnd()
 				}
@@ -38098,16 +37886,6 @@ func (s *WfsWebService) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("type")
 		s.Type.Encode(e)
 	}
@@ -38161,24 +37939,23 @@ func (s *WfsWebService) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWfsWebService = [17]string{
+var jsonFieldsNameOfWfsWebService = [16]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
 	3:  "provider",
 	4:  "documentation_uri",
 	5:  "contact_points",
-	6:  "keywords",
-	7:  "type",
-	8:  "get_feature_template_url",
-	9:  "version",
-	10: "feature_types",
-	11: "default_feature_type",
-	12: "format",
-	13: "parameters",
-	14: "available_formats",
-	15: "supports_bbox",
-	16: "supports_temporal_range",
+	6:  "type",
+	7:  "get_feature_template_url",
+	8:  "version",
+	9:  "feature_types",
+	10: "default_feature_type",
+	11: "format",
+	12: "parameters",
+	13: "available_formats",
+	14: "supports_bbox",
+	15: "supports_temporal_range",
 }
 
 // Decode decodes WfsWebService from json.
@@ -38186,7 +37963,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode WfsWebService to nil")
 	}
-	var requiredBitSet [3]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -38263,25 +38040,8 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "type":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -38291,7 +38051,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "get_feature_template_url":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.GetFeatureTemplateURL = string(v)
@@ -38303,7 +38063,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"get_feature_template_url\"")
 			}
 		case "version":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Version.Decode(d); err != nil {
 					return err
@@ -38313,7 +38073,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"version\"")
 			}
 		case "feature_types":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.FeatureTypes = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -38333,7 +38093,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"feature_types\"")
 			}
 		case "default_feature_type":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.DefaultFeatureType = string(v)
@@ -38345,7 +38105,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_feature_type\"")
 			}
 		case "format":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Format = string(v)
@@ -38357,7 +38117,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "parameters":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Parameters = make([]Parameter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -38375,7 +38135,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"parameters\"")
 			}
 		case "available_formats":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				s.AvailableFormats = make([]AvailableFormat, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -38393,7 +38153,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"available_formats\"")
 			}
 		case "supports_bbox":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsBbox = bool(v)
@@ -38405,7 +38165,7 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_bbox\"")
 			}
 		case "supports_temporal_range":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsTemporalRange = bool(v)
@@ -38425,10 +38185,9 @@ func (s *WfsWebService) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [3]uint8{
-		0b10000011,
+	for i, mask := range [2]uint8{
+		0b11000011,
 		0b11111111,
-		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -38518,16 +38277,6 @@ func (s *WfsWebServiceDraft) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("type")
 		s.Type.Encode(e)
 	}
@@ -38565,20 +38314,19 @@ func (s *WfsWebServiceDraft) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWfsWebServiceDraft = [13]string{
+var jsonFieldsNameOfWfsWebServiceDraft = [12]string{
 	0:  "resource_id",
 	1:  "visible_on",
 	2:  "provider",
 	3:  "documentation_uri",
 	4:  "contact_points",
-	5:  "keywords",
-	6:  "type",
-	7:  "get_feature_template_url",
-	8:  "version",
-	9:  "feature_types",
-	10: "default_feature_type",
-	11: "format",
-	12: "parameters",
+	5:  "type",
+	6:  "get_feature_template_url",
+	7:  "version",
+	8:  "feature_types",
+	9:  "default_feature_type",
+	10: "format",
+	11: "parameters",
 }
 
 // Decode decodes WfsWebServiceDraft from json.
@@ -38649,25 +38397,8 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "type":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -38677,7 +38408,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "get_feature_template_url":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.GetFeatureTemplateURL = string(v)
@@ -38689,7 +38420,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"get_feature_template_url\"")
 			}
 		case "version":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Version.Decode(d); err != nil {
 					return err
@@ -38699,7 +38430,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"version\"")
 			}
 		case "feature_types":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.FeatureTypes = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -38719,7 +38450,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"feature_types\"")
 			}
 		case "default_feature_type":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.DefaultFeatureType = string(v)
@@ -38731,7 +38462,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_feature_type\"")
 			}
 		case "format":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.Format = string(v)
@@ -38743,7 +38474,7 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
 		case "parameters":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.Parameters = make([]ParameterDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -38770,8 +38501,8 @@ func (s *WfsWebServiceDraft) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11000000,
-		0b00011111,
+		0b11100000,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -39354,16 +39085,6 @@ func (s *WmsWebService) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("type")
 		s.Type.Encode(e)
 	}
@@ -39409,22 +39130,21 @@ func (s *WmsWebService) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWmsWebService = [15]string{
+var jsonFieldsNameOfWmsWebService = [14]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
 	3:  "provider",
 	4:  "documentation_uri",
 	5:  "contact_points",
-	6:  "keywords",
-	7:  "type",
-	8:  "capabilities_url",
-	9:  "default_layer",
-	10: "layers",
-	11: "transparency_editable",
-	12: "default_transparency",
-	13: "get_map_parameters",
-	14: "get_feature_info_parameters",
+	6:  "type",
+	7:  "capabilities_url",
+	8:  "default_layer",
+	9:  "layers",
+	10: "transparency_editable",
+	11: "default_transparency",
+	12: "get_map_parameters",
+	13: "get_feature_info_parameters",
 }
 
 // Decode decodes WmsWebService from json.
@@ -39509,25 +39229,8 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "type":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -39537,7 +39240,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "capabilities_url":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeURI(d)
 				s.CapabilitiesURL = v
@@ -39549,7 +39252,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capabilities_url\"")
 			}
 		case "default_layer":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.DefaultLayer = string(v)
@@ -39561,7 +39264,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_layer\"")
 			}
 		case "layers":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.Layers = make([]WmsLayer, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -39579,7 +39282,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"layers\"")
 			}
 		case "transparency_editable":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.TransparencyEditable = bool(v)
@@ -39591,7 +39294,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"transparency_editable\"")
 			}
 		case "default_transparency":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Bool()
 				s.DefaultTransparency = bool(v)
@@ -39603,7 +39306,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_transparency\"")
 			}
 		case "get_map_parameters":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.GetMapParameters = make([]Parameter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -39621,7 +39324,7 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"get_map_parameters\"")
 			}
 		case "get_feature_info_parameters":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				s.GetFeatureInfoParameters = make([]Parameter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -39648,8 +39351,8 @@ func (s *WmsWebService) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10000011,
-		0b01111111,
+		0b11000011,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -39739,16 +39442,6 @@ func (s *WmsWebServiceDraft) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("type")
 		s.Type.Encode(e)
 	}
@@ -39794,21 +39487,20 @@ func (s *WmsWebServiceDraft) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWmsWebServiceDraft = [14]string{
+var jsonFieldsNameOfWmsWebServiceDraft = [13]string{
 	0:  "resource_id",
 	1:  "visible_on",
 	2:  "provider",
 	3:  "documentation_uri",
 	4:  "contact_points",
-	5:  "keywords",
-	6:  "type",
-	7:  "capabilities_url",
-	8:  "default_layer",
-	9:  "layers",
-	10: "transparency_editable",
-	11: "default_transparency",
-	12: "get_map_parameters",
-	13: "get_feature_info_parameters",
+	5:  "type",
+	6:  "capabilities_url",
+	7:  "default_layer",
+	8:  "layers",
+	9:  "transparency_editable",
+	10: "default_transparency",
+	11: "get_map_parameters",
+	12: "get_feature_info_parameters",
 }
 
 // Decode decodes WmsWebServiceDraft from json.
@@ -39879,25 +39571,8 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "type":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -39907,7 +39582,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "capabilities_url":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeURI(d)
 				s.CapabilitiesURL = v
@@ -39919,7 +39594,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capabilities_url\"")
 			}
 		case "default_layer":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.DefaultLayer = string(v)
@@ -39931,7 +39606,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_layer\"")
 			}
 		case "layers":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Layers = make([]WmsLayerDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -39949,7 +39624,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"layers\"")
 			}
 		case "transparency_editable":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.TransparencyEditable = bool(v)
@@ -39961,7 +39636,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"transparency_editable\"")
 			}
 		case "default_transparency":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.DefaultTransparency = bool(v)
@@ -39973,7 +39648,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_transparency\"")
 			}
 		case "get_map_parameters":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.GetMapParameters = make([]ParameterDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -39991,7 +39666,7 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"get_map_parameters\"")
 			}
 		case "get_feature_info_parameters":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.GetFeatureInfoParameters = make([]ParameterDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -40018,8 +39693,8 @@ func (s *WmsWebServiceDraft) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11000000,
-		0b00111111,
+		0b11100000,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -40524,16 +40199,6 @@ func (s *WmtsWebService) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("type")
 		s.Type.Encode(e)
 	}
@@ -40571,20 +40236,19 @@ func (s *WmtsWebService) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWmtsWebService = [13]string{
+var jsonFieldsNameOfWmtsWebService = [12]string{
 	0:  "id",
 	1:  "resource_id",
 	2:  "visible_on",
 	3:  "provider",
 	4:  "documentation_uri",
 	5:  "contact_points",
-	6:  "keywords",
-	7:  "type",
-	8:  "capabilities_url",
-	9:  "default_layer",
-	10: "layers",
-	11: "get_tile_parameters",
-	12: "get_feature_info_parameters",
+	6:  "type",
+	7:  "capabilities_url",
+	8:  "default_layer",
+	9:  "layers",
+	10: "get_tile_parameters",
+	11: "get_feature_info_parameters",
 }
 
 // Decode decodes WmtsWebService from json.
@@ -40669,25 +40333,8 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "type":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -40697,7 +40344,7 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "capabilities_url":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeURI(d)
 				s.CapabilitiesURL = v
@@ -40709,7 +40356,7 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capabilities_url\"")
 			}
 		case "default_layer":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.DefaultLayer = string(v)
@@ -40721,7 +40368,7 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_layer\"")
 			}
 		case "layers":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.Layers = make([]WmtsLayer, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -40739,7 +40386,7 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"layers\"")
 			}
 		case "get_tile_parameters":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.GetTileParameters = make([]Parameter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -40757,7 +40404,7 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"get_tile_parameters\"")
 			}
 		case "get_feature_info_parameters":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.GetFeatureInfoParameters = make([]Parameter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -40784,8 +40431,8 @@ func (s *WmtsWebService) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10000011,
-		0b00011111,
+		0b11000011,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -40875,16 +40522,6 @@ func (s *WmtsWebServiceDraft) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Keywords != nil {
-			e.FieldStart("keywords")
-			e.ArrStart()
-			for _, elem := range s.Keywords {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("type")
 		s.Type.Encode(e)
 	}
@@ -40922,19 +40559,18 @@ func (s *WmtsWebServiceDraft) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWmtsWebServiceDraft = [12]string{
+var jsonFieldsNameOfWmtsWebServiceDraft = [11]string{
 	0:  "resource_id",
 	1:  "visible_on",
 	2:  "provider",
 	3:  "documentation_uri",
 	4:  "contact_points",
-	5:  "keywords",
-	6:  "type",
-	7:  "capabilities_url",
-	8:  "default_layer",
-	9:  "layers",
-	10: "get_tile_parameters",
-	11: "get_feature_info_parameters",
+	5:  "type",
+	6:  "capabilities_url",
+	7:  "default_layer",
+	8:  "layers",
+	9:  "get_tile_parameters",
+	10: "get_feature_info_parameters",
 }
 
 // Decode decodes WmtsWebServiceDraft from json.
@@ -41005,25 +40641,8 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact_points\"")
 			}
-		case "keywords":
-			if err := func() error {
-				s.Keywords = make([]Keyword, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Keyword
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Keywords = append(s.Keywords, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keywords\"")
-			}
 		case "type":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -41033,7 +40652,7 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "capabilities_url":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeURI(d)
 				s.CapabilitiesURL = v
@@ -41045,7 +40664,7 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capabilities_url\"")
 			}
 		case "default_layer":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.DefaultLayer = string(v)
@@ -41057,7 +40676,7 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"default_layer\"")
 			}
 		case "layers":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Layers = make([]WmtsLayerDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -41075,7 +40694,7 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"layers\"")
 			}
 		case "get_tile_parameters":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.GetTileParameters = make([]ParameterDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -41093,7 +40712,7 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"get_tile_parameters\"")
 			}
 		case "get_feature_info_parameters":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.GetFeatureInfoParameters = make([]ParameterDraft, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -41120,8 +40739,8 @@ func (s *WmtsWebServiceDraft) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11000000,
-		0b00001111,
+		0b11100000,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

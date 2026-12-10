@@ -47,7 +47,6 @@ func toProtoWebServiceDraft(v orchestratorapi.WebServiceDraft) *scientificmetada
 			Provider:         service.Provider,
 			DocumentationURI: service.DocumentationURI,
 			ContactPoints:    service.ContactPoints,
-			Keywords:         service.Keywords,
 			TemplateURL:      service.TemplateURL,
 			Method:           service.Method,
 			Format:           service.Format,
@@ -68,17 +67,17 @@ func toProtoWebServiceDraft(v orchestratorapi.WebServiceDraft) *scientificmetada
 	case orchestratorapi.WfsWebServiceDraftWebServiceDraft:
 		service := v.WfsWebServiceDraft
 		mapped := toProtoWFSWebServiceConfigurationDraft(service)
-		mapped.Common = toProtoWebServiceCommonInput(service.ResourceID, service.VisibleOn, service.Provider, service.DocumentationURI, service.ContactPoints, service.Keywords)
+		mapped.Common = toProtoWebServiceCommonInput(service.ResourceID, service.VisibleOn, service.Provider, service.DocumentationURI, service.ContactPoints)
 		r.Service = &scientificmetadatav1.WebServiceInput_Wfs{Wfs: mapped}
 	case orchestratorapi.WmsWebServiceDraftWebServiceDraft:
 		service := v.WmsWebServiceDraft
 		mapped := toProtoWMSWebServiceConfigurationDraft(service)
-		mapped.Common = toProtoWebServiceCommonInput(service.ResourceID, service.VisibleOn, service.Provider, service.DocumentationURI, service.ContactPoints, service.Keywords)
+		mapped.Common = toProtoWebServiceCommonInput(service.ResourceID, service.VisibleOn, service.Provider, service.DocumentationURI, service.ContactPoints)
 		r.Service = &scientificmetadatav1.WebServiceInput_Wms{Wms: mapped}
 	case orchestratorapi.WmtsWebServiceDraftWebServiceDraft:
 		service := v.WmtsWebServiceDraft
 		mapped := toProtoWMTSWebServiceConfigurationDraft(service)
-		mapped.Common = toProtoWebServiceCommonInput(service.ResourceID, service.VisibleOn, service.Provider, service.DocumentationURI, service.ContactPoints, service.Keywords)
+		mapped.Common = toProtoWebServiceCommonInput(service.ResourceID, service.VisibleOn, service.Provider, service.DocumentationURI, service.ContactPoints)
 		r.Service = &scientificmetadatav1.WebServiceInput_Wmts{Wmts: mapped}
 	default:
 		return r
@@ -86,13 +85,12 @@ func toProtoWebServiceDraft(v orchestratorapi.WebServiceDraft) *scientificmetada
 	return r
 }
 
-func toProtoWebServiceCommonInput(resourceID orchestratorapi.OptUUID, visibleOn orchestratorapi.OptNilWebServiceVisibleOnArray, provider orchestratorapi.OptUUID, documentation orchestratorapi.OptURI, contacts []uuid.UUID, keywords []orchestratorapi.Keyword) *scientificmetadatav1.WebServiceCommonInput {
+func toProtoWebServiceCommonInput(resourceID orchestratorapi.OptUUID, visibleOn orchestratorapi.OptNilWebServiceVisibleOnArray, provider orchestratorapi.OptUUID, documentation orchestratorapi.OptURI, contacts []uuid.UUID) *scientificmetadatav1.WebServiceCommonInput {
 	result := &scientificmetadatav1.WebServiceCommonInput{
 		ResourceId:    protoOptionalUUID(resourceID),
 		ProviderId:    protoOptionalUUID(provider),
 		VisibleOn:     toProtoWebServiceVisibleOn(visibleOn),
 		ContactPoints: uuidStrings(contacts),
-		Keywords:      toProtoKeywords(keywords),
 	}
 	if documentation.Set {
 		result.DocumentationUri = new(documentation.Value.String())
@@ -102,7 +100,7 @@ func toProtoWebServiceCommonInput(resourceID orchestratorapi.OptUUID, visibleOn 
 
 func toProtoHTTPWebServiceDraft(value orchestratorapi.HttpWebServiceDraft) *scientificmetadatav1.HTTPWebServiceInput {
 	result := &scientificmetadatav1.HTTPWebServiceInput{
-		Common:      toProtoWebServiceCommonInput(value.ResourceID, value.VisibleOn, value.Provider, value.DocumentationURI, value.ContactPoints, value.Keywords),
+		Common:      toProtoWebServiceCommonInput(value.ResourceID, value.VisibleOn, value.Provider, value.DocumentationURI, value.ContactPoints),
 		TemplateUrl: value.TemplateURL,
 		Method:      toProtoWebServiceMethod(value.Method),
 		Format:      value.Format,

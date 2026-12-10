@@ -444,8 +444,7 @@ inserted_web_services AS (
             TYPE,
             visible_on,
             provider_organization_id,
-            documentation_uri,
-            keywords
+            documentation_uri
         )
     SELECT
         uuid_generate_v5(
@@ -475,8 +474,7 @@ inserted_web_services AS (
         TYPE,
         visible_on,
         provider_organization_id,
-        documentation_uri,
-        keywords
+        documentation_uri
     FROM
         web_services AS source
     WHERE
@@ -1185,8 +1183,7 @@ INSERT INTO
         TYPE,
         visible_on,
         provider_organization_id,
-        documentation_uri,
-        keywords
+        documentation_uri
     )
 VALUES
     (
@@ -1196,8 +1193,7 @@ VALUES
         sqlc.arg(TYPE),
         sqlc.arg(visible_on),
         sqlc.narg(provider_organization_id),
-        sqlc.narg(documentation_uri),
-        sqlc.arg(keywords)
+        sqlc.narg(documentation_uri)
     );
 
 -- name: AddLifecycleGenericWebService :exec

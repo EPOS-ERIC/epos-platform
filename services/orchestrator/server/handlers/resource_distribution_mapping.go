@@ -112,9 +112,6 @@ func toAPIWebServiceCommon(value *scientificmetadatav1.WebServiceCommon) (orches
 		VisibleOn:     visibleOn,
 		ContactPoints: make([]uuid.UUID, 0, len(value.ContactPoints)),
 	}
-	if len(value.Keywords) > 0 {
-		result.Keywords = toAPIKeywords(value.Keywords)
-	}
 	if value.ProviderReference != nil {
 		providerID, err := parseUUID("web_service.provider_id", value.ProviderReference.GetId())
 		if err != nil {
@@ -170,7 +167,6 @@ func toAPIWebService(value *scientificmetadatav1.WebService) (orchestratorapi.Da
 			Provider:              generic.Provider,
 			DocumentationURI:      generic.DocumentationURI,
 			ContactPoints:         generic.ContactPoints,
-			Keywords:              generic.Keywords,
 			Type:                  orchestratorapi.DynamicWebServiceTypeDYNAMIC,
 			TemplateURL:           generic.TemplateURL,
 			Method:                generic.Method,
@@ -280,7 +276,6 @@ func toAPIWFSWebServiceConfiguration(value *scientificmetadatav1.WFSWebService) 
 		Provider:              common.Provider,
 		DocumentationURI:      common.DocumentationURI,
 		ContactPoints:         common.ContactPoints,
-		Keywords:              common.Keywords,
 		AvailableFormats:      formats,
 		Type:                  orchestratorapi.WfsWebServiceTypeWFS,
 		GetFeatureTemplateURL: value.GetGetFeatureTemplateUrl(),
@@ -314,7 +309,6 @@ func toAPIWMTSWebServiceConfiguration(value *scientificmetadatav1.WMTSWebService
 		Provider:         common.Provider,
 		DocumentationURI: common.DocumentationURI,
 		ContactPoints:    common.ContactPoints,
-		Keywords:         common.Keywords,
 		Type:             orchestratorapi.WmtsWebServiceTypeWMTS,
 		CapabilitiesURL:  capabilitiesURL,
 		DefaultLayer:     value.GetDefaultLayer(),
@@ -371,7 +365,6 @@ func toAPIWMSWebServiceConfiguration(value *scientificmetadatav1.WMSWebService) 
 		Provider:             common.Provider,
 		DocumentationURI:     common.DocumentationURI,
 		ContactPoints:        common.ContactPoints,
-		Keywords:             common.Keywords,
 		Type:                 orchestratorapi.WmsWebServiceTypeWMS,
 		CapabilitiesURL:      capabilitiesURL,
 		DefaultLayer:         value.GetDefaultLayer(),

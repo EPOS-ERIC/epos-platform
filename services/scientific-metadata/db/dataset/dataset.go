@@ -571,7 +571,6 @@ func persistChildren(ctx context.Context, q *sqlc.Queries, versionID uuid.UUID, 
 			VisibleOn:              visibleOnValues(common.VisibleOn),
 			ProviderOrganizationID: common.ProviderID,
 			DocumentationUri:       common.DocumentationURI,
-			Keywords:               common.Keywords,
 		})
 		if err != nil {
 			return fmt.Errorf("add web service: %w", err)

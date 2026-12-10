@@ -6371,7 +6371,6 @@ type DynamicWebService struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI           `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID      `json:"contact_points"`
-	Keywords         []Keyword        `json:"keywords"`
 	TemplateURL      string           `json:"template_url"`
 	Method           WebServiceMethod `json:"method"`
 	Parameters       []Parameter      `json:"parameters"`
@@ -6420,11 +6419,6 @@ func (s *DynamicWebService) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *DynamicWebService) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *DynamicWebService) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetTemplateURL returns the value of TemplateURL.
@@ -6517,11 +6511,6 @@ func (s *DynamicWebService) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
 }
 
-// SetKeywords sets the value of Keywords.
-func (s *DynamicWebService) SetKeywords(val []Keyword) {
-	s.Keywords = val
-}
-
 // SetTemplateURL sets the value of TemplateURL.
 func (s *DynamicWebService) SetTemplateURL(val string) {
 	s.TemplateURL = val
@@ -6591,7 +6580,6 @@ type DynamicWebServiceDraft struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI           `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID      `json:"contact_points"`
-	Keywords         []Keyword        `json:"keywords"`
 	TemplateURL      string           `json:"template_url"`
 	Method           WebServiceMethod `json:"method"`
 	Parameters       []ParameterDraft `json:"parameters"`
@@ -6628,11 +6616,6 @@ func (s *DynamicWebServiceDraft) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *DynamicWebServiceDraft) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *DynamicWebServiceDraft) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetTemplateURL returns the value of TemplateURL.
@@ -6703,11 +6686,6 @@ func (s *DynamicWebServiceDraft) SetDocumentationURI(val OptURI) {
 // SetContactPoints sets the value of ContactPoints.
 func (s *DynamicWebServiceDraft) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
-}
-
-// SetKeywords sets the value of Keywords.
-func (s *DynamicWebServiceDraft) SetKeywords(val []Keyword) {
-	s.Keywords = val
 }
 
 // SetTemplateURL sets the value of TemplateURL.
@@ -8631,7 +8609,6 @@ type HttpWebService struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI           `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID      `json:"contact_points"`
-	Keywords         []Keyword        `json:"keywords"`
 	TemplateURL      string           `json:"template_url"`
 	Method           WebServiceMethod `json:"method"`
 	Parameters       []Parameter      `json:"parameters"`
@@ -8680,11 +8657,6 @@ func (s *HttpWebService) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *HttpWebService) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *HttpWebService) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetTemplateURL returns the value of TemplateURL.
@@ -8777,11 +8749,6 @@ func (s *HttpWebService) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
 }
 
-// SetKeywords sets the value of Keywords.
-func (s *HttpWebService) SetKeywords(val []Keyword) {
-	s.Keywords = val
-}
-
 // SetTemplateURL sets the value of TemplateURL.
 func (s *HttpWebService) SetTemplateURL(val string) {
 	s.TemplateURL = val
@@ -8851,7 +8818,6 @@ type HttpWebServiceDraft struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI           `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID      `json:"contact_points"`
-	Keywords         []Keyword        `json:"keywords"`
 	TemplateURL      string           `json:"template_url"`
 	Method           WebServiceMethod `json:"method"`
 	Parameters       []ParameterDraft `json:"parameters"`
@@ -8888,11 +8854,6 @@ func (s *HttpWebServiceDraft) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *HttpWebServiceDraft) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *HttpWebServiceDraft) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetTemplateURL returns the value of TemplateURL.
@@ -8963,11 +8924,6 @@ func (s *HttpWebServiceDraft) SetDocumentationURI(val OptURI) {
 // SetContactPoints sets the value of ContactPoints.
 func (s *HttpWebServiceDraft) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
-}
-
-// SetKeywords sets the value of Keywords.
-func (s *HttpWebServiceDraft) SetKeywords(val []Keyword) {
-	s.Keywords = val
 }
 
 // SetTemplateURL sets the value of TemplateURL.
@@ -19532,7 +19488,6 @@ type WfsWebService struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI      OptURI               `json:"documentation_uri"`
 	ContactPoints         []uuid.UUID          `json:"contact_points"`
-	Keywords              []Keyword            `json:"keywords"`
 	Type                  WfsWebServiceType    `json:"type"`
 	GetFeatureTemplateURL string               `json:"get_feature_template_url"`
 	Version               WfsWebServiceVersion `json:"version"`
@@ -19579,11 +19534,6 @@ func (s *WfsWebService) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *WfsWebService) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *WfsWebService) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetType returns the value of Type.
@@ -19666,11 +19616,6 @@ func (s *WfsWebService) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
 }
 
-// SetKeywords sets the value of Keywords.
-func (s *WfsWebService) SetKeywords(val []Keyword) {
-	s.Keywords = val
-}
-
 // SetType sets the value of Type.
 func (s *WfsWebService) SetType(val WfsWebServiceType) {
 	s.Type = val
@@ -19730,7 +19675,6 @@ type WfsWebServiceDraft struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI                 `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID            `json:"contact_points"`
-	Keywords         []Keyword              `json:"keywords"`
 	Type             WfsWebServiceDraftType `json:"type"`
 	// Absolute HTTP(S) GetFeature URL. Placeholders are allowed only in the path; nonstandard provider
 	// query parameters are retained.
@@ -19767,11 +19711,6 @@ func (s *WfsWebServiceDraft) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *WfsWebServiceDraft) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *WfsWebServiceDraft) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetType returns the value of Type.
@@ -19832,11 +19771,6 @@ func (s *WfsWebServiceDraft) SetDocumentationURI(val OptURI) {
 // SetContactPoints sets the value of ContactPoints.
 func (s *WfsWebServiceDraft) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
-}
-
-// SetKeywords sets the value of Keywords.
-func (s *WfsWebServiceDraft) SetKeywords(val []Keyword) {
-	s.Keywords = val
 }
 
 // SetType sets the value of Type.
@@ -20153,7 +20087,6 @@ type WmsWebService struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI            `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID       `json:"contact_points"`
-	Keywords         []Keyword         `json:"keywords"`
 	Type             WmsWebServiceType `json:"type"`
 	// Absolute HTTP(S) capabilities URL, including provider query parameters.
 	CapabilitiesURL url.URL `json:"capabilities_url"`
@@ -20199,11 +20132,6 @@ func (s *WmsWebService) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *WmsWebService) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *WmsWebService) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetType returns the value of Type.
@@ -20276,11 +20204,6 @@ func (s *WmsWebService) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
 }
 
-// SetKeywords sets the value of Keywords.
-func (s *WmsWebService) SetKeywords(val []Keyword) {
-	s.Keywords = val
-}
-
 // SetType sets the value of Type.
 func (s *WmsWebService) SetType(val WmsWebServiceType) {
 	s.Type = val
@@ -20330,7 +20253,6 @@ type WmsWebServiceDraft struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI                 `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID            `json:"contact_points"`
-	Keywords         []Keyword              `json:"keywords"`
 	Type             WmsWebServiceDraftType `json:"type"`
 	// Absolute HTTP(S) capabilities URL, including provider query parameters.
 	CapabilitiesURL url.URL `json:"capabilities_url"`
@@ -20371,11 +20293,6 @@ func (s *WmsWebServiceDraft) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *WmsWebServiceDraft) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *WmsWebServiceDraft) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetType returns the value of Type.
@@ -20441,11 +20358,6 @@ func (s *WmsWebServiceDraft) SetDocumentationURI(val OptURI) {
 // SetContactPoints sets the value of ContactPoints.
 func (s *WmsWebServiceDraft) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
-}
-
-// SetKeywords sets the value of Keywords.
-func (s *WmsWebServiceDraft) SetKeywords(val []Keyword) {
-	s.Keywords = val
 }
 
 // SetType sets the value of Type.
@@ -20677,7 +20589,6 @@ type WmtsWebService struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI         OptURI             `json:"documentation_uri"`
 	ContactPoints            []uuid.UUID        `json:"contact_points"`
-	Keywords                 []Keyword          `json:"keywords"`
 	Type                     WmtsWebServiceType `json:"type"`
 	CapabilitiesURL          url.URL            `json:"capabilities_url"`
 	DefaultLayer             string             `json:"default_layer"`
@@ -20714,11 +20625,6 @@ func (s *WmtsWebService) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *WmtsWebService) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *WmtsWebService) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetType returns the value of Type.
@@ -20781,11 +20687,6 @@ func (s *WmtsWebService) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
 }
 
-// SetKeywords sets the value of Keywords.
-func (s *WmtsWebService) SetKeywords(val []Keyword) {
-	s.Keywords = val
-}
-
 // SetType sets the value of Type.
 func (s *WmtsWebService) SetType(val WmtsWebServiceType) {
 	s.Type = val
@@ -20825,7 +20726,6 @@ type WmtsWebServiceDraft struct {
 	// Absolute HTTP(S) URL with a host.
 	DocumentationURI OptURI                  `json:"documentation_uri"`
 	ContactPoints    []uuid.UUID             `json:"contact_points"`
-	Keywords         []Keyword               `json:"keywords"`
 	Type             WmtsWebServiceDraftType `json:"type"`
 	// Absolute HTTP(S) capabilities URL including provider query parameters.
 	CapabilitiesURL          url.URL          `json:"capabilities_url"`
@@ -20858,11 +20758,6 @@ func (s *WmtsWebServiceDraft) GetDocumentationURI() OptURI {
 // GetContactPoints returns the value of ContactPoints.
 func (s *WmtsWebServiceDraft) GetContactPoints() []uuid.UUID {
 	return s.ContactPoints
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *WmtsWebServiceDraft) GetKeywords() []Keyword {
-	return s.Keywords
 }
 
 // GetType returns the value of Type.
@@ -20918,11 +20813,6 @@ func (s *WmtsWebServiceDraft) SetDocumentationURI(val OptURI) {
 // SetContactPoints sets the value of ContactPoints.
 func (s *WmtsWebServiceDraft) SetContactPoints(val []uuid.UUID) {
 	s.ContactPoints = val
-}
-
-// SetKeywords sets the value of Keywords.
-func (s *WmtsWebServiceDraft) SetKeywords(val []Keyword) {
-	s.Keywords = val
 }
 
 // SetType sets the value of Type.

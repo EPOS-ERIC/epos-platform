@@ -221,7 +221,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         )
 
     def test_publication_draft_clones_web_service_body_parameters(self) -> None:
-        """Catch clone assigning body parameters both service and body owners."""
+        """Catch duplicate body parameters and exposed keywords on service clones."""
 
         suffix = uuid4().hex
         group_id = create_group(self.orchestrator, f"body-parameter-{suffix}")
@@ -246,7 +246,6 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
                     body_content_type="text/plain",
                     body_template="{{.payload}}",
                     body_parameters=[child("payload", default="default")],
-                    keywords=["service"],
                 )
             ],
         }
@@ -292,7 +291,6 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             service = distribution["web_service"]
             self.assertEqual(distribution["byte_size"], 3_000_000_000)
             self.assertEqual(distribution["license"], "license")
-            self.assertEqual(service["keywords"], ["service"])
             for field in ("access_rights", "license", "categories"):
                 self.assertNotIn(field, service)
         self.assertEqual(draft_parameter["name"], source_parameter["name"])

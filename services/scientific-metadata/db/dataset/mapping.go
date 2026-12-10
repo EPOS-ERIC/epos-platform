@@ -141,7 +141,6 @@ func toDomainWebService(value sqlc.WebService) (domain.WebService, error) {
 		ResourceID:       value.ResourceID,
 		VisibleOn:        domainVisibleOnValues(value.VisibleOn),
 		DocumentationURI: value.DocumentationUri,
-		Keywords:         value.Keywords,
 	}
 	switch domain.WebServiceType(value.Type) {
 	case domain.WebServiceTypeHTTP:

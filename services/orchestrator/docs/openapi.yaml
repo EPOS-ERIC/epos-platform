@@ -3749,7 +3749,6 @@ components:
         provider: { type: string, format: uuid }
         documentation_uri: { type: string, format: uri, minLength: 1, description: Absolute HTTP(S) URL with a host. }
         contact_points: { type: array, items: { type: string, format: uuid } }
-        keywords: { type: array, items: { $ref: "#/components/schemas/Keyword" } }
 
     HttpWebServiceDraft:
       allOf:
@@ -5050,7 +5049,6 @@ components:
         contact_points:
           type: array
           items: { type: string, format: uuid }
-        keywords: { type: array, items: { $ref: "#/components/schemas/Keyword" } }
 
     WebServiceAvailableFormats:
       type: object
