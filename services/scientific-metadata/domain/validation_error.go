@@ -49,18 +49,18 @@ func normalizeOptionalHTTPURL(value *string, target string) error {
 		return nil
 	}
 
-	return normalizeHTTPURL(value, target)
+	return normalizeHTTPSURL(value, target)
 }
 
-func normalizeHTTPURL(value *string, target string) error {
+func normalizeHTTPSURL(value *string, target string) error {
 	normalized := strings.TrimSpace(*value)
 	if normalized == "" {
 		return apperror.Field(target, "URL must not be blank.", nil)
 	}
 
 	parsed, err := url.Parse(normalized)
-	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Hostname() == "" || strings.ContainsAny(normalized, " \t\r\n") {
-		return apperror.Field(target, "Enter an absolute HTTP or HTTPS URL with a host.", err)
+	if err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" || strings.ContainsAny(normalized, " \t\r\n") {
+		return apperror.Field(target, "Enter an absolute HTTPS URL with a host.", err)
 	}
 
 	*value = normalized
@@ -71,7 +71,7 @@ func normalizeHTTPURL(value *string, target string) error {
 func normalizeDataSource(values []string) ([]string, error) {
 	result := make([]string, len(values))
 	for i, value := range values {
-		if err := normalizeHTTPURL(&value, fmt.Sprintf("data_source[%d]", i)); err != nil {
+		if err := normalizeHTTPSURL(&value, fmt.Sprintf("data_source[%d]", i)); err != nil {
 			return nil, err
 		}
 		result[i] = value

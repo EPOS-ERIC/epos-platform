@@ -41,6 +41,35 @@ func TestNewWebServiceInputNormalizesAndPreservesParameterOrder(t *testing.T) {
 	}
 }
 
+func TestValidateRequestTemplateURL(t *testing.T) {
+	for _, tc := range []struct {
+		url   string
+		valid bool
+	}{
+		{"https://example.test/items/{item-id}/{item-id}", true},
+		{"https://example.test/items/%2F/{item}", false},
+		{"http://example.test/items/{item}", false},
+		{"https://example.test/items/{item}?", false},
+		{"https://example.test/items/{item}?x=1", false},
+		{"https://example.test/items/{item}#", false},
+		{"https://example.test/items/{item}#fragment", false},
+		{"https://example.test/items/{{item}}", false},
+		{"https://example.test/items/{}", false},
+		{"https://example.test/items/{123}", false},
+		{"https://example.test/items/{item", false},
+		{"https://example.test/items/item}", false},
+		{"https://example.test/items/%7Bitem%7D", false},
+		{"https://example.test/items/{%69tem}", false},
+	} {
+		t.Run(tc.url, func(t *testing.T) {
+			err := validateRequestTemplateURL(tc.url, "template_url")
+			if (err == nil) != tc.valid {
+				t.Fatalf("validateRequestTemplateURL(%q) error = %v, valid = %v", tc.url, err, tc.valid)
+			}
+		})
+	}
+}
+
 func TestNewWebServiceInputNormalizesDocumentationURI(t *testing.T) {
 	documentationURI := " https://example.test/docs "
 	input := HTTPWebServiceInput{

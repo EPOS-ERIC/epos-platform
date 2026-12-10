@@ -111,7 +111,7 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         self.assertNotIn("temporal_coverage", draft_details["metadata"])
 
         updated_title = f"{title}-updated"
-        updated_annotation = "http://example.org/quality"
+        updated_annotation = "https://example.org/quality"
         for invalid_annotation, valid_uri in (
             ("https://example.org/%zz", False),
             (" ", False),

@@ -43,7 +43,7 @@
   skos:prefLabel "SEI" ; #SEISMO
   dct:title "Seismology" ;
   dct:description "TCS Domain" ;
-  foaf:logo "http://test.com/assets/img/logo/SEISM_logo.png" ;
+  foaf:logo "https://test.com/assets/img/logo/SEISM_logo.png" ;
   foaf:homepage "https://www.epos-eu.org/tcs/seismology"^^xsd:anyURI ;
   schema:color "#476f57";
   schema:orderItemNumber "1";
@@ -78,7 +78,7 @@
   skos:prefLabel "TSU" ;
   dct:title "Tsunami" ;
   dct:description "TCS Domain" ;
-  foaf:logo "http://test.com/assets/img/logo/TSU_logo.png" ;
+  foaf:logo "https://test.com/assets/img/logo/TSU_logo.png" ;
   foaf:homepage "https://www.epos-eu.org/tcs/tsunami"^^xsd:anyURI ;
   schema:color "#6f9ea8";
   schema:orderItemNumber "2";
@@ -119,7 +119,7 @@
        skos:prefLabel "VOfacilities" ;
        dct:title "Volcano Observations" ;
        dct:description "Facility Domain" ;
-	   foaf:logo "http://test.com/assets/img/logo/VOLCANO_logo.png" ;
+	   foaf:logo "https://test.com/assets/img/logo/VOLCANO_logo.png" ;
        #foaf:homepage "" ;
        schema:color "#e70802";
        schema:orderItemNumber "1";
@@ -245,7 +245,7 @@
     schema:addressCountry "IT";
   ]; 
   schema:logo "https://www.ingv.it/templates/g5_helium/custom/images/INGV_logo_colore3.png"^^xsd:anyURI;
-  schema:url "http://www.ingv.it"^^xsd:anyURI;
+  schema:url "https://www.ingv.it"^^xsd:anyURI;
   schema:email "ufficiostampa@ingv.it";
   schema:memberOf <ROR:https://ror.org/00bas1c41>;
 . 
@@ -896,7 +896,7 @@
 		schema:addressCountry "Sweden";
 	];
 	schema:logo "https://www.uu.se/images/18.17dda5f1791cdbd287d9b55/1622452923523/uu-logo-red.svg"^^xsd:anyURI;
-	schema:url "http://www.uu.se"^^xsd:anyURI;
+	schema:url "https://www.uu.se"^^xsd:anyURI;
     schema:contactPoint <https://ror.org/048a87296/legalContact> ;
 .
 
@@ -932,7 +932,7 @@
   schema:codeRepository "https://raw.githubusercontent.com/daoane/epos-multidisciplinary-service-integration/refs/heads/main/Basic_workflows_service_integration.ipynb"^^xsd:anyURI ;
   schema:license "https://spdx.org/licenses/GPL-3.0-or-later.html"^^xsd:anyURI ;
   schema:version "tag/release name";
-  schema:mainEntityOfPage "http://www.uu.se"^^xsd:anyURI ;
+  schema:mainEntityOfPage "https://www.uu.se"^^xsd:anyURI ;
   schema:programmingLanguage "Python" ;
   schema:softwareRequirements "http://www.uu.se"; #file link 
   schema:runtimePlatform "Python2.3";
@@ -981,7 +981,7 @@
 	schema:postalCode "00143";
 	schema:addressCountry "IT";
 	];
-	schema:logo "http://roma2.rm.ingv.it/userfiles/file/Logo/INGV_Logo-abbr_colore.jpg"^^xsd:anyURI;
+	schema:logo "https://roma2.rm.ingv.it/userfiles/file/Logo/INGV_Logo-abbr_colore.jpg"^^xsd:anyURI;
 	schema:url "https://www.ingv.it/"^^xsd:anyURI;
 #	schema:contactPoint <https://orcid.org/0000-0002-8651-6387/legalContact>;
 #	schema:owns <Facility_038> ;
