@@ -253,12 +253,6 @@ function coordinateParameter(
   };
 }
 
-function expectedDateTimeLocalValue(value: string): string {
-  const date = new Date(value);
-  const pad = (input: number): string => String(input).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 function formWithParameters(
   parameters: DatasetWebServiceParameterForm[],
   bodyParameters: DatasetWebServiceScalarParameterForm[] = [],
@@ -339,8 +333,8 @@ describe('toDatasetDetailForm', () => {
             position: 12,
             name: 'when',
             description: '',
-            minimum: expectedDateTimeLocalValue('2025-01-01T00:00:00Z'),
-            defaultValue: expectedDateTimeLocalValue('2026-01-01T00:00:00Z'),
+            minimum: '2025-01-01T00:00:00',
+            defaultValue: '2026-01-01T00:00:00',
             layout: '2006-01-02',
           },
         ],
@@ -388,7 +382,7 @@ describe('toDatasetDetailForm', () => {
     expect(request.metadata.temporal_coverage).toBeUndefined();
   });
 
-  it('maps DATETIME parameter bounds to values accepted by datetime-local inputs', () => {
+  it('maps DATETIME parameter bounds to UTC values accepted by datetime-local inputs', () => {
     const metadata = datasetMetadata();
     const distribution = metadata.distributions[0];
     if (distribution.type !== WEB_SERVICE_TYPE || distribution.web_service.type !== 'HTTP') {
@@ -419,9 +413,9 @@ describe('toDatasetDetailForm', () => {
     }
     expect(formDistribution.webService.configuration.parameters[0]).toMatchObject({
       kind: 'DATETIME',
-      minimum: expectedDateTimeLocalValue('2025-01-01T00:00:00Z'),
-      maximum: expectedDateTimeLocalValue('2025-12-31T23:30:00+02:00'),
-      defaultValue: expectedDateTimeLocalValue('2025-06-01T12:00:00Z'),
+      minimum: '2025-01-01T00:00:00',
+      maximum: '2025-12-31T21:30:00',
+      defaultValue: '2025-06-01T12:00:00',
     });
   });
 

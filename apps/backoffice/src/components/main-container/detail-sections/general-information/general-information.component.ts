@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import type { DatasetDetailForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
+import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
@@ -17,6 +18,7 @@ import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.com
 export class GeneralInformationComponent {
   protected readonly enumLabel = enumLabel;
   protected readonly httpUrlValidationMessage = httpUrlValidationMessage;
+  protected readonly utcDateTimeDisplayValue = utcDateTimeDisplayValue;
   protected readonly accrualPeriodicities: readonly Exclude<DatasetDetailForm['accrualPeriodicity'], ''>[] = [
     'TRIENNIAL', 'BIENNIAL', 'ANNUAL', 'SEMIANNUAL', 'THREE_TIMES_A_YEAR', 'QUARTERLY',
     'BIMONTHLY', 'MONTHLY', 'SEMIMONTHLY', 'BIWEEKLY', 'THREE_TIMES_A_MONTH', 'WEEKLY',

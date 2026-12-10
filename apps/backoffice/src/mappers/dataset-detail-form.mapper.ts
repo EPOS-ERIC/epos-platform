@@ -35,6 +35,7 @@ import type {
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
 import { httpUrlValidationIssue, type FormValidationIssue } from '../shared/http-url';
+import { toUtcDateTimeLocalValue, toUtcIsoDateTimeOrNull } from '../shared/utc-date-time';
 
 export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetDetailForm {
   const temporalCoverage = metadata.temporal_coverage;
@@ -54,13 +55,13 @@ export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetD
     version: metadata.version ?? '',
     spatialResolutionInMeters: metadata.spatial_resolution_in_meters == null ? '' : String(metadata.spatial_resolution_in_meters),
     temporalResolution: metadata.temporal_resolution == null ? '' : String(metadata.temporal_resolution),
-    created: metadata.created ? toDateTimeLocalValue(metadata.created) : '',
-    updated: metadata.updated ? toDateTimeLocalValue(metadata.updated) : '',
+    created: metadata.created ? toUtcDateTimeLocalValue(metadata.created) : '',
+    updated: metadata.updated ? toUtcDateTimeLocalValue(metadata.updated) : '',
     spatial: metadata.spatial_coverage ?? null,
     temporalMode: geologicalTemporalCoverage ? 'geological' : 'calendar',
     temporal: {
-      start: temporalCoverage?.start ? toDateTimeLocalValue(temporalCoverage.start) : '',
-      end: temporalCoverage?.end ? toDateTimeLocalValue(temporalCoverage.end) : '',
+      start: temporalCoverage?.start ? toUtcDateTimeLocalValue(temporalCoverage.start) : '',
+      end: temporalCoverage?.end ? toUtcDateTimeLocalValue(temporalCoverage.end) : '',
     },
     geologicalTemporal: {
       startMya: geologicalTemporalCoverage?.start_mya == null ? '' : String(geologicalTemporalCoverage.start_mya),
@@ -133,8 +134,8 @@ export function toDatasetSaveRequest(
       categories: form.categories
         .filter((category) => hasIdentifierValue(category.id))
         .map((category) => category.id),
-      created: toIsoDateTimeOrNull(form.created),
-      updated: toIsoDateTimeOrNull(form.updated),
+      created: toUtcIsoDateTimeOrNull(form.created),
+      updated: toUtcIsoDateTimeOrNull(form.updated),
     },
   };
 }
@@ -653,9 +654,9 @@ function buildWebServiceParameterForm(parameter: Parameter): DatasetWebServicePa
       return {
         kind: 'DATETIME',
         ...common,
-        minimum: parameter.minimum ? toDateTimeLocalValue(parameter.minimum) : '',
-        maximum: parameter.maximum ? toDateTimeLocalValue(parameter.maximum) : '',
-        defaultValue: parameter.default ? toDateTimeLocalValue(parameter.default) : '',
+        minimum: parameter.minimum ? toUtcDateTimeLocalValue(parameter.minimum) : '',
+        maximum: parameter.maximum ? toUtcDateTimeLocalValue(parameter.maximum) : '',
+        defaultValue: parameter.default ? toUtcDateTimeLocalValue(parameter.default) : '',
         layout: parameter.layout ?? '',
       };
     case 'TEMPLATE':
@@ -707,9 +708,9 @@ function buildWebServiceScalarParameterForm(
       return {
         kind: 'DATETIME',
         ...common,
-        minimum: parameter.minimum ? toDateTimeLocalValue(parameter.minimum) : '',
-        maximum: parameter.maximum ? toDateTimeLocalValue(parameter.maximum) : '',
-        defaultValue: parameter.default ? toDateTimeLocalValue(parameter.default) : '',
+        minimum: parameter.minimum ? toUtcDateTimeLocalValue(parameter.minimum) : '',
+        maximum: parameter.maximum ? toUtcDateTimeLocalValue(parameter.maximum) : '',
+        defaultValue: parameter.default ? toUtcDateTimeLocalValue(parameter.default) : '',
         layout: parameter.layout ?? '',
       };
   }
@@ -916,9 +917,9 @@ function buildWebServiceParameterDraft(
       return {
         kind: 'DATETIME',
         ...common,
-        minimum: toIsoDateTimeOrNull(parameter.minimum),
-        maximum: toIsoDateTimeOrNull(parameter.maximum),
-        default: toIsoDateTimeOrNull(parameter.defaultValue),
+        minimum: toUtcIsoDateTimeOrNull(parameter.minimum),
+        maximum: toUtcIsoDateTimeOrNull(parameter.maximum),
+        default: toUtcIsoDateTimeOrNull(parameter.defaultValue),
         layout: undefinedIfBlank(parameter.layout),
       };
     case 'TEMPLATE':
@@ -979,9 +980,9 @@ function buildWebServiceScalarParameterDraft(
       return {
         kind: 'DATETIME',
         ...common,
-        minimum: toIsoDateTimeOrNull(parameter.minimum),
-        maximum: toIsoDateTimeOrNull(parameter.maximum),
-        default: toIsoDateTimeOrNull(parameter.defaultValue),
+        minimum: toUtcIsoDateTimeOrNull(parameter.minimum),
+        maximum: toUtcIsoDateTimeOrNull(parameter.maximum),
+        default: toUtcIsoDateTimeOrNull(parameter.defaultValue),
         layout: undefinedIfBlank(parameter.layout),
       };
   }
@@ -997,8 +998,8 @@ function buildTemporalCoverageDraft(
   temporal: DatasetTemporalForm,
 ): DatasetDraftMetadata['temporal_coverage'] {
   return {
-    start: toIsoDateTimeOrNull(temporal.start),
-    end: toIsoDateTimeOrNull(temporal.end),
+    start: toUtcIsoDateTimeOrNull(temporal.start),
+    end: toUtcIsoDateTimeOrNull(temporal.end),
   };
 }
 
@@ -1136,26 +1137,6 @@ function buildEnumOptionForms(
     value: String(option.value),
     label: option.label ?? '',
   }));
-}
-
-function toDateTimeLocalValue(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  const pad = (input: number): string => String(input).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function toIsoDateTimeOrNull(value: string | null | undefined): string | null {
-  if (!hasIdentifierValue(value)) {
-    return null;
-  }
-
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toISOString();
 }
 
 function toNumberOrNull(value: string | number | null | undefined): number | null {
