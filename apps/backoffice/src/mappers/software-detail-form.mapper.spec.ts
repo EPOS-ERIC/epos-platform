@@ -141,12 +141,12 @@ describe('softwareRequiredFieldValidationIssues', () => {
 });
 
 describe('software URL validation', () => {
-  it('accepts blank or absolute HTTP(S) URLs and rejects other schemes and relative values', () => {
+  it('accepts blank or absolute HTTPS URLs and rejects other schemes and relative values', () => {
     const application = applicationForm();
     application.main_entity_of_page = 'https://example.org/application';
     application.download_url = 'ftp://example.org/download';
     const sourceCode = sourceCodeForm();
-    sourceCode.repository = '/relative/repository';
+    sourceCode.repository = 'http://example.org/repository';
 
     expect(softwareApplicationUrlValidationIssues(application)).toEqual([expect.objectContaining({
       label: 'Download URL',

@@ -3,7 +3,7 @@
     <span class="keyword-chip app-chip">
       <span>{{ keyword }}</span>
       @if (!disabled) {
-        <button type="button" (click)="removeKeyword($index)" [attr.aria-label]="'Remove keyword ' + keyword">&times;</button>
+        <button type="button" (click)="removeKeyword($index)" [attr.aria-label]="'Remove ' + itemLabel + ' ' + keyword">&times;</button>
       }
     </span>
   }
@@ -14,12 +14,12 @@
       type="text"
       [(ngModel)]="draft"
       [ngModelOptions]="{ standalone: true }"
-      placeholder="Add keyword"
-      aria-label="Add keyword"
+      [placeholder]="placeholder"
+      [attr.aria-label]="placeholder"
       (keydown)="handleKeydown($event)"
       (blur)="commitDraft()"
     />
   } @else if (!keywords.length) {
-    <span class="keyword-empty app-muted">No keywords</span>
+    <span class="keyword-empty app-muted">{{ emptyLabel }}</span>
   }
 </div>

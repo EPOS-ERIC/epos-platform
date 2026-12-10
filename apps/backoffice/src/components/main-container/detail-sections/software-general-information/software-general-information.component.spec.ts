@@ -58,7 +58,7 @@ describe('SoftwareGeneralInformationComponent', () => {
       .find((field) => field.querySelector('.detail-label')?.textContent?.trim() === 'Webpage');
     expect(webpageField?.querySelector('input')?.classList.contains('app-input--invalid')).toBe(true);
     expect(webpageField?.querySelector('.app-field-error')?.textContent).toContain(
-      'Webpage must be an absolute HTTP(S) URL with a host.'
+      'Webpage must be an absolute HTTPS URL with a host.'
     );
   });
 

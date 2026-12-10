@@ -30,6 +30,7 @@ function datasetMetadata(): DatasetResourceMetadata {
     title: 'Dataset title',
     description: 'Dataset description',
     keywords: ['seismic', 'catalogue'],
+    data_source: ['https://example.test/source'],
     accrual_periodicity: null,
     quality_annotation: 'https://example.test/quality',
     conforms_to: 'EPOS-DCAT-AP',
@@ -165,6 +166,7 @@ function emptyDatasetForm(): DatasetDetailForm {
     title: '',
     description: '',
     keywords: [],
+    dataSources: [],
     accrualPeriodicity: '',
     accessRight: '',
     qualityAnnotation: '',
@@ -301,6 +303,7 @@ describe('toDatasetDetailForm', () => {
       title: 'Dataset title',
       description: 'Dataset description',
       keywords: ['seismic', 'catalogue'],
+      dataSources: ['https://example.test/source'],
       accrualPeriodicity: '',
       qualityAnnotation: 'https://example.test/quality',
       conformsTo: 'EPOS-DCAT-AP',
@@ -547,6 +550,7 @@ describe('toDatasetSaveRequest', () => {
       version: '2.1',
       spatial_resolution_in_meters: 250,
       temporal_resolution: 60,
+      data_source: ['https://example.test/source'],
     });
     expect(distribution).not.toHaveProperty('id');
     expect(distribution.web_service).not.toHaveProperty('configuration');
@@ -828,6 +832,7 @@ describe('datasetUrlValidationIssues', () => {
   it('returns targeted issues for invalid metadata and distribution URLs', () => {
     const form = emptyDatasetForm();
     form.qualityAnnotation = 'ftp://example.org/quality';
+    form.dataSources = ['relative/source'];
     form.distributions = [{
       kind: 'downloadable-file',
       title: 'Download',
@@ -840,6 +845,7 @@ describe('datasetUrlValidationIssues', () => {
 
     expect(datasetUrlValidationIssues(form)).toEqual([
       expect.objectContaining({ target: 'metadata.quality_annotation' }),
+      expect.objectContaining({ target: 'metadata.data_source.0' }),
       expect.objectContaining({ target: 'metadata.distributions.0.downloadable_file.url' })
     ]);
   });
