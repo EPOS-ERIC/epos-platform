@@ -259,7 +259,6 @@ export class DistributionComponent implements OnChanges {
         documentationUri: '',
         provider: { id: '', name: '' },
         contactPoints: [],
-        keywords: [],
         configuration: {
           type: 'HTTP',
           templateUrl: '',

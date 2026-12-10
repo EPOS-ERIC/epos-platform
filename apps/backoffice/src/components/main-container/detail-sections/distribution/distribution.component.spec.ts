@@ -45,7 +45,6 @@ describe('DistributionComponent', () => {
       kind: 'web-service',
       type: 'WEB_SERVICE',
       webService: {
-        keywords: [],
         configuration: { method: 'GET', type: 'HTTP' }
       }
     });

@@ -6,7 +6,6 @@ import { ProvidersComponent } from '../providers/providers.component';
 import { WebServiceParametersComponent } from './web-service-parameters.component';
 import { ScalarParametersEditorComponent } from './scalar-parameters-editor.component';
 import { DistributionConversionsComponent } from '../distribution/distribution-conversions.component';
-import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 import { BulkValuesDialogComponent } from '../../../../shared/ui/bulk-values-dialog.component';
@@ -28,17 +27,16 @@ type ParameterCollection =
 
 @Component({
   selector: 'app-web-service',
-  imports: [BulkValuesDialogComponent, 
+  imports: [BulkValuesDialogComponent,
             FieldInfoComponent,
-            FormsModule, 
-            NgTemplateOutlet, 
-            ContactPointsComponent, 
-            DistributionConversionsComponent, 
-            KeywordChipsComponent, 
-            ProvidersComponent, 
-            ReadonlyFieldComponent, 
-            ScalarParametersEditorComponent, 
-            SplitAddButtonComponent, 
+            FormsModule,
+            NgTemplateOutlet,
+            ContactPointsComponent,
+            DistributionConversionsComponent,
+            ProvidersComponent,
+            ReadonlyFieldComponent,
+            ScalarParametersEditorComponent,
+            SplitAddButtonComponent,
             WebServiceParametersComponent
   ],
   templateUrl: './web-service.component.html',
@@ -84,12 +82,6 @@ export class WebServiceComponent {
     }
 
     this.model.contactPoints = contactPoints;
-    this.emitModelChange();
-  }
-
-  protected onKeywordsChange(keywords: string[]): void {
-    if (!this.model) return;
-    this.model.keywords = keywords;
     this.emitModelChange();
   }
 

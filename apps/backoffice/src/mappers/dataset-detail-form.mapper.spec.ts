@@ -53,7 +53,6 @@ function datasetMetadata(): DatasetResourceMetadata {
           provider: { id: 'provider-id', name: 'Provider' },
           documentation_uri: 'https://example.test/docs',
           contact_points: ['contact-id'],
-          keywords: ['web service'],
           type: 'HTTP',
           template_url: 'https://example.test/{value}',
           method: 'POST',
@@ -277,7 +276,6 @@ function formWithParameters(
           documentationUri: 'https://example.test/docs',
           provider: { id: '', name: '' },
           contactPoints: [],
-          keywords: [],
           configuration: {
             type: 'HTTP',
             templateUrl: 'https://example.test/{value}',
@@ -325,7 +323,6 @@ describe('toDatasetDetailForm', () => {
         resourceId: 'service-resource-id',
         visibleOn: ['GRAPH', 'MAP'],
         documentationUri: 'https://example.test/docs',
-        keywords: ['web service'],
         configuration: {
           type: 'HTTP',
           method: 'POST',
@@ -497,7 +494,6 @@ describe('toDatasetSaveRequest', () => {
       web_service: {
         resource_id: 'service-resource-id',
         visible_on: ['GRAPH', 'MAP'],
-        keywords: ['web service'],
         method: 'POST',
         type: 'HTTP',
         body_required: false,
@@ -561,7 +557,6 @@ describe('toDatasetSaveRequest', () => {
     const common = {
       id: 'service-id',
       resource_id: 'service-resource-id',
-      keywords: [],
     };
     const webServices: DatasetWebService[] = [
       {
