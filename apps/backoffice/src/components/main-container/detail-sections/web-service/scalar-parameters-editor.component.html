@@ -66,9 +66,9 @@
               }
               @case ('DATETIME') {
                 <div class="scalar-grid scalar-kind-fields">
-                  <app-readonly-field label="Minimum" [value]="parameter.minimum" info="minimum" />
-                  <app-readonly-field label="Maximum" [value]="parameter.maximum" info="maximum" />
-                  <app-readonly-field label="Default" [value]="parameter.defaultValue" info="defaultValue" />
+                  <app-readonly-field label="Minimum (UTC)" [value]="utcDateTimeDisplayValue(parameter.minimum)" info="minimum" />
+                  <app-readonly-field label="Maximum (UTC)" [value]="utcDateTimeDisplayValue(parameter.maximum)" info="maximum" />
+                  <app-readonly-field label="Default (UTC)" [value]="utcDateTimeDisplayValue(parameter.defaultValue)" info="defaultValue" />
                   <app-readonly-field label="Layout" [value]="parameter.layout" info="layout" />
                 </div>
               }
@@ -112,9 +112,9 @@
             }
             @case ('DATETIME') {
               <div class="scalar-grid scalar-kind-fields">
-                <label><span>Minimum <app-field-info field="minimum" /></span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Maximum <app-field-info field="maximum" /></span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-                <label><span>Default <app-field-info field="defaultValue" /></span><input class="app-input" type="datetime-local" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Minimum (UTC) <app-field-info field="minimum" /></span><input class="app-input" type="datetime-local" step="1" [(ngModel)]="parameter.minimum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Maximum (UTC) <app-field-info field="maximum" /></span><input class="app-input" type="datetime-local" step="1" [(ngModel)]="parameter.maximum" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
+                <label><span>Default (UTC) <app-field-info field="defaultValue" /></span><input class="app-input" type="datetime-local" step="1" [(ngModel)]="parameter.defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
                 <label><span>Layout <app-field-info field="layout" /></span><input class="app-input" [(ngModel)]="parameter.layout" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
               </div>
             }

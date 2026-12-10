@@ -5,6 +5,7 @@ import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.com
 
 import type { DatasetEnumOptionForm, DatasetWebServiceScalarParameterForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
+import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { AllowedValuesEditorComponent } from './allowed-values-editor.component';
 import { DefaultValuesEditorComponent } from './default-values-editor.component';
 
@@ -20,6 +21,7 @@ type ScalarParameterKind = DatasetWebServiceScalarParameterForm['kind'];
 })
 export class ScalarParametersEditorComponent {
   protected readonly enumLabel = enumLabel;
+  protected readonly utcDateTimeDisplayValue = utcDateTimeDisplayValue;
   @Input() model: DatasetWebServiceScalarParameterForm[] = [];
   @Input() disabled = false;
   @Input() readonlyView = false;

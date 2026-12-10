@@ -6,6 +6,7 @@ import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.com
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import type { DatasetEnumOptionForm, DatasetWebServiceParameterForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
+import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { AllowedValuesEditorComponent } from './allowed-values-editor.component';
 import { DefaultValuesEditorComponent } from './default-values-editor.component';
 import { ScalarParametersEditorComponent } from './scalar-parameters-editor.component';
@@ -25,6 +26,7 @@ interface ParameterListItem {
   styleUrl: './web-service-parameters.component.css'
 })
 export class WebServiceParametersComponent implements OnChanges {
+  protected readonly utcDateTimeDisplayValue = utcDateTimeDisplayValue;
   protected readonly enumLabel = enumLabel;
   @Input() model: DatasetWebServiceParameterForm[] = [];
   @Input() comparisonModel: DatasetWebServiceParameterForm[] = [];

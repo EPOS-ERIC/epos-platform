@@ -23,8 +23,8 @@
         <app-readonly-field label="Start age (MYA)" [value]="geologicalModel.startMya" info="startAge" />
         <app-readonly-field label="End age (MYA)" [value]="geologicalModel.endMya" info="endAge" />
       } @else {
-        <app-readonly-field label="Start time" [value]="model.start" info="startTime" />
-        <app-readonly-field label="End time" [value]="model.end" info="endTime" />
+        <app-readonly-field label="Start time (UTC)" [value]="utcDateTimeDisplayValue(model.start)" info="startTime" />
+        <app-readonly-field label="End time (UTC)" [value]="utcDateTimeDisplayValue(model.end)" info="endTime" />
       }
     </div>
   } @else {
@@ -51,13 +51,13 @@
       </label>
     } @else {
       <label class="detail-field">
-        <span class="detail-label">Start time <app-field-info field="startTime" /></span>
-        <input class="app-input" type="datetime-local" [(ngModel)]="model.start" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+        <span class="detail-label">Start time (UTC) <app-field-info field="startTime" /></span>
+        <input class="app-input" type="datetime-local" step="1" [(ngModel)]="model.start" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
       </label>
 
       <label class="detail-field">
-        <span class="detail-label">End time <app-field-info field="endTime" /></span>
-        <input class="app-input" type="datetime-local" [(ngModel)]="model.end" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
+        <span class="detail-label">End time (UTC) <app-field-info field="endTime" /></span>
+        <input class="app-input" type="datetime-local" step="1" [(ngModel)]="model.end" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
       </label>
     }
   </fieldset>
