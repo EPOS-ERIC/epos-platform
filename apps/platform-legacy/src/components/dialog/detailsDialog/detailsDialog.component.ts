@@ -12,6 +12,7 @@ import { Creator } from 'api/webApi/data/creator.interface';
 import { AuthenticatedClickService } from 'services/authenticatedClick.service';
 import { SearchService } from 'services/search.service';
 import { DistributionCategories } from 'api/webApi/data/distributionCategories.interface';
+import { DistributionLevel } from 'api/webApi/data/distributionLevel.interface';
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { NestedTreeControl } from '@angular/cdk/tree';
 import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
@@ -47,6 +48,7 @@ export interface DetailsDataIn {
   distId: string;
   context: string;
   domains: Array<Domain>;
+  categoryLevels?: Array<Array<DistributionLevel>>;
   resourceVersion?: {
     resourceType: string;
     resourceId: string;
@@ -467,7 +469,13 @@ export class DetailsDialogComponent implements OnInit, AfterViewInit, OnDestroy 
     // 13. Providers
     tableData.push(this.makeKeyValue(!isWebService ? 'Organization(s)' : 'Data Provider(s)', ''));
     itemDetails.getDataProvider().forEach((provider) => {
-      tableProvider.push(provider);
+      const row = { ...provider };
+      tableProvider.push(row);
+      if (datasetMetadata != null && !row.dataProviderUrl && row.dataProviderId) {
+        void this.searchService.getOrganizationById(row.dataProviderId).then(organization => {
+          row.dataProviderUrl = organization?.getUrl() ?? '';
+        }).catch(error => console.error('Unable to load data provider URL', error));
+      }
     });
 
     // 14. Further Information
@@ -494,7 +502,6 @@ export class DetailsDialogComponent implements OnInit, AfterViewInit, OnDestroy 
         const serviceMetadata = itemDetails.webServiceMetadata;
         if (serviceMetadata != null) {
           const serviceRows: Array<[string, string | null]> = [
-            ['Service Type', serviceMetadata.type],
             ['Keywords', serviceMetadata.keywords.join('; ')],
             ['Access Rights', serviceMetadata.accessRights],
             ['License', serviceMetadata.license],
@@ -538,6 +545,17 @@ export class DetailsDialogComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private getCategories(): void {
+    const categoryLevels = this.data.dataIn.categoryLevels;
+    if (categoryLevels !== undefined && categoryLevels.length > 0) {
+      const categories = categoryLevels.map(levels => ({
+        name: levels.map(level => level.value).join(' > '),
+        code: '',
+        children: [],
+      }));
+      this.dataSourceCategories.data = categories;
+      this.treeControlCategories.dataNodes = categories;
+      return;
+    }
     if (this.detailsData !== undefined) {
       const categories = this.detailsData.getCategories();
       if (categories?.children !== undefined) {

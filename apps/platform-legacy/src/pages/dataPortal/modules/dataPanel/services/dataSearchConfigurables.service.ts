@@ -72,12 +72,12 @@ export class DataSearchConfigurablesServiceResource extends DataSearchConfigurab
   public createConfigurable(
     distId: string,
   ): Promise<DataConfigurableDataSearch> {
-    const discoverResponse = this.model.dataDiscoverResponse.get();
-    const dataset = discoverResponse?.datasets?.().find(item => item.distributions.some(dist => dist.id === distId));
-    const distribution = dataset?.distributions.find(item => item.id === distId);
-    const details = dataset != null && distribution != null
+    const summary = this.model.dataDiscoverResponse.get()?.results().getFlatData()
+      .find(item => item.getIdentifier() === distId);
+    const resourceVersion = summary?.resourceVersion;
+    const details = resourceVersion != null
       ? this.searchService.getResourceVersionDistributionDetails(
-        'dataset', dataset.resourceId, dataset.versionId, distId, distribution.summary,
+        resourceVersion.resourceType, resourceVersion.resourceId, resourceVersion.versionId, distId, summary!,
       )
       : this.searchService.getDetailsById(distId, CONTEXT_RESOURCE);
 

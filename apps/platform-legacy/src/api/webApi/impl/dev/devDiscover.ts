@@ -257,11 +257,6 @@ export class DevDiscoverApi implements DiscoverApi {
 
   private async addResourceFilters(builder: UrlBuilder, context: string): Promise<void> {
     const conceptId = await this.getConceptId(context);
-    if (context === CONTEXT_RESOURCE || context === CONTEXT_FACILITY) {
-      builder.addParameter('type', 'dataset');
-    } else if (context === CONTEXT_SOFTWARE) {
-      builder.addParameter('type', 'software-application,software-source-code');
-    }
     if (conceptId !== null) {
       builder.addParameter('conceptId', conceptId);
     }

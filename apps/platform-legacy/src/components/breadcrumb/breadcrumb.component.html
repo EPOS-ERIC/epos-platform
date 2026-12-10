@@ -5,7 +5,7 @@
       <div *ngFor="let crumb of facets; let first = first; let last = last; let index = index" class='display-inline'>
 
         <!-- first only if ALL or FAV -->
-        <ng-container *ngIf="first && showFirst">
+        <ng-container *ngIf="first && showFirst && (!filterFirst || last)">
           <span [class.no-link]="!filterFirst" (click)="filterFirst && filterBy(crumb.value)"
             matTooltip='{{ filterFirst ? "Filter by " : "" }}{{ crumb.value }}'>
             {{ (crumb.value.length>textSliceLimit)? (crumb.value | slice:0:textSliceLimit)+'...':(crumb.value) }}

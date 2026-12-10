@@ -4,6 +4,7 @@ import { DetailsApi } from 'api/webApi/classes/detailsApi.interface';
 import { DistributionDetails } from '../../data/distributionDetails.interface';
 import { DistributionSummary } from '../../data/distributionSummary.interface';
 import { JSONDistributionFactory } from 'api/webApi/data/impl/jsonDistributionFactory';
+import { DevSearchApi } from './devSearch';
 
 /**
  * Responsible for triggering calls to the webApi module "details" endpoint.
@@ -59,7 +60,7 @@ export class DevDetailsApi implements DetailsApi {
       this.resourceVersionResponses.set(url, response);
     }
     return response
-      .then(json => {
+      .then(async json => {
         if (typeof json !== 'object' || json === null || Array.isArray(json)) {
           throw new Error(`Invalid resource version response for ${versionId}`);
         }
@@ -68,7 +69,20 @@ export class DevDetailsApi implements DetailsApi {
         if (details.isEmpty()) {
           return Promise.reject(new Error(`Distribution ${distributionId} not found in resource version ${versionId}`));
         }
-        return details.get()!;
+        const distributionDetails = details.get()!;
+        const provider = distributionDetails.getWebServiceProvider();
+        if (provider !== null) {
+          const organization = await new DevSearchApi(this.baseUrl, this.rest).getOrganizationById(provider.dataProviderId);
+          if (organization === null) {
+            throw new Error(`Service provider organization ${provider.dataProviderId} not found`);
+          }
+          provider.dataProviderUrl = organization.getUrl() ?? '';
+          const country = organization.getCountry();
+          if (country) {
+            provider.dataProviderLegalName += ' - ' + country;
+          }
+        }
+        return distributionDetails;
       });
   }
 

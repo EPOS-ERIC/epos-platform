@@ -4,6 +4,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { DiscoverResponse } from 'api/webApi/classes/discoverApi.interface';
 import { DistributionSummary } from 'api/webApi/data/distributionSummary.interface';
 import { FacetModel } from 'api/webApi/data/facetModel.interface';
+import { Facet } from 'api/webApi/data/facet.interface';
 import { Domain } from 'api/webApi/data/domain.interface';
 import { BehaviorSubject, of, Subscription , from } from 'rxjs';
 import { DialogService } from 'components/dialog/dialog.service';
@@ -159,9 +160,7 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     this.refresh(this.activeDomain);
     this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, this.activeDomain.code, 'code');
     this.totalFacetsSelected = 0;
-    if (!this.facetExpansionHidden) {
-      this.loadFacetCategories();
-    }
+    this.loadFacetCategories();
     setTimeout(() => {
       this.panelsEvent.dataPanelToggle();
     }, 100);
@@ -203,16 +202,20 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     this.createItemsDisplay(results, filterTypeArray as Array<string>);
     this.selectedDatasetFacets.clear();
     this.rawTreeData = results;
-    if (!this.facetExpansionHidden) {
-      this.loadFacetCategories();
-    }
     this.data.filter(item => !item.hideToResult && item.distSummary.resourceVersion != null).forEach(item => {
       item.levels = item.levels.map(levels => levels.slice(0, -1));
       const resourceVersion = item.distSummary.resourceVersion!;
       const dataset = this.datasets?.find(candidate => candidate.resourceId === resourceVersion.resourceId
         && candidate.versionId === resourceVersion.versionId);
-      item.cardProviderName = dataset?.distributions.find(distribution => distribution.id === item.distId)?.provider?.name;
+      const provider = dataset?.distributions.find(distribution => distribution.id === item.distId)?.provider;
+      item.cardProviderName = provider?.name;
+      if (provider?.id) {
+        void this.getProviderOrganizationUrl(provider.id).then(url => {
+          item.cardProviderUrl = url;
+        }).catch(error => console.error('Unable to load resource card service provider URL', error));
+      }
     });
+    this.loadFacetCategories();
 
     this.refresh(this.activeDomain);
     this.totalFacetsSelected = 0;
@@ -554,6 +557,7 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
         ...resourceVersion,
         summary: element.distSummary,
       } : undefined,
+      element.levels,
     );
   }
 
@@ -694,6 +698,37 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     return this.expandedElement !== null && this.expandedElement.id === item.id && this.expandedElement.datasetKey === item.datasetKey;
   }
 
+  public getBackofficeUrl(item: DistributionItem): string | null {
+    const version = item.distSummary.resourceVersion;
+    if (this.aaaiService.getUser() === null || !version?.resourceId || !version.versionId) {
+      return null;
+    }
+
+    let section = 'data';
+    if (version.resourceType === 'software-application') {
+      section = 'software';
+    } else if (version.resourceType === 'software-source-code') {
+      section = 'facilities';
+    }
+    const url = new URL(`backoffice/${section}/${encodeURIComponent(version.resourceId)}/${encodeURIComponent(version.versionId)}`, document.baseURI);
+    let groupId = item.code;
+    if (version.resourceType === 'dataset') {
+      const dataset = this.datasets?.find(candidate => candidate.resourceId === version.resourceId
+        && candidate.versionId === version.versionId);
+      groupId = dataset?.group.id ?? null;
+      url.hash = 'distributions';
+    }
+
+    let returnUrl = `/${section}`;
+    if (groupId) {
+      url.searchParams.set('groupId', groupId);
+      returnUrl += `?groupId=${encodeURIComponent(groupId)}`;
+    }
+    url.searchParams.set('dataType', version.resourceType);
+    url.searchParams.set('returnUrl', returnUrl);
+    return url.href;
+  }
+
 
   /**
    * The function `resetVersion` checks a value in local storage and updates it if necessary.
@@ -743,17 +778,57 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
   private loadFacetCategories(): void {
     const response = this.discoverResponse;
     const domainCode = this.activeDomain.code;
-    if (response?.loadCategories == null || domainCode === 'FAV') {
+    if (response?.loadCategories == null) {
       return;
     }
-    void response.loadCategories(domainCode === 'ALL' ? undefined : domainCode).then(results => {
-      if (this.discoverResponse === response && this.activeDomain.code === domainCode && this.rawTreeData !== results) {
-        this.rawTreeData = results;
+    const groupId = domainCode === 'ALL' || domainCode === 'FAV' ? undefined : domainCode;
+    void response.loadCategories(groupId).then(results => {
+      if (this.discoverResponse === response && this.activeDomain.code === domainCode) {
+        this.updateCardCategoryLevels(results, groupId);
+        if (domainCode !== 'FAV' && this.rawTreeData !== results) {
+          this.rawTreeData = results;
+        }
       }
     }).catch(error => {
       if (this.discoverResponse === response && this.activeDomain.code === domainCode) {
         console.error('Unable to load categories', error);
-        this.notification.sendErrorNotification('Close and reopen the filter to retry.', 'Unable to load categories');
+        if (!this.facetExpansionHidden) {
+          this.notification.sendErrorNotification('Close and reopen the filter to retry.', 'Unable to load categories');
+        }
+      }
+    });
+  }
+
+  private updateCardCategoryLevels(results: FacetModel<DistributionSummary>, groupId: string | undefined): void {
+    const pathsByResource = new Map<string, DistributionLevel[][]>();
+    const visit = (facet: Facet<DistributionSummary>, levels: DistributionLevel[]): void => {
+      if (facet.getData().some(summary => summary.resourceVersion != null)) {
+        const key = facet.getIdentifier();
+        const paths = pathsByResource.get(key) ?? [];
+        paths.push(levels);
+        pathsByResource.set(key, paths);
+        return;
+      }
+      const path = [...levels, {
+        id: levels.length,
+        level: levels.length,
+        value: facet.getName(),
+        distId: facet.getIdentifier(),
+        parentName: levels[levels.length - 1]?.value,
+      }];
+      facet.getChildren().forEach(child => visit(child, path));
+    };
+    results.roots().forEach(root => root.getChildren()
+      .filter(group => groupId === undefined || group.getIdentifier() === groupId)
+      .forEach(group => visit(group, [])));
+
+    this.data.forEach(item => {
+      const version = item.distSummary.resourceVersion;
+      if (version != null) {
+        const paths = pathsByResource.get(`${version.resourceId}:${version.versionId}`);
+        if (paths !== undefined) {
+          item.levels = paths.map(path => path.slice());
+        }
       }
     });
   }
@@ -763,12 +838,14 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     const details = await this.searchService.getResourceVersionDistributionDetails(
       resourceVersion.resourceType, resourceVersion.resourceId, resourceVersion.versionId, item.distId, item.distSummary,
     );
-    item.levels = details.getCategories()?.children.flatMap(group => {
-      const root: DistributionLevel = { id: 0, value: group.name, distId: group.code, level: 0 };
-      return group.children.length === 0 ? [[root]] : group.children.map(category => [
-        root, { id: 1, value: category.name, distId: category.code, level: 1, parentName: group.name },
-      ]);
-    }) ?? [];
+    if (!item.levels.some(path => path.length > 0)) {
+      item.levels = details.getCategories()?.children.flatMap(group => {
+        const root: DistributionLevel = { id: 0, value: group.name, distId: group.code, level: 0 };
+        return group.children.length === 0 ? [[root]] : group.children.map(category => [
+          root, { id: 1, value: category.name, distId: category.code, level: 1, parentName: group.name },
+        ]);
+      }) ?? [];
+    }
     const provider = details.getWebServiceProvider();
     item.cardProviderName = provider?.dataProviderLegalName ?? '';
     item.cardProviderUrl = provider?.dataProviderUrl ?? '';

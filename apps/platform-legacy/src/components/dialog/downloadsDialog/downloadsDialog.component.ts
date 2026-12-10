@@ -601,6 +601,11 @@ export class DownloadsDialogComponent implements OnInit, AfterViewInit, AfterCon
    * downloads the data from the originator URL
    */
   private downloadService(elem: FormatElement): void {
+    if (elem.type === 'file') {
+      window.open(elem.url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
     const format = elem.format;
     const distributionFormat = elem.distributionFormat ?? this.distributionFormat.find(e => e.getFormat() === format
       || (e.resourceAccess?.type === 'WMS' && e.getOriginalFormat() === format));
@@ -803,6 +808,22 @@ export class DownloadsDialogComponent implements OnInit, AfterViewInit, AfterCon
    */
   private getServiceTableData(): void {
 
+    if (this.onlyDownload && this.distributionFormat.length === 0) {
+      const url = this.distributionDetails.getDownloadURL();
+      if (url) {
+        this.dataSource.data.push({
+          name: this.getFilenameFromUrl(url),
+          format: '',
+          originalFormat: '',
+          position: 0,
+          url,
+          type: 'file',
+          origin: null,
+        });
+      }
+      return;
+    }
+
     if (this.distributionFormat.length > 0) {
       this.distributionFormat.map((e, index) => {
 
@@ -977,6 +998,9 @@ export class DownloadsDialogComponent implements OnInit, AfterViewInit, AfterCon
   }
 
   private getUrlToAdd(elem: FormatElement): Promise<string> {
+    if (elem.type === 'file') {
+      return Promise.resolve(elem.url);
+    }
     return new Promise<string>((resolve) => {
       // CASE 1: It's a Feature (e.g. GeoJSON feature link)
       if (this.isElemFeature(elem)) {
