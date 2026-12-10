@@ -70,6 +70,7 @@
         itemLabel="data source"
         placeholder="Add data source URL"
         emptyLabel="No data sources"
+        [splitOnComma]="false"
         (keywordsChange)="updateDataSources($event)"
       />
       @if (dataSourceValidationMessage(model.dataSources); as error) {

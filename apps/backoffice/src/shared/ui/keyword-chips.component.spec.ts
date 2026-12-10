@@ -23,6 +23,25 @@ describe('KeywordChipsComponent', () => {
     expect(emitted).toHaveBeenCalledWith(['Earth', 'Science']);
   });
 
+  it('preserves commas within a value', () => {
+    const fixture = TestBed.createComponent(KeywordChipsComponent);
+    fixture.componentRef.setInput('splitOnComma', false);
+    const emitted = vi.fn();
+    fixture.componentInstance.keywordsChange.subscribe(emitted);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('.keyword-input') as HTMLInputElement;
+    input.value = 'https://example.test/source?ids=1,2';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: ',' }));
+
+    expect(emitted).not.toHaveBeenCalled();
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+    expect(emitted).toHaveBeenCalledWith(['https://example.test/source?ids=1,2']);
+  });
+
   it('removes a keyword by index', () => {
     const fixture = TestBed.createComponent(KeywordChipsComponent);
     fixture.componentRef.setInput('keywords', ['Earth', 'Science']);

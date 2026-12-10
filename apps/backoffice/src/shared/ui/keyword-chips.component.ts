@@ -13,12 +13,13 @@ export class KeywordChipsComponent {
   @Input() itemLabel = 'keyword';
   @Input() placeholder = 'Add keyword';
   @Input() emptyLabel = 'No keywords';
+  @Input() splitOnComma = true;
   @Output() keywordsChange = new EventEmitter<string[]>();
 
   protected draft = '';
 
   protected handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' && event.key !== ',') return;
+    if (event.key !== 'Enter' && !(this.splitOnComma && event.key === ',')) return;
     event.preventDefault();
     this.commitDraft();
   }
@@ -27,8 +28,7 @@ export class KeywordChipsComponent {
     if (this.disabled) return;
 
     const existing = new Set(this.keywords.map((keyword) => keyword.toLowerCase()));
-    const additions = this.draft
-      .split(',')
+    const additions = (this.splitOnComma ? this.draft.split(',') : [this.draft])
       .map((keyword) => keyword.trim())
       .filter((keyword) => {
         const normalized = keyword.toLowerCase();
