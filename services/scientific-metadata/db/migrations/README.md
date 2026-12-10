@@ -10,7 +10,6 @@
 | connected contact points                              | `dcat:contactPoint`        |                                |
 | use the distribution description                      | `dct:description`          |                                |
 | there is no direct mapping but it's a separate object | `dcat:endpointDescription` | the reference to the operation |
-| `keywords`                                            | `dcat:keyword`             |                                |
 | `provider`                                            | `dct:publisher`            |                                |
 | `format` for generic web services                     | `dct:format`               |                                |
 

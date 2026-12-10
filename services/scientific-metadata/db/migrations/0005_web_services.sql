@@ -160,11 +160,9 @@ CREATE TABLE web_services (
     visible_on                web_service_visible_on[],
     provider_organization_id  uuid REFERENCES organizations(id) ON DELETE SET NULL,
     documentation_uri         nonblank_text_opt,
-    keywords                  nonblank_text[] NOT NULL DEFAULT '{}',
 
     UNIQUE (dataset_version_id, resource_id),
-    CHECK (visible_on IS NULL OR cardinality(visible_on) > 0),
-    CHECK (array_position(keywords, NULL) IS NULL)
+    CHECK (visible_on IS NULL OR cardinality(visible_on) > 0)
 );
 
 CREATE TABLE generic_web_services (

@@ -878,7 +878,6 @@ export type WebServiceDraftCommon = {
    */
   documentation_uri?: string;
   contact_points?: string[];
-  keywords?: Keyword[];
 };
 
 export type HttpWebServiceDraft = WebServiceDraftCommon &
@@ -2171,7 +2170,6 @@ export type WebServiceCommon = {
    */
   documentation_uri?: string;
   contact_points?: string[];
-  keywords?: Keyword[];
 };
 
 export type WebServiceAvailableFormats = {

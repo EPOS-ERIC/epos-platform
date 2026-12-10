@@ -4392,7 +4392,6 @@ type WebServiceCommonInput struct {
 	ContactPoints    []string               `protobuf:"bytes,3,rep,name=contact_points,json=contactPoints,proto3" json:"contact_points,omitempty"`
 	VisibleOn        []WebServiceVisibleOn  `protobuf:"varint,4,rep,packed,name=visible_on,json=visibleOn,proto3,enum=scientific_metadata.v1.WebServiceVisibleOn" json:"visible_on,omitempty"`
 	ResourceId       *string                `protobuf:"bytes,5,opt,name=resource_id,json=resourceId,proto3,oneof" json:"resource_id,omitempty"`
-	Keywords         []string               `protobuf:"bytes,6,rep,name=keywords,proto3" json:"keywords,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -4460,13 +4459,6 @@ func (x *WebServiceCommonInput) GetResourceId() string {
 		return *x.ResourceId
 	}
 	return ""
-}
-
-func (x *WebServiceCommonInput) GetKeywords() []string {
-	if x != nil {
-		return x.Keywords
-	}
-	return nil
 }
 
 type WebService struct {
@@ -4607,7 +4599,6 @@ type WebServiceCommon struct {
 	ProviderReference *EntityReference       `protobuf:"bytes,4,opt,name=provider_reference,json=providerReference,proto3" json:"provider_reference,omitempty"`
 	VisibleOn         []WebServiceVisibleOn  `protobuf:"varint,5,rep,packed,name=visible_on,json=visibleOn,proto3,enum=scientific_metadata.v1.WebServiceVisibleOn" json:"visible_on,omitempty"`
 	ResourceId        string                 `protobuf:"bytes,6,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
-	Keywords          []string               `protobuf:"bytes,7,rep,name=keywords,proto3" json:"keywords,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -4682,13 +4673,6 @@ func (x *WebServiceCommon) GetResourceId() string {
 		return x.ResourceId
 	}
 	return ""
-}
-
-func (x *WebServiceCommon) GetKeywords() []string {
-	if x != nil {
-		return x.Keywords
-	}
-	return nil
 }
 
 type RequestBodyInput struct {
@@ -9860,7 +9844,7 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"\x03wfs\x18\x03 \x01(\v2*.scientific_metadata.v1.WFSWebServiceInputH\x00R\x03wfs\x12>\n" +
 	"\x03wms\x18\x04 \x01(\v2*.scientific_metadata.v1.WMSWebServiceInputH\x00R\x03wms\x12A\n" +
 	"\x04wmts\x18\x05 \x01(\v2+.scientific_metadata.v1.WMTSWebServiceInputH\x00R\x04wmtsB\x10\n" +
-	"\aservice\x12\x05\xbaH\x02\b\x01\"\xb6\x03\n" +
+	"\aservice\x12\x05\xbaH\x02\b\x01\"\xfa\x02\n" +
 	"\x15WebServiceCommonInput\x12.\n" +
 	"\vprovider_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x00R\n" +
 	"providerId\x88\x01\x01\x12:\n" +
@@ -9871,8 +9855,7 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"visible_on\x18\x04 \x03(\x0e2+.scientific_metadata.v1.WebServiceVisibleOnB\r\xbaH\n" +
 	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\tvisibleOn\x12.\n" +
 	"\vresource_id\x18\x05 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x02R\n" +
-	"resourceId\x88\x01\x01\x12:\n" +
-	"\bkeywords\x18\x06 \x03(\tB\x1e\xbaH\x1b\x92\x01\x18\"\x16r\x142\x12^[A-Za-z0-9 _:-]+$R\bkeywordsB\x0e\n" +
+	"resourceId\x88\x01\x01B\x0e\n" +
 	"\f_provider_idB\x14\n" +
 	"\x12_documentation_uriB\x0e\n" +
 	"\f_resource_id\"\xd7\x02\n" +
@@ -9883,7 +9866,7 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"\x03wfs\x18\x03 \x01(\v2%.scientific_metadata.v1.WFSWebServiceH\x00R\x03wfs\x129\n" +
 	"\x03wms\x18\x04 \x01(\v2%.scientific_metadata.v1.WMSWebServiceH\x00R\x03wms\x12<\n" +
 	"\x04wmts\x18\x05 \x01(\v2&.scientific_metadata.v1.WMTSWebServiceH\x00R\x04wmtsB\x10\n" +
-	"\aservice\x12\x05\xbaH\x02\b\x01\"\xce\x03\n" +
+	"\aservice\x12\x05\xbaH\x02\b\x01\"\x92\x03\n" +
 	"\x10WebServiceCommon\x12:\n" +
 	"\x11documentation_uri\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01H\x00R\x10documentationUri\x88\x01\x01\x124\n" +
 	"\x0econtact_points\x18\x02 \x03(\tB\r\xbaH\n" +
@@ -9894,8 +9877,7 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"visible_on\x18\x05 \x03(\x0e2+.scientific_metadata.v1.WebServiceVisibleOnB\r\xbaH\n" +
 	"\x92\x01\a\"\x05\x82\x01\x02\x10\x01R\tvisibleOn\x12)\n" +
 	"\vresource_id\x18\x06 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\n" +
-	"resourceId\x12:\n" +
-	"\bkeywords\x18\a \x03(\tB\x1e\xbaH\x1b\x92\x01\x18\"\x16r\x142\x12^[A-Za-z0-9 _:-]+$R\bkeywordsB\x14\n" +
+	"resourceIdB\x14\n" +
 	"\x12_documentation_uri\"\xdf\x01\n" +
 	"\x10RequestBodyInput\x12\x1f\n" +
 	"\brequired\x18\x01 \x01(\bH\x00R\brequired\x88\x01\x01\x12*\n" +

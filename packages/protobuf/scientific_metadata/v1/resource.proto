@@ -509,7 +509,6 @@ message WebServiceCommonInput {
   repeated string contact_points = 3 [(buf.validate.field).repeated.items.string.uuid = true];
   repeated WebServiceVisibleOn visible_on = 4 [(buf.validate.field).repeated.items.enum.defined_only = true];
   optional string resource_id = 5 [(buf.validate.field).string.uuid = true];
-  repeated string keywords = 6 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
 }
 
 message WebService {
@@ -530,7 +529,6 @@ message WebServiceCommon {
   EntityReference provider_reference = 4;
   repeated WebServiceVisibleOn visible_on = 5 [(buf.validate.field).repeated.items.enum.defined_only = true];
   string resource_id = 6 [(buf.validate.field).string.uuid = true];
-  repeated string keywords = 7 [(buf.validate.field).repeated.items.string.pattern = "^[A-Za-z0-9 _:-]+$"];
 }
 
 message RequestBodyInput {

@@ -106,7 +106,6 @@ type WebServiceCommon struct {
 	Provider         *OrganizationMetadata
 	DocumentationURI *string
 	ContactPoints    []ContactPoint
-	Keywords         []string
 }
 
 // Common returns the shared metadata so callers need not inspect the concrete variant.
@@ -125,11 +124,6 @@ func (w *WebServiceCommon) Normalize() error {
 		return fmt.Errorf("visible on: %w", err)
 	}
 	w.VisibleOn = visibleOn
-	w.Keywords, err = normalizeKeywords(w.Keywords)
-	if err != nil {
-		return fmt.Errorf("keywords: %w", err)
-	}
-
 	if err := normalizeOptionalHTTPURL(w.DocumentationURI, "documentation_uri"); err != nil {
 		return err
 	}
@@ -163,7 +157,6 @@ type WebServiceCommonInput struct {
 	ProviderID       *uuid.UUID
 	DocumentationURI *string
 	ContactPointIDs  []uuid.UUID
-	Keywords         []string
 }
 
 // CommonInput returns the shared draft fields without inspecting the concrete variant.
@@ -178,11 +171,6 @@ func (w *WebServiceCommonInput) Normalize() error {
 		return apperror.Field("visible_on", "Audience selection must contain supported values.", err)
 	}
 	w.VisibleOn = visibleOn
-	w.Keywords, err = normalizeKeywordInput(w.Keywords)
-	if err != nil {
-		return err
-	}
-
 	if w.ProviderID != nil && *w.ProviderID == uuid.Nil {
 		return apperror.Field("provider", "Provider must be a valid UUID.", nil)
 	}

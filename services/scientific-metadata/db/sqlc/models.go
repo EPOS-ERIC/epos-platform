@@ -1274,7 +1274,6 @@ type WebService struct {
 	VisibleOn              []WebServiceVisibleOn
 	ProviderOrganizationID *uuid.UUID
 	DocumentationUri       *string
-	Keywords               []string
 }
 
 type WebServiceBody struct {

@@ -16,7 +16,6 @@ func toProtoWebService(value domain.WebService) *scientificmetadatav1.WebService
 		ResourceId:       common.ResourceID.String(),
 		VisibleOn:        webServiceVisibleOnOutput(common.VisibleOn),
 		DocumentationUri: common.DocumentationURI,
-		Keywords:         common.Keywords,
 	}
 	if common.Provider != nil {
 		commonOutput.ProviderReference = referenceOutput(common.Provider.ID, common.Provider.Name)
@@ -228,7 +227,6 @@ func toDomainWebServiceInput(value *scientificmetadatav1.WebServiceInput) (domai
 		ProviderID:       providerID,
 		DocumentationURI: commonValue.DocumentationUri,
 		ContactPointIDs:  contactPoints,
-		Keywords:         commonValue.Keywords,
 	}
 	*service.CommonInput() = common
 	return service, nil
