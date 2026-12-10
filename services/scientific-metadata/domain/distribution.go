@@ -86,7 +86,7 @@ func (value *DistributionInput) Normalize() error {
 	}
 	value.Type = expected
 	if value.DownloadableFile != nil {
-		if err := normalizeHTTPURL(&value.DownloadableFile.URL, "downloadable_file.url"); err != nil {
+		if err := normalizeHTTPSURL(&value.DownloadableFile.URL, "downloadable_file.url"); err != nil {
 			return err
 		}
 		if strings.TrimSpace(value.DownloadableFile.Format) == "" {
@@ -128,7 +128,7 @@ func (value *Distribution) Normalize() (err error) {
 		return fmt.Errorf("distribution type does not match delivery method: %w", apperror.Default(apperror.CodeValidationFailed))
 	}
 	if value.DownloadableFile != nil {
-		if err := normalizeHTTPURL(&value.DownloadableFile.URL, "downloadable_file.url"); err != nil {
+		if err := normalizeHTTPSURL(&value.DownloadableFile.URL, "downloadable_file.url"); err != nil {
 			return err
 		}
 		// TODO this should become a mime type validation when the metadata is aligned

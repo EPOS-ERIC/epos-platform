@@ -41,6 +41,35 @@ func TestNewWebServiceInputNormalizesAndPreservesParameterOrder(t *testing.T) {
 	}
 }
 
+func TestValidateRequestTemplateURL(t *testing.T) {
+	for _, tc := range []struct {
+		url   string
+		valid bool
+	}{
+		{"https://example.test/items/{item-id}/{item-id}", true},
+		{"https://example.test/items/%2F/{item}", false},
+		{"http://example.test/items/{item}", false},
+		{"https://example.test/items/{item}?", false},
+		{"https://example.test/items/{item}?x=1", false},
+		{"https://example.test/items/{item}#", false},
+		{"https://example.test/items/{item}#fragment", false},
+		{"https://example.test/items/{{item}}", false},
+		{"https://example.test/items/{}", false},
+		{"https://example.test/items/{123}", false},
+		{"https://example.test/items/{item", false},
+		{"https://example.test/items/item}", false},
+		{"https://example.test/items/%7Bitem%7D", false},
+		{"https://example.test/items/{%69tem}", false},
+	} {
+		t.Run(tc.url, func(t *testing.T) {
+			err := validateRequestTemplateURL(tc.url, "template_url")
+			if (err == nil) != tc.valid {
+				t.Fatalf("validateRequestTemplateURL(%q) error = %v, valid = %v", tc.url, err, tc.valid)
+			}
+		})
+	}
+}
+
 func TestNewWebServiceInputNormalizesDocumentationURI(t *testing.T) {
 	documentationURI := " https://example.test/docs "
 	input := HTTPWebServiceInput{
@@ -280,6 +309,56 @@ func assertInputValidation(t *testing.T, err error, target string) {
 	}
 	if appErr.Target != target {
 		t.Fatalf("AppError target = %q, want %q", appErr.Target, target)
+	}
+}
+
+func TestNormalizeWMSURL(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    string
+		wantErr bool
+	}{
+		{name: "https preserves query and drops fragment", input: "  https://example.test/wms?service=WMS#section  ", want: "https://example.test/wms?service=WMS"},
+		{name: "http rejected", input: "http://example.test/wms", wantErr: true},
+		{name: "missing host rejected", input: "https:///wms", wantErr: true},
+		{name: "blank rejected", input: " #section", wantErr: true},
+		{name: "embedded whitespace rejected", input: "https://example.test/wms?x=a b", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			value := tt.input
+			err := normalizeWMSURL(&value)
+			if tt.wantErr {
+				assertInputValidation(t, err, "capabilities_url")
+				if value != tt.input {
+					t.Fatalf("invalid value changed to %q", value)
+				}
+				return
+			}
+			if err != nil || value != tt.want {
+				t.Fatalf("normalizeWMSURL() = %q, %v; want %q, nil", value, err, tt.want)
+			}
+		})
+	}
+}
+
+func TestWMSAndWMTSRejectHTTPCapabilities(t *testing.T) {
+	tests := []struct {
+		name      string
+		normalize func() error
+	}{
+		{name: "WMS input", normalize: (&WMSWebServiceInput{CapabilitiesURL: "http://example.test/wms"}).Normalize},
+		{name: "WMTS input", normalize: (&WMTSWebServiceInput{CapabilitiesURL: "http://example.test/wmts"}).Normalize},
+		{name: "stored WMS", normalize: (&WMSWebService{WebServiceCommon: WebServiceCommon{ID: uuid.New()}, CapabilitiesURL: "http://example.test/wms"}).Normalize},
+		{name: "stored WMTS", normalize: (&WMTSWebService{WebServiceCommon: WebServiceCommon{ID: uuid.New()}, CapabilitiesURL: "http://example.test/wmts"}).Normalize},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := tt.normalize(); err == nil {
+				t.Fatal("Normalize() accepted an HTTP capabilities URL")
+			}
+		})
 	}
 }
 

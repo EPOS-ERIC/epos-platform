@@ -231,7 +231,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             "description": "Dataset with web-service body parameter",
             "data_source": [
                 "https://example.org/source/one",
-                "http://example.org/source/two",
+                "https://example.org/source/two",
             ],
             "conforms_to": "standard",
             "provenance": "source",
@@ -325,7 +325,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         metadata = {
             "title": f"Dataset {suffix}",
             "description": "Dataset sources",
-            "data_source": ["https://example.org/one", "http://example.org/two"],
+            "data_source": ["https://example.org/one", "https://example.org/two"],
         }
         created = self.orchestrator.post(
             "/groups/{groupId}/resources",

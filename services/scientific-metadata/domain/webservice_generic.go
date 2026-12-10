@@ -31,17 +31,30 @@ type GenericWebServiceInput struct {
 
 // validateRequestTemplateURL allows placeholders only in the path and requires query parameters to be configured separately.
 func validateRequestTemplateURL(value, field string) error {
-	endpoint, err := url.Parse(value)
-	if err != nil || endpoint.Host == "" || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || endpoint.Fragment != "" {
-		return apperror.Field(field, "URL must be an absolute HTTP(S) URL without a fragment.", err)
+	if err := normalizeHTTPSURL(&value, field); err != nil {
+		return err
 	}
 
-	if endpoint.RawQuery != "" {
+	endpoint, err := url.Parse(value)
+	if err != nil {
+		return apperror.Field(field, "Invalid URL.", err)
+	}
+
+	if strings.Contains(value, "#") {
+		return apperror.Field(field, "URL must not contain a fragment.", nil)
+	}
+
+	if endpoint.RawQuery != "" || endpoint.ForceQuery {
 		return apperror.Field(field, "URL must not contain query parameters; configure them separately.", nil)
 	}
 
-	if pathPlaceholderPattern.MatchString(endpoint.Host) {
-		return apperror.Field(field, "Placeholders are only supported in the URL path.", nil)
+	if strings.Contains(value, "%") {
+		return apperror.Field(field, "URL must not contain percent-encoded characters.", nil)
+	}
+
+	remaining := pathPlaceholderPattern.ReplaceAllString(endpoint.Path, "")
+	if strings.ContainsAny(remaining, "{}") {
+		return apperror.Field(field, "URL contains an invalid placeholder.", nil)
 	}
 
 	return nil
