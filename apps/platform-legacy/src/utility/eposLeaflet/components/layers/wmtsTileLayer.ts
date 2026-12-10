@@ -144,14 +144,6 @@ export class WmtsTileLayer extends TileLayer {
     return this.serviceUrlPromise;
   }
 
-  private getTileMatrixSet(layerElement: JQuery): string {
-    const configuredSet = this.options.get<string>(WMTSParameter.TILEMATRIXSET);
-    const matrixSets = layerElement.children('TileMatrixSetLink').children('TileMatrixSet')
-      .map((_, element) => $(element).text().trim()).get();
-
-    return configuredSet || (matrixSets.length === 1 ? matrixSets[0] : '');
-  }
-
   public getLeafletLayer(http: HttpClient): Promise<null | L.Layer> {
     // if layer creation was triggered from Table View, then just use the CustomURLTemplate set in the options (this option will be available only in this type of occurrence)
     if(this.options.get('customURLTemplate') != null && this.options.get('customURLTemplate') !== ''){
@@ -203,7 +195,6 @@ export class WmtsTileLayer extends TileLayer {
             // the layer style to pass to the GetTile and FeatureInfo Request
             let style: string = '';
             let tileMatrixSet = '';
-            const layer = this;
             // the GetFeatureInfo format
             let featInfoFormat = '';
             // the bounds of the layer
@@ -240,8 +231,8 @@ export class WmtsTileLayer extends TileLayer {
               return resolve(null);
             }
 
-            capabilityLayers.each(function(mainIterIndex) {
-              const layerEl = $(this);
+            capabilityLayers.each((mainIterIndex, capabilityLayer) => {
+              const layerEl = $(capabilityLayer);
                 // EXTRACT metadata from Layer
 
                 // BOUNDS
@@ -279,7 +270,7 @@ export class WmtsTileLayer extends TileLayer {
                     return; // skip to next iteration
                   }
                 }
-                tileMatrixSet = layer.getTileMatrixSet(layerEl);
+                tileMatrixSet = this.getTileMatrixSet(layerEl);
 
                 // STYLE
                 const defaultStyle = layerEl.find('Style[isDefault="true"]').first();
@@ -916,5 +907,13 @@ export class WmtsTileLayer extends TileLayer {
 
       return results;
     });
+  }
+
+  private getTileMatrixSet(layerElement: JQuery): string {
+    const configuredSet = this.options.get<string>(WMTSParameter.TILEMATRIXSET);
+    const matrixSets = layerElement.children('TileMatrixSetLink').children('TileMatrixSet')
+      .map((_, element) => $(element).text().trim()).get();
+
+    return configuredSet || (matrixSets.length === 1 ? matrixSets[0] : '');
   }
 }
