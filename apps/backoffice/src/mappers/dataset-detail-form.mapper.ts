@@ -500,7 +500,6 @@ function buildDistributionForm(distribution: Distribution): DatasetDistributionF
         contactPoints: webService.contact_points?.length
           ? webService.contact_points.map((contactPoint) => contactPoint)
           : [],
-        keywords: [...(webService.keywords ?? [])],
         configuration: buildWebServiceConfigurationForm(webService),
       },
     };
@@ -760,7 +759,6 @@ function buildWebServiceDraft(
     provider: hasIdentifierValue(webService.provider.id) ? webService.provider.id : undefined,
     documentation_uri: normalizedOptionalUrl(webService.documentationUri),
     contact_points: webService.contactPoints.filter(hasIdentifierValue),
-    keywords: webService.keywords.filter(hasIdentifierValue),
   };
 
   return {

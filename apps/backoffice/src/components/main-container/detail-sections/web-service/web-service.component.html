@@ -9,7 +9,6 @@
           <app-readonly-field label="Dynamic web service" [value]="model.configuration.type === 'DYNAMIC'" info="dynamicService" [full]="true" />
         }
         <app-readonly-field label="Visible on" [value]="model.visibleOn" info="visibleOn" [full]="true" />
-        <app-readonly-field label="Keywords" [value]="model.keywords" info="keywords" [full]="true" />
       </div>
     } @else {
     <fieldset class="detail-fieldset" [disabled]="disabled">
@@ -43,14 +42,6 @@
               <label><input type="checkbox" [checked]="model.visibleOn.includes(option)" (change)="toggleVisibleOn(option, $any($event.target).checked)" /> {{ option }}</label>
             }
           </div>
-        </div>
-
-        <div class="detail-field detail-field--full">
-          <span class="detail-label">Keywords <app-field-info field="keywords" /></span>
-          @if (!disabled) {
-            <span class="keyword-hint app-muted">Press <kbd>Enter</kbd> to add a keyword.</span>
-          }
-          <app-keyword-chips [keywords]="model.keywords" [disabled]="disabled" (keywordsChange)="onKeywordsChange($event)" />
         </div>
 
       </div>

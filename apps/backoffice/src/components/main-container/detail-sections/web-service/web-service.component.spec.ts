@@ -245,7 +245,6 @@ function webServiceModel(): DatasetWebServiceForm {
     provider: { id: '', name: '' },
     documentationUri: '',
     contactPoints: [],
-    keywords: [],
     configuration: {
       type: 'HTTP',
       templateUrl: 'https://example.org/items',

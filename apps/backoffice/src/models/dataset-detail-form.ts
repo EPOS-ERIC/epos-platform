@@ -207,7 +207,6 @@ export type DatasetWebServiceForm = {
   documentationUri: string;
   provider: DatasetWebServiceProviderForm;
   contactPoints: DatasetWebServiceContactPointForm[];
-  keywords: string[];
   configuration: DatasetWebServiceConfigurationForm;
 };
 
