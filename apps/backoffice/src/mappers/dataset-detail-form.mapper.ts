@@ -44,6 +44,7 @@ export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetD
     title: metadata.title ?? '',
     description: metadata.description ?? '',
     keywords: [...metadata.keywords],
+    dataSources: [...(metadata.data_source ?? [])],
     accrualPeriodicity: metadata.accrual_periodicity ?? '',
     qualityAnnotation: metadata.quality_annotation ?? '',
     accessRight: metadata.access_right ?? '',
@@ -100,6 +101,7 @@ export function toDatasetSaveRequest(
       title: form.title || 'Untitled dataset',
       description: form.description.trim(),
       keywords: [...form.keywords],
+      data_source: form.dataSources.map((dataSource) => dataSource.trim()).filter(Boolean),
       accrual_periodicity: form.accrualPeriodicity || undefined,
       quality_annotation: normalizedOptionalUrl(form.qualityAnnotation),
       conforms_to: undefinedIfBlank(form.conformsTo),
@@ -196,6 +198,16 @@ export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidat
     'metadata.quality_annotation'
   );
   if (qualityAnnotationIssue) issues.push(qualityAnnotationIssue);
+
+  form.dataSources.forEach((dataSource, index) => {
+    const issue = httpUrlValidationIssue(
+      dataSource,
+      `Data source ${index + 1}`,
+      `metadata.data_source.${index}`,
+      true
+    );
+    if (issue) issues.push(issue);
+  });
 
   form.distributions.forEach((distribution, index) => {
     const targetPrefix = `metadata.distributions.${index}`;

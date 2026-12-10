@@ -224,7 +224,7 @@ describe('ResourceActionsService', () => {
   it('keeps client validation errors visible with navigable issues', () => {
     const issues = [{
       label: 'Quality annotation',
-      message: 'Quality annotation must be an absolute HTTP(S) URL with a host.',
+      message: 'Quality annotation must be an absolute HTTPS URL with a host.',
       target: 'metadata.quality_annotation'
     }];
 

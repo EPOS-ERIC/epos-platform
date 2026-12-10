@@ -17,6 +17,10 @@
           <span class="detail-label">Keywords <app-field-info field="keywords" /></span>
           <app-keyword-chips [keywords]="model.keywords" [disabled]="true" />
         </div>
+        <div class="detail-field detail-field--full">
+          <span class="detail-label">Data sources <app-field-info field="dataSource" /></span>
+          <app-keyword-chips [keywords]="model.dataSources" [disabled]="true" itemLabel="data source" emptyLabel="No data sources" />
+        </div>
         <app-readonly-field label="Accrual periodicity" [value]="model.accrualPeriodicity ? enumLabel(model.accrualPeriodicity) : ''" info="periodicity" />
         <app-readonly-field label="Quality annotation" [value]="model.qualityAnnotation" info="qualityUrl" [full]="true" />
         <app-readonly-field label="Access Right" [value]="model.accessRight ? enumLabel(model.accessRight) : ''" info="accessRight" />
@@ -53,6 +57,24 @@
         <span class="keyword-hint app-muted">Press <kbd>Enter</kbd> to add a keyword.</span>
       }
       <app-keyword-chips [keywords]="model.keywords" [disabled]="disabled" (keywordsChange)="updateKeywords($event)" />
+    </div>
+
+    <div class="detail-field detail-field--full">
+      <span class="detail-label">Data sources <app-field-info field="dataSource" /></span>
+      @if (!disabled) {
+        <span class="keyword-hint app-muted">Press <kbd>Enter</kbd> to add a data source URL.</span>
+      }
+      <app-keyword-chips
+        [keywords]="model.dataSources"
+        [disabled]="disabled"
+        itemLabel="data source"
+        placeholder="Add data source URL"
+        emptyLabel="No data sources"
+        (keywordsChange)="updateDataSources($event)"
+      />
+      @if (dataSourceValidationMessage(model.dataSources); as error) {
+        <span class="app-field-error" role="alert">{{ error }}</span>
+      }
     </div>
 
     <label class="detail-field">

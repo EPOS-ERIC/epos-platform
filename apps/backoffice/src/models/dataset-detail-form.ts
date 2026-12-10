@@ -242,6 +242,7 @@ export type DatasetDetailForm = {
   title: string;
   description: string;
   keywords: string[];
+  dataSources: string[];
   accrualPeriodicity: Exclude<DatasetAccrualPeriodicity, null> | '';
   accessRight: Exclude<DatasetAccessRight, null> | '';
   qualityAnnotation: string;

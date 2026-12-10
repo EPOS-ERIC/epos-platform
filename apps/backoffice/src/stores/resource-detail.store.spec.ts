@@ -202,7 +202,7 @@ describe('ResourceDetailStore', () => {
 
     expect(resourceActions.setValidationError).toHaveBeenCalledWith('Fix invalid fields before saving.', [{
       label: 'Quality annotation',
-      message: 'Quality annotation must be an absolute HTTP(S) URL with a host.',
+      message: 'Quality annotation must be an absolute HTTPS URL with a host.',
       target: 'metadata.quality_annotation'
     }]);
     expect(resourceActions.save).not.toHaveBeenCalled();

@@ -7,7 +7,7 @@ import type { CanonicalOrganization, CreateOrganizationRequest, ReplaceOrganizat
 import { ApiService } from '../../services/api.service';
 import { CapabilitiesService } from '../../services/capabilities.service';
 import { ToastService } from '../../services/toast.service';
-import { isAbsoluteHttpUrl } from '../../shared/http-url';
+import { isAbsoluteHttpsUrl } from '../../shared/http-url';
 import { ListPaginationComponent } from '../../shared/ui/list-pagination.component';
 import { CurrentUserStore } from '../../stores/current-user.store';
 
@@ -164,9 +164,9 @@ export class GlobalOrganizationsComponent {
     const invalidUrl = [
       ['Website URL', this.organizationForm.pageUrl],
       ['Logo URL', this.organizationForm.logoUrl]
-    ].find(([, value]) => value.trim() && !isAbsoluteHttpUrl(value));
+    ].find(([, value]) => value.trim() && !isAbsoluteHttpsUrl(value));
     if (invalidUrl) {
-      this.editorError.set(`${invalidUrl[0]} must be an absolute HTTP(S) URL with a host.`);
+      this.editorError.set(`${invalidUrl[0]} must be an absolute HTTPS URL with a host.`);
       return;
     }
 

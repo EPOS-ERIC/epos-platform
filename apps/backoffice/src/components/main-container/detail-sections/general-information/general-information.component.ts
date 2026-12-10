@@ -51,9 +51,23 @@ export class GeneralInformationComponent {
     return value.trim() ? null : `${label} is required.`;
   }
 
+  protected dataSourceValidationMessage(dataSources: string[]): string | null {
+    for (const [index, dataSource] of dataSources.entries()) {
+      const message = httpUrlValidationMessage(dataSource, `Data source ${index + 1}`, true);
+      if (message) return message;
+    }
+    return null;
+  }
+
   protected updateKeywords(keywords: string[]): void {
     if (!this.model) return;
     this.model.keywords = keywords;
+    this.emitModelChange();
+  }
+
+  protected updateDataSources(dataSources: string[]): void {
+    if (!this.model) return;
+    this.model.dataSources = dataSources;
     this.emitModelChange();
   }
 }

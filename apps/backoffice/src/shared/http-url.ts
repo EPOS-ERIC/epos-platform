@@ -4,10 +4,10 @@ export type FormValidationIssue = {
   target: string;
 };
 
-export function isAbsoluteHttpUrl(value: string): boolean {
+export function isAbsoluteHttpsUrl(value: string): boolean {
   try {
     const url = new URL(value.trim());
-    return (url.protocol === 'http:' || url.protocol === 'https:') && Boolean(url.hostname);
+    return url.protocol === 'https:' && Boolean(url.hostname);
   } catch {
     return false;
   }
@@ -24,9 +24,9 @@ export function httpUrlValidationIssue(
     return required ? { message: `${label} is required.`, label, target } : null;
   }
 
-  return isAbsoluteHttpUrl(normalized)
+  return isAbsoluteHttpsUrl(normalized)
     ? null
-    : { message: `${label} must be an absolute HTTP(S) URL with a host.`, label, target };
+    : { message: `${label} must be an absolute HTTPS URL with a host.`, label, target };
 }
 
 export function httpUrlValidationMessage(

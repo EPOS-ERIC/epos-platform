@@ -10,6 +10,9 @@ import { FormsModule } from '@angular/forms';
 export class KeywordChipsComponent {
   @Input() keywords: string[] = [];
   @Input() disabled = false;
+  @Input() itemLabel = 'keyword';
+  @Input() placeholder = 'Add keyword';
+  @Input() emptyLabel = 'No keywords';
   @Output() keywordsChange = new EventEmitter<string[]>();
 
   protected draft = '';

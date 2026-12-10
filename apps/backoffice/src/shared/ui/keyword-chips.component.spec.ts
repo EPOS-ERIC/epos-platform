@@ -45,4 +45,17 @@ describe('KeywordChipsComponent', () => {
     expect(fixture.nativeElement.querySelector('input')).toBeNull();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });
+
+  it('uses custom labels when editing non-keyword values', () => {
+    const fixture = TestBed.createComponent(KeywordChipsComponent);
+    fixture.componentRef.setInput('keywords', ['https://example.test/source']);
+    fixture.componentRef.setInput('itemLabel', 'data source');
+    fixture.componentRef.setInput('placeholder', 'Add data source URL');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).placeholder)
+      .toBe('Add data source URL');
+    expect(fixture.nativeElement.querySelector('button')?.getAttribute('aria-label'))
+      .toBe('Remove data source https://example.test/source');
+  });
 });
