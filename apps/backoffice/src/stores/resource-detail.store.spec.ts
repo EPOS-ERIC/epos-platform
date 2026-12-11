@@ -121,10 +121,10 @@ describe('ResourceDetailStore', () => {
       .find((item) => item.anchor === 'distributions')
       ?.children?.find((item) => item.anchor === 'web-service');
     expect(webServiceNavigation?.children?.map((item) => item.anchor)).toEqual([
+      'webservice-parameters',
       'webservice-documentation',
       'webservice-provider',
-      'webservice-contact-points',
-      'webservice-parameters'
+      'webservice-contact-points'
     ]);
   });
 
