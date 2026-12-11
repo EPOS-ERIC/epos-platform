@@ -118,10 +118,10 @@ const DATASET_NAVIGATION_ITEMS: ResourceDetailNavigationItem[] = [
         label: 'Web Service',
         anchor: 'web-service',
         children: [
+          { label: 'Parameters', anchor: 'webservice-parameters' },
           { label: 'Documentation', anchor: 'webservice-documentation' },
           { label: 'Provider', anchor: 'webservice-provider' },
-          { label: 'Contact Points', anchor: 'webservice-contact-points' },
-          { label: 'Parameters', anchor: 'webservice-parameters' }
+          { label: 'Contact Points', anchor: 'webservice-contact-points' }
         ]
       }
     ]

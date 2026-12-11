@@ -111,14 +111,6 @@ export class NavigationSidebarComponent {
     return undefined;
   }
 
-  protected get detailRootItems(): NavigationItem[] {
-    return this.detailItems.filter((item) => !this.isDistributionItem(item));
-  }
-
-  protected get detailSiblingItems(): NavigationItem[] {
-    return this.detailItems.filter((item) => this.isDistributionItem(item));
-  }
-
   protected get adminItems(): NavigationItem[] {
     return this.canAccessGlobalManage ? this.allAdminItems : [];
   }
@@ -129,10 +121,6 @@ export class NavigationSidebarComponent {
 
   protected toggleDetailRoot(): void {
     this.detailRootExpanded.update((value) => !value);
-  }
-
-  private isDistributionItem(item: NavigationItem): boolean {
-    return item.anchor === 'distributions' || item.anchor === 'compare-distributions';
   }
 
   protected groupsForItem(item: NavigationItem): Group[] {
@@ -267,7 +255,7 @@ export class NavigationSidebarComponent {
 
     this.activeDetailAnchor.set(anchor);
     this.expandAncestors(anchor);
-    if (this.detailRootItems.some((item) => this.containsAnchor(item, anchor))) {
+    if (this.detailItems.some((item) => this.containsAnchor(item, anchor))) {
       this.detailRootExpanded.set(true);
     }
   }

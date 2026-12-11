@@ -73,9 +73,7 @@ describe('NavigationSidebarComponent', () => {
     expect(root.querySelector('.nav-root-label')?.textContent?.trim()).toBe('Dataset');
     expect(root.querySelector('.nav-item--tree-link')?.getAttribute('href')).toBe('#compare-general-information');
     expect(rootChildren.classList.contains('nav-tree-children--bounded')).toBe(true);
-    expect(root.querySelector('[href="#compare-distributions"]')).toBeNull();
-    const distributions = fixture.nativeElement.querySelector('[href="#compare-distributions"]') as HTMLAnchorElement;
-    expect(distributions.closest('.nav-tree-item')?.parentElement).toBe(fixture.nativeElement.querySelector('.nav-section--detail'));
+    expect(root.querySelector('[href="#compare-distributions"]')).not.toBeNull();
 
     const rootToggle = root.querySelector('.detail-root-toggle-button') as HTMLButtonElement;
     expect(rootToggle.getAttribute('aria-expanded')).toBe('true');
@@ -86,7 +84,7 @@ describe('NavigationSidebarComponent', () => {
     expect(root.querySelector('.nav-item--tree-link')).toBeNull();
   });
 
-  it('renders distributions alongside the resource root', async () => {
+  it('renders distributions as a child of the resource root', async () => {
     await TestBed.configureTestingModule({
       imports: [NavigationSidebarComponent],
       providers: [provideRouter([])]
@@ -103,8 +101,10 @@ describe('NavigationSidebarComponent', () => {
     const root = detailSection.querySelector('.nav-tree-item--root') as HTMLElement;
     const distributions = detailSection.querySelector('[href="#distributions"]') as HTMLAnchorElement;
     expect(root.querySelector('[href="#general-information"]')).not.toBeNull();
-    expect(root.querySelector('[href="#distributions"]')).toBeNull();
-    expect(distributions.closest('.nav-tree-item')?.parentElement).toBe(detailSection);
+    expect(root.querySelector('[href="#distributions"]')).toBe(distributions);
+    expect(distributions.closest('.nav-tree-item')?.parentElement).toBe(
+      root.querySelector('.nav-tree-children--root')
+    );
   });
 
   it('preserves the current detail route and query parameters when selecting a section', async () => {
