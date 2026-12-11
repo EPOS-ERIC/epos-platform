@@ -247,11 +247,11 @@ func (r *Repo) Discard(ctx context.Context, applicationID, versionID uuid.UUID) 
 }
 
 func (r *Repo) DraftFromPublication(ctx context.Context, actorID string, applicationID uuid.UUID) (domain.SoftwareApplicationVersion, error) {
-	return r.clone(ctx, actorID, applicationID, applicationID, sqlc.ResourceStatusPUBLISHED, uuid.Nil, true)
+	return r.clone(ctx, actorID, applicationID, applicationID, uuid.Nil, sqlc.ResourceStatusPUBLISHED, uuid.Nil, true)
 }
 
-func (r *Repo) DraftFromLatestArchive(ctx context.Context, actorID string, applicationID uuid.UUID) (domain.SoftwareApplicationVersion, error) {
-	return r.clone(ctx, actorID, applicationID, applicationID, sqlc.ResourceStatusARCHIVED, uuid.Nil, true)
+func (r *Repo) DraftFromArchive(ctx context.Context, actorID string, applicationID, versionID uuid.UUID) (domain.SoftwareApplicationVersion, error) {
+	return r.clone(ctx, actorID, applicationID, applicationID, versionID, sqlc.ResourceStatusARCHIVED, uuid.Nil, true)
 }
 
 func (r *Repo) CopyPublished(ctx context.Context, actorID string, sourceApplicationID, targetGroupID uuid.UUID) (domain.SoftwareApplicationVersion, error) {
@@ -289,6 +289,7 @@ func (r *Repo) clone(
 	ctx context.Context,
 	actorID string,
 	sourceID, targetID uuid.UUID,
+	sourceVersionID uuid.UUID,
 	status sqlc.ResourceStatus,
 	groupID uuid.UUID,
 	copyCategories bool,
@@ -300,7 +301,14 @@ func (r *Repo) clone(
 		if status == sqlc.ResourceStatusPUBLISHED {
 			source, err = q.GetPublishedLifecycleSoftwareApplicationVersion(ctx, sourceID)
 		} else {
-			source, err = q.GetLatestArchivedLifecycleSoftwareApplicationVersion(ctx, sourceID)
+			_, err = q.EnsureLifecycleSoftwareApplicationVersion(ctx, sqlc.EnsureLifecycleSoftwareApplicationVersionParams{SoftwareApplicationID: sourceID, VersionID: sourceVersionID})
+			if errors.Is(err, pgx.ErrNoRows) {
+				return apperror.Default(apperror.CodeNotFound)
+			}
+			if err != nil {
+				return fmt.Errorf("ensure application version: %w", err)
+			}
+			source, err = q.GetArchivedLifecycleSoftwareApplicationVersion(ctx, sqlc.GetArchivedLifecycleSoftwareApplicationVersionParams{SoftwareApplicationID: sourceID, VersionID: sourceVersionID})
 		}
 		if err != nil {
 			return fmt.Errorf("get source application version: %w", err)

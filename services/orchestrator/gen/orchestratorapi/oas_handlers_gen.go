@@ -5823,16 +5823,16 @@ func (s *Server) handleDownloadDistributionRequest(args [1]string, argsEscaped b
 // handleDraftFromArchiveRequest handles draftFromArchive operation.
 //
 // Creates a draft version with new version-specific IDs and the same logical resource IDs as the
-// latest archived version.
+// selected archived version.
 //
-// POST /resources/{resourceType}/{id}/draft-from-archive
-func (s *Server) handleDraftFromArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive
+func (s *Server) handleDraftFromArchiveRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("draftFromArchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/resources/{resourceType}/{id}/draft-from-archive"),
+		semconv.HTTPRouteKey.String("/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5974,6 +5974,10 @@ func (s *Server) handleDraftFromArchiveRequest(args [2]string, argsEscaped bool,
 					Name: "id",
 					In:   "path",
 				}: params.ID,
+				{
+					Name: "versionId",
+					In:   "path",
+				}: params.VersionId,
 			},
 			Raw: r,
 		}

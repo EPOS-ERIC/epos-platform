@@ -16,7 +16,7 @@ type scientificMetadata interface {
 	GetResourceVersion(context.Context, string, domain.ResourceType, uuid.UUID, uuid.UUID) (*metadatav1.GetResourceVersionResponse, domain.ResourceVersion, error)
 	CopyResource(context.Context, string, string, metadatav1.ResourceType, string) (*metadatav1.CopyPublishedResourceResponse, map[uuid.UUID]uuid.UUID, error)
 	CreateResourceDraftFromPublication(context.Context, string, metadatav1.ResourceType, string) (*metadatav1.DraftResourceFromPublicationResponse, map[uuid.UUID]uuid.UUID, error)
-	CreateResourceDraftFromArchive(context.Context, string, metadatav1.ResourceType, string) (*metadatav1.DraftResourceFromLatestArchiveResponse, map[uuid.UUID]uuid.UUID, error)
+	CreateResourceDraftFromArchive(context.Context, string, metadatav1.ResourceType, string, string) (*metadatav1.DraftResourceFromArchiveResponse, map[uuid.UUID]uuid.UUID, error)
 	ReplaceResourceDraft(context.Context, string, string, string, *metadatav1.ReplaceResourceDraftRequest) (*metadatav1.ReplaceResourceDraftResponse, []uuid.UUID, error)
 	DiscardResourceDraft(context.Context, string, metadatav1.ResourceType, string, string) ([]uuid.UUID, error)
 }
@@ -93,8 +93,8 @@ func (s *Service) DraftPublication(ctx context.Context, actor string, kind metad
 	return response, nil
 }
 
-func (s *Service) DraftArchive(ctx context.Context, actor string, kind metadatav1.ResourceType, id string) (*metadatav1.DraftResourceFromLatestArchiveResponse, error) {
-	response, pairs, err := s.metadata.CreateResourceDraftFromArchive(ctx, actor, kind, id)
+func (s *Service) DraftArchive(ctx context.Context, actor string, kind metadatav1.ResourceType, id, versionID string) (*metadatav1.DraftResourceFromArchiveResponse, error) {
+	response, pairs, err := s.metadata.CreateResourceDraftFromArchive(ctx, actor, kind, id, versionID)
 	if err != nil {
 		return nil, err
 	}

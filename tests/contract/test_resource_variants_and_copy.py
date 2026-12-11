@@ -158,6 +158,83 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         self.assertEqual(published.status_code, 200)
         return resource_id
 
+    def test_software_archive_draft_with_current_publication(self) -> None:
+        """Catch wrong archive selection and false conflicts for software rollback."""
+        group_id = create_group(self.orchestrator, f"contract-software-rollback-{uuid4()}")
+        for resource_type in ("software-application", "software-source-code"):
+            with self.subTest(resource_type=resource_type):
+                name = f"archived-{uuid4()}"
+                resource_id = self.create_and_publish(
+                    group_id, resource_type, {"name": name, "description": "Archive regression"}
+                )
+                archived_id = self.version(resource_type, resource_id, "PUBLISHED")["id"]
+                response = self.orchestrator.post(
+                    "/resources/{resourceType}/{id}/draft-from-publication",
+                    resourceType=resource_type,
+                    id=resource_id,
+                )
+                self.assertEqual(response.status_code, 201, response.text)
+                current = self.version(resource_type, resource_id, "DRAFT")
+                response = self.orchestrator.put(
+                    "/resources/{id}/versions/{versionId}/draft",
+                    id=resource_id,
+                    versionId=current["id"],
+                    json={
+                        "resource_type": resource_type,
+                        "revision": current["revision"],
+                        "metadata": {"name": f"{name}-current", "description": "Current publication"},
+                    },
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+                for action in ("submit", "publish"):
+                    response = self.orchestrator.post(
+                        "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
+                        resourceType=resource_type,
+                        id=resource_id,
+                        versionId=current["id"],
+                    )
+                    self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(self.version(resource_type, resource_id, "ARCHIVED")["id"], archived_id)
+                self.assertEqual(self.version(resource_type, resource_id, "PUBLISHED")["id"], current["id"])
+                response = self.orchestrator.post(
+                    "/resources/{resourceType}/{id}/draft-from-publication",
+                    resourceType=resource_type,
+                    id=resource_id,
+                )
+                self.assertEqual(response.status_code, 201, response.text)
+                latest = self.version(resource_type, resource_id, "DRAFT")
+                for action in ("submit", "publish"):
+                    response = self.orchestrator.post(
+                        "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
+                        resourceType=resource_type,
+                        id=resource_id,
+                        versionId=latest["id"],
+                    )
+                    self.assertEqual(response.status_code, 200, response.text)
+                response = self.orchestrator.post(
+                    "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+                    resourceType=resource_type,
+                    id=resource_id,
+                    versionId=archived_id,
+                )
+                self.assertEqual(response.status_code, 201, response.text)
+                draft = self.version(resource_type, resource_id, "DRAFT")
+                self.assertEqual(self.details(resource_type, resource_id, draft["id"])["metadata"]["name"], name)
+                for action in ("submit", "publish"):
+                    response = self.orchestrator.post(
+                        "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
+                        resourceType=resource_type,
+                        id=resource_id,
+                        versionId=draft["id"],
+                    )
+                    self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(self.version(resource_type, resource_id, "PUBLISHED")["id"], draft["id"])
+                self.assertEqual(
+                    {version["id"] for version in self.versions(resource_type, resource_id)
+                     if version["status"] == "ARCHIVED"},
+                    {archived_id, current["id"], latest["id"]},
+                )
+
     def assert_identifier_clones(
         self,
         source_metadata: dict[str, Any],

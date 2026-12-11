@@ -376,11 +376,11 @@ func (r *Repo) Discard(ctx context.Context, datasetID, versionID uuid.UUID) ([]u
 }
 
 func (r *Repo) DraftFromPublication(ctx context.Context, actorID string, datasetID uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
-	return r.clone(ctx, actorID, datasetID, sqlc.ResourceStatusPUBLISHED)
+	return r.clone(ctx, actorID, datasetID, uuid.Nil, sqlc.ResourceStatusPUBLISHED)
 }
 
-func (r *Repo) DraftFromLatestArchive(ctx context.Context, actorID string, datasetID uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
-	return r.clone(ctx, actorID, datasetID, sqlc.ResourceStatusARCHIVED)
+func (r *Repo) DraftFromArchive(ctx context.Context, actorID string, datasetID, versionID uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
+	return r.clone(ctx, actorID, datasetID, versionID, sqlc.ResourceStatusARCHIVED)
 }
 
 func (r *Repo) CopyPublished(ctx context.Context, actorID string, sourceDatasetID, targetGroupID uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
@@ -424,6 +424,7 @@ func (r *Repo) clone(
 	ctx context.Context,
 	actorID string,
 	datasetID uuid.UUID,
+	versionID uuid.UUID,
 	status sqlc.ResourceStatus,
 ) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
 	var result domain.DatasetVersion
@@ -434,7 +435,14 @@ func (r *Repo) clone(
 		if status == sqlc.ResourceStatusPUBLISHED {
 			source, err = q.GetPublishedLifecycleDatasetVersion(ctx, datasetID)
 		} else {
-			source, err = q.GetLatestArchivedLifecycleDatasetVersion(ctx, datasetID)
+			_, err = q.EnsureLifecycleDatasetVersion(ctx, sqlc.EnsureLifecycleDatasetVersionParams{DatasetID: datasetID, VersionID: versionID})
+			if errors.Is(err, pgx.ErrNoRows) {
+				return apperror.Default(apperror.CodeNotFound)
+			}
+			if err != nil {
+				return fmt.Errorf("ensure dataset version: %w", err)
+			}
+			source, err = q.GetArchivedLifecycleDatasetVersion(ctx, sqlc.GetArchivedLifecycleDatasetVersionParams{DatasetID: datasetID, VersionID: versionID})
 		}
 		if err != nil {
 			return fmt.Errorf("get source dataset version: %w", err)

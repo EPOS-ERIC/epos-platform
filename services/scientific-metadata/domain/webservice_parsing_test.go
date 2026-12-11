@@ -350,8 +350,8 @@ func TestWMSAndWMTSRejectHTTPCapabilities(t *testing.T) {
 	}{
 		{name: "WMS input", normalize: (&WMSWebServiceInput{CapabilitiesURL: "http://example.test/wms"}).Normalize},
 		{name: "WMTS input", normalize: (&WMTSWebServiceInput{CapabilitiesURL: "http://example.test/wmts"}).Normalize},
-		{name: "stored WMS", normalize: (&WMSWebService{WebServiceCommon: WebServiceCommon{ID: uuid.New()}, CapabilitiesURL: "http://example.test/wms"}).Normalize},
-		{name: "stored WMTS", normalize: (&WMTSWebService{WebServiceCommon: WebServiceCommon{ID: uuid.New()}, CapabilitiesURL: "http://example.test/wmts"}).Normalize},
+		{name: "stored WMS", normalize: (&WMSWebService{ID: uuid.New(), CapabilitiesURL: "http://example.test/wms"}).Normalize},
+		{name: "stored WMTS", normalize: (&WMTSWebService{ID: uuid.New(), CapabilitiesURL: "http://example.test/wmts"}).Normalize},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

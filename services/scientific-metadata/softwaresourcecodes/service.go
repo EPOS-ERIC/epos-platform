@@ -26,7 +26,7 @@ type Store interface {
 	Discard(context.Context, uuid.UUID, uuid.UUID) error
 	Unpublish(context.Context, string, uuid.UUID, uuid.UUID) (domain.SoftwareSourceCodeVersion, error)
 	DraftFromPublication(context.Context, string, uuid.UUID) (domain.SoftwareSourceCodeVersion, error)
-	DraftFromLatestArchive(context.Context, string, uuid.UUID) (domain.SoftwareSourceCodeVersion, error)
+	DraftFromArchive(context.Context, string, uuid.UUID, uuid.UUID) (domain.SoftwareSourceCodeVersion, error)
 	CopyPublished(context.Context, string, uuid.UUID, uuid.UUID) (domain.SoftwareSourceCodeVersion, error)
 }
 
@@ -265,11 +265,11 @@ func (s *Service) DraftFromPublication(ctx context.Context, actor string, source
 	return sourceCode, operationError("create draft from publication", err)
 }
 
-func (s *Service) DraftFromLatestArchive(ctx context.Context, actor string, sourceCodeID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
+func (s *Service) DraftFromArchive(ctx context.Context, actor string, sourceCodeID, versionID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
 	if err := s.authorizeResource(ctx, actor, sourceCodeID, domain.GroupPermissionResourceCreate); err != nil {
 		return domain.SoftwareSourceCodeVersion{}, operationError("authorize draft creation", err)
 	}
-	sourceCode, err := s.store.DraftFromLatestArchive(ctx, actor, sourceCodeID)
+	sourceCode, err := s.store.DraftFromArchive(ctx, actor, sourceCodeID, versionID)
 	return sourceCode, operationError("create draft from archive", err)
 }
 

@@ -79,6 +79,141 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
     def assert_conflict(self, response: Any) -> None:
         assert_problem(self, response, 409, "conflict")
 
+    def test_draft_from_archive_with_current_publication(self) -> None:
+        """Catch wrong archive selection and false conflict during dataset rollback."""
+        group_id = create_group(self.orchestrator, f"contract-archive-{uuid4()}")
+        title = f"archived-{uuid4()}"
+        created = self.orchestrator.post(
+            "/groups/{groupId}/resources",
+            groupId=group_id,
+            json={
+                "resource_type": "dataset",
+                "metadata": {"title": title, "description": "Archive regression"},
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        resource_id = created.json()["id"]
+        archived_id = self.get_version(resource_id, "DRAFT")["id"]
+
+        def publish(version_id: str) -> None:
+            for action in ("submit", "publish"):
+                response = self.orchestrator.post(
+                    "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
+                    resourceType="dataset",
+                    id=resource_id,
+                    versionId=version_id,
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+
+        publish(archived_id)
+        next_draft = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/draft-from-publication",
+            resourceType="dataset",
+            id=resource_id,
+        )
+        self.assertEqual(next_draft.status_code, 201, next_draft.text)
+        current_draft = self.get_version(resource_id, "DRAFT")
+        replaced = self.orchestrator.put(
+            "/resources/{id}/versions/{versionId}/draft",
+            id=resource_id,
+            versionId=current_draft["id"],
+            json={
+                "resource_type": "dataset",
+                "revision": current_draft["revision"],
+                "metadata": {"title": f"{title}-current", "description": "Current publication"},
+            },
+        )
+        self.assertEqual(replaced.status_code, 200, replaced.text)
+        publish(current_draft["id"])
+        response = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/draft-from-publication",
+            resourceType="dataset",
+            id=resource_id,
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        latest_draft = self.get_version(resource_id, "DRAFT")
+        publish(latest_draft["id"])
+        self.assertEqual(self.get_version(resource_id, "PUBLISHED")["id"], latest_draft["id"])
+        versions = self.orchestrator.get(
+            "/resources/{resourceType}/{id}/versions",
+            resourceType="dataset",
+            id=resource_id,
+        )
+        self.assertEqual(versions.status_code, 200)
+        self.assertNotIn("DRAFT", [version["status"] for version in versions.json()])
+        self.assertEqual(
+            {version["id"] for version in versions.json() if version["status"] == "ARCHIVED"},
+            {archived_id, current_draft["id"]},
+        )
+        invalid = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=latest_draft["id"],
+        )
+        self.assert_conflict(invalid)
+        missing = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=str(uuid4()),
+        )
+        assert_problem(self, missing, 404, "not_found")
+        other = self.orchestrator.post(
+            "/groups/{groupId}/resources",
+            groupId=group_id,
+            json={
+                "resource_type": "dataset",
+                "metadata": {"title": f"other-{uuid4()}", "description": "Unrelated resource"},
+            },
+        )
+        self.assertEqual(other.status_code, 201)
+        other_version = self.get_version(other.json()["id"], "DRAFT")["id"]
+        foreign = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=other_version,
+        )
+        assert_problem(self, foreign, 404, "not_found")
+
+        drafted = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=archived_id,
+        )
+        self.assertEqual(drafted.status_code, 201, drafted.text)
+        draft = self.get_version(resource_id, "DRAFT")
+        details = self.orchestrator.get(
+            "/resources/{resourceType}/{id}/versions/{versionId}",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=draft["id"],
+        )
+        self.assertEqual(details.status_code, 200)
+        self.assertEqual(details.json()["metadata"]["title"], title)
+        self.assertEqual(self.get_version(resource_id, "PUBLISHED")["id"], latest_draft["id"])
+        duplicate = self.orchestrator.post(
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+            resourceType="dataset",
+            id=resource_id,
+            versionId=archived_id,
+        )
+        self.assert_conflict(duplicate)
+        publish(draft["id"])
+        self.assertEqual(self.get_version(resource_id, "PUBLISHED")["id"], draft["id"])
+        versions = self.orchestrator.get(
+            "/resources/{resourceType}/{id}/versions",
+            resourceType="dataset",
+            id=resource_id,
+        )
+        self.assertEqual(versions.status_code, 200)
+        self.assertEqual(
+            {version["id"] for version in versions.json() if version["status"] == "ARCHIVED"},
+            {archived_id, current_draft["id"], latest_draft["id"]},
+        )
+
     def test_resource_lifecycle_branches(self) -> None:
         """Verify lifecycle branches, version invariants, and discarded changes."""
 
@@ -321,9 +456,10 @@ class ResourceLifecycleBranchesContractTest(unittest.TestCase):
         self.assertIsNotNone(archived_version["archived_at"])
 
         from_archive = editor.post(
-            "/resources/{resourceType}/{id}/draft-from-archive",
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
             resourceType="dataset",
             id=resource_id,
+            versionId=version_id,
         )
         self.assertEqual(from_archive.status_code, 201)
         self.assertEqual(from_archive.json()["id"], resource_id)

@@ -258,10 +258,11 @@ func (c *ScientificMetadata) CreateResourceDraftFromPublication(ctx context.Cont
 	return response, pairs, nil
 }
 
-func (c *ScientificMetadata) CreateResourceDraftFromArchive(ctx context.Context, actorID string, resourceType scientificmetadatav1.ResourceType, resourceID string) (*scientificmetadatav1.DraftResourceFromLatestArchiveResponse, map[uuid.UUID]uuid.UUID, error) {
-	response, err := c.resources.DraftResourceFromLatestArchive(metadata.AppendToOutgoingContext(ctx, actorMetadataKey, actorID), &scientificmetadatav1.DraftResourceFromLatestArchiveRequest{
+func (c *ScientificMetadata) CreateResourceDraftFromArchive(ctx context.Context, actorID string, resourceType scientificmetadatav1.ResourceType, resourceID, versionID string) (*scientificmetadatav1.DraftResourceFromArchiveResponse, map[uuid.UUID]uuid.UUID, error) {
+	response, err := c.resources.DraftResourceFromArchive(metadata.AppendToOutgoingContext(ctx, actorMetadataKey, actorID), &scientificmetadatav1.DraftResourceFromArchiveRequest{
 		ResourceType: resourceType,
 		ResourceId:   resourceID,
+		VersionId:    versionID,
 	})
 	if err != nil {
 		return nil, nil, c.wrapError(ctx, "create scientific-metadata draft from archive", err)

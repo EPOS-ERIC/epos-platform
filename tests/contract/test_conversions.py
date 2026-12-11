@@ -693,9 +693,10 @@ class ConversionsContractTest(DistributionContractTestCase):
         self.transition(source, "unpublish")
         self.assertEqual(relation_snapshot(source_ids), expected_source)
         archived_draft = self.orchestrator.post(
-            "/resources/{resourceType}/{id}/draft-from-archive",
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
             resourceType="dataset",
             id=detail["resource_id"],
+            versionId=source["id"],
         )
         self.assertEqual(archived_draft.status_code, 201)
         archive_version = self.version(detail["resource_id"], "DRAFT")

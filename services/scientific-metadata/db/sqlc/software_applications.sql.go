@@ -639,32 +639,24 @@ func (q *Queries) GetActiveLifecycleSoftwareApplicationVersion(ctx context.Conte
 	return i, err
 }
 
-const getLatestArchivedLifecycleSoftwareApplicationVersion = `-- name: GetLatestArchivedLifecycleSoftwareApplicationVersion :one
+const getArchivedLifecycleSoftwareApplicationVersion = `-- name: GetArchivedLifecycleSoftwareApplicationVersion :one
 SELECT
     id, software_application_id, status, revision, name, description, main_entity_of_page, license, version, keywords, download_url, requirements, operating_system, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 FROM
     software_application_versions AS version
 WHERE
     version.software_application_id = $1
+    AND version.id = $2
     AND version.status = 'ARCHIVED'
-    AND NOT EXISTS (
-        SELECT
-            1
-        FROM
-            software_application_versions AS published
-        WHERE
-            published.software_application_id = version.software_application_id
-            AND published.status = 'PUBLISHED'
-    )
-ORDER BY
-    archived_at DESC NULLS LAST,
-    id DESC
-LIMIT
-    1
 `
 
-func (q *Queries) GetLatestArchivedLifecycleSoftwareApplicationVersion(ctx context.Context, softwareApplicationID uuid.UUID) (SoftwareApplicationVersion, error) {
-	row := q.db.QueryRow(ctx, getLatestArchivedLifecycleSoftwareApplicationVersion, softwareApplicationID)
+type GetArchivedLifecycleSoftwareApplicationVersionParams struct {
+	SoftwareApplicationID uuid.UUID
+	VersionID             uuid.UUID
+}
+
+func (q *Queries) GetArchivedLifecycleSoftwareApplicationVersion(ctx context.Context, arg GetArchivedLifecycleSoftwareApplicationVersionParams) (SoftwareApplicationVersion, error) {
+	row := q.db.QueryRow(ctx, getArchivedLifecycleSoftwareApplicationVersion, arg.SoftwareApplicationID, arg.VersionID)
 	var i SoftwareApplicationVersion
 	err := row.Scan(
 		&i.ID,

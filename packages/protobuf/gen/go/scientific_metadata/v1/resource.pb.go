@@ -9028,28 +9028,29 @@ func (x *DraftResourceFromPublicationResponse) GetCopiedDistributions() map[stri
 	return nil
 }
 
-type DraftResourceFromLatestArchiveRequest struct {
+type DraftResourceFromArchiveRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ResourceType  ResourceType           `protobuf:"varint,1,opt,name=resource_type,json=resourceType,proto3,enum=scientific_metadata.v1.ResourceType" json:"resource_type,omitempty"`
 	ResourceId    string                 `protobuf:"bytes,2,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	VersionId     string                 `protobuf:"bytes,3,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DraftResourceFromLatestArchiveRequest) Reset() {
-	*x = DraftResourceFromLatestArchiveRequest{}
+func (x *DraftResourceFromArchiveRequest) Reset() {
+	*x = DraftResourceFromArchiveRequest{}
 	mi := &file_scientific_metadata_v1_resource_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DraftResourceFromLatestArchiveRequest) String() string {
+func (x *DraftResourceFromArchiveRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DraftResourceFromLatestArchiveRequest) ProtoMessage() {}
+func (*DraftResourceFromArchiveRequest) ProtoMessage() {}
 
-func (x *DraftResourceFromLatestArchiveRequest) ProtoReflect() protoreflect.Message {
+func (x *DraftResourceFromArchiveRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_scientific_metadata_v1_resource_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -9061,26 +9062,33 @@ func (x *DraftResourceFromLatestArchiveRequest) ProtoReflect() protoreflect.Mess
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DraftResourceFromLatestArchiveRequest.ProtoReflect.Descriptor instead.
-func (*DraftResourceFromLatestArchiveRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DraftResourceFromArchiveRequest.ProtoReflect.Descriptor instead.
+func (*DraftResourceFromArchiveRequest) Descriptor() ([]byte, []int) {
 	return file_scientific_metadata_v1_resource_proto_rawDescGZIP(), []int{103}
 }
 
-func (x *DraftResourceFromLatestArchiveRequest) GetResourceType() ResourceType {
+func (x *DraftResourceFromArchiveRequest) GetResourceType() ResourceType {
 	if x != nil {
 		return x.ResourceType
 	}
 	return ResourceType_RESOURCE_TYPE_UNSPECIFIED
 }
 
-func (x *DraftResourceFromLatestArchiveRequest) GetResourceId() string {
+func (x *DraftResourceFromArchiveRequest) GetResourceId() string {
 	if x != nil {
 		return x.ResourceId
 	}
 	return ""
 }
 
-type DraftResourceFromLatestArchiveResponse struct {
+func (x *DraftResourceFromArchiveRequest) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+type DraftResourceFromArchiveResponse struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Resource *ResourceRecord        `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
 	// Maps source version-specific distribution IDs to target IDs.
@@ -9089,20 +9097,20 @@ type DraftResourceFromLatestArchiveResponse struct {
 	sizeCache           protoimpl.SizeCache
 }
 
-func (x *DraftResourceFromLatestArchiveResponse) Reset() {
-	*x = DraftResourceFromLatestArchiveResponse{}
+func (x *DraftResourceFromArchiveResponse) Reset() {
+	*x = DraftResourceFromArchiveResponse{}
 	mi := &file_scientific_metadata_v1_resource_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DraftResourceFromLatestArchiveResponse) String() string {
+func (x *DraftResourceFromArchiveResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DraftResourceFromLatestArchiveResponse) ProtoMessage() {}
+func (*DraftResourceFromArchiveResponse) ProtoMessage() {}
 
-func (x *DraftResourceFromLatestArchiveResponse) ProtoReflect() protoreflect.Message {
+func (x *DraftResourceFromArchiveResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_scientific_metadata_v1_resource_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -9114,19 +9122,19 @@ func (x *DraftResourceFromLatestArchiveResponse) ProtoReflect() protoreflect.Mes
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DraftResourceFromLatestArchiveResponse.ProtoReflect.Descriptor instead.
-func (*DraftResourceFromLatestArchiveResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DraftResourceFromArchiveResponse.ProtoReflect.Descriptor instead.
+func (*DraftResourceFromArchiveResponse) Descriptor() ([]byte, []int) {
 	return file_scientific_metadata_v1_resource_proto_rawDescGZIP(), []int{104}
 }
 
-func (x *DraftResourceFromLatestArchiveResponse) GetResource() *ResourceRecord {
+func (x *DraftResourceFromArchiveResponse) GetResource() *ResourceRecord {
 	if x != nil {
 		return x.Resource
 	}
 	return nil
 }
 
-func (x *DraftResourceFromLatestArchiveResponse) GetCopiedDistributions() map[string]string {
+func (x *DraftResourceFromArchiveResponse) GetCopiedDistributions() map[string]string {
 	if x != nil {
 		return x.CopiedDistributions
 	}
@@ -10344,14 +10352,16 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"\x14copied_distributions\x18\x02 \x03(\v2U.scientific_metadata.v1.DraftResourceFromPublicationResponse.CopiedDistributionsEntryR\x13copiedDistributions\x1aF\n" +
 	"\x18CopiedDistributionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa7\x01\n" +
-	"%DraftResourceFromLatestArchiveRequest\x12S\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xca\x01\n" +
+	"\x1fDraftResourceFromArchiveRequest\x12S\n" +
 	"\rresource_type\x18\x01 \x01(\x0e2$.scientific_metadata.v1.ResourceTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\fresourceType\x12)\n" +
 	"\vresource_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\n" +
-	"resourceId\"\xc1\x02\n" +
-	"&DraftResourceFromLatestArchiveResponse\x12B\n" +
-	"\bresource\x18\x01 \x01(\v2&.scientific_metadata.v1.ResourceRecordR\bresource\x12\x8a\x01\n" +
-	"\x14copied_distributions\x18\x02 \x03(\v2W.scientific_metadata.v1.DraftResourceFromLatestArchiveResponse.CopiedDistributionsEntryR\x13copiedDistributions\x1aF\n" +
+	"resourceId\x12'\n" +
+	"\n" +
+	"version_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tversionId\"\xb5\x02\n" +
+	" DraftResourceFromArchiveResponse\x12B\n" +
+	"\bresource\x18\x01 \x01(\v2&.scientific_metadata.v1.ResourceRecordR\bresource\x12\x84\x01\n" +
+	"\x14copied_distributions\x18\x02 \x03(\v2Q.scientific_metadata.v1.DraftResourceFromArchiveResponse.CopiedDistributionsEntryR\x13copiedDistributions\x1aF\n" +
 	"\x18CopiedDistributionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc3\x01\n" +
@@ -10468,7 +10478,7 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"\"WEB_SERVICE_PARAMETER_ROLE_MIN_LAT\x10\x06\x12&\n" +
 	"\"WEB_SERVICE_PARAMETER_ROLE_MAX_LAT\x10\a\x12(\n" +
 	"$WEB_SERVICE_PARAMETER_ROLE_LONGITUDE\x10\b\x12'\n" +
-	"#WEB_SERVICE_PARAMETER_ROLE_LATITUDE\x10\t2\xf6\x15\n" +
+	"#WEB_SERVICE_PARAMETER_ROLE_LATITUDE\x10\t2\xe4\x15\n" +
 	"\x0fResourceService\x12\x9c\x01\n" +
 	"\x1bListMonitoringDistributions\x12:.scientific_metadata.v1.ListMonitoringDistributionsRequest\x1a;.scientific_metadata.v1.ListMonitoringDistributionsResponse\"\x04\x80\xb5\x18\x03\x12\xa2\x01\n" +
 	"\x1dRequestDistributionConversion\x12<.scientific_metadata.v1.RequestDistributionConversionRequest\x1a=.scientific_metadata.v1.RequestDistributionConversionResponse\"\x04\x80\xb5\x18\x03\x12u\n" +
@@ -10487,8 +10497,8 @@ const file_scientific_metadata_v1_resource_proto_rawDesc = "" +
 	"\x0eReopenResource\x12-.scientific_metadata.v1.ReopenResourceRequest\x1a..scientific_metadata.v1.ReopenResourceResponse\"\x04\x80\xb5\x18\x03\x12x\n" +
 	"\x0fPublishResource\x12..scientific_metadata.v1.PublishResourceRequest\x1a/.scientific_metadata.v1.PublishResourceResponse\"\x04\x80\xb5\x18\x03\x12~\n" +
 	"\x11UnpublishResource\x120.scientific_metadata.v1.UnpublishResourceRequest\x1a1.scientific_metadata.v1.UnpublishResourceResponse\"\x04\x80\xb5\x18\x03\x12\x9f\x01\n" +
-	"\x1cDraftResourceFromPublication\x12;.scientific_metadata.v1.DraftResourceFromPublicationRequest\x1a<.scientific_metadata.v1.DraftResourceFromPublicationResponse\"\x04\x80\xb5\x18\x03\x12\xa5\x01\n" +
-	"\x1eDraftResourceFromLatestArchive\x12=.scientific_metadata.v1.DraftResourceFromLatestArchiveRequest\x1a>.scientific_metadata.v1.DraftResourceFromLatestArchiveResponse\"\x04\x80\xb5\x18\x03\x12\x8a\x01\n" +
+	"\x1cDraftResourceFromPublication\x12;.scientific_metadata.v1.DraftResourceFromPublicationRequest\x1a<.scientific_metadata.v1.DraftResourceFromPublicationResponse\"\x04\x80\xb5\x18\x03\x12\x93\x01\n" +
+	"\x18DraftResourceFromArchive\x127.scientific_metadata.v1.DraftResourceFromArchiveRequest\x1a8.scientific_metadata.v1.DraftResourceFromArchiveResponse\"\x04\x80\xb5\x18\x03\x12\x8a\x01\n" +
 	"\x15CopyPublishedResource\x124.scientific_metadata.v1.CopyPublishedResourceRequest\x1a5.scientific_metadata.v1.CopyPublishedResourceResponse\"\x04\x80\xb5\x18\x03BiZggithub.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1;scientificmetadatav1b\x06proto3"
 
 var (
@@ -10506,134 +10516,134 @@ func file_scientific_metadata_v1_resource_proto_rawDescGZIP() []byte {
 var file_scientific_metadata_v1_resource_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
 var file_scientific_metadata_v1_resource_proto_msgTypes = make([]protoimpl.MessageInfo, 114)
 var file_scientific_metadata_v1_resource_proto_goTypes = []any{
-	(DatasetAccessRight)(0),                        // 0: scientific_metadata.v1.DatasetAccessRight
-	(DatasetAccrualPeriodicity)(0),                 // 1: scientific_metadata.v1.DatasetAccrualPeriodicity
-	(DatasetType)(0),                               // 2: scientific_metadata.v1.DatasetType
-	(DistributionType)(0),                          // 3: scientific_metadata.v1.DistributionType
-	(WebServiceMethod)(0),                          // 4: scientific_metadata.v1.WebServiceMethod
-	(WebServiceType)(0),                            // 5: scientific_metadata.v1.WebServiceType
-	(WebServiceVisibleOn)(0),                       // 6: scientific_metadata.v1.WebServiceVisibleOn
-	(WebServiceParameterLocation)(0),               // 7: scientific_metadata.v1.WebServiceParameterLocation
-	(WebServiceParameterRole)(0),                   // 8: scientific_metadata.v1.WebServiceParameterRole
-	(*CreateResourceRequest)(nil),                  // 9: scientific_metadata.v1.CreateResourceRequest
-	(*CreateResourceResponse)(nil),                 // 10: scientific_metadata.v1.CreateResourceResponse
-	(*GetResourceVersionRequest)(nil),              // 11: scientific_metadata.v1.GetResourceVersionRequest
-	(*GetResourceVersionResponse)(nil),             // 12: scientific_metadata.v1.GetResourceVersionResponse
-	(*PrepareDistributionDownloadRequest)(nil),     // 13: scientific_metadata.v1.PrepareDistributionDownloadRequest
-	(*GetDistributionFormatsRequest)(nil),          // 14: scientific_metadata.v1.GetDistributionFormatsRequest
-	(*GetDistributionFormatsResponse)(nil),         // 15: scientific_metadata.v1.GetDistributionFormatsResponse
-	(*RequestDistributionConversionRequest)(nil),   // 16: scientific_metadata.v1.RequestDistributionConversionRequest
-	(*RequestDistributionConversionResponse)(nil),  // 17: scientific_metadata.v1.RequestDistributionConversionResponse
-	(*CheckDistributionReadRequest)(nil),           // 18: scientific_metadata.v1.CheckDistributionReadRequest
-	(*CheckDistributionReadResponse)(nil),          // 19: scientific_metadata.v1.CheckDistributionReadResponse
-	(*PrepareDistributionDownloadResponse)(nil),    // 20: scientific_metadata.v1.PrepareDistributionDownloadResponse
-	(*DistributionAccessParameterInput)(nil),       // 21: scientific_metadata.v1.DistributionAccessParameterInput
-	(*DistributionAccessScalarValue)(nil),          // 22: scientific_metadata.v1.DistributionAccessScalarValue
-	(*DistributionAccessArrayValue)(nil),           // 23: scientific_metadata.v1.DistributionAccessArrayValue
-	(*PrepareDistributionAccessRequest)(nil),       // 24: scientific_metadata.v1.PrepareDistributionAccessRequest
-	(*HTTPDistributionAccessInput)(nil),            // 25: scientific_metadata.v1.HTTPDistributionAccessInput
-	(*WFSDistributionAccessInput)(nil),             // 26: scientific_metadata.v1.WFSDistributionAccessInput
-	(*DynamicDistributionAccessInput)(nil),         // 27: scientific_metadata.v1.DynamicDistributionAccessInput
-	(*DistributionBoundingBox)(nil),                // 28: scientific_metadata.v1.DistributionBoundingBox
-	(*DistributionTemporalRange)(nil),              // 29: scientific_metadata.v1.DistributionTemporalRange
-	(*PrepareDistributionAccessResponse)(nil),      // 30: scientific_metadata.v1.PrepareDistributionAccessResponse
-	(*ListMonitoringDistributionsRequest)(nil),     // 31: scientific_metadata.v1.ListMonitoringDistributionsRequest
-	(*MonitoringContactPoint)(nil),                 // 32: scientific_metadata.v1.MonitoringContactPoint
-	(*MonitoringRequest)(nil),                      // 33: scientific_metadata.v1.MonitoringRequest
-	(*MonitoringDistribution)(nil),                 // 34: scientific_metadata.v1.MonitoringDistribution
-	(*MonitoringGroup)(nil),                        // 35: scientific_metadata.v1.MonitoringGroup
-	(*MonitoringConcept)(nil),                      // 36: scientific_metadata.v1.MonitoringConcept
-	(*ListMonitoringDistributionsResponse)(nil),    // 37: scientific_metadata.v1.ListMonitoringDistributionsResponse
-	(*ListResourceVersionsRequest)(nil),            // 38: scientific_metadata.v1.ListResourceVersionsRequest
-	(*ResourceVersionSummary)(nil),                 // 39: scientific_metadata.v1.ResourceVersionSummary
-	(*ListResourceVersionsResponse)(nil),           // 40: scientific_metadata.v1.ListResourceVersionsResponse
-	(*ResourceVersion)(nil),                        // 41: scientific_metadata.v1.ResourceVersion
-	(*DatasetResourceMetadata)(nil),                // 42: scientific_metadata.v1.DatasetResourceMetadata
-	(*SoftwareApplicationResourceMetadata)(nil),    // 43: scientific_metadata.v1.SoftwareApplicationResourceMetadata
-	(*SoftwareSourceCodeResourceMetadata)(nil),     // 44: scientific_metadata.v1.SoftwareSourceCodeResourceMetadata
-	(*ResourceRecord)(nil),                         // 45: scientific_metadata.v1.ResourceRecord
-	(*VersionedIdentifier)(nil),                    // 46: scientific_metadata.v1.VersionedIdentifier
-	(*VersionedIdentifierInput)(nil),               // 47: scientific_metadata.v1.VersionedIdentifierInput
-	(*Temporal)(nil),                               // 48: scientific_metadata.v1.Temporal
-	(*GeologicalTemporalCoverage)(nil),             // 49: scientific_metadata.v1.GeologicalTemporalCoverage
-	(*DatasetInput)(nil),                           // 50: scientific_metadata.v1.DatasetInput
-	(*DistributionInput)(nil),                      // 51: scientific_metadata.v1.DistributionInput
-	(*Distribution)(nil),                           // 52: scientific_metadata.v1.Distribution
-	(*NativeFormat)(nil),                           // 53: scientific_metadata.v1.NativeFormat
-	(*WebServiceInput)(nil),                        // 54: scientific_metadata.v1.WebServiceInput
-	(*WebServiceCommonInput)(nil),                  // 55: scientific_metadata.v1.WebServiceCommonInput
-	(*WebService)(nil),                             // 56: scientific_metadata.v1.WebService
-	(*WebServiceCommon)(nil),                       // 57: scientific_metadata.v1.WebServiceCommon
-	(*RequestBodyInput)(nil),                       // 58: scientific_metadata.v1.RequestBodyInput
-	(*RequestBody)(nil),                            // 59: scientific_metadata.v1.RequestBody
-	(*HTTPWebServiceInput)(nil),                    // 60: scientific_metadata.v1.HTTPWebServiceInput
-	(*DynamicWebServiceInput)(nil),                 // 61: scientific_metadata.v1.DynamicWebServiceInput
-	(*HTTPWebService)(nil),                         // 62: scientific_metadata.v1.HTTPWebService
-	(*DynamicWebService)(nil),                      // 63: scientific_metadata.v1.DynamicWebService
-	(*WFSWebServiceInput)(nil),                     // 64: scientific_metadata.v1.WFSWebServiceInput
-	(*WFSWebService)(nil),                          // 65: scientific_metadata.v1.WFSWebService
-	(*WMSWebServiceInput)(nil),                     // 66: scientific_metadata.v1.WMSWebServiceInput
-	(*WMSWebService)(nil),                          // 67: scientific_metadata.v1.WMSWebService
-	(*WMSLayer)(nil),                               // 68: scientific_metadata.v1.WMSLayer
-	(*WMSLayerInput)(nil),                          // 69: scientific_metadata.v1.WMSLayerInput
-	(*WMTSWebServiceInput)(nil),                    // 70: scientific_metadata.v1.WMTSWebServiceInput
-	(*WMTSWebService)(nil),                         // 71: scientific_metadata.v1.WMTSWebService
-	(*WMTSLayer)(nil),                              // 72: scientific_metadata.v1.WMTSLayer
-	(*WMTSLayerInput)(nil),                         // 73: scientific_metadata.v1.WMTSLayerInput
-	(*DownloadableFile)(nil),                       // 74: scientific_metadata.v1.DownloadableFile
-	(*ParameterInput)(nil),                         // 75: scientific_metadata.v1.ParameterInput
-	(*Parameter)(nil),                              // 76: scientific_metadata.v1.Parameter
-	(*ScalarParameterInput)(nil),                   // 77: scientific_metadata.v1.ScalarParameterInput
-	(*ScalarParameter)(nil),                        // 78: scientific_metadata.v1.ScalarParameter
-	(*StringEnumOption)(nil),                       // 79: scientific_metadata.v1.StringEnumOption
-	(*IntegerEnumOption)(nil),                      // 80: scientific_metadata.v1.IntegerEnumOption
-	(*FloatEnumOption)(nil),                        // 81: scientific_metadata.v1.FloatEnumOption
-	(*StringParameter)(nil),                        // 82: scientific_metadata.v1.StringParameter
-	(*BooleanParameter)(nil),                       // 83: scientific_metadata.v1.BooleanParameter
-	(*IntegerParameter)(nil),                       // 84: scientific_metadata.v1.IntegerParameter
-	(*FloatParameter)(nil),                         // 85: scientific_metadata.v1.FloatParameter
-	(*DateTimeParameter)(nil),                      // 86: scientific_metadata.v1.DateTimeParameter
-	(*TemplateParameter)(nil),                      // 87: scientific_metadata.v1.TemplateParameter
-	(*TemplateParameterInput)(nil),                 // 88: scientific_metadata.v1.TemplateParameterInput
-	(*ScalarStringParameter)(nil),                  // 89: scientific_metadata.v1.ScalarStringParameter
-	(*ScalarBooleanParameter)(nil),                 // 90: scientific_metadata.v1.ScalarBooleanParameter
-	(*ScalarIntegerParameter)(nil),                 // 91: scientific_metadata.v1.ScalarIntegerParameter
-	(*ScalarFloatParameter)(nil),                   // 92: scientific_metadata.v1.ScalarFloatParameter
-	(*ScalarDateTimeParameter)(nil),                // 93: scientific_metadata.v1.ScalarDateTimeParameter
-	(*SoftwareApplicationInput)(nil),               // 94: scientific_metadata.v1.SoftwareApplicationInput
-	(*SoftwareSourceCodeInput)(nil),                // 95: scientific_metadata.v1.SoftwareSourceCodeInput
-	(*DiscardResourceDraftRequest)(nil),            // 96: scientific_metadata.v1.DiscardResourceDraftRequest
-	(*SubmitResourceRequest)(nil),                  // 97: scientific_metadata.v1.SubmitResourceRequest
-	(*WithdrawResourceRequest)(nil),                // 98: scientific_metadata.v1.WithdrawResourceRequest
-	(*ReopenResourceRequest)(nil),                  // 99: scientific_metadata.v1.ReopenResourceRequest
-	(*PublishResourceRequest)(nil),                 // 100: scientific_metadata.v1.PublishResourceRequest
-	(*UnpublishResourceRequest)(nil),               // 101: scientific_metadata.v1.UnpublishResourceRequest
-	(*SubmitResourceResponse)(nil),                 // 102: scientific_metadata.v1.SubmitResourceResponse
-	(*WithdrawResourceResponse)(nil),               // 103: scientific_metadata.v1.WithdrawResourceResponse
-	(*ReopenResourceResponse)(nil),                 // 104: scientific_metadata.v1.ReopenResourceResponse
-	(*PublishResourceResponse)(nil),                // 105: scientific_metadata.v1.PublishResourceResponse
-	(*UnpublishResourceResponse)(nil),              // 106: scientific_metadata.v1.UnpublishResourceResponse
-	(*DiscardResourceDraftResponse)(nil),           // 107: scientific_metadata.v1.DiscardResourceDraftResponse
-	(*RejectResourceRequest)(nil),                  // 108: scientific_metadata.v1.RejectResourceRequest
-	(*RejectResourceResponse)(nil),                 // 109: scientific_metadata.v1.RejectResourceResponse
-	(*DraftResourceFromPublicationRequest)(nil),    // 110: scientific_metadata.v1.DraftResourceFromPublicationRequest
-	(*DraftResourceFromPublicationResponse)(nil),   // 111: scientific_metadata.v1.DraftResourceFromPublicationResponse
-	(*DraftResourceFromLatestArchiveRequest)(nil),  // 112: scientific_metadata.v1.DraftResourceFromLatestArchiveRequest
-	(*DraftResourceFromLatestArchiveResponse)(nil), // 113: scientific_metadata.v1.DraftResourceFromLatestArchiveResponse
-	(*CopyPublishedResourceRequest)(nil),           // 114: scientific_metadata.v1.CopyPublishedResourceRequest
-	(*CopyPublishedResourceResponse)(nil),          // 115: scientific_metadata.v1.CopyPublishedResourceResponse
-	(*ReplaceResourceDraftRequest)(nil),            // 116: scientific_metadata.v1.ReplaceResourceDraftRequest
-	(*ReplaceResourceDraftResponse)(nil),           // 117: scientific_metadata.v1.ReplaceResourceDraftResponse
-	nil,                                            // 118: scientific_metadata.v1.PrepareDistributionAccessResponse.HeadersEntry
-	nil,                                            // 119: scientific_metadata.v1.MonitoringRequest.HeadersEntry
-	nil,                                            // 120: scientific_metadata.v1.DraftResourceFromPublicationResponse.CopiedDistributionsEntry
-	nil,                                            // 121: scientific_metadata.v1.DraftResourceFromLatestArchiveResponse.CopiedDistributionsEntry
-	nil,                                            // 122: scientific_metadata.v1.CopyPublishedResourceResponse.CopiedDistributionsEntry
-	(ResourceType)(0),                              // 123: scientific_metadata.v1.ResourceType
-	(*Notification)(nil),                           // 124: scientific_metadata.v1.Notification
-	(*timestamppb.Timestamp)(nil),                  // 125: google.protobuf.Timestamp
-	(VersioningStatus)(0),                          // 126: scientific_metadata.v1.VersioningStatus
-	(*EntityReference)(nil),                        // 127: scientific_metadata.v1.EntityReference
+	(DatasetAccessRight)(0),                       // 0: scientific_metadata.v1.DatasetAccessRight
+	(DatasetAccrualPeriodicity)(0),                // 1: scientific_metadata.v1.DatasetAccrualPeriodicity
+	(DatasetType)(0),                              // 2: scientific_metadata.v1.DatasetType
+	(DistributionType)(0),                         // 3: scientific_metadata.v1.DistributionType
+	(WebServiceMethod)(0),                         // 4: scientific_metadata.v1.WebServiceMethod
+	(WebServiceType)(0),                           // 5: scientific_metadata.v1.WebServiceType
+	(WebServiceVisibleOn)(0),                      // 6: scientific_metadata.v1.WebServiceVisibleOn
+	(WebServiceParameterLocation)(0),              // 7: scientific_metadata.v1.WebServiceParameterLocation
+	(WebServiceParameterRole)(0),                  // 8: scientific_metadata.v1.WebServiceParameterRole
+	(*CreateResourceRequest)(nil),                 // 9: scientific_metadata.v1.CreateResourceRequest
+	(*CreateResourceResponse)(nil),                // 10: scientific_metadata.v1.CreateResourceResponse
+	(*GetResourceVersionRequest)(nil),             // 11: scientific_metadata.v1.GetResourceVersionRequest
+	(*GetResourceVersionResponse)(nil),            // 12: scientific_metadata.v1.GetResourceVersionResponse
+	(*PrepareDistributionDownloadRequest)(nil),    // 13: scientific_metadata.v1.PrepareDistributionDownloadRequest
+	(*GetDistributionFormatsRequest)(nil),         // 14: scientific_metadata.v1.GetDistributionFormatsRequest
+	(*GetDistributionFormatsResponse)(nil),        // 15: scientific_metadata.v1.GetDistributionFormatsResponse
+	(*RequestDistributionConversionRequest)(nil),  // 16: scientific_metadata.v1.RequestDistributionConversionRequest
+	(*RequestDistributionConversionResponse)(nil), // 17: scientific_metadata.v1.RequestDistributionConversionResponse
+	(*CheckDistributionReadRequest)(nil),          // 18: scientific_metadata.v1.CheckDistributionReadRequest
+	(*CheckDistributionReadResponse)(nil),         // 19: scientific_metadata.v1.CheckDistributionReadResponse
+	(*PrepareDistributionDownloadResponse)(nil),   // 20: scientific_metadata.v1.PrepareDistributionDownloadResponse
+	(*DistributionAccessParameterInput)(nil),      // 21: scientific_metadata.v1.DistributionAccessParameterInput
+	(*DistributionAccessScalarValue)(nil),         // 22: scientific_metadata.v1.DistributionAccessScalarValue
+	(*DistributionAccessArrayValue)(nil),          // 23: scientific_metadata.v1.DistributionAccessArrayValue
+	(*PrepareDistributionAccessRequest)(nil),      // 24: scientific_metadata.v1.PrepareDistributionAccessRequest
+	(*HTTPDistributionAccessInput)(nil),           // 25: scientific_metadata.v1.HTTPDistributionAccessInput
+	(*WFSDistributionAccessInput)(nil),            // 26: scientific_metadata.v1.WFSDistributionAccessInput
+	(*DynamicDistributionAccessInput)(nil),        // 27: scientific_metadata.v1.DynamicDistributionAccessInput
+	(*DistributionBoundingBox)(nil),               // 28: scientific_metadata.v1.DistributionBoundingBox
+	(*DistributionTemporalRange)(nil),             // 29: scientific_metadata.v1.DistributionTemporalRange
+	(*PrepareDistributionAccessResponse)(nil),     // 30: scientific_metadata.v1.PrepareDistributionAccessResponse
+	(*ListMonitoringDistributionsRequest)(nil),    // 31: scientific_metadata.v1.ListMonitoringDistributionsRequest
+	(*MonitoringContactPoint)(nil),                // 32: scientific_metadata.v1.MonitoringContactPoint
+	(*MonitoringRequest)(nil),                     // 33: scientific_metadata.v1.MonitoringRequest
+	(*MonitoringDistribution)(nil),                // 34: scientific_metadata.v1.MonitoringDistribution
+	(*MonitoringGroup)(nil),                       // 35: scientific_metadata.v1.MonitoringGroup
+	(*MonitoringConcept)(nil),                     // 36: scientific_metadata.v1.MonitoringConcept
+	(*ListMonitoringDistributionsResponse)(nil),   // 37: scientific_metadata.v1.ListMonitoringDistributionsResponse
+	(*ListResourceVersionsRequest)(nil),           // 38: scientific_metadata.v1.ListResourceVersionsRequest
+	(*ResourceVersionSummary)(nil),                // 39: scientific_metadata.v1.ResourceVersionSummary
+	(*ListResourceVersionsResponse)(nil),          // 40: scientific_metadata.v1.ListResourceVersionsResponse
+	(*ResourceVersion)(nil),                       // 41: scientific_metadata.v1.ResourceVersion
+	(*DatasetResourceMetadata)(nil),               // 42: scientific_metadata.v1.DatasetResourceMetadata
+	(*SoftwareApplicationResourceMetadata)(nil),   // 43: scientific_metadata.v1.SoftwareApplicationResourceMetadata
+	(*SoftwareSourceCodeResourceMetadata)(nil),    // 44: scientific_metadata.v1.SoftwareSourceCodeResourceMetadata
+	(*ResourceRecord)(nil),                        // 45: scientific_metadata.v1.ResourceRecord
+	(*VersionedIdentifier)(nil),                   // 46: scientific_metadata.v1.VersionedIdentifier
+	(*VersionedIdentifierInput)(nil),              // 47: scientific_metadata.v1.VersionedIdentifierInput
+	(*Temporal)(nil),                              // 48: scientific_metadata.v1.Temporal
+	(*GeologicalTemporalCoverage)(nil),            // 49: scientific_metadata.v1.GeologicalTemporalCoverage
+	(*DatasetInput)(nil),                          // 50: scientific_metadata.v1.DatasetInput
+	(*DistributionInput)(nil),                     // 51: scientific_metadata.v1.DistributionInput
+	(*Distribution)(nil),                          // 52: scientific_metadata.v1.Distribution
+	(*NativeFormat)(nil),                          // 53: scientific_metadata.v1.NativeFormat
+	(*WebServiceInput)(nil),                       // 54: scientific_metadata.v1.WebServiceInput
+	(*WebServiceCommonInput)(nil),                 // 55: scientific_metadata.v1.WebServiceCommonInput
+	(*WebService)(nil),                            // 56: scientific_metadata.v1.WebService
+	(*WebServiceCommon)(nil),                      // 57: scientific_metadata.v1.WebServiceCommon
+	(*RequestBodyInput)(nil),                      // 58: scientific_metadata.v1.RequestBodyInput
+	(*RequestBody)(nil),                           // 59: scientific_metadata.v1.RequestBody
+	(*HTTPWebServiceInput)(nil),                   // 60: scientific_metadata.v1.HTTPWebServiceInput
+	(*DynamicWebServiceInput)(nil),                // 61: scientific_metadata.v1.DynamicWebServiceInput
+	(*HTTPWebService)(nil),                        // 62: scientific_metadata.v1.HTTPWebService
+	(*DynamicWebService)(nil),                     // 63: scientific_metadata.v1.DynamicWebService
+	(*WFSWebServiceInput)(nil),                    // 64: scientific_metadata.v1.WFSWebServiceInput
+	(*WFSWebService)(nil),                         // 65: scientific_metadata.v1.WFSWebService
+	(*WMSWebServiceInput)(nil),                    // 66: scientific_metadata.v1.WMSWebServiceInput
+	(*WMSWebService)(nil),                         // 67: scientific_metadata.v1.WMSWebService
+	(*WMSLayer)(nil),                              // 68: scientific_metadata.v1.WMSLayer
+	(*WMSLayerInput)(nil),                         // 69: scientific_metadata.v1.WMSLayerInput
+	(*WMTSWebServiceInput)(nil),                   // 70: scientific_metadata.v1.WMTSWebServiceInput
+	(*WMTSWebService)(nil),                        // 71: scientific_metadata.v1.WMTSWebService
+	(*WMTSLayer)(nil),                             // 72: scientific_metadata.v1.WMTSLayer
+	(*WMTSLayerInput)(nil),                        // 73: scientific_metadata.v1.WMTSLayerInput
+	(*DownloadableFile)(nil),                      // 74: scientific_metadata.v1.DownloadableFile
+	(*ParameterInput)(nil),                        // 75: scientific_metadata.v1.ParameterInput
+	(*Parameter)(nil),                             // 76: scientific_metadata.v1.Parameter
+	(*ScalarParameterInput)(nil),                  // 77: scientific_metadata.v1.ScalarParameterInput
+	(*ScalarParameter)(nil),                       // 78: scientific_metadata.v1.ScalarParameter
+	(*StringEnumOption)(nil),                      // 79: scientific_metadata.v1.StringEnumOption
+	(*IntegerEnumOption)(nil),                     // 80: scientific_metadata.v1.IntegerEnumOption
+	(*FloatEnumOption)(nil),                       // 81: scientific_metadata.v1.FloatEnumOption
+	(*StringParameter)(nil),                       // 82: scientific_metadata.v1.StringParameter
+	(*BooleanParameter)(nil),                      // 83: scientific_metadata.v1.BooleanParameter
+	(*IntegerParameter)(nil),                      // 84: scientific_metadata.v1.IntegerParameter
+	(*FloatParameter)(nil),                        // 85: scientific_metadata.v1.FloatParameter
+	(*DateTimeParameter)(nil),                     // 86: scientific_metadata.v1.DateTimeParameter
+	(*TemplateParameter)(nil),                     // 87: scientific_metadata.v1.TemplateParameter
+	(*TemplateParameterInput)(nil),                // 88: scientific_metadata.v1.TemplateParameterInput
+	(*ScalarStringParameter)(nil),                 // 89: scientific_metadata.v1.ScalarStringParameter
+	(*ScalarBooleanParameter)(nil),                // 90: scientific_metadata.v1.ScalarBooleanParameter
+	(*ScalarIntegerParameter)(nil),                // 91: scientific_metadata.v1.ScalarIntegerParameter
+	(*ScalarFloatParameter)(nil),                  // 92: scientific_metadata.v1.ScalarFloatParameter
+	(*ScalarDateTimeParameter)(nil),               // 93: scientific_metadata.v1.ScalarDateTimeParameter
+	(*SoftwareApplicationInput)(nil),              // 94: scientific_metadata.v1.SoftwareApplicationInput
+	(*SoftwareSourceCodeInput)(nil),               // 95: scientific_metadata.v1.SoftwareSourceCodeInput
+	(*DiscardResourceDraftRequest)(nil),           // 96: scientific_metadata.v1.DiscardResourceDraftRequest
+	(*SubmitResourceRequest)(nil),                 // 97: scientific_metadata.v1.SubmitResourceRequest
+	(*WithdrawResourceRequest)(nil),               // 98: scientific_metadata.v1.WithdrawResourceRequest
+	(*ReopenResourceRequest)(nil),                 // 99: scientific_metadata.v1.ReopenResourceRequest
+	(*PublishResourceRequest)(nil),                // 100: scientific_metadata.v1.PublishResourceRequest
+	(*UnpublishResourceRequest)(nil),              // 101: scientific_metadata.v1.UnpublishResourceRequest
+	(*SubmitResourceResponse)(nil),                // 102: scientific_metadata.v1.SubmitResourceResponse
+	(*WithdrawResourceResponse)(nil),              // 103: scientific_metadata.v1.WithdrawResourceResponse
+	(*ReopenResourceResponse)(nil),                // 104: scientific_metadata.v1.ReopenResourceResponse
+	(*PublishResourceResponse)(nil),               // 105: scientific_metadata.v1.PublishResourceResponse
+	(*UnpublishResourceResponse)(nil),             // 106: scientific_metadata.v1.UnpublishResourceResponse
+	(*DiscardResourceDraftResponse)(nil),          // 107: scientific_metadata.v1.DiscardResourceDraftResponse
+	(*RejectResourceRequest)(nil),                 // 108: scientific_metadata.v1.RejectResourceRequest
+	(*RejectResourceResponse)(nil),                // 109: scientific_metadata.v1.RejectResourceResponse
+	(*DraftResourceFromPublicationRequest)(nil),   // 110: scientific_metadata.v1.DraftResourceFromPublicationRequest
+	(*DraftResourceFromPublicationResponse)(nil),  // 111: scientific_metadata.v1.DraftResourceFromPublicationResponse
+	(*DraftResourceFromArchiveRequest)(nil),       // 112: scientific_metadata.v1.DraftResourceFromArchiveRequest
+	(*DraftResourceFromArchiveResponse)(nil),      // 113: scientific_metadata.v1.DraftResourceFromArchiveResponse
+	(*CopyPublishedResourceRequest)(nil),          // 114: scientific_metadata.v1.CopyPublishedResourceRequest
+	(*CopyPublishedResourceResponse)(nil),         // 115: scientific_metadata.v1.CopyPublishedResourceResponse
+	(*ReplaceResourceDraftRequest)(nil),           // 116: scientific_metadata.v1.ReplaceResourceDraftRequest
+	(*ReplaceResourceDraftResponse)(nil),          // 117: scientific_metadata.v1.ReplaceResourceDraftResponse
+	nil,                                           // 118: scientific_metadata.v1.PrepareDistributionAccessResponse.HeadersEntry
+	nil,                                           // 119: scientific_metadata.v1.MonitoringRequest.HeadersEntry
+	nil,                                           // 120: scientific_metadata.v1.DraftResourceFromPublicationResponse.CopiedDistributionsEntry
+	nil,                                           // 121: scientific_metadata.v1.DraftResourceFromArchiveResponse.CopiedDistributionsEntry
+	nil,                                           // 122: scientific_metadata.v1.CopyPublishedResourceResponse.CopiedDistributionsEntry
+	(ResourceType)(0),                             // 123: scientific_metadata.v1.ResourceType
+	(*Notification)(nil),                          // 124: scientific_metadata.v1.Notification
+	(*timestamppb.Timestamp)(nil),                 // 125: google.protobuf.Timestamp
+	(VersioningStatus)(0),                         // 126: scientific_metadata.v1.VersioningStatus
+	(*EntityReference)(nil),                       // 127: scientific_metadata.v1.EntityReference
 }
 var file_scientific_metadata_v1_resource_proto_depIdxs = []int32{
 	50,  // 0: scientific_metadata.v1.CreateResourceRequest.dataset:type_name -> scientific_metadata.v1.DatasetInput
@@ -10833,9 +10843,9 @@ var file_scientific_metadata_v1_resource_proto_depIdxs = []int32{
 	123, // 194: scientific_metadata.v1.DraftResourceFromPublicationRequest.resource_type:type_name -> scientific_metadata.v1.ResourceType
 	45,  // 195: scientific_metadata.v1.DraftResourceFromPublicationResponse.resource:type_name -> scientific_metadata.v1.ResourceRecord
 	120, // 196: scientific_metadata.v1.DraftResourceFromPublicationResponse.copied_distributions:type_name -> scientific_metadata.v1.DraftResourceFromPublicationResponse.CopiedDistributionsEntry
-	123, // 197: scientific_metadata.v1.DraftResourceFromLatestArchiveRequest.resource_type:type_name -> scientific_metadata.v1.ResourceType
-	45,  // 198: scientific_metadata.v1.DraftResourceFromLatestArchiveResponse.resource:type_name -> scientific_metadata.v1.ResourceRecord
-	121, // 199: scientific_metadata.v1.DraftResourceFromLatestArchiveResponse.copied_distributions:type_name -> scientific_metadata.v1.DraftResourceFromLatestArchiveResponse.CopiedDistributionsEntry
+	123, // 197: scientific_metadata.v1.DraftResourceFromArchiveRequest.resource_type:type_name -> scientific_metadata.v1.ResourceType
+	45,  // 198: scientific_metadata.v1.DraftResourceFromArchiveResponse.resource:type_name -> scientific_metadata.v1.ResourceRecord
+	121, // 199: scientific_metadata.v1.DraftResourceFromArchiveResponse.copied_distributions:type_name -> scientific_metadata.v1.DraftResourceFromArchiveResponse.CopiedDistributionsEntry
 	123, // 200: scientific_metadata.v1.CopyPublishedResourceRequest.resource_type:type_name -> scientific_metadata.v1.ResourceType
 	45,  // 201: scientific_metadata.v1.CopyPublishedResourceResponse.resource:type_name -> scientific_metadata.v1.ResourceRecord
 	122, // 202: scientific_metadata.v1.CopyPublishedResourceResponse.copied_distributions:type_name -> scientific_metadata.v1.CopyPublishedResourceResponse.CopiedDistributionsEntry
@@ -10861,7 +10871,7 @@ var file_scientific_metadata_v1_resource_proto_depIdxs = []int32{
 	100, // 222: scientific_metadata.v1.ResourceService.PublishResource:input_type -> scientific_metadata.v1.PublishResourceRequest
 	101, // 223: scientific_metadata.v1.ResourceService.UnpublishResource:input_type -> scientific_metadata.v1.UnpublishResourceRequest
 	110, // 224: scientific_metadata.v1.ResourceService.DraftResourceFromPublication:input_type -> scientific_metadata.v1.DraftResourceFromPublicationRequest
-	112, // 225: scientific_metadata.v1.ResourceService.DraftResourceFromLatestArchive:input_type -> scientific_metadata.v1.DraftResourceFromLatestArchiveRequest
+	112, // 225: scientific_metadata.v1.ResourceService.DraftResourceFromArchive:input_type -> scientific_metadata.v1.DraftResourceFromArchiveRequest
 	114, // 226: scientific_metadata.v1.ResourceService.CopyPublishedResource:input_type -> scientific_metadata.v1.CopyPublishedResourceRequest
 	37,  // 227: scientific_metadata.v1.ResourceService.ListMonitoringDistributions:output_type -> scientific_metadata.v1.ListMonitoringDistributionsResponse
 	17,  // 228: scientific_metadata.v1.ResourceService.RequestDistributionConversion:output_type -> scientific_metadata.v1.RequestDistributionConversionResponse
@@ -10881,7 +10891,7 @@ var file_scientific_metadata_v1_resource_proto_depIdxs = []int32{
 	105, // 242: scientific_metadata.v1.ResourceService.PublishResource:output_type -> scientific_metadata.v1.PublishResourceResponse
 	106, // 243: scientific_metadata.v1.ResourceService.UnpublishResource:output_type -> scientific_metadata.v1.UnpublishResourceResponse
 	111, // 244: scientific_metadata.v1.ResourceService.DraftResourceFromPublication:output_type -> scientific_metadata.v1.DraftResourceFromPublicationResponse
-	113, // 245: scientific_metadata.v1.ResourceService.DraftResourceFromLatestArchive:output_type -> scientific_metadata.v1.DraftResourceFromLatestArchiveResponse
+	113, // 245: scientific_metadata.v1.ResourceService.DraftResourceFromArchive:output_type -> scientific_metadata.v1.DraftResourceFromArchiveResponse
 	115, // 246: scientific_metadata.v1.ResourceService.CopyPublishedResource:output_type -> scientific_metadata.v1.CopyPublishedResourceResponse
 	227, // [227:247] is the sub-list for method output_type
 	207, // [207:227] is the sub-list for method input_type

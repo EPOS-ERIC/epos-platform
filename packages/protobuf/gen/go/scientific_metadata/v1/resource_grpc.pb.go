@@ -19,26 +19,26 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ResourceService_ListMonitoringDistributions_FullMethodName    = "/scientific_metadata.v1.ResourceService/ListMonitoringDistributions"
-	ResourceService_RequestDistributionConversion_FullMethodName  = "/scientific_metadata.v1.ResourceService/RequestDistributionConversion"
-	ResourceService_CreateResource_FullMethodName                 = "/scientific_metadata.v1.ResourceService/CreateResource"
-	ResourceService_GetResourceVersion_FullMethodName             = "/scientific_metadata.v1.ResourceService/GetResourceVersion"
-	ResourceService_GetDistributionFormats_FullMethodName         = "/scientific_metadata.v1.ResourceService/GetDistributionFormats"
-	ResourceService_CheckDistributionRead_FullMethodName          = "/scientific_metadata.v1.ResourceService/CheckDistributionRead"
-	ResourceService_PrepareDistributionDownload_FullMethodName    = "/scientific_metadata.v1.ResourceService/PrepareDistributionDownload"
-	ResourceService_PrepareDistributionAccess_FullMethodName      = "/scientific_metadata.v1.ResourceService/PrepareDistributionAccess"
-	ResourceService_ListResourceVersions_FullMethodName           = "/scientific_metadata.v1.ResourceService/ListResourceVersions"
-	ResourceService_ReplaceResourceDraft_FullMethodName           = "/scientific_metadata.v1.ResourceService/ReplaceResourceDraft"
-	ResourceService_DiscardResourceDraft_FullMethodName           = "/scientific_metadata.v1.ResourceService/DiscardResourceDraft"
-	ResourceService_SubmitResource_FullMethodName                 = "/scientific_metadata.v1.ResourceService/SubmitResource"
-	ResourceService_WithdrawResource_FullMethodName               = "/scientific_metadata.v1.ResourceService/WithdrawResource"
-	ResourceService_RejectResource_FullMethodName                 = "/scientific_metadata.v1.ResourceService/RejectResource"
-	ResourceService_ReopenResource_FullMethodName                 = "/scientific_metadata.v1.ResourceService/ReopenResource"
-	ResourceService_PublishResource_FullMethodName                = "/scientific_metadata.v1.ResourceService/PublishResource"
-	ResourceService_UnpublishResource_FullMethodName              = "/scientific_metadata.v1.ResourceService/UnpublishResource"
-	ResourceService_DraftResourceFromPublication_FullMethodName   = "/scientific_metadata.v1.ResourceService/DraftResourceFromPublication"
-	ResourceService_DraftResourceFromLatestArchive_FullMethodName = "/scientific_metadata.v1.ResourceService/DraftResourceFromLatestArchive"
-	ResourceService_CopyPublishedResource_FullMethodName          = "/scientific_metadata.v1.ResourceService/CopyPublishedResource"
+	ResourceService_ListMonitoringDistributions_FullMethodName   = "/scientific_metadata.v1.ResourceService/ListMonitoringDistributions"
+	ResourceService_RequestDistributionConversion_FullMethodName = "/scientific_metadata.v1.ResourceService/RequestDistributionConversion"
+	ResourceService_CreateResource_FullMethodName                = "/scientific_metadata.v1.ResourceService/CreateResource"
+	ResourceService_GetResourceVersion_FullMethodName            = "/scientific_metadata.v1.ResourceService/GetResourceVersion"
+	ResourceService_GetDistributionFormats_FullMethodName        = "/scientific_metadata.v1.ResourceService/GetDistributionFormats"
+	ResourceService_CheckDistributionRead_FullMethodName         = "/scientific_metadata.v1.ResourceService/CheckDistributionRead"
+	ResourceService_PrepareDistributionDownload_FullMethodName   = "/scientific_metadata.v1.ResourceService/PrepareDistributionDownload"
+	ResourceService_PrepareDistributionAccess_FullMethodName     = "/scientific_metadata.v1.ResourceService/PrepareDistributionAccess"
+	ResourceService_ListResourceVersions_FullMethodName          = "/scientific_metadata.v1.ResourceService/ListResourceVersions"
+	ResourceService_ReplaceResourceDraft_FullMethodName          = "/scientific_metadata.v1.ResourceService/ReplaceResourceDraft"
+	ResourceService_DiscardResourceDraft_FullMethodName          = "/scientific_metadata.v1.ResourceService/DiscardResourceDraft"
+	ResourceService_SubmitResource_FullMethodName                = "/scientific_metadata.v1.ResourceService/SubmitResource"
+	ResourceService_WithdrawResource_FullMethodName              = "/scientific_metadata.v1.ResourceService/WithdrawResource"
+	ResourceService_RejectResource_FullMethodName                = "/scientific_metadata.v1.ResourceService/RejectResource"
+	ResourceService_ReopenResource_FullMethodName                = "/scientific_metadata.v1.ResourceService/ReopenResource"
+	ResourceService_PublishResource_FullMethodName               = "/scientific_metadata.v1.ResourceService/PublishResource"
+	ResourceService_UnpublishResource_FullMethodName             = "/scientific_metadata.v1.ResourceService/UnpublishResource"
+	ResourceService_DraftResourceFromPublication_FullMethodName  = "/scientific_metadata.v1.ResourceService/DraftResourceFromPublication"
+	ResourceService_DraftResourceFromArchive_FullMethodName      = "/scientific_metadata.v1.ResourceService/DraftResourceFromArchive"
+	ResourceService_CopyPublishedResource_FullMethodName         = "/scientific_metadata.v1.ResourceService/CopyPublishedResource"
 )
 
 // ResourceServiceClient is the client API for ResourceService service.
@@ -63,7 +63,7 @@ type ResourceServiceClient interface {
 	PublishResource(ctx context.Context, in *PublishResourceRequest, opts ...grpc.CallOption) (*PublishResourceResponse, error)
 	UnpublishResource(ctx context.Context, in *UnpublishResourceRequest, opts ...grpc.CallOption) (*UnpublishResourceResponse, error)
 	DraftResourceFromPublication(ctx context.Context, in *DraftResourceFromPublicationRequest, opts ...grpc.CallOption) (*DraftResourceFromPublicationResponse, error)
-	DraftResourceFromLatestArchive(ctx context.Context, in *DraftResourceFromLatestArchiveRequest, opts ...grpc.CallOption) (*DraftResourceFromLatestArchiveResponse, error)
+	DraftResourceFromArchive(ctx context.Context, in *DraftResourceFromArchiveRequest, opts ...grpc.CallOption) (*DraftResourceFromArchiveResponse, error)
 	CopyPublishedResource(ctx context.Context, in *CopyPublishedResourceRequest, opts ...grpc.CallOption) (*CopyPublishedResourceResponse, error)
 }
 
@@ -255,10 +255,10 @@ func (c *resourceServiceClient) DraftResourceFromPublication(ctx context.Context
 	return out, nil
 }
 
-func (c *resourceServiceClient) DraftResourceFromLatestArchive(ctx context.Context, in *DraftResourceFromLatestArchiveRequest, opts ...grpc.CallOption) (*DraftResourceFromLatestArchiveResponse, error) {
+func (c *resourceServiceClient) DraftResourceFromArchive(ctx context.Context, in *DraftResourceFromArchiveRequest, opts ...grpc.CallOption) (*DraftResourceFromArchiveResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DraftResourceFromLatestArchiveResponse)
-	err := c.cc.Invoke(ctx, ResourceService_DraftResourceFromLatestArchive_FullMethodName, in, out, cOpts...)
+	out := new(DraftResourceFromArchiveResponse)
+	err := c.cc.Invoke(ctx, ResourceService_DraftResourceFromArchive_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -297,7 +297,7 @@ type ResourceServiceServer interface {
 	PublishResource(context.Context, *PublishResourceRequest) (*PublishResourceResponse, error)
 	UnpublishResource(context.Context, *UnpublishResourceRequest) (*UnpublishResourceResponse, error)
 	DraftResourceFromPublication(context.Context, *DraftResourceFromPublicationRequest) (*DraftResourceFromPublicationResponse, error)
-	DraftResourceFromLatestArchive(context.Context, *DraftResourceFromLatestArchiveRequest) (*DraftResourceFromLatestArchiveResponse, error)
+	DraftResourceFromArchive(context.Context, *DraftResourceFromArchiveRequest) (*DraftResourceFromArchiveResponse, error)
 	CopyPublishedResource(context.Context, *CopyPublishedResourceRequest) (*CopyPublishedResourceResponse, error)
 	mustEmbedUnimplementedResourceServiceServer()
 }
@@ -363,8 +363,8 @@ func (UnimplementedResourceServiceServer) UnpublishResource(context.Context, *Un
 func (UnimplementedResourceServiceServer) DraftResourceFromPublication(context.Context, *DraftResourceFromPublicationRequest) (*DraftResourceFromPublicationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DraftResourceFromPublication not implemented")
 }
-func (UnimplementedResourceServiceServer) DraftResourceFromLatestArchive(context.Context, *DraftResourceFromLatestArchiveRequest) (*DraftResourceFromLatestArchiveResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DraftResourceFromLatestArchive not implemented")
+func (UnimplementedResourceServiceServer) DraftResourceFromArchive(context.Context, *DraftResourceFromArchiveRequest) (*DraftResourceFromArchiveResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DraftResourceFromArchive not implemented")
 }
 func (UnimplementedResourceServiceServer) CopyPublishedResource(context.Context, *CopyPublishedResourceRequest) (*CopyPublishedResourceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CopyPublishedResource not implemented")
@@ -714,20 +714,20 @@ func _ResourceService_DraftResourceFromPublication_Handler(srv interface{}, ctx 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ResourceService_DraftResourceFromLatestArchive_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DraftResourceFromLatestArchiveRequest)
+func _ResourceService_DraftResourceFromArchive_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DraftResourceFromArchiveRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ResourceServiceServer).DraftResourceFromLatestArchive(ctx, in)
+		return srv.(ResourceServiceServer).DraftResourceFromArchive(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ResourceService_DraftResourceFromLatestArchive_FullMethodName,
+		FullMethod: ResourceService_DraftResourceFromArchive_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ResourceServiceServer).DraftResourceFromLatestArchive(ctx, req.(*DraftResourceFromLatestArchiveRequest))
+		return srv.(ResourceServiceServer).DraftResourceFromArchive(ctx, req.(*DraftResourceFromArchiveRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -830,8 +830,8 @@ var ResourceService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ResourceService_DraftResourceFromPublication_Handler,
 		},
 		{
-			MethodName: "DraftResourceFromLatestArchive",
-			Handler:    _ResourceService_DraftResourceFromLatestArchive_Handler,
+			MethodName: "DraftResourceFromArchive",
+			Handler:    _ResourceService_DraftResourceFromArchive_Handler,
 		},
 		{
 			MethodName: "CopyPublishedResource",
