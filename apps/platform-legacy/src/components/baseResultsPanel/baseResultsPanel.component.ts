@@ -199,6 +199,10 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
       });
     }
     this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, this.activeDomain.code, 'code');
+    if (this.paginator !== undefined) {
+      // Reset before attaching the new data source so no page event clears the selection.
+      this.paginator.pageIndex = 0;
+    }
     this.createItemsDisplay(results, filterTypeArray as Array<string>);
     this.selectedDatasetFacets.clear();
     this.rawTreeData = results;
@@ -234,9 +238,6 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
       });
       this.domainResultsCounterEmitter.emit(this.domainResultsCounter);
     }
-
-    // reset pagination after each search
-    this.resetPagination();
 
     this.panelsEvent.dataPanelToggle();
 
