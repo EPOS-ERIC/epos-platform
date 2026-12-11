@@ -75,8 +75,8 @@
             }
           } @else {
           <div class="scalar-grid">
-            <label><span>Name * <app-field-info field="parameterName" /></span><input #scalarNameInput class="app-input" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, scalarNameInput)" required /></label>
-            <label><span>Label * <app-field-info field="label" /></span><input class="app-input" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
+            <label><span>Name * <app-field-info field="parameterName" /></span><input #scalarNameInput class="app-input" [class.app-input--invalid]="!parameter.name.trim()" [attr.aria-invalid]="!parameter.name.trim() || null" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, scalarNameInput)" required /></label>
+            <label><span>Label * <app-field-info field="label" /></span><input class="app-input" [class.app-input--invalid]="!parameter.label.trim()" [attr.aria-invalid]="!parameter.label.trim() || null" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
             <label class="scalar-full"><span>Description <app-field-info field="description" /></span><textarea class="app-input" rows="2" [(ngModel)]="parameter.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea></label>
             <label><span>Semantic role <app-field-info field="semanticRole" /></span><select class="app-input" [(ngModel)]="parameter.role" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">@for (role of roles(); track role) { <option [ngValue]="role">{{ enumLabel(role) }}</option> }</select></label>
             <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.required" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Required <app-field-info field="required" /></label>

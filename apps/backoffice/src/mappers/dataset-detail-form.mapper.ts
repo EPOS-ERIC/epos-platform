@@ -277,6 +277,11 @@ export function datasetRequiredFieldValidationIssues(form: DatasetDetailForm): F
         target: `metadata.distributions.${index}.description`
       });
     }
+    if (distribution.kind === 'web-service') {
+      webServiceParameterGroups(distribution.webService.configuration).forEach(({ parameters, target }) => {
+        issues.push(...parameterRequiredFieldValidationIssues(parameters, index, `${target}`));
+      });
+    }
   });
   return issues;
 }
@@ -366,6 +371,60 @@ function webServiceAllParameters(
   return configuration.type === 'HTTP' || configuration.type === 'DYNAMIC'
     ? [...configuration.parameters, ...configuration.bodyParameters]
     : webServiceParameters(configuration);
+}
+
+function webServiceParameterGroups(
+  configuration: DatasetWebServiceConfigurationForm,
+): Array<{
+  parameters: Array<DatasetWebServiceParameterForm | DatasetWebServiceScalarParameterForm>;
+  target: string;
+}> {
+  switch (configuration.type) {
+    case 'HTTP':
+    case 'DYNAMIC':
+      return [
+        { parameters: configuration.parameters, target: 'parameters' },
+        { parameters: configuration.bodyParameters, target: 'body_parameters' },
+      ];
+    case 'WFS':
+      return [{ parameters: configuration.parameters, target: 'parameters' }];
+    case 'WMS':
+      return [
+        { parameters: configuration.getMapParameters, target: 'get_map_parameters' },
+        { parameters: configuration.getFeatureInfoParameters, target: 'get_feature_info_parameters' },
+      ];
+    case 'WMTS':
+      return [
+        { parameters: configuration.getTileParameters, target: 'get_tile_parameters' },
+        { parameters: configuration.getFeatureInfoParameters, target: 'get_feature_info_parameters' },
+      ];
+  }
+}
+
+function parameterRequiredFieldValidationIssues(
+  parameters: Array<DatasetWebServiceParameterForm | DatasetWebServiceScalarParameterForm>,
+  distributionIndex: number,
+  target: string,
+): FormValidationIssue[] {
+  return parameters.flatMap((parameter, parameterIndex) => {
+    const parameterTarget = `metadata.distributions.${distributionIndex}.web_service.${target}.${parameterIndex}`;
+    const label = `Distribution ${distributionIndex + 1} parameter ${parameterIndex + 1}`;
+    const issues: FormValidationIssue[] = [];
+    if (!parameter.name.trim()) {
+      issues.push({ label, message: `${label} name is required.`, target: `${parameterTarget}.name` });
+    }
+    if (!parameter.label.trim()) {
+      issues.push({ label, message: `${label} label is required.`, target: `${parameterTarget}.label` });
+    }
+    if (parameter.kind === 'TEMPLATE') {
+      issues.push(...parameterRequiredFieldValidationIssues(
+        parameter.parameters,
+        distributionIndex,
+        `${target}.${parameterIndex}.parameters`,
+      ));
+    }
+    return issues;
+  });
 }
 
 function webServiceConfigurationValidationError(
@@ -591,9 +650,7 @@ function buildWebServiceConfigurationForm(
 }
 
 function parameterForms(parameters: Parameter[] | undefined): DatasetWebServiceParameterForm[] {
-  return parameters?.length
-    ? parameters.map(buildWebServiceParameterForm)
-    : [buildEmptyWebServiceParameterForm()];
+  return parameters?.map(buildWebServiceParameterForm) ?? [];
 }
 
 function buildWebServiceParameterForm(parameter: Parameter): DatasetWebServiceParameterForm {
@@ -707,26 +764,6 @@ function buildWebServiceScalarParameterForm(
         layout: parameter.layout ?? '',
       };
   }
-}
-
-function buildEmptyWebServiceParameterForm(): DatasetWebServiceParameterForm {
-  return {
-    kind: 'STRING',
-    id: '',
-    position: 0,
-    name: '',
-    label: '',
-    description: '',
-    required: false,
-    location: 'QUERY',
-    role: '',
-    explode: false,
-    readOnly: false,
-    multipleValues: false,
-    defaultValue: [],
-    allowedValues: [],
-    pattern: '',
-  };
 }
 
 function buildDistributionDraft(distribution: DatasetDistributionForm): DistributionDraft {
@@ -852,9 +889,7 @@ function buildWebServiceConfigurationDraft(
 }
 
 function parameterDrafts(parameters: DatasetWebServiceParameterForm[]): ParameterDraft[] {
-  return parameters
-    .filter((parameter) => !isEmptyWebServiceParameter(parameter))
-    .map(buildWebServiceParameterDraft);
+  return parameters.map(buildWebServiceParameterDraft);
 }
 
 function buildWebServiceParameterDraft(
@@ -864,8 +899,8 @@ function buildWebServiceParameterDraft(
   const common = {
     resource_id: parameter.resourceId,
     position,
-    name: parameter.name,
-    label: parameter.label,
+    name: parameter.name.trim(),
+    label: parameter.label.trim(),
     description: undefinedIfBlank(parameter.description),
     required: parameter.required,
     location: parameter.location,
@@ -932,8 +967,8 @@ function buildWebServiceScalarParameterDraft(
   const common = {
     resource_id: parameter.resourceId,
     position,
-    name: parameter.name,
-    label: parameter.label,
+    name: parameter.name.trim(),
+    label: parameter.label.trim(),
     description: undefinedIfBlank(parameter.description),
     required: parameter.required,
     read_only: parameter.readOnly,
@@ -1003,47 +1038,6 @@ function buildGeologicalTemporalCoverageDraft(
     start_mya: toNumberOrNull(temporal.startMya),
     end_mya: toNumberOrNull(temporal.endMya),
   };
-}
-
-function isEmptyWebServiceParameter(parameter: DatasetWebServiceParameterForm): boolean {
-  const isMetadataEmpty = [
-    parameter.name,
-    parameter.label,
-    parameter.description,
-  ].every((value) => !hasIdentifierValue(value));
-
-  switch (parameter.kind) {
-    case 'STRING':
-      return (
-        isMetadataEmpty &&
-        !parameter.defaultValue.some(hasIdentifierValue) &&
-        !parameter.allowedValues.length &&
-        !hasIdentifierValue(parameter.pattern)
-      );
-    case 'BOOLEAN':
-      return isMetadataEmpty && parameter.defaultValue === null;
-    case 'INTEGER':
-    case 'FLOAT':
-      return (
-        isMetadataEmpty &&
-        !hasIdentifierValue(parameter.minimum) &&
-        !hasIdentifierValue(parameter.maximum) &&
-        !parameter.defaultValue.some(hasIdentifierValue) &&
-        !parameter.allowedValues.length
-      );
-    case 'DATETIME':
-      return (
-        isMetadataEmpty &&
-        !hasIdentifierValue(parameter.minimum) &&
-        !hasIdentifierValue(parameter.maximum) &&
-        !hasIdentifierValue(parameter.defaultValue) &&
-        !hasIdentifierValue(parameter.layout)
-      );
-    case 'TEMPLATE':
-      return (
-        isMetadataEmpty && !hasIdentifierValue(parameter.template) && !parameter.parameters.length
-      );
-  }
 }
 
 function hasScalarDefaultOutsideAllowedValues(

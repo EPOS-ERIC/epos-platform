@@ -439,7 +439,7 @@ describe('toDatasetDetailForm', () => {
     expect(request.metadata.temporal_resolution).toBeNull();
   });
 
-  it('maps empty optional arrays without adding identifier rows', () => {
+  it('maps empty optional arrays without adding identifier or parameter rows', () => {
     const metadata = datasetMetadata();
     metadata.persistent_identifiers = [];
     metadata.providers = [];
@@ -461,16 +461,7 @@ describe('toDatasetDetailForm', () => {
         visibleOn: [],
         configuration: {
           bodyParameters: [],
-          parameters: [
-            {
-              kind: 'STRING',
-              name: '',
-              label: '',
-              location: 'QUERY',
-              multipleValues: false,
-              defaultValue: [],
-            },
-          ],
+          parameters: [],
         },
       },
     });
@@ -847,6 +838,23 @@ describe('datasetRequiredFieldValidationIssues', () => {
     expect(datasetRequiredFieldValidationIssues(form)).toEqual([
       expect.objectContaining({ target: 'metadata.distributions.0.title' }),
       expect.objectContaining({ target: 'metadata.distributions.0.description' })
+    ]);
+  });
+
+  it('returns targeted issues for unnamed or unlabelled parameters', () => {
+    const form = formWithParameters([{
+      ...parameter([]),
+      name: '',
+      label: '',
+    }]);
+    form.title = 'Dataset';
+    form.description = 'Dataset description';
+    form.distributions[0].title = 'Distribution';
+    form.distributions[0].description = 'Distribution description';
+
+    expect(datasetRequiredFieldValidationIssues(form)).toEqual([
+      expect.objectContaining({ target: 'metadata.distributions.0.web_service.parameters.0.name' }),
+      expect.objectContaining({ target: 'metadata.distributions.0.web_service.parameters.0.label' }),
     ]);
   });
 });
