@@ -472,6 +472,20 @@ describe('toDatasetDetailForm', () => {
 });
 
 describe('toDatasetSaveRequest', () => {
+  it('trims and deduplicates data sources case-insensitively', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      ' https://example.test/source ',
+      'HTTPS://EXAMPLE.TEST/SOURCE',
+      'https://example.test/other'
+    ];
+
+    expect(toDatasetSaveRequest(form, 1, datasetMetadata()).metadata.data_source).toEqual([
+      'https://example.test/source',
+      'https://example.test/other'
+    ]);
+  });
+
   it('roundtrips all new web service fields with deterministic parameter positions', () => {
     const form = toDatasetDetailForm(datasetMetadata());
     const request = toDatasetSaveRequest(form, 7, datasetMetadata());
@@ -863,6 +877,21 @@ describe('datasetRequiredFieldValidationIssues', () => {
 });
 
 describe('datasetUrlValidationIssues', () => {
+  it('returns a targeted issue for case-insensitive duplicate data sources', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      'https://example.test/source',
+      ' HTTPS://EXAMPLE.TEST/SOURCE '
+    ];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([
+      expect.objectContaining({
+        message: 'Data source 2 duplicates another data source.',
+        target: 'metadata.data_source.1'
+      })
+    ]);
+  });
+
   it('returns targeted issues for invalid metadata and distribution URLs', () => {
     const form = emptyDatasetForm();
     form.qualityAnnotation = 'ftp://example.org/quality';

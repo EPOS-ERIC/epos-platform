@@ -57,9 +57,14 @@ export class GeneralInformationComponent {
   }
 
   protected dataSourceValidationMessage(dataSources: string[]): string | null {
+    const seen = new Set<string>();
     for (const [index, dataSource] of dataSources.entries()) {
       const message = httpUrlValidationMessage(dataSource, `Data source ${index + 1}`, true);
       if (message) return message;
+
+      const normalized = dataSource.trim().toLowerCase();
+      if (seen.has(normalized)) return `Data source ${index + 1} duplicates another data source.`;
+      seen.add(normalized);
     }
     return null;
   }

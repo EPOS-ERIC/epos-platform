@@ -43,6 +43,19 @@ describe('GeneralInformationComponent', () => {
     expect(model.dataSources).toEqual(['']);
     expect(fixture.nativeElement.querySelectorAll('.data-source-row')).toHaveLength(1);
   });
+
+  it('shows a validation error for case-insensitive duplicate data sources', () => {
+    const fixture = TestBed.createComponent(GeneralInformationComponent);
+    fixture.componentRef.setInput('model', datasetForm([
+      'https://example.test/source',
+      '  HTTPS://EXAMPLE.TEST/SOURCE  '
+    ]));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.app-field-error')?.textContent).toContain(
+      'Data source 2 duplicates another data source.'
+    );
+  });
 });
 
 function datasetForm(dataSources: string[]): DatasetDetailForm {
