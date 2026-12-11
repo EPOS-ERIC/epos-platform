@@ -60,6 +60,8 @@
         [model]="form"
         [disabled]="!store.canEdit()"
         [readonlyView]="!store.canEdit()"
+        [warningKind]="store.createdUpdatedWarningKind()"
+        [warningMessage]="store.createdUpdatedWarningMessage()"
         (modelChange)="store.setDatasetForm($event)"
       />
       <app-spatial-coverage

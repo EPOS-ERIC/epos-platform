@@ -152,5 +152,11 @@
       </label>
     </fieldset>
     }
+    @if (warningKind !== 'none') {
+      <div class="temporal-warning temporal-warning--error">
+        <app-icon [name]="'warning'" [size]="16" />
+        <span>{{ warningMessage }}</span>
+      </div>
+    }
   }
 </section>
