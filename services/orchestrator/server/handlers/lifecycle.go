@@ -115,7 +115,7 @@ func (h *ogenHandler) DraftFromArchive(ctx context.Context, p orchestratorapi.Dr
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.resource.DraftArchive(ctx, a, resourceType, p.ID.String())
+	v, err := h.resource.DraftArchive(ctx, a, resourceType, p.ID.String(), p.VersionId.String())
 	if err != nil {
 		return nil, fmt.Errorf("create draft from archive: %w", err)
 	}

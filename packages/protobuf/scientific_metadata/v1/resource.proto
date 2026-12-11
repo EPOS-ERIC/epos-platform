@@ -976,11 +976,12 @@ message DraftResourceFromPublicationResponse {
   // Maps source version-specific distribution IDs to target IDs.
   map<string, string> copied_distributions = 2;
 }
-message DraftResourceFromLatestArchiveRequest {
+message DraftResourceFromArchiveRequest {
   ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
   string resource_id = 2 [(buf.validate.field).string.uuid = true];
+  string version_id = 3 [(buf.validate.field).string.uuid = true];
 }
-message DraftResourceFromLatestArchiveResponse {
+message DraftResourceFromArchiveResponse {
   ResourceRecord resource = 1;
   // Maps source version-specific distribution IDs to target IDs.
   map<string, string> copied_distributions = 2;
@@ -1069,7 +1070,7 @@ service ResourceService {
   rpc DraftResourceFromPublication(DraftResourceFromPublicationRequest) returns (DraftResourceFromPublicationResponse) {
     option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
   }
-  rpc DraftResourceFromLatestArchive(DraftResourceFromLatestArchiveRequest) returns (DraftResourceFromLatestArchiveResponse) {
+  rpc DraftResourceFromArchive(DraftResourceFromArchiveRequest) returns (DraftResourceFromArchiveResponse) {
     option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
   }
   rpc CopyPublishedResource(CopyPublishedResourceRequest) returns (CopyPublishedResourceResponse) {

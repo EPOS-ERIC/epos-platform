@@ -300,9 +300,9 @@ func (UnimplementedHandler) DownloadDistribution(ctx context.Context, params Dow
 // DraftFromArchive implements draftFromArchive operation.
 //
 // Creates a draft version with new version-specific IDs and the same logical resource IDs as the
-// latest archived version.
+// selected archived version.
 //
-// POST /resources/{resourceType}/{id}/draft-from-archive
+// POST /resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive
 func (UnimplementedHandler) DraftFromArchive(ctx context.Context, params DraftFromArchiveParams) (r *WriteResult, _ error) {
 	return r, ht.ErrNotImplemented
 }

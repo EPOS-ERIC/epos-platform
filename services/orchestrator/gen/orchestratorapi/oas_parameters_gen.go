@@ -2790,6 +2790,8 @@ type DraftFromArchiveParams struct {
 	ResourceType LifecycleResourceType
 	// Resource identifier.
 	ID uuid.UUID
+	// Resource version identifier.
+	VersionId uuid.UUID
 }
 
 func unpackDraftFromArchiveParams(packed middleware.Parameters) (params DraftFromArchiveParams) {
@@ -2807,10 +2809,17 @@ func unpackDraftFromArchiveParams(packed middleware.Parameters) (params DraftFro
 		}
 		params.ID = packed[key].(uuid.UUID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "versionId",
+			In:   "path",
+		}
+		params.VersionId = packed[key].(uuid.UUID)
+	}
 	return params
 }
 
-func decodeDraftFromArchiveParams(args [2]string, argsEscaped bool, r *http.Request) (params DraftFromArchiveParams, _ error) {
+func decodeDraftFromArchiveParams(args [3]string, argsEscaped bool, r *http.Request) (params DraftFromArchiveParams, _ error) {
 	// Decode path: resourceType.
 	if err := func() error {
 		param := args[0]
@@ -2905,6 +2914,51 @@ func decodeDraftFromArchiveParams(args [2]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: versionId.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "versionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.VersionId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "versionId",
 			In:   "path",
 			Err:  err,
 		}

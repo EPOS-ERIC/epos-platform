@@ -220,28 +220,15 @@ ORDER BY
 LIMIT
     1;
 
--- name: GetLatestArchivedLifecycleSoftwareSourceCodeVersion :one
+-- name: GetArchivedLifecycleSoftwareSourceCodeVersion :one
 SELECT
     *
 FROM
     software_source_code_versions AS version
 WHERE
     version.software_source_code_id = sqlc.arg(software_source_code_id)
-    AND version.status = 'ARCHIVED'
-    AND NOT EXISTS (
-        SELECT
-            1
-        FROM
-            software_source_code_versions AS published
-        WHERE
-            published.software_source_code_id = version.software_source_code_id
-            AND published.status = 'PUBLISHED'
-    )
-ORDER BY
-    archived_at DESC NULLS LAST,
-    id DESC
-LIMIT
-    1;
+    AND version.id = sqlc.arg(version_id)
+    AND version.status = 'ARCHIVED';
 
 -- name: CloneLifecycleSoftwareSourceCodeVersion :one
 WITH source AS (

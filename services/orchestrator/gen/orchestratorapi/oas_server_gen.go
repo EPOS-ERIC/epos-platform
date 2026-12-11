@@ -211,9 +211,9 @@ type Handler interface {
 	// DraftFromArchive implements draftFromArchive operation.
 	//
 	// Creates a draft version with new version-specific IDs and the same logical resource IDs as the
-	// latest archived version.
+	// selected archived version.
 	//
-	// POST /resources/{resourceType}/{id}/draft-from-archive
+	// POST /resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive
 	DraftFromArchive(ctx context.Context, params DraftFromArchiveParams) (*WriteResult, error)
 	// DraftFromPublication implements draftFromPublication operation.
 	//

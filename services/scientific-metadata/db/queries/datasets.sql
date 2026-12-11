@@ -266,28 +266,15 @@ ORDER BY
 LIMIT
     1;
 
--- name: GetLatestArchivedLifecycleDatasetVersion :one
+-- name: GetArchivedLifecycleDatasetVersion :one
 SELECT
     *
 FROM
     dataset_versions
 WHERE
     dataset_versions.dataset_id = sqlc.arg(dataset_id)
-    AND dataset_versions.STATUS = 'ARCHIVED'
-    AND NOT EXISTS (
-        SELECT
-            1
-        FROM
-            dataset_versions AS published
-        WHERE
-            published.dataset_id = sqlc.arg(dataset_id)
-            AND published.status = 'PUBLISHED'
-    )
-ORDER BY
-    archived_at DESC NULLS LAST,
-    id DESC
-LIMIT
-    1;
+    AND dataset_versions.id = sqlc.arg(version_id)
+    AND dataset_versions.STATUS = 'ARCHIVED';
 
 -- name: CloneLifecycleDatasetVersion :one
 WITH source AS (

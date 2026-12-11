@@ -312,9 +312,9 @@ export class ApiService {
     );
   }
 
-  public createDraftFromArchive(resourceType: DiscoveryResourceType, id: string): Observable<WriteResult> {
+  public createDraftFromArchive(resourceType: DiscoveryResourceType, id: string, versionId: string): Observable<WriteResult> {
     return this.http.post<WriteResult>(
-      `${this.baseUrl}/resources/${encodeURIComponent(resourceType)}/${encodeURIComponent(id)}/draft-from-archive`,
+      `${this.baseUrl}/resources/${encodeURIComponent(resourceType)}/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/draft-from-archive`,
       undefined,
       {
         headers: {

@@ -119,7 +119,7 @@ export class ResourceActionsService {
       () => {
         const request = status === 'PUBLISHED'
           ? this.apiService.createDraftFromPublication(context.resourceType, context.resourceId)
-          : this.apiService.createDraftFromArchive(context.resourceType, context.resourceId);
+          : this.apiService.createDraftFromArchive(context.resourceType, context.resourceId, context.versionId);
         return request.pipe(switchMap((result) => this.resolveCreatedResourceRoute(result, context.groupId, fallbackSectionPath)));
       },
       `Failed to create a new draft from this ${status.toLowerCase()} resource.`,

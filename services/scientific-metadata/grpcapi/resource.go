@@ -516,7 +516,7 @@ func (s *ResourceServer) UnpublishResource(ctx context.Context, request *scienti
 }
 
 func (s *ResourceServer) DraftResourceFromPublication(ctx context.Context, request *scientificmetadatav1.DraftResourceFromPublicationRequest) (*scientificmetadatav1.DraftResourceFromPublicationResponse, error) {
-	record, pairs, err := s.draftResource(ctx, request, true)
+	record, pairs, err := s.draftResource(ctx, request, "")
 	if err != nil {
 		return nil, err
 	}
@@ -526,12 +526,15 @@ func (s *ResourceServer) DraftResourceFromPublication(ctx context.Context, reque
 	}, nil
 }
 
-func (s *ResourceServer) DraftResourceFromLatestArchive(ctx context.Context, request *scientificmetadatav1.DraftResourceFromLatestArchiveRequest) (*scientificmetadatav1.DraftResourceFromLatestArchiveResponse, error) {
-	record, pairs, err := s.draftResource(ctx, request, false)
+func (s *ResourceServer) DraftResourceFromArchive(ctx context.Context, request *scientificmetadatav1.DraftResourceFromArchiveRequest) (*scientificmetadatav1.DraftResourceFromArchiveResponse, error) {
+	if _, err := parseUUIDAt(request.GetVersionId(), "version id", "versionId"); err != nil {
+		return nil, err
+	}
+	record, pairs, err := s.draftResource(ctx, request, request.GetVersionId())
 	if err != nil {
 		return nil, err
 	}
-	return &scientificmetadatav1.DraftResourceFromLatestArchiveResponse{
+	return &scientificmetadatav1.DraftResourceFromArchiveResponse{
 		Resource:            record,
 		CopiedDistributions: toProtoDistributionIDPairs(pairs),
 	}, nil
@@ -641,7 +644,7 @@ type draftResourceRequest interface {
 	GetResourceId() string
 }
 
-func (s *ResourceServer) draftResource(ctx context.Context, request draftResourceRequest, fromPublication bool) (*scientificmetadatav1.ResourceRecord, map[uuid.UUID]uuid.UUID, error) {
+func (s *ResourceServer) draftResource(ctx context.Context, request draftResourceRequest, versionID string) (*scientificmetadatav1.ResourceRecord, map[uuid.UUID]uuid.UUID, error) {
 	if request == nil {
 		return nil, nil, apperror.New(apperror.CodeValidationFailed, "resource request is required")
 	}
@@ -653,26 +656,33 @@ func (s *ResourceServer) draftResource(ctx context.Context, request draftResourc
 	if err != nil {
 		return nil, nil, err
 	}
+	var version uuid.UUID
+	if versionID != "" {
+		version, err = parseUUIDAt(versionID, "version id", "versionId")
+		if err != nil {
+			return nil, nil, err
+		}
+	}
 	var result any
 	var pairs map[uuid.UUID]uuid.UUID
 	switch request.GetResourceType() {
 	case scientificmetadatav1.ResourceType_RESOURCE_TYPE_DATASET:
-		if fromPublication {
+		if versionID == "" {
 			result, pairs, err = s.datasets.DraftFromPublication(ctx, actor, id)
 		} else {
-			result, pairs, err = s.datasets.DraftFromLatestArchive(ctx, actor, id)
+			result, pairs, err = s.datasets.DraftFromArchive(ctx, actor, id, version)
 		}
 	case scientificmetadatav1.ResourceType_RESOURCE_TYPE_SOFTWARE_APPLICATION:
-		if fromPublication {
+		if versionID == "" {
 			result, err = s.applications.DraftFromPublication(ctx, actor, id)
 		} else {
-			result, err = s.applications.DraftFromLatestArchive(ctx, actor, id)
+			result, err = s.applications.DraftFromArchive(ctx, actor, id, version)
 		}
 	case scientificmetadatav1.ResourceType_RESOURCE_TYPE_SOFTWARE_SOURCE_CODE:
-		if fromPublication {
+		if versionID == "" {
 			result, err = s.sourceCodes.DraftFromPublication(ctx, actor, id)
 		} else {
-			result, err = s.sourceCodes.DraftFromLatestArchive(ctx, actor, id)
+			result, err = s.sourceCodes.DraftFromArchive(ctx, actor, id, version)
 		}
 	default:
 		return nil, nil, apperror.New(apperror.CodeValidationFailed, "resource type is required")

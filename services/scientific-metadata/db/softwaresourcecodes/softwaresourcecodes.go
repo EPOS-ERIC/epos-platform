@@ -247,11 +247,11 @@ func (r *Repo) Discard(ctx context.Context, sourceCodeID, versionID uuid.UUID) e
 }
 
 func (r *Repo) DraftFromPublication(ctx context.Context, actorID string, sourceCodeID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
-	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, sqlc.ResourceStatusPUBLISHED, uuid.Nil, true)
+	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, uuid.Nil, sqlc.ResourceStatusPUBLISHED, uuid.Nil, true)
 }
 
-func (r *Repo) DraftFromLatestArchive(ctx context.Context, actorID string, sourceCodeID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
-	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, sqlc.ResourceStatusARCHIVED, uuid.Nil, true)
+func (r *Repo) DraftFromArchive(ctx context.Context, actorID string, sourceCodeID, versionID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
+	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, versionID, sqlc.ResourceStatusARCHIVED, uuid.Nil, true)
 }
 
 func (r *Repo) CopyPublished(ctx context.Context, actorID string, sourceSourceCodeID, targetGroupID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
@@ -289,6 +289,7 @@ func (r *Repo) clone(
 	ctx context.Context,
 	actorID string,
 	sourceID, targetID uuid.UUID,
+	sourceVersionID uuid.UUID,
 	status sqlc.ResourceStatus,
 	groupID uuid.UUID,
 	copyCategories bool,
@@ -300,7 +301,14 @@ func (r *Repo) clone(
 		if status == sqlc.ResourceStatusPUBLISHED {
 			source, err = q.GetPublishedLifecycleSoftwareSourceCodeVersion(ctx, sourceID)
 		} else {
-			source, err = q.GetLatestArchivedLifecycleSoftwareSourceCodeVersion(ctx, sourceID)
+			_, err = q.EnsureLifecycleSoftwareSourceCodeVersion(ctx, sqlc.EnsureLifecycleSoftwareSourceCodeVersionParams{SoftwareSourceCodeID: sourceID, VersionID: sourceVersionID})
+			if errors.Is(err, pgx.ErrNoRows) {
+				return apperror.Default(apperror.CodeNotFound)
+			}
+			if err != nil {
+				return fmt.Errorf("ensure source code version: %w", err)
+			}
+			source, err = q.GetArchivedLifecycleSoftwareSourceCodeVersion(ctx, sqlc.GetArchivedLifecycleSoftwareSourceCodeVersionParams{SoftwareSourceCodeID: sourceID, VersionID: sourceVersionID})
 		}
 		if err != nil {
 			return fmt.Errorf("get source source code version: %w", err)

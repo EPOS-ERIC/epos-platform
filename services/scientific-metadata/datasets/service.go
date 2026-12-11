@@ -28,7 +28,7 @@ type Store interface {
 	Discard(context.Context, uuid.UUID, uuid.UUID) ([]uuid.UUID, error)
 	Unpublish(context.Context, string, uuid.UUID, uuid.UUID) (domain.DatasetVersion, error)
 	DraftFromPublication(context.Context, string, uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error)
-	DraftFromLatestArchive(context.Context, string, uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error)
+	DraftFromArchive(context.Context, string, uuid.UUID, uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error)
 	CopyPublished(context.Context, string, uuid.UUID, uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error)
 }
 
@@ -300,11 +300,11 @@ func (s *Service) DraftFromPublication(ctx context.Context, actor string, datase
 	return dataset, pairs, operationError("create draft from publication", err)
 }
 
-func (s *Service) DraftFromLatestArchive(ctx context.Context, actor string, datasetID uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
+func (s *Service) DraftFromArchive(ctx context.Context, actor string, datasetID, versionID uuid.UUID) (domain.DatasetVersion, map[uuid.UUID]uuid.UUID, error) {
 	if err := s.authorizeResource(ctx, actor, datasetID, domain.GroupPermissionResourceCreate); err != nil {
 		return domain.DatasetVersion{}, nil, operationError("authorize draft creation", err)
 	}
-	dataset, pairs, err := s.store.DraftFromLatestArchive(ctx, actor, datasetID)
+	dataset, pairs, err := s.store.DraftFromArchive(ctx, actor, datasetID, versionID)
 	return dataset, pairs, operationError("create draft from archive", err)
 }
 

@@ -2042,55 +2042,24 @@ func (q *Queries) GetActiveLifecycleDatasetVersion(ctx context.Context, datasetI
 	return i, err
 }
 
-const getDistributionLifecycleDatasetVersion = `-- name: GetDistributionLifecycleDatasetVersion :one
-SELECT
-    dataset_versions.dataset_id,
-    dataset_versions.id AS version_id
-FROM
-    distributions
-    JOIN dataset_versions ON dataset_versions.id = distributions.dataset_version_id
-WHERE
-    distributions.id = $1
-`
-
-type GetDistributionLifecycleDatasetVersionRow struct {
-	DatasetID uuid.UUID
-	VersionID uuid.UUID
-}
-
-func (q *Queries) GetDistributionLifecycleDatasetVersion(ctx context.Context, distributionID uuid.UUID) (GetDistributionLifecycleDatasetVersionRow, error) {
-	row := q.db.QueryRow(ctx, getDistributionLifecycleDatasetVersion, distributionID)
-	var i GetDistributionLifecycleDatasetVersionRow
-	err := row.Scan(&i.DatasetID, &i.VersionID)
-	return i, err
-}
-
-const getLatestArchivedLifecycleDatasetVersion = `-- name: GetLatestArchivedLifecycleDatasetVersion :one
+const getArchivedLifecycleDatasetVersion = `-- name: GetArchivedLifecycleDatasetVersion :one
 SELECT
     id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 FROM
     dataset_versions
 WHERE
     dataset_versions.dataset_id = $1
+    AND dataset_versions.id = $2
     AND dataset_versions.STATUS = 'ARCHIVED'
-    AND NOT EXISTS (
-        SELECT
-            1
-        FROM
-            dataset_versions AS published
-        WHERE
-            published.dataset_id = $1
-            AND published.status = 'PUBLISHED'
-    )
-ORDER BY
-    archived_at DESC NULLS LAST,
-    id DESC
-LIMIT
-    1
 `
 
-func (q *Queries) GetLatestArchivedLifecycleDatasetVersion(ctx context.Context, datasetID uuid.UUID) (DatasetVersion, error) {
-	row := q.db.QueryRow(ctx, getLatestArchivedLifecycleDatasetVersion, datasetID)
+type GetArchivedLifecycleDatasetVersionParams struct {
+	DatasetID uuid.UUID
+	VersionID uuid.UUID
+}
+
+func (q *Queries) GetArchivedLifecycleDatasetVersion(ctx context.Context, arg GetArchivedLifecycleDatasetVersionParams) (DatasetVersion, error) {
+	row := q.db.QueryRow(ctx, getArchivedLifecycleDatasetVersion, arg.DatasetID, arg.VersionID)
 	var i DatasetVersion
 	err := row.Scan(
 		&i.ID,
@@ -2130,6 +2099,29 @@ func (q *Queries) GetLatestArchivedLifecycleDatasetVersion(ctx context.Context, 
 		&i.RejectedAt,
 		&i.RejectionNote,
 	)
+	return i, err
+}
+
+const getDistributionLifecycleDatasetVersion = `-- name: GetDistributionLifecycleDatasetVersion :one
+SELECT
+    dataset_versions.dataset_id,
+    dataset_versions.id AS version_id
+FROM
+    distributions
+    JOIN dataset_versions ON dataset_versions.id = distributions.dataset_version_id
+WHERE
+    distributions.id = $1
+`
+
+type GetDistributionLifecycleDatasetVersionRow struct {
+	DatasetID uuid.UUID
+	VersionID uuid.UUID
+}
+
+func (q *Queries) GetDistributionLifecycleDatasetVersion(ctx context.Context, distributionID uuid.UUID) (GetDistributionLifecycleDatasetVersionRow, error) {
+	row := q.db.QueryRow(ctx, getDistributionLifecycleDatasetVersion, distributionID)
+	var i GetDistributionLifecycleDatasetVersionRow
+	err := row.Scan(&i.DatasetID, &i.VersionID)
 	return i, err
 }
 

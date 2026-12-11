@@ -1290,15 +1290,17 @@ class AuthorizationContractTest(unittest.TestCase):
         )
         self.assertEqual(unpublished.status_code, 200)
         denied_archive_draft = denied.post(
-            "/resources/{resourceType}/{id}/draft-from-archive",
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
             resourceType="dataset",
             id=resource_id,
+            versionId=version_id,
         )
         self.assert_forbidden(denied_archive_draft)
         archive_draft = editor.post(
-            "/resources/{resourceType}/{id}/draft-from-archive",
+            "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
             resourceType="dataset",
             id=resource_id,
+            versionId=version_id,
         )
         self.assertEqual(archive_draft.status_code, 201)
 
