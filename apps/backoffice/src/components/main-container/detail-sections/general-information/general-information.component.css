@@ -1,1 +1,69 @@
 @import '../detail-shared.css';
+
+.data-source-list {
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  list-style-position: inside;
+}
+
+.data-source-row,
+.data-source-list--readonly li {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-source-row:last-child,
+.data-source-list--readonly li:last-child {
+  border-bottom: 0;
+}
+
+.data-source-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.data-source-input {
+  min-width: 0;
+}
+
+.data-source-remove {
+  color: #b91c1c;
+}
+
+.data-source-list--readonly {
+  padding-left: 42px;
+  background: var(--surface-2);
+  list-style-position: outside;
+}
+
+.data-source-list--readonly li::marker {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.data-source-value {
+  overflow-wrap: anywhere;
+}
+
+.data-source-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+  .data-source-row {
+    grid-template-columns: 1fr;
+  }
+
+  .data-source-remove {
+    justify-self: end;
+  }
+}

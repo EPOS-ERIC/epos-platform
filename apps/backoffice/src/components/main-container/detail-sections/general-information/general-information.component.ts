@@ -70,9 +70,21 @@ export class GeneralInformationComponent {
     this.emitModelChange();
   }
 
-  protected updateDataSources(dataSources: string[]): void {
+  protected addDataSource(): void {
     if (!this.model) return;
-    this.model.dataSources = dataSources;
+    this.model.dataSources.push('');
+    this.emitModelChange();
+  }
+
+  protected updateDataSource(index: number, dataSource: string): void {
+    if (!this.model) return;
+    this.model.dataSources[index] = dataSource;
+    this.emitModelChange();
+  }
+
+  protected removeDataSource(index: number): void {
+    if (!this.model) return;
+    this.model.dataSources.splice(index, 1);
     this.emitModelChange();
   }
 }

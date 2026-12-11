@@ -19,7 +19,15 @@
         </div>
         <div class="detail-field detail-field--full">
           <span class="detail-label">Data sources <app-field-info field="dataSource" /></span>
-          <app-keyword-chips [keywords]="model.dataSources" [disabled]="true" itemLabel="data source" emptyLabel="No data sources" />
+          @if (model.dataSources.length) {
+            <ol class="data-source-list data-source-list--readonly">
+              @for (dataSource of model.dataSources; track $index) {
+                <li><span class="data-source-value">{{ dataSource }}</span></li>
+              }
+            </ol>
+          } @else {
+            <div class="detail-empty">No data sources.</div>
+          }
         </div>
         <app-readonly-field label="Accrual periodicity" [value]="model.accrualPeriodicity ? enumLabel(model.accrualPeriodicity) : ''" info="periodicity" />
         <app-readonly-field label="Quality annotation" [value]="model.qualityAnnotation" info="qualityUrl" [full]="true" />
@@ -66,20 +74,39 @@
 
     <div class="detail-field detail-field--full">
       <span class="detail-label">Data sources <app-field-info field="dataSource" /></span>
-      @if (!disabled) {
-        <span class="keyword-hint app-muted">Press <kbd>Enter</kbd> to add a data source URL.</span>
+      @if (model.dataSources.length) {
+        <ol class="data-source-list">
+          @for (dataSource of model.dataSources; track $index) {
+            <li class="data-source-row">
+              <label class="data-source-input">
+                <span class="app-visually-hidden">Data source {{ $index + 1 }}</span>
+                <input
+                  class="app-input"
+                  [class.app-input--invalid]="httpUrlValidationMessage(dataSource, 'Data source ' + ($index + 1), true)"
+                  [attr.aria-invalid]="httpUrlValidationMessage(dataSource, 'Data source ' + ($index + 1), true) ? true : null"
+                  type="url"
+                  [ngModel]="dataSource"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="updateDataSource($index, $event)"
+                  placeholder="https://example.org/source"
+                />
+              </label>
+              @if (!disabled) {
+                <button type="button" class="app-button app-button--ghost data-source-remove" (click)="removeDataSource($index)" [attr.aria-label]="'Remove data source ' + ($index + 1)">Remove</button>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <div class="detail-empty">No data sources.</div>
       }
-      <app-keyword-chips
-        [keywords]="model.dataSources"
-        [disabled]="disabled"
-        itemLabel="data source"
-        placeholder="Add data source URL"
-        emptyLabel="No data sources"
-        [splitOnComma]="false"
-        (keywordsChange)="updateDataSources($event)"
-      />
       @if (dataSourceValidationMessage(model.dataSources); as error) {
         <span class="app-field-error" role="alert">{{ error }}</span>
+      }
+      @if (!disabled) {
+        <div class="data-source-actions">
+          <button type="button" class="app-button app-button--primary" (click)="addDataSource()">Add data source</button>
+        </div>
       }
     </div>
 
