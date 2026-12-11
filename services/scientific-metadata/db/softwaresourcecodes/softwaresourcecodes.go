@@ -247,11 +247,11 @@ func (r *Repo) Discard(ctx context.Context, sourceCodeID, versionID uuid.UUID) e
 }
 
 func (r *Repo) DraftFromPublication(ctx context.Context, actorID string, sourceCodeID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
-	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, uuid.Nil, sqlc.ResourceStatusPUBLISHED, uuid.Nil, true)
+	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, uuid.Nil, sqlc.ResourceStatusPUBLISHED, uuid.Nil)
 }
 
 func (r *Repo) DraftFromArchive(ctx context.Context, actorID string, sourceCodeID, versionID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
-	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, versionID, sqlc.ResourceStatusARCHIVED, uuid.Nil, true)
+	return r.clone(ctx, actorID, sourceCodeID, sourceCodeID, versionID, sqlc.ResourceStatusARCHIVED, uuid.Nil)
 }
 
 func (r *Repo) CopyPublished(ctx context.Context, actorID string, sourceSourceCodeID, targetGroupID uuid.UUID) (domain.SoftwareSourceCodeVersion, error) {
@@ -274,7 +274,6 @@ func (r *Repo) CopyPublished(ctx context.Context, actorID string, sourceSourceCo
 			TargetSoftwareSourceCodeID: sourceCode.ID,
 			ActorID:                    actorID,
 			TargetGroupID:              targetGroupID,
-			CopyCategories:             false,
 		})
 		if err != nil {
 			return fmt.Errorf("clone published source code version: %w", err)
@@ -292,7 +291,6 @@ func (r *Repo) clone(
 	sourceVersionID uuid.UUID,
 	status sqlc.ResourceStatus,
 	groupID uuid.UUID,
-	copyCategories bool,
 ) (domain.SoftwareSourceCodeVersion, error) {
 	var versionID uuid.UUID
 	err := dbtx.Run(ctx, r.db, r.q, func(q *sqlc.Queries) error {
@@ -326,7 +324,6 @@ func (r *Repo) clone(
 			TargetSoftwareSourceCodeID: targetID,
 			ActorID:                    actorID,
 			TargetGroupID:              groupID,
-			CopyCategories:             copyCategories,
 		})
 		if err != nil {
 			return fmt.Errorf("clone source code version: %w", err)

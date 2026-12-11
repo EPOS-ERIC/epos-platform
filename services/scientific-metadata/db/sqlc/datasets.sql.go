@@ -986,11 +986,13 @@ categories AS (
         dataset_version_categories
     WHERE
         dataset_version_id = $2
-        AND (
+        AND group_id = (
             SELECT
-                same_dataset
+                group_id
             FROM
-                source
+                datasets
+            WHERE
+                id = $1
         )
 ),
 inserted_web_services AS (

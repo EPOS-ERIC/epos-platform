@@ -415,11 +415,13 @@ categories AS (
         dataset_version_categories
     WHERE
         dataset_version_id = sqlc.arg(source_version_id)
-        AND (
+        AND group_id = (
             SELECT
-                same_dataset
+                group_id
             FROM
-                source
+                datasets
+            WHERE
+                id = sqlc.arg(target_dataset_id)
         )
 ),
 inserted_web_services AS (

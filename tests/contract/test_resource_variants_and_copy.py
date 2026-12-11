@@ -392,7 +392,10 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         copied_metadata = self.details("dataset", copied_id, copied_version["id"])[
             "metadata"
         ]
-        self.assertEqual(copied_metadata["categories"], [])
+        self.assertEqual(
+            [category["id"] for category in copied_metadata["categories"]],
+            [category_id],
+        )
         self.assertEqual(copied_metadata["data_source"], metadata["data_source"])
 
     def test_dataset_data_source_replacement(self) -> None:
@@ -466,7 +469,7 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
         self.assertEqual(details.get("data_source", []), [])
 
     def test_resource_variants_and_copy(self) -> None:
-        """Verify resource variants, copied ownership, and publication drafts."""
+        """Catch lost same-group categories across copies and lifecycle drafts."""
 
         suffix = uuid4().hex
         source_group_id = create_group(self.orchestrator, f"variants-source-{suffix}")
@@ -571,6 +574,32 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
             self.assertEqual(source_result_metadata["resource_type"], resource_type)
             self.assertEqual(
                 source_result_metadata[name_key], source_metadata[name_key]
+            )
+
+            same_group_copy = editor.post(
+                "/groups/{groupId}/resources/{resourceType}/{id}/copy",
+                groupId=source_group_id,
+                resourceType=resource_type,
+                id=source_id,
+            )
+            self.assertEqual(same_group_copy.status_code, 201)
+            same_group_id = same_group_copy.json()["id"]
+            self.assertNotEqual(same_group_id, source_id)
+            self.assertEqual(same_group_copy.json()["status"], "DRAFT")
+            same_group_draft = self.version(resource_type, same_group_id, "DRAFT")
+            same_group_details = self.details(
+                resource_type, same_group_id, same_group_draft["id"]
+            )
+            self.assertEqual(same_group_details["group_id"], source_group_id)
+            self.assertEqual(
+                [item["id"] for item in same_group_details["metadata"]["categories"]],
+                [source_category_id],
+            )
+            self.assertEqual(
+                [item["id"] for item in self.details(
+                    resource_type, source_id, source_version["id"]
+                )["metadata"]["categories"]],
+                [source_category_id],
             )
 
             copied = editor.post(
@@ -728,6 +757,28 @@ class ResourceVariantsAndCopyContractTest(unittest.TestCase):
                     source_result_metadata["geological_temporal_coverage"],
                 )
                 self.assert_web_service_roles(publication_metadata)
+
+            for action in ("submit", "publish"):
+                response = self.orchestrator.post(
+                    "/resources/{resourceType}/{id}/versions/{versionId}/" + action,
+                    resourceType=resource_type,
+                    id=source_id,
+                    versionId=publication_draft["id"],
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+            archived_draft = editor.post(
+                "/resources/{resourceType}/{id}/versions/{versionId}/draft-from-archive",
+                resourceType=resource_type,
+                id=source_id,
+                versionId=source_version["id"],
+            )
+            self.assertEqual(archived_draft.status_code, 201, archived_draft.text)
+            archive_version = self.version(resource_type, source_id, "DRAFT")
+            archive_details = self.details(resource_type, source_id, archive_version["id"])
+            self.assertEqual(
+                [item["id"] for item in archive_details["metadata"]["categories"]],
+                [source_category_id],
+            )
 
             unauthorized = source_only.post(
                 "/groups/{groupId}/resources/{resourceType}/{id}/copy",
