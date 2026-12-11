@@ -286,6 +286,16 @@ export function datasetRequiredFieldValidationIssues(form: DatasetDetailForm): F
   return issues;
 }
 
+export function datasetDateValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
+  return createdUpdatedWarningKind(form) === 'error'
+    ? [{
+        label: 'Updated',
+        message: createdUpdatedWarningMessage(form),
+        target: 'metadata.updated',
+      }]
+    : [];
+}
+
 export function datasetParameterDefaultValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
   const issues: FormValidationIssue[] = [];
 
@@ -501,6 +511,26 @@ export function temporalWarningKind(form: DatasetDetailForm): 'none' | 'warning'
   }
 
   return end <= start ? 'error' : 'none';
+}
+
+export function createdUpdatedWarningKind(form: DatasetDetailForm): 'none' | 'error' {
+  if (!form.created || !form.updated) {
+    return 'none';
+  }
+
+  const created = new Date(toUtcIsoDateTimeOrNull(form.created) ?? '').getTime();
+  const updated = new Date(toUtcIsoDateTimeOrNull(form.updated) ?? '').getTime();
+  if (!Number.isFinite(created) || !Number.isFinite(updated)) {
+    return 'none';
+  }
+
+  return updated < created ? 'error' : 'none';
+}
+
+export function createdUpdatedWarningMessage(form: DatasetDetailForm): string {
+  return createdUpdatedWarningKind(form) === 'error'
+    ? 'Updated date must be after or equal to Created date.'
+    : '';
 }
 
 export function temporalWarningMessage(form: DatasetDetailForm): string {

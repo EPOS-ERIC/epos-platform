@@ -6,6 +6,9 @@ import type {
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
 import {
+  createdUpdatedWarningKind,
+  createdUpdatedWarningMessage,
+  datasetDateValidationIssues,
   datasetParameterDefaultValidationIssues,
   datasetRequiredFieldValidationIssues,
   distributionValidationError,
@@ -1004,5 +1007,28 @@ describe('dataset validation helpers', () => {
 
     form.temporal = { start: 'invalid', end: 'also-invalid' };
     expect(temporalWarningKind(form)).toBe('none');
+  });
+
+  it('rejects an Updated date before Created while allowing equal or later dates', () => {
+    const form = emptyDatasetForm();
+    form.created = '2026-01-02T12:00:00';
+    form.updated = '2026-01-01T12:00:00';
+
+    expect(createdUpdatedWarningKind(form)).toBe('error');
+    expect(createdUpdatedWarningMessage(form)).toBe(
+      'Updated date must be after or equal to Created date.'
+    );
+    expect(datasetDateValidationIssues(form)).toEqual([{
+      label: 'Updated',
+      message: 'Updated date must be after or equal to Created date.',
+      target: 'metadata.updated',
+    }]);
+
+    form.updated = form.created;
+    expect(createdUpdatedWarningKind(form)).toBe('none');
+    expect(datasetDateValidationIssues(form)).toEqual([]);
+
+    form.updated = '2026-01-03T12:00:00';
+    expect(createdUpdatedWarningKind(form)).toBe('none');
   });
 });
