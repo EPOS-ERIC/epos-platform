@@ -111,6 +111,52 @@ class ValidationErrorsContractTest(unittest.TestCase):
     def assert_unsupported_media_type(self, response: Any) -> None:
         assert_problem(self, response, 415, "unsupported_media_type")
 
+    def test_dataset_source_date_order(self) -> None:
+        """Reject reversed source dates on create and replacement; previously both were accepted."""
+        suffix = uuid4().hex
+        group_id = create_group(self.orchestrator, f"source-dates-{suffix}")
+        early = "2024-01-01T00:00:00Z"
+        late = "2024-01-02T00:00:00Z"
+        cases = (
+            ("earlier", {"created": early, "updated": late}, True),
+            ("equal", {"created": early, "updated": early}, True),
+            ("created only", {"created": early}, True),
+            ("updated only", {"updated": late}, True),
+            ("missing", {}, True),
+            ("reversed", {"created": late, "updated": early}, False),
+        )
+        resource_id, draft = self.create_draft(group_id, suffix)
+        for name, dates, valid in cases:
+            with self.subTest(case=name):
+                metadata = {
+                    "title": f"source-dates-{suffix}-{name}",
+                    "description": "Dataset source date validation",
+                    **dates,
+                }
+                created = self.orchestrator.post(
+                    "/groups/{groupId}/resources",
+                    groupId=group_id,
+                    json={"resource_type": "dataset", "metadata": metadata},
+                )
+                replaced = self.orchestrator.put(
+                    "/resources/{id}/versions/{versionId}/draft",
+                    id=resource_id,
+                    versionId=draft["id"],
+                    json={
+                        "resource_type": "dataset",
+                        "revision": draft["revision"],
+                        "metadata": metadata,
+                    },
+                )
+                if valid:
+                    self.assertEqual(created.status_code, 201)
+                    self.assertEqual(replaced.status_code, 200)
+                    draft = self.get_version(resource_id, "DRAFT")
+                else:
+                    for response in (created, replaced):
+                        problem = assert_problem(self, response, 400, "validation_failed")
+                        self.assertEqual(problem["target"], "metadata.updated")
+
     def test_request_shape_validation(self) -> None:
         """Verify representative JSON body and path validation errors."""
 

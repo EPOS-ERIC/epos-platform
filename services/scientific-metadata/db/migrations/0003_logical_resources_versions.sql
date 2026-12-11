@@ -124,6 +124,7 @@ CREATE TABLE dataset_versions (
     rejected_at         timestamptz,
     rejection_note      nonblank_text_opt,
 
+    CHECK (source_created_at IS NULL OR source_updated_at IS NULL OR source_created_at <= source_updated_at),
     CHECK (temporal_start IS NULL OR temporal_end IS NULL OR temporal_start <= temporal_end),
     CHECK (
         geological_temporal_start_mya IS NULL
