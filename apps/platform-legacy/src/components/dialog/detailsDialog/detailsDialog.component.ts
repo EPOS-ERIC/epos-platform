@@ -547,8 +547,10 @@ export class DetailsDialogComponent implements OnInit, AfterViewInit, OnDestroy 
   private getCategories(): void {
     const categoryLevels = this.data.dataIn.categoryLevels;
     if (categoryLevels !== undefined && categoryLevels.length > 0) {
+      const isVersionedResource = this.data.dataIn.resourceVersion != null;
       const categories = categoryLevels.map(levels => ({
-        name: levels.map(level => level.value).join(' > '),
+        name: (isVersionedResource && levels.length > 1 ? levels.slice(1) : levels)
+          .map(level => level.value).join(' > '),
         code: '',
         children: [],
       }));
