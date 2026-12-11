@@ -24,12 +24,17 @@
         <app-readonly-field label="Accrual periodicity" [value]="model.accrualPeriodicity ? enumLabel(model.accrualPeriodicity) : ''" info="periodicity" />
         <app-readonly-field label="Quality annotation" [value]="model.qualityAnnotation" info="qualityUrl" [full]="true" />
         <app-readonly-field label="Access Right" [value]="model.accessRight ? enumLabel(model.accessRight) : ''" info="accessRight" />
-        <app-readonly-field label="Conforms to" [value]="model.conformsTo" info="conformsTo" [full]="true" />
-        <app-readonly-field label="Provenance" [value]="model.provenance" info="provenance" [full]="true" [multiline]="true" />
-        <app-readonly-field label="Type" [value]="model.type ? enumLabel(model.type) : ''" info="datasetType" />
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Conforms to" [value]="model.conformsTo" info="conformsTo" [full]="true" /> -->
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Provenance" [value]="model.provenance" info="provenance" [full]="true" [multiline]="true" /> -->
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Type" [value]="model.type ? enumLabel(model.type) : ''" info="datasetType" /> -->
         <app-readonly-field label="Version" [value]="model.version" info="version" />
-        <app-readonly-field label="Spatial resolution (metres)" [value]="model.spatialResolutionInMeters" info="spatialResolution" />
-        <app-readonly-field label="Temporal resolution (seconds)" [value]="model.temporalResolution" info="temporalResolution" />
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Spatial resolution (metres)" [value]="model.spatialResolutionInMeters" info="spatialResolution" /> -->
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Temporal resolution (seconds)" [value]="model.temporalResolution" info="temporalResolution" /> -->
         <app-readonly-field label="Created (UTC)" [value]="utcDateTimeDisplayValue(model.created)" info="created" />
         <app-readonly-field label="Updated (UTC)" [value]="utcDateTimeDisplayValue(model.updated)" info="updated" />
       </div>
