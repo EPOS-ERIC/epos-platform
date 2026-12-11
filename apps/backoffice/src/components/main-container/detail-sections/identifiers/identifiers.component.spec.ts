@@ -17,15 +17,37 @@ describe('IdentifiersComponent', () => {
     );
   });
 
-  it('does not flag an empty or complete identifier pair', () => {
+  it('flags both fields of an empty identifier row', () => {
     const fixture = TestBed.createComponent(IdentifiersComponent);
-    fixture.componentRef.setInput('model', [
-      { type: '', value: '' },
-      { type: 'DOI', value: '10.1234/example' }
-    ]);
+    fixture.componentRef.setInput('model', [{ type: '', value: '' }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.app-input--invalid')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('.identifier-incomplete-message')?.textContent).toContain(
+      'Complete both fields before saving.'
+    );
+  });
+
+  it('does not flag a complete identifier pair', () => {
+    const fixture = TestBed.createComponent(IdentifiersComponent);
+    fixture.componentRef.setInput('model', [{ type: 'DOI', value: '10.1234/example' }]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.app-input--invalid')).toBeNull();
     expect(fixture.nativeElement.querySelector('.identifier-incomplete-message')).toBeNull();
+  });
+
+  it('removes the final identifier instead of replacing it with an empty row', () => {
+    const fixture = TestBed.createComponent(IdentifiersComponent);
+    const model = [{ type: 'DOI', value: '10.1234/example' }];
+    const emissions: typeof model[] = [];
+    fixture.componentRef.setInput('model', model);
+    fixture.componentInstance.modelChange.subscribe((value) => emissions.push(value));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.identifier-remove') as HTMLButtonElement).click();
+
+    expect(model).toEqual([]);
+    expect(emissions).toEqual([[]]);
   });
 });

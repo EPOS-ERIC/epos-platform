@@ -29,8 +29,7 @@ function applicationForm(): SoftwareApplicationResourceMetadata {
       { id: '', name: 'Ignored' }
     ],
     identifiers: [
-      { id: 'identifier-id', resource_id: 'identifier-resource-id', type: 'DOI', value: '10.123/example' },
-      { id: 'ignored-id', resource_id: 'ignored-resource-id', type: ' ', value: 'ignored' }
+      { id: 'identifier-id', resource_id: 'identifier-resource-id', type: ' DOI ', value: ' 10.123/example ' }
     ],
     contact_points: ['contact-id', ' '],
     categories: [
@@ -54,7 +53,7 @@ function sourceCodeForm(): SoftwareSourceCodeResourceMetadata {
     main_entity_of_page: null,
     version: '2.0',
     creators: [{ id: 'creator-id', name: 'Creator' }],
-    identifiers: [{ id: 'ignored-id', resource_id: 'ignored-resource-id', type: 'URL', value: ' ' }],
+    identifiers: [],
     contact_points: null,
     categories: [{ id: '', name: 'Ignored' }]
   };

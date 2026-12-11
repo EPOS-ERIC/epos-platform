@@ -67,14 +67,12 @@ export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetD
       startMya: geologicalTemporalCoverage?.start_mya == null ? '' : String(geologicalTemporalCoverage.start_mya),
       endMya: geologicalTemporalCoverage?.end_mya == null ? '' : String(geologicalTemporalCoverage.end_mya),
     },
-    persistentIdentifiers: metadata.persistent_identifiers?.length
-      ? metadata.persistent_identifiers.map((identifier) => ({
-          id: identifier.id,
-          resourceId: identifier.resource_id,
-          type: identifier.type,
-          value: identifier.value,
-        }))
-      : [{ type: '', value: '' }],
+    persistentIdentifiers: metadata.persistent_identifiers?.map((identifier) => ({
+      id: identifier.id,
+      resourceId: identifier.resource_id,
+      type: identifier.type,
+      value: identifier.value,
+    })) ?? [],
     contactPoints: metadata.contact_points?.length
       ? metadata.contact_points.map((contactPoint) => contactPoint)
       : [],
@@ -117,16 +115,11 @@ export function toDatasetSaveRequest(
       ...(form.temporalMode === 'geological'
         ? { geological_temporal_coverage: buildGeologicalTemporalCoverageDraft(form.geologicalTemporal) }
         : { temporal_coverage: buildTemporalCoverageDraft(form.temporal) }),
-      persistent_identifiers: form.persistentIdentifiers
-        .filter(
-          (identifier) =>
-            hasIdentifierValue(identifier.type) && hasIdentifierValue(identifier.value),
-        )
-        .map((identifier) => ({
-          resource_id: identifier.resourceId,
-          type: identifier.type,
-          value: identifier.value,
-        })),
+      persistent_identifiers: form.persistentIdentifiers.map((identifier) => ({
+        resource_id: identifier.resourceId,
+        type: identifier.type.trim(),
+        value: identifier.value.trim(),
+      })),
       contact_points: form.contactPoints.filter(hasIdentifierValue),
       providers: form.providers
         .filter((provider) => hasIdentifierValue(provider.id))

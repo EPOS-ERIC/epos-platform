@@ -439,7 +439,7 @@ describe('toDatasetDetailForm', () => {
     expect(request.metadata.temporal_resolution).toBeNull();
   });
 
-  it('supplies current placeholder rows and empty optional arrays', () => {
+  it('maps empty optional arrays without adding identifier rows', () => {
     const metadata = datasetMetadata();
     metadata.persistent_identifiers = [];
     metadata.providers = [];
@@ -454,7 +454,7 @@ describe('toDatasetDetailForm', () => {
 
     const form = toDatasetDetailForm(metadata);
 
-    expect(form.persistentIdentifiers).toEqual([{ type: '', value: '' }]);
+    expect(form.persistentIdentifiers).toEqual([]);
     expect(form.providers).toEqual([{ id: '', name: '' }]);
     expect(form.distributions[0]).toMatchObject({
       webService: {
