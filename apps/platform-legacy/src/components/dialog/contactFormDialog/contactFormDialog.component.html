@@ -39,6 +39,10 @@
             <button mat-flat-button [color]="'secondary'" type="button" (click)="close()">Close</button>
           </div>
 
+          <div *ngIf="userEmail" class="message">
+            A copy of your message will be sent to <strong>{{ userEmail }}</strong>
+          </div>
+
         </form>
 
       </div>

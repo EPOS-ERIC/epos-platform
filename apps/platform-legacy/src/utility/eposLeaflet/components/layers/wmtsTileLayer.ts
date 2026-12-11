@@ -194,6 +194,7 @@ export class WmtsTileLayer extends TileLayer {
             let getTileJSONUrl: string | null = null;
             // the layer style to pass to the GetTile and FeatureInfo Request
             let style: string = '';
+            let tileMatrixSet = '';
             // the GetFeatureInfo format
             let featInfoFormat = '';
             // the bounds of the layer
@@ -230,8 +231,8 @@ export class WmtsTileLayer extends TileLayer {
               return resolve(null);
             }
 
-            capabilityLayers.each(function(mainIterIndex) {
-              const layerEl = $(this);
+            capabilityLayers.each((mainIterIndex, capabilityLayer) => {
+              const layerEl = $(capabilityLayer);
                 // EXTRACT metadata from Layer
 
                 // BOUNDS
@@ -269,6 +270,8 @@ export class WmtsTileLayer extends TileLayer {
                     return; // skip to next iteration
                   }
                 }
+                tileMatrixSet = this.getTileMatrixSet(layerEl);
+
                 // STYLE
                 const defaultStyle = layerEl.find('Style[isDefault="true"]').first();
                 if (defaultStyle.length > 0) {
@@ -407,6 +410,9 @@ export class WmtsTileLayer extends TileLayer {
 
             // set the base URL to be used by the GetFeatureInfo request (if no found url it will be null or an empty string)
             this.getFeatureInfoBaseURL = getFeatureInfoUrl;
+            if (tileMatrixSet !== '') {
+              this.options.setOptions({ [WMTSParameter.TILEMATRIXSET]: tileMatrixSet });
+            }
             // set style extracted (used by the GetFeatureInfo request)
             this.styleFromXML = style;
             // set the GetFeatureInfo format
@@ -648,12 +654,7 @@ export class WmtsTileLayer extends TileLayer {
               return;
             }
 
-            const tileMatrixSet = $(element)
-            .find('ows\\:TileMatrixSetLink, TileMatrixSetLink')
-            .find('ows\\:TileMatrixSet, TileMatrixSet')
-            .filter(function(){
-              return $(this).text()  === layer.options.get(WMTSParameter.TILEMATRIXSET);
-            }).text();
+            const tileMatrixSet = layer.getTileMatrixSet($(element));
 
             // bounds
             // find first element containing BoundingBox (case insensitive)
@@ -906,5 +907,13 @@ export class WmtsTileLayer extends TileLayer {
 
       return results;
     });
+  }
+
+  private getTileMatrixSet(layerElement: JQuery): string {
+    const configuredSet = this.options.get<string>(WMTSParameter.TILEMATRIXSET);
+    const matrixSets = layerElement.children('TileMatrixSetLink').children('TileMatrixSet')
+      .map((_, element) => $(element).text().trim()).get();
+
+    return configuredSet || (matrixSets.length === 1 ? matrixSets[0] : '');
   }
 }

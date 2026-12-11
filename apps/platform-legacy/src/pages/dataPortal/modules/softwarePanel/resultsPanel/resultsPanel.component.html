@@ -92,15 +92,15 @@
               <ng-container>
                 <div
                   [class]="{ informations: true, selected: expandedElement !== null && expandedElement.id === element.id }">
-                  <app-breadcrumb [levels]="element.levels"
-                    [filterFirst]="hasVersionedResources"
+                  <app-breadcrumb [levels]="element.levels" [filterFirst]="hasVersionedResources"
                     [showFirst]="hasVersionedResources || activeDomainData.code === 'FAV' || activeDomainData.code === 'ALL'"></app-breadcrumb>
                   <div class="informations-bottom">
                     <div class="informations-bottom-left">
                       <div *ngIf="element.cardCreators?.length > 0">
                         Creators:
                         <span *ngFor="let creator of element.cardCreators; let last = last">
-                          <a *ngIf="creator.url; else creatorName" [href]="creator.url" target="_blank" rel="noopener noreferrer">{{ creator.name }}</a>
+                          <a *ngIf="creator.url; else creatorName" [href]="creator.url" target="_blank"
+                            rel="noopener noreferrer">{{ creator.name }}</a>
                           <ng-template #creatorName>{{ creator.name }}</ng-template>{{ last ? '' : ', ' }}
                         </span>
                       </div>
@@ -111,22 +111,25 @@
                             <p class="metadata-row">
                               <span class="metadata-label">Last change:</span>
                               <mat-icon class="metadata-icon">calendar_month</mat-icon>
-                              <span class="metadata-value">{{ element.versioningStatusInfo?.versioningStatusInfo[0]?.changeDate | date : 'dd/MM/yyyy' }}</span>
+                              <span class="metadata-value">{{
+                                element.versioningStatusInfo?.versioningStatusInfo[0]?.changeDate | date : 'dd/MM/yyyy'
+                                }}</span>
                               <mat-icon class="metadata-icon">schedule</mat-icon>
-                              <span class="metadata-value">{{ element.versioningStatusInfo?.versioningStatusInfo[0]?.changeDate | date : 'HH:mm' }}</span>
+                              <span class="metadata-value">{{
+                                element.versioningStatusInfo?.versioningStatusInfo[0]?.changeDate | date : 'HH:mm'
+                                }}</span>
                             </p>
                             <p class="metadata-row">
                               <span class="metadata-label">Author:</span>
                               <mat-icon class="metadata-icon">person</mat-icon>
-                              <span class="metadata-value">{{ element.versioningStatusInfo?.versioningStatusInfo[0]?.editorFullName }}</span>
+                              <span class="metadata-value">{{
+                                element.versioningStatusInfo?.versioningStatusInfo[0]?.editorFullName }}</span>
                             </p>
                           </div>
 
                           <p class="metadata-row metadata-status-row">
                             <span class="metadata-label">Status:</span>
-                            <mat-chip
-                              class="metadata-chip"
-                              [ngClass]="{
+                            <mat-chip class="metadata-chip" [ngClass]="{
                                 'metadata-published-status': element.versioningStatus === 'PUBLISHED',
                                 'metadata-submitted-status': element.versioningStatus === 'SUBMITTED',
                                 'metadata-draft-status': element.versioningStatus === 'DRAFT',
@@ -134,6 +137,12 @@
                               }">
                               {{ element.versioningStatus }}
                             </mat-chip>
+                            <a *ngIf="getBackofficeUrl(element) as backofficeUrl" class="metadata-manage-link"
+                              [href]="backofficeUrl" target="_blank" rel="noopener noreferrer"
+                              aria-label="Open Backoffice">
+                              <span>Open Backoffice</span>
+                              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                            </a>
                           </p>
                         </div>
                       </ng-container>

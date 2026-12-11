@@ -21,6 +21,14 @@ describe('Service card', () => {
     // Wait for the list to stabilize (better than a fixed wait)
     cy.getByDataCy('distribution-list-table').should('be.visible');
 
+    // Check the category hierarchy before expanding the card.
+    cy.getByDataCy('results-panel-item-breadcrumb')
+      .filter(':visible')
+      .should('be.visible')
+      .should(breadcrumb => {
+        expect(breadcrumb.text().replace(/\s+/g, ' ').trim()).to.equal('Products > Station Information');
+      });
+
     // Select the fake distribution
     cy.getByDataCy('distribution-list-table')
       .contains(GNSS_STATIONS_WITH_PRODUCTS.name)
@@ -35,12 +43,6 @@ describe('Service card', () => {
     cy.log('Checking service card content');
     cy.getByDataCy('results-panel-item-name')
       .should('contain.text', GNSS_STATIONS_WITH_PRODUCTS.name)
-      .and('be.visible');
-
-    // Check that service has the right categories
-    cy.getByDataCy('results-panel-item-breadcrumb')
-      .filter(':visible')
-      .should('have.text', ' GNSS Data and Products  >  Station Information ')
       .and('be.visible');
 
     // Check that the service has the right "visible on" options

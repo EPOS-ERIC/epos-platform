@@ -252,27 +252,37 @@ import * as L from 'leaflet';
      return Promise.resolve(
        this.getCapabilitiesXml(http)
        .then(($xml: JQuery<XMLDocument>)=>{
-         layerNames.forEach((layerName: string)=>{
+         const bounds = L.latLngBounds([]);
+         for (const layerName of layerNames) {
            const $layerElement = this.getElementWithName($xml, layerName, 'Layer');
-
-           const westBbox = $layerElement!.find('EX_GeographicBoundingBox > westBoundLongitude').text();
-           const eastBbox = $layerElement!.find('EX_GeographicBoundingBox > eastBoundLongitude').text();
-           const southBbox = $layerElement!.find('EX_GeographicBoundingBox > southBoundLatitude').text();
-           const northBbox = $layerElement!.find('EX_GeographicBoundingBox > northBoundLatitude').text();
-
-           const coordinates: Array<number> = [Number(northBbox), Number(eastBbox), Number(southBbox), Number(westBbox)];
-
-           if (dataSearchConfigurablesServiceResource.get(this.id) != null) {
-             // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-             void dataSearchConfigurablesServiceResource.updateLayerBbox(this.id, coordinates);
+           for (let $current = $layerElement; $current?.length; $current = $current.parent('Layer')) {
+             const $geographic = $current.children('EX_GeographicBoundingBox').first();
+             const $latLon = $current.children('LatLonBoundingBox').first();
+             const values = $geographic.length > 0
+               ? ['southBoundLatitude', 'westBoundLongitude', 'northBoundLatitude', 'eastBoundLongitude']
+                 .map(tag => $geographic.children(tag).text().trim())
+               : ['miny', 'minx', 'maxy', 'maxx'].map(attribute => $latLon.attr(attribute)?.trim());
+             const [south, west, north, east] = values.map(Number);
+             if (values.every(Boolean) && [south, west, north, east].every(Number.isFinite)
+               && south >= -90 && north <= 90 && south <= north
+               && west >= -180 && east <= 180 && west <= east) {
+               bounds.extend([south, west]).extend([north, east]);
+               break;
+             }
            }
-           if (dataSearchConfigurablesServiceRegistry.get(this.id) != null) {
-             // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-             void dataSearchConfigurablesServiceRegistry.updateLayerBbox(this.id, coordinates);
-           }
-
-           return $layerElement;
-         });
+         }
+         if (!bounds.isValid()) {
+           return;
+         }
+         const coordinates = [bounds.getNorth(), bounds.getEast(), bounds.getSouth(), bounds.getWest()];
+         if (dataSearchConfigurablesServiceResource.get(this.id) != null) {
+           // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+           void dataSearchConfigurablesServiceResource.updateLayerBbox(this.id, coordinates);
+         }
+         if (dataSearchConfigurablesServiceRegistry.get(this.id) != null) {
+           // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+           void dataSearchConfigurablesServiceRegistry.updateLayerBbox(this.id, coordinates);
+         }
        })
      );
 

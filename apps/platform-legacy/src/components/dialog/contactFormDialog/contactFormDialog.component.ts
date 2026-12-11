@@ -35,6 +35,7 @@ export class ContactFormDialogComponent implements OnInit {
   public feedback = false;
   public isSoftware: boolean;
   public submissionResult = '';
+  public userEmail: string | undefined;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: DialogData<DetailsDataIn>,
@@ -62,6 +63,7 @@ export class ContactFormDialogComponent implements OnInit {
     this.detailsData = this.data.dataIn.details;
     this.itemName = this.detailsData.getName();
     this.isSoftware = this.data.dataIn.resourceType !== 'dataset';
+    this.userEmail = this.aaai.getUser()?.getEmail();
 
     this.createForm();
     this.show = 'form';
