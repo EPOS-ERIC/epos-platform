@@ -472,6 +472,22 @@ describe('toDatasetDetailForm', () => {
 });
 
 describe('toDatasetSaveRequest', () => {
+  it('trims and deduplicates semantically equivalent data sources', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      ' https://example.test/Source?Value=A ',
+      'HTTPS://EXAMPLE.TEST/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ];
+
+    expect(toDatasetSaveRequest(form, 1, datasetMetadata()).metadata.data_source).toEqual([
+      'https://example.test/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ]);
+  });
+
   it('roundtrips all new web service fields with deterministic parameter positions', () => {
     const form = toDatasetDetailForm(datasetMetadata());
     const request = toDatasetSaveRequest(form, 7, datasetMetadata());
@@ -863,6 +879,32 @@ describe('datasetRequiredFieldValidationIssues', () => {
 });
 
 describe('datasetUrlValidationIssues', () => {
+  it('returns a targeted issue for data sources with equivalent scheme and host casing', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      'https://example.test/source',
+      ' HTTPS://EXAMPLE.TEST/source '
+    ];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([
+      expect.objectContaining({
+        message: 'Data source 2 duplicates another data source.',
+        target: 'metadata.data_source.1'
+      })
+    ]);
+  });
+
+  it('allows data sources whose path or query differs only by case', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      'https://example.test/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([]);
+  });
+
   it('returns targeted issues for invalid metadata and distribution URLs', () => {
     const form = emptyDatasetForm();
     form.qualityAnnotation = 'ftp://example.org/quality';

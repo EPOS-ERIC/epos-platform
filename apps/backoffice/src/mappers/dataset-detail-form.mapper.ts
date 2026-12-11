@@ -34,7 +34,7 @@ import type {
   DatasetWebServiceProviderForm,
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
-import { httpUrlValidationIssue, type FormValidationIssue } from '../shared/http-url';
+import { httpUrlValidationIssue, type FormValidationIssue, urlComparisonKey } from '../shared/http-url';
 import { toUtcDateTimeLocalValue, toUtcIsoDateTimeOrNull } from '../shared/utc-date-time';
 
 export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetDetailForm {
@@ -100,7 +100,7 @@ export function toDatasetSaveRequest(
       title: form.title || 'Untitled dataset',
       description: form.description.trim(),
       keywords: [...form.keywords],
-      data_source: form.dataSources.map((dataSource) => dataSource.trim()).filter(Boolean),
+      data_source: uniqueDataSources(form.dataSources),
       accrual_periodicity: form.accrualPeriodicity || undefined,
       quality_annotation: normalizedOptionalUrl(form.qualityAnnotation),
       conforms_to: undefinedIfBlank(form.conformsTo),
@@ -186,6 +186,7 @@ export function hasBodyOnUnsupportedMethod(form: DatasetDetailForm): boolean {
 
 export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
   const issues: FormValidationIssue[] = [];
+  const seenDataSources = new Set<string>();
   const qualityAnnotationIssue = httpUrlValidationIssue(
     form.qualityAnnotation,
     'Quality annotation',
@@ -201,6 +202,16 @@ export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidat
       true
     );
     if (issue) issues.push(issue);
+
+    const normalized = urlComparisonKey(dataSource);
+    if (normalized && seenDataSources.has(normalized)) {
+      issues.push({
+        message: `Data source ${index + 1} duplicates another data source.`,
+        label: `Data source ${index + 1}`,
+        target: `metadata.data_source.${index}`
+      });
+    }
+    seenDataSources.add(normalized);
   });
 
   form.distributions.forEach((distribution, index) => {
@@ -1188,6 +1199,18 @@ function undefinedIfBlank(value: string | null | undefined): string | undefined 
 
 function normalizedOptionalUrl(value: string | null | undefined): string | undefined {
   return value?.trim() || undefined;
+}
+
+function uniqueDataSources(dataSources: string[]): string[] {
+  const seen = new Set<string>();
+  return dataSources
+    .map((dataSource) => dataSource.trim())
+    .filter((dataSource) => {
+      const normalized = urlComparisonKey(dataSource);
+      if (!normalized || seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    });
 }
 
 function hasIdentifierValue(value: string | number | null | undefined): value is string {
