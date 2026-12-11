@@ -148,6 +148,17 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     return this.dataSource?.filteredData.length ?? 0;
   }
 
+  public get expandedElementOutsideResults(): DistributionItem | null {
+    if (this.expandedElement === null) {
+      return null;
+    }
+
+    const isInResults = this.dataSource?.filteredData.some(item => item !== undefined
+      && (this.activeDomain.code === 'FAV' || !item.hideToResult)
+      && this.isDistributionExpanded(item));
+    return isInResults ? null : this.expandedElement;
+  }
+
   @HostListener('window:beforeunload', ['$event'])
   onBeforeUnload(): void {
     this.configurables.setSelected(null, true);
