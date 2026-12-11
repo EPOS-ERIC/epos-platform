@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import type { DatasetDetailForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
-import { httpUrlValidationMessage } from '../../../../shared/http-url';
+import { httpUrlValidationMessage, urlComparisonKey } from '../../../../shared/http-url';
 import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
@@ -62,7 +62,7 @@ export class GeneralInformationComponent {
       const message = httpUrlValidationMessage(dataSource, `Data source ${index + 1}`, true);
       if (message) return message;
 
-      const normalized = dataSource.trim().toLowerCase();
+      const normalized = urlComparisonKey(dataSource);
       if (seen.has(normalized)) return `Data source ${index + 1} duplicates another data source.`;
       seen.add(normalized);
     }

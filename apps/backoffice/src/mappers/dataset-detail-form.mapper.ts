@@ -34,7 +34,7 @@ import type {
   DatasetWebServiceProviderForm,
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
-import { httpUrlValidationIssue, type FormValidationIssue } from '../shared/http-url';
+import { httpUrlValidationIssue, type FormValidationIssue, urlComparisonKey } from '../shared/http-url';
 import { toUtcDateTimeLocalValue, toUtcIsoDateTimeOrNull } from '../shared/utc-date-time';
 
 export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetDetailForm {
@@ -203,7 +203,7 @@ export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidat
     );
     if (issue) issues.push(issue);
 
-    const normalized = dataSource.trim().toLowerCase();
+    const normalized = urlComparisonKey(dataSource);
     if (normalized && seenDataSources.has(normalized)) {
       issues.push({
         message: `Data source ${index + 1} duplicates another data source.`,
@@ -1206,7 +1206,7 @@ function uniqueDataSources(dataSources: string[]): string[] {
   return dataSources
     .map((dataSource) => dataSource.trim())
     .filter((dataSource) => {
-      const normalized = dataSource.toLowerCase();
+      const normalized = urlComparisonKey(dataSource);
       if (!normalized || seen.has(normalized)) return false;
       seen.add(normalized);
       return true;

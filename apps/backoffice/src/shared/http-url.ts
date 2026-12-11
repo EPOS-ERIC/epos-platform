@@ -13,6 +13,15 @@ export function isAbsoluteHttpsUrl(value: string): boolean {
   }
 }
 
+export function urlComparisonKey(value: string): string {
+  const normalized = value.trim();
+  try {
+    return new URL(normalized).href;
+  } catch {
+    return normalized;
+  }
+}
+
 export function httpUrlValidationIssue(
   value: string | null | undefined,
   label: string,

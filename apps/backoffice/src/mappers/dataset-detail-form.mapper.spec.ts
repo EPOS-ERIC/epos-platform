@@ -472,17 +472,19 @@ describe('toDatasetDetailForm', () => {
 });
 
 describe('toDatasetSaveRequest', () => {
-  it('trims and deduplicates data sources case-insensitively', () => {
+  it('trims and deduplicates semantically equivalent data sources', () => {
     const form = emptyDatasetForm();
     form.dataSources = [
-      ' https://example.test/source ',
-      'HTTPS://EXAMPLE.TEST/SOURCE',
-      'https://example.test/other'
+      ' https://example.test/Source?Value=A ',
+      'HTTPS://EXAMPLE.TEST/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
     ];
 
     expect(toDatasetSaveRequest(form, 1, datasetMetadata()).metadata.data_source).toEqual([
-      'https://example.test/source',
-      'https://example.test/other'
+      'https://example.test/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
     ]);
   });
 
@@ -877,11 +879,11 @@ describe('datasetRequiredFieldValidationIssues', () => {
 });
 
 describe('datasetUrlValidationIssues', () => {
-  it('returns a targeted issue for case-insensitive duplicate data sources', () => {
+  it('returns a targeted issue for data sources with equivalent scheme and host casing', () => {
     const form = emptyDatasetForm();
     form.dataSources = [
       'https://example.test/source',
-      ' HTTPS://EXAMPLE.TEST/SOURCE '
+      ' HTTPS://EXAMPLE.TEST/source '
     ];
 
     expect(datasetUrlValidationIssues(form)).toEqual([
@@ -890,6 +892,17 @@ describe('datasetUrlValidationIssues', () => {
         target: 'metadata.data_source.1'
       })
     ]);
+  });
+
+  it('allows data sources whose path or query differs only by case', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      'https://example.test/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([]);
   });
 
   it('returns targeted issues for invalid metadata and distribution URLs', () => {

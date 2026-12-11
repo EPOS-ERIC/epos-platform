@@ -44,11 +44,11 @@ describe('GeneralInformationComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.data-source-row')).toHaveLength(1);
   });
 
-  it('shows a validation error for case-insensitive duplicate data sources', () => {
+  it('shows a validation error for data sources with equivalent scheme and host casing', () => {
     const fixture = TestBed.createComponent(GeneralInformationComponent);
     fixture.componentRef.setInput('model', datasetForm([
       'https://example.test/source',
-      '  HTTPS://EXAMPLE.TEST/SOURCE  '
+      '  HTTPS://EXAMPLE.TEST/source  '
     ]));
     fixture.detectChanges();
 
