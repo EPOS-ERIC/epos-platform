@@ -12,12 +12,21 @@
  @type {import('@docusaurus/plugin-content-docs').SidebarsConfig}
  */
 const sidebars = {
-		documentationSidebar: [
-			'documentation/index',
-			'documentation/quickstart/index',
+	documentationSidebar: [
 		{
 			type: 'category',
-			label: 'CLI Tool',
+			label: 'Overview',
+			link: {
+				type: 'doc',
+				id: 'documentation/index',
+			},
+			items: [
+				'documentation/quickstart/index',
+			],
+		},
+		{
+			type: 'category',
+			label: 'Install and Deploy',
 			link: {
 				type: 'doc',
 				id: 'documentation/installation/index',
@@ -26,35 +35,65 @@ const sidebars = {
 				'documentation/installation/tui',
 				'documentation/installation/docker',
 				'documentation/installation/kubernetes',
-				'documentation/installation/enable-backoffice-docker',
-				'documentation/installation/reverse-proxy',
-				'documentation/installation/troubleshooting',
 			],
 		},
 		{
 			type: 'category',
-			label: 'Guides',
+			label: 'Use the Platform',
 			items: [
+				'documentation/guides/platform-usage/explore-platform-interface',
+				'documentation/guides/platform-usage/use-jupyter-notebooks-vre',
+			],
+		},
+		{
+			type: 'category',
+			label: 'Publish and Integrate Data',
+			items: [
+				'documentation/guides/backoffice/join-a-group',
+				'documentation/guides/backoffice/publish-a-dataset',
 				{
 					type: 'category',
-					label: 'Platform Usage Guides',
+					label: 'Dataset',
 					link: {
 						type: 'doc',
-						id: 'documentation/guides/platform-usage/index',
+						id: 'documentation/guides/backoffice/resource-fields',
 					},
 					items: [
-						'documentation/guides/platform-usage/explore-platform-interface',
-						'documentation/guides/platform-usage/use-jupyter-notebooks-vre',
+						'documentation/guides/backoffice/distribution-fields',
 					],
 				},
-				'documentation/guides/backoffice-user-guide',
-				'documentation/guides/describing-data',
+				{
+					type: 'category',
+					label: 'Software',
+					items: [
+						'documentation/guides/backoffice/software-application-fields',
+						'documentation/guides/backoffice/software-source-code-fields',
+					],
+				},
 			],
 		},
 		{
 			type: 'category',
-			label: 'System Reference',
+			label: 'Administration',
 			items: [
+				'documentation/guides/backoffice/set-up-backoffice',
+				'documentation/guides/backoffice/roles-and-access',
+				'documentation/guides/backoffice/notifications',
+			],
+		},
+		{
+			type: 'category',
+			label: 'Help',
+			items: [
+				'documentation/installation/troubleshooting',
+				'documentation/guides/backoffice/troubleshooting',
+			],
+		},
+		{
+			type: 'category',
+			label: 'Reference',
+			items: [
+				'documentation/system-reference/api',
 				'documentation/system-reference/architecture',
 				{
 					type: 'category',
@@ -79,7 +118,6 @@ const sidebars = {
 						},
 					],
 				},
-				'documentation/system-reference/data-model',
 				{
 					type: 'category',
 					label: 'Data Formats',
@@ -105,11 +143,10 @@ const sidebars = {
 					],
 				},
 				'documentation/system-reference/repositories',
-				'documentation/system-reference/glossary'
+				'documentation/system-reference/glossary',
 			],
 		},
-			'documentation/license/index',
-		],
+	],
 };
 
 export default sidebars;

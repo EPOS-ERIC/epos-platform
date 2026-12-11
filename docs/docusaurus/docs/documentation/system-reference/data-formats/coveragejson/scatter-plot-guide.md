@@ -51,7 +51,7 @@ To correctly display a CoverageJSON as a Scatter Plot, follow these steps:
 
          ![Line Plot](/img/covjson-line-plot.png)
 
-:::info Default Plot Type
+:::info[Default Plot Type]
 
 If the `plotType` attribute is not explicitly specified for a parameter within the `parameters` object, the EPOS GUI will default to displaying the parameter using a **Line Plot**.
 

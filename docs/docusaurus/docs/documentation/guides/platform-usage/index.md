@@ -1,8 +1,8 @@
 ---
-title: "Platform Usage Guides"
+title: "Start using the Platform"
 ---
 
-# Platform Usage Guides
+# Start using the Platform
 
 The EPOS Platform helps end users discover, visualize, and access geospatial data services from one catalogue interface. These guides walk through common ways of using the Platform with the Santorini area as a consistent example, so you can learn the main interface patterns for exploring services, using prepared `Scientific Examples`, and moving into notebook-based analysis.
 
@@ -23,6 +23,8 @@ If you are new to the Platform, start with [How to explore the Platform interfac
 ![Santorini example workspace with multiple services loaded in the Platform](/img/platform-usage-guides/santorini-saved-workspace.jpg)
 
 ## Guides in this section
+
+To add a resource to the catalogue, follow the [Backoffice publishing walkthrough](../backoffice/publish-a-dataset.md). It shows how to preview a draft and verify it on the Platform after publication.
 
 ### How to explore the Platform interface
 

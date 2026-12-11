@@ -1,8 +1,8 @@
 ---
-title: CLI Tool
+title: Install and Deploy
 ---
 
-# EPOS open source CLI
+# Install and Deploy EPOS Platform
 
 The EPOS open source CLI (`epos-opensource`) is the primary way to deploy, configure, and manage EPOS Platform environments.
 
@@ -16,7 +16,7 @@ Starting from `v2.x`, environment management is config-driven:
 - **K8s** uses an embedded [Helm](https://helm.sh/) chart with values from `k8s-config.yaml`.
 - Both command groups support `export`, `render`, and `get` workflows.
 
-:::warning Breaking Change in v2.0.0
+:::warning[Breaking Change in v2.0.0]
 
 Updating to `v2.0.0` resets the CLI local database.
 
@@ -126,7 +126,6 @@ The updater prompts before major upgrades and links to release notes.
 
 - [Managing Docker Deployments](./docker.md)
 - [Managing Kubernetes Deployments](./kubernetes.md)
-- [Enable Backoffice with a Custom Docker Config](./enable-backoffice-docker.md)
 - [Terminal User Interface (TUI)](./tui.md)
 - [Troubleshooting](./troubleshooting.md)
 
@@ -138,4 +137,4 @@ If you encounter issues, open an issue on GitHub:
 
 ## Troubleshooting
 
-For solutions to common issues, please refer to the [Troubleshooting](./installation/troubleshooting) page.
+For solutions to common issues, see [Troubleshooting](./troubleshooting.md).

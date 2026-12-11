@@ -52,7 +52,7 @@ epos-opensource --version
 
 You should see an output like `epos-opensource version v2.0.0` (the exact version number may vary).
 
-For more detailed installation instructions, including how to build from source, see the [CLI Tool documentation](../installation/index.md).
+For other installation methods and deployment options, see [Install and Deploy](../installation/index.md).
 
 ### Updating the CLI
 
@@ -172,13 +172,11 @@ Open your web browser and go to the **EPOS Platform GUI** URL shown after deploy
 
 You should see the main interface for browsing and searching for geospatial services. The example metadata will appear on the top-left side of the interface.
 
-You can also explore the **API Documentation** at `http://localhost:33000/api/v1/ui` (or the API URL printed by the CLI).
+Open the [API reference](../system-reference/api.md) using the API URL printed by the CLI. For a local deployment, the default address is `http://localhost:33000/api/v1/ui`.
 
-## Next Steps
+## Next steps
 
-Now that you have a running instance, you can:
-
-- **[Learn how to use the platform](../guides/platform-usage/index.md)** with the Platform Usage Guides.
-- **[Explore advanced deployment options](../installation/index.md)** in the Installation Guide.
-- **[Understand the system design](../system-reference/architecture.md)** by reading about the architecture.
-- **[Add your own data](../guides/describing-data.md)** by learning how to describe web services using [EPOS-DCAT-AP](../system-reference/data-formats/index.md)
+- **Explore the catalogue:** follow [How to explore the Platform](../guides/platform-usage/explore-platform-interface.md).
+- **Contribute to an existing deployment:** [request access to a group](../guides/backoffice/join-a-group.md), then [publish a dataset](../guides/backoffice/publish-a-dataset.md).
+- **Set up Backoffice on your deployment:** follow [Backoffice setup](../guides/backoffice/set-up-backoffice.md). This requires deployment administrator access.
+- **Customize or operate your deployment:** see [Install and Deploy](../installation/index.md).

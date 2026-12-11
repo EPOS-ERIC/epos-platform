@@ -161,7 +161,7 @@ Below is an example illustrating the correct structure:
   - The keys in the `ranges` object match the parameter keys in the `parameters` object.
   - Each `range` contains the data values for that parameter following the standard CoverageJSON structure.
 
-:::info Important Notes
+:::info[Important Notes]
 
 -   **Consistency of Keys**: Ensure that the keys used in the `parameters` object match those in the `ranges` object and the `members` array of the `ParameterGroup`.
 -   **No Direct Linking in Error Parameters**: The error parameters (`error_min`, `error_max`) do not directly reference the actual value parameter. Their association with the actual value is established *solely* through their inclusion in the `ParameterGroup`.
