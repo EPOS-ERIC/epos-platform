@@ -320,9 +320,9 @@
   <fieldset class="detail-fieldset webservice-request-fields" [disabled]="disabled">
     <div class="detail-form-grid">
       <label class="detail-field detail-field--full">
-        <span class="detail-label">Capabilities URL * <app-field-info field="capabilitiesUrl" /></span>
-        <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(configuration.capabilitiesUrl, 'Capabilities URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(configuration.capabilitiesUrl, 'Capabilities URL', true) ? true : null" type="url" [(ngModel)]="configuration.capabilitiesUrl" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
-        @if (httpUrlValidationMessage(configuration.capabilitiesUrl, 'Capabilities URL', true); as error) {
+        <span class="detail-label">GetCapabilities URL * <app-field-info field="capabilitiesUrl" /></span>
+        <input class="app-input" [class.app-input--invalid]="httpUrlValidationMessage(configuration.capabilitiesUrl, 'GetCapabilities URL', true)" [attr.aria-invalid]="httpUrlValidationMessage(configuration.capabilitiesUrl, 'GetCapabilities URL', true) ? true : null" type="url" [(ngModel)]="configuration.capabilitiesUrl" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
+        @if (httpUrlValidationMessage(configuration.capabilitiesUrl, 'GetCapabilities URL', true); as error) {
           <span class="app-field-error" role="alert">{{ error }}</span>
         }
       </label>

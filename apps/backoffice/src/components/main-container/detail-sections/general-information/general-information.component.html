@@ -24,12 +24,17 @@
         <app-readonly-field label="Accrual periodicity" [value]="model.accrualPeriodicity ? enumLabel(model.accrualPeriodicity) : ''" info="periodicity" />
         <app-readonly-field label="Quality annotation" [value]="model.qualityAnnotation" info="qualityUrl" [full]="true" />
         <app-readonly-field label="Access Right" [value]="model.accessRight ? enumLabel(model.accessRight) : ''" info="accessRight" />
-        <app-readonly-field label="Conforms to" [value]="model.conformsTo" info="conformsTo" [full]="true" />
-        <app-readonly-field label="Provenance" [value]="model.provenance" info="provenance" [full]="true" [multiline]="true" />
-        <app-readonly-field label="Type" [value]="model.type ? enumLabel(model.type) : ''" info="datasetType" />
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Conforms to" [value]="model.conformsTo" info="conformsTo" [full]="true" /> -->
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Provenance" [value]="model.provenance" info="provenance" [full]="true" [multiline]="true" /> -->
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Type" [value]="model.type ? enumLabel(model.type) : ''" info="datasetType" /> -->
         <app-readonly-field label="Version" [value]="model.version" info="version" />
-        <app-readonly-field label="Spatial resolution (metres)" [value]="model.spatialResolutionInMeters" info="spatialResolution" />
-        <app-readonly-field label="Temporal resolution (seconds)" [value]="model.temporalResolution" info="temporalResolution" />
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Spatial resolution (metres)" [value]="model.spatialResolutionInMeters" info="spatialResolution" /> -->
+        <!-- Disabling the following field for now, re-enable date to be established -->
+        <!-- <app-readonly-field label="Temporal resolution (seconds)" [value]="model.temporalResolution" info="temporalResolution" /> -->
         <app-readonly-field label="Created (UTC)" [value]="utcDateTimeDisplayValue(model.created)" info="created" />
         <app-readonly-field label="Updated (UTC)" [value]="utcDateTimeDisplayValue(model.updated)" info="updated" />
       </div>
@@ -106,17 +111,20 @@
       </select>
     </label>
 
-    <label class="detail-field detail-field--full">
+    <!-- Disabling the following field for now, re-enable date to be established -->
+    <!-- <label class="detail-field detail-field--full">
       <span class="detail-label">Conforms to <app-field-info field="conformsTo" /></span>
       <input class="app-input" type="text" [(ngModel)]="model.conformsTo" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
-    </label>
+    </label> -->
 
-    <label class="detail-field detail-field--full">
+    <!-- Disabling the following field for now, re-enable date to be established -->
+    <!-- <label class="detail-field detail-field--full">
       <span class="detail-label">Provenance <app-field-info field="provenance" /></span>
       <textarea class="app-input detail-textarea" rows="3" [(ngModel)]="model.provenance" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea>
-    </label>
+    </label> -->
 
-    <label class="detail-field">
+    <!-- Disabling the following field for now, re-enable date to be established -->
+    <!-- <label class="detail-field">
       <span class="detail-label">Type <app-field-info field="datasetType" /></span>
       <select class="app-input" [(ngModel)]="model.type" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">
         <option value="">Not specified</option>
@@ -124,22 +132,24 @@
           <option [value]="type">{{ enumLabel(type) }}</option>
         }
       </select>
-    </label>
+    </label> -->
 
     <label class="detail-field">
       <span class="detail-label">Version <app-field-info field="version" /></span>
       <input class="app-input" type="text" [(ngModel)]="model.version" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
     </label>
 
-    <label class="detail-field">
+    <!-- Disabling the following field for now, re-enable date to be established -->
+    <!-- <label class="detail-field">
       <span class="detail-label">Spatial resolution (metres) <app-field-info field="spatialResolution" /></span>
       <input class="app-input" type="number" min="0" step="any" [(ngModel)]="model.spatialResolutionInMeters" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
-    </label>
+    </label> -->
 
-    <label class="detail-field">
+    <!-- Disabling the following field for now, re-enable date to be established -->
+    <!-- <label class="detail-field">
       <span class="detail-label">Temporal resolution (seconds) <app-field-info field="temporalResolution" /></span>
       <input class="app-input" type="number" min="0" step="any" [(ngModel)]="model.temporalResolution" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
-    </label>
+    </label> -->
 
     <label class="detail-field">
       <span class="detail-label">Created (UTC) <app-field-info field="created" /></span>
