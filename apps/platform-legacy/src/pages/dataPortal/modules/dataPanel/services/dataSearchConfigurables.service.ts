@@ -3,7 +3,6 @@ import { Model } from 'services/model/model.service';
 import { SearchService } from 'services/search.service';
 import { DistributionDetails } from 'api/webApi/data/distributionDetails.interface';
 import { BoundingBox } from 'api/webApi/data/boundingBox.interface';
-import { DiscoverResponse } from 'api/webApi/classes/discoverApi.interface';
 import { DataConfigurableDataSearchI } from 'utility/configurablesDataSearch/dataConfigurableDataSearchI.interface';
 import { DataConfigurableDataSearch } from 'utility/configurablesDataSearch/dataConfigurableDataSearch';
 import { DataSearchConfigurablesService } from 'pages/dataPortal/services/dataSearchConfigurables.service';
@@ -42,23 +41,6 @@ export class DataSearchConfigurablesServiceResource extends DataSearchConfigurab
     });
     this.model.dataSearchTemporalRange.valueObs.subscribe((tempRange: TemporalRange) => {
       this.updateTemporalRange(tempRange);
-    });
-    this.model.dataDiscoverResponse.valueObs.subscribe((discoverResponse: DiscoverResponse) => {
-      const selectedItem = this.getSelected();
-      if ((selectedItem != null) && (discoverResponse != null)) {
-        if (!selectedItem.isPinned()) {
-          const results = discoverResponse.results();
-          const selectedItemId = selectedItem.id;
-
-          const foundItem = results.getFlatData().find((item) => {
-            return (item.getIdentifier() === selectedItemId);
-          });
-
-          if (foundItem == null) {
-            this.setSelected(null, true);
-          }
-        }
-      }
     });
   }
 

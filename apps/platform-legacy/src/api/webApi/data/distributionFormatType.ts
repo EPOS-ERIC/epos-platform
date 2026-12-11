@@ -3,6 +3,7 @@ import Mime from 'mime/Mime';
 export class DistributionFormatType {
 
   // type WEB_SERVICE
+  public static readonly APP_JSON = 'application/json';
   public static readonly APP_GEOJSON = 'application/geo+json';
   public static readonly APP_EPOS_GEOJSON = 'application/epos.geo+json';
   public static readonly APP_EPOS_TABLE_GEOJSON = 'application/epos.table.geo+json';

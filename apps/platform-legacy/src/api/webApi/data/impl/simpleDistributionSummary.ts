@@ -1,6 +1,7 @@
 import { DistributionSummary } from '../distributionSummary.interface';
 import { Confirm } from '../../utility/preconditions';
 import { DistributionFormat } from '../distributionFormat.interface';
+import { DistributionFormatType } from '../distributionFormatType';
 
 export class SimpleDistributionSummary implements DistributionSummary {
   public readonly isDownloadable: boolean;
@@ -74,7 +75,8 @@ export class SimpleDistributionSummary implements DistributionSummary {
   }
 
   getMappableFormats(): Array<DistributionFormat> {
-    return this.formats.filter((format: DistributionFormat) => format.isMappable);
+    const formats = this.formats.filter(format => format.isMappable);
+    return formats.length === 0 && this.isMappable ? this.getJsonFallbackFormats() : formats;
   }
   getGraphableFormats(): Array<DistributionFormat> {
     return this.formats.filter((format: DistributionFormat) => format.isGraphable);
@@ -85,7 +87,8 @@ export class SimpleDistributionSummary implements DistributionSummary {
   }
 
   getTabularableFormats(): Array<DistributionFormat> {
-    return this.formats.filter((format: DistributionFormat) => format.isTabularable);
+    const formats = this.formats.filter(format => format.isTabularable);
+    return formats.length === 0 && this.isTabularable ? this.getJsonFallbackFormats() : formats;
   }
 
   getStatus(): number {
@@ -114,6 +117,12 @@ export class SimpleDistributionSummary implements DistributionSummary {
   // service provider
   getServiceProvider(): null | Record<string, {dataProviderLegalName: string; dataProviderUrl: string; instanceid: string; metaid: string; uid: string}> {
     return this.serviceProvider;
+  }
+
+  private getJsonFallbackFormats(): Array<DistributionFormat> {
+    const format = this.formats.find(item => item.getType() === 'ORIGINAL'
+      && item.getFormat().toLowerCase() === DistributionFormatType.APP_JSON);
+    return format == null ? [] : [format];
   }
 
 }
