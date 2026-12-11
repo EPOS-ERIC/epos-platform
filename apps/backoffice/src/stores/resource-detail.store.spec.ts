@@ -248,6 +248,22 @@ describe('ResourceDetailStore', () => {
     expect(resourceActions.save).not.toHaveBeenCalled();
   });
 
+  it('blocks saving an empty dataset persistent identifier row', () => {
+    store.load(context('dataset', 'dataset-id'));
+    const form = structuredClone(store.datasetForm()!);
+    form.persistentIdentifiers = [{ type: '', value: '' }];
+    store.setDatasetForm(form);
+
+    store.save();
+
+    expect(resourceActions.setValidationError).toHaveBeenCalledWith('Fix invalid fields before saving.', [{
+      label: 'Persistent identifier 1',
+      message: 'Persistent identifier 1 requires both type and value.',
+      target: 'metadata.persistent_identifiers.0.type'
+    }]);
+    expect(resourceActions.save).not.toHaveBeenCalled();
+  });
+
   it('blocks saving an incomplete software persistent identifier', () => {
     apiService.getResourceVersion.mockReturnValue(of(softwareVersion()));
     store.load(context('software-application', 'software-id'));

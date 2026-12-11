@@ -25,11 +25,11 @@ export class IdentifiersComponent {
   }
 
   protected isIncomplete(identifier: DatasetPersistentIdentifierForm): boolean {
-    return Boolean(identifier.type.trim()) !== Boolean(identifier.value.trim());
+    return !identifier.type.trim() || !identifier.value.trim();
   }
 
   protected isMissing(identifier: DatasetPersistentIdentifierForm, field: 'type' | 'value'): boolean {
-    return this.isIncomplete(identifier) && !identifier[field].trim();
+    return !identifier[field].trim();
   }
 
   protected addItem(): void {
@@ -46,11 +46,7 @@ export class IdentifiersComponent {
       return;
     }
 
-    if (this.model.length === 1) {
-      this.model[0] = { type: '', value: '' };
-    } else {
-      this.model.splice(index, 1);
-    }
+    this.model.splice(index, 1);
 
     this.emitModelChange();
   }

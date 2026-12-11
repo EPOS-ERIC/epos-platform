@@ -1005,7 +1005,7 @@ function identifierPairValidationIssues(
   return identifiers.flatMap((identifier, index) => {
     const hasType = Boolean(identifier.type.trim());
     const hasValue = Boolean(identifier.value.trim());
-    if (hasType === hasValue) {
+    if (hasType && hasValue) {
       return [];
     }
 

@@ -28,13 +28,11 @@ export function toSoftwareApplicationSaveRequest(
       operating_system: undefinedIfBlank(form.operating_system),
       main_entity_of_page: normalizedOptionalUrl(form.main_entity_of_page),
       creators: form.creators.filter((creator) => hasIdentifierValue(creator.id)).map((creator) => creator.id),
-      identifiers: form.identifiers
-        .filter((identifier) => hasIdentifierValue(identifier.type) && hasIdentifierValue(identifier.value))
-        .map((identifier) => ({
-          resource_id: identifier.resource_id,
-          type: identifier.type,
-          value: identifier.value
-        })),
+      identifiers: form.identifiers.map((identifier) => ({
+        resource_id: identifier.resource_id,
+        type: identifier.type.trim(),
+        value: identifier.value.trim()
+      })),
       categories: form.categories.filter((category) => hasIdentifierValue(category.id)).map((category) => category.id),
       contact_points: (form.contact_points ?? []).filter(hasIdentifierValue)
     }
@@ -60,13 +58,11 @@ export function toSoftwareSourceCodeSaveRequest(
       main_entity_of_page: normalizedOptionalUrl(form.main_entity_of_page),
       version: undefinedIfBlank(form.version),
       creators: form.creators.filter((creator) => hasIdentifierValue(creator.id)).map((creator) => creator.id),
-      identifiers: form.identifiers
-        .filter((identifier) => hasIdentifierValue(identifier.type) && hasIdentifierValue(identifier.value))
-        .map((identifier) => ({
-          resource_id: identifier.resource_id,
-          type: identifier.type,
-          value: identifier.value
-        })),
+      identifiers: form.identifiers.map((identifier) => ({
+        resource_id: identifier.resource_id,
+        type: identifier.type.trim(),
+        value: identifier.value.trim()
+      })),
       categories: form.categories.filter((category) => hasIdentifierValue(category.id)).map((category) => category.id),
       contact_points: (form.contact_points ?? []).filter(hasIdentifierValue)
     }
