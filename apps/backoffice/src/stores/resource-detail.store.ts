@@ -260,7 +260,9 @@ export class ResourceDetailStore {
     return this.currentUserStore.belongsToGroup(groupId).status === 'ACTIVE';
   });
   readonly userCanViewHistory = computed(() =>
-    this.belongsToResourceGroup() || this.currentUserStore.isAdmin()
+    this.belongsToResourceGroup()
+      || this.currentUserStore.isAdmin()
+      || this.currentUserStore.hasGlobalPermission('global.resource.read')
   );
   readonly capabilities = computed(() => resourceCapabilities(
     this.status(),
