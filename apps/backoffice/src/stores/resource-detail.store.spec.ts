@@ -121,10 +121,10 @@ describe('ResourceDetailStore', () => {
       .find((item) => item.anchor === 'distributions')
       ?.children?.find((item) => item.anchor === 'web-service');
     expect(webServiceNavigation?.children?.map((item) => item.anchor)).toEqual([
+      'webservice-parameters',
       'webservice-documentation',
       'webservice-provider',
-      'webservice-contact-points',
-      'webservice-parameters'
+      'webservice-contact-points'
     ]);
   });
 
@@ -262,6 +262,38 @@ describe('ResourceDetailStore', () => {
       target: 'metadata.persistent_identifiers.0.type'
     }]);
     expect(resourceActions.save).not.toHaveBeenCalled();
+  });
+
+  it('blocks saving when Updated is before Created', () => {
+    store.load(context('dataset', 'dataset-id'));
+    const form = structuredClone(store.datasetForm()!);
+    form.created = '2026-01-02T12:00:00';
+    form.updated = '2026-01-01T12:00:00';
+    store.setDatasetForm(form);
+
+    store.save();
+
+    expect(resourceActions.setValidationError).toHaveBeenCalledWith('Fix invalid fields before saving.', [{
+      label: 'Updated',
+      message: 'Updated date must be after or equal to Created date.',
+      target: 'metadata.updated'
+    }]);
+    expect(resourceActions.save).not.toHaveBeenCalled();
+  });
+
+  it('updates the Created/Updated warning after in-place General Information edits', () => {
+    store.load(context('dataset', 'dataset-id'));
+    expect(store.createdUpdatedWarningKind()).toBe('none');
+
+    const form = store.datasetForm()!;
+    form.created = '2026-01-02T12:00:00';
+    form.updated = '2026-01-01T12:00:00';
+    store.setDatasetForm(form);
+
+    expect(store.createdUpdatedWarningKind()).toBe('error');
+    expect(store.createdUpdatedWarningMessage()).toBe(
+      'Updated date must be after or equal to Created date.'
+    );
   });
 
   it('blocks saving an incomplete software persistent identifier', () => {

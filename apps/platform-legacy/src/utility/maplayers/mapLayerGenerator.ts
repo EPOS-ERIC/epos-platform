@@ -6,6 +6,7 @@ import { DataConfigurable } from '../configurables/dataConfigurable.abstract';
 import { MapLayerStrategy } from './mapLayerStrategy.interface';
 import { Configurable } from 'api/webApi/data/configurable.interface';
 import { GeoJSONMapLayerFactory } from './geoJSONMapLayerFactory';
+import { GeoJSONHelper } from './geoJSONHelper';
 import { WMSMapLayerFactory } from './wmsMapLayerFactory';
 import { DistributionFormat } from 'api/webApi/data/distributionFormat.interface';
 import { SimpleDistributionFormat } from 'api/webApi/data/impl/simpleDistributionFormat';
@@ -64,6 +65,7 @@ export class MapLayerGenerator {
     ]);
 
     factoryMap.set(DistributionFormatType.APP_GEOJSON, geoJSONCompositeFactory);
+    factoryMap.set(DistributionFormatType.APP_JSON, geoJSONCompositeFactory);
     factoryMap.set(DistributionFormatType.APP_EPOS_GEOJSON, geoJSONCompositeFactory);
     factoryMap.set(DistributionFormatType.APP_EPOS_MAP_GEOJSON, geoJSONCompositeFactory);
     factoryMap.set(DistributionFormatType.APP_OGC_WMS, new WMSMapLayerFactory(injector));
@@ -108,6 +110,7 @@ export class MapLayerGenerator {
       // Switch on format
       switch (true) {
         case (DistributionFormatType.in(formatString, [
+          DistributionFormatType.APP_JSON,
           DistributionFormatType.APP_GEOJSON,
           DistributionFormatType.APP_EPOS_GEOJSON,
           DistributionFormatType.APP_EPOS_MAP_GEOJSON,
@@ -280,14 +283,16 @@ export class MapLayerGenerator {
     let returnPromise: Promise<GeoJSON.GeoJsonObject>;
     return () => {
       if (null == returnPromise) {
-        returnPromise = new Promise((resolve) => {
-          resolve(
-            this.executionService.executeDistributionFormat(
-              dataConfigurable.getDistributionDetails(),
-              format,
-              dataConfigurable.getParameterDefinitions(),
-              dataConfigurable.currentParamValues.slice(),
-            ) as Promise<GeoJSON.GeoJsonObject>);
+        returnPromise = this.executionService.executeDistributionFormat(
+          dataConfigurable.getDistributionDetails(),
+          format,
+          dataConfigurable.getParameterDefinitions(),
+          dataConfigurable.currentParamValues.slice(),
+        ).then(data => {
+          if (format.getFormat().toLowerCase() === DistributionFormatType.APP_JSON && !GeoJSONHelper.isFeatureCollection(data)) {
+            throw new Error('The JSON response is not a GeoJSON FeatureCollection.');
+          }
+          return data as GeoJSON.GeoJsonObject;
         });
         // if type is FeatureCollection, data as FeatureCollection and pass it to mapIntService
         returnPromise.then((data) => {
@@ -298,6 +303,10 @@ export class MapLayerGenerator {
             const features = asFeatureCollection.features;
 
             let bounds: Array<number> = [];
+
+            if (features.length === 0) {
+              return;
+            }
 
             if ('@epos_image_overlay' in features[0]) {
               bounds = this.retrieveBoundsFromEposImageOverlay(features);

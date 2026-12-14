@@ -29,6 +29,11 @@
     *ngIf="!showLoading && activeDomainData?.code !== 'FAV' && (activeDomainData?.code !== 'ALL' || hasVersionedResources) && (hasVersionedResources || !facetExpansionHidden)"
     [activeDomainData]="activeDomainData" [facetExpansionHidden]="facetExpansionHidden" [rawTreeData]="rawTreeData"
     (setSelectedFacets)="setSelectedFacets($event)"></app-facet-dropdown>
+  <ng-container *ngIf="!showLoading">
+    <div *ngIf="expandedElementOutsideResults as element" class="results-container nice-scrollbar">
+      <ng-container *ngTemplateOutlet="distributionCard; context: { $implicit: element }"></ng-container>
+    </div>
+  </ng-container>
   <div *ngIf="!showLoading && displayedResultCount === 0" class="results-container">
     <div class="results-no-data">
       <p>No results found on {{ activeDomainData!.title }}</p>

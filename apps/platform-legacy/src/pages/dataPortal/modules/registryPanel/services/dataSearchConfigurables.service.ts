@@ -3,7 +3,6 @@ import { Model } from 'services/model/model.service';
 import { SearchService } from 'services/search.service';
 import { DistributionDetails } from 'api/webApi/data/distributionDetails.interface';
 import { BoundingBox } from 'api/webApi/data/boundingBox.interface';
-import { DiscoverResponse } from 'api/webApi/classes/discoverApi.interface';
 import { DataConfigurableDataSearchI } from 'utility/configurablesDataSearch/dataConfigurableDataSearchI.interface';
 import { DataSearchConfigurablesService } from 'pages/dataPortal/services/dataSearchConfigurables.service';
 import { CONTEXT_FACILITY } from 'api/api.service.factory';
@@ -35,23 +34,6 @@ export class DataSearchConfigurablesServiceRegistry extends DataSearchConfigurab
       this.updateSpatialBounds(bbox);
     });
 
-    this.model.dataDiscoverResponseReg.valueObs.subscribe((discoverResponse: DiscoverResponse) => {
-      const selectedItem = this.getSelected();
-      if ((selectedItem != null) && (discoverResponse != null)) {
-        if (!selectedItem.isPinned()) {
-          const results = discoverResponse.results();
-          const selectedItemId = selectedItem.id;
-
-          const foundItem = results.getFlatData().find((item) => {
-            return (item.getIdentifier() === selectedItemId);
-          });
-
-          if (foundItem == null) {
-            this.setSelected(null, true);
-          }
-        }
-      }
-    });
   }
 
   /**

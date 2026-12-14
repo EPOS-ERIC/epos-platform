@@ -6,6 +6,9 @@ import type {
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
 import {
+  createdUpdatedWarningKind,
+  createdUpdatedWarningMessage,
+  datasetDateValidationIssues,
   datasetParameterDefaultValidationIssues,
   datasetRequiredFieldValidationIssues,
   distributionValidationError,
@@ -439,7 +442,7 @@ describe('toDatasetDetailForm', () => {
     expect(request.metadata.temporal_resolution).toBeNull();
   });
 
-  it('maps empty optional arrays without adding identifier rows', () => {
+  it('maps empty optional arrays without adding identifier or parameter rows', () => {
     const metadata = datasetMetadata();
     metadata.persistent_identifiers = [];
     metadata.providers = [];
@@ -461,16 +464,7 @@ describe('toDatasetDetailForm', () => {
         visibleOn: [],
         configuration: {
           bodyParameters: [],
-          parameters: [
-            {
-              kind: 'STRING',
-              name: '',
-              label: '',
-              location: 'QUERY',
-              multipleValues: false,
-              defaultValue: [],
-            },
-          ],
+          parameters: [],
         },
       },
     });
@@ -478,6 +472,22 @@ describe('toDatasetDetailForm', () => {
 });
 
 describe('toDatasetSaveRequest', () => {
+  it('trims and deduplicates semantically equivalent data sources', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      ' https://example.test/Source?Value=A ',
+      'HTTPS://EXAMPLE.TEST/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ];
+
+    expect(toDatasetSaveRequest(form, 1, datasetMetadata()).metadata.data_source).toEqual([
+      'https://example.test/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ]);
+  });
+
   it('roundtrips all new web service fields with deterministic parameter positions', () => {
     const form = toDatasetDetailForm(datasetMetadata());
     const request = toDatasetSaveRequest(form, 7, datasetMetadata());
@@ -849,9 +859,52 @@ describe('datasetRequiredFieldValidationIssues', () => {
       expect.objectContaining({ target: 'metadata.distributions.0.description' })
     ]);
   });
+
+  it('returns targeted issues for unnamed or unlabelled parameters', () => {
+    const form = formWithParameters([{
+      ...parameter([]),
+      name: '',
+      label: '',
+    }]);
+    form.title = 'Dataset';
+    form.description = 'Dataset description';
+    form.distributions[0].title = 'Distribution';
+    form.distributions[0].description = 'Distribution description';
+
+    expect(datasetRequiredFieldValidationIssues(form)).toEqual([
+      expect.objectContaining({ target: 'metadata.distributions.0.web_service.parameters.0.name' }),
+      expect.objectContaining({ target: 'metadata.distributions.0.web_service.parameters.0.label' }),
+    ]);
+  });
 });
 
 describe('datasetUrlValidationIssues', () => {
+  it('returns a targeted issue for data sources with equivalent scheme and host casing', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      'https://example.test/source',
+      ' HTTPS://EXAMPLE.TEST/source '
+    ];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([
+      expect.objectContaining({
+        message: 'Data source 2 duplicates another data source.',
+        target: 'metadata.data_source.1'
+      })
+    ]);
+  });
+
+  it('allows data sources whose path or query differs only by case', () => {
+    const form = emptyDatasetForm();
+    form.dataSources = [
+      'https://example.test/Source?Value=A',
+      'https://example.test/source?Value=A',
+      'https://example.test/Source?value=A'
+    ];
+
+    expect(datasetUrlValidationIssues(form)).toEqual([]);
+  });
+
   it('returns targeted issues for invalid metadata and distribution URLs', () => {
     const form = emptyDatasetForm();
     form.qualityAnnotation = 'ftp://example.org/quality';
@@ -996,5 +1049,28 @@ describe('dataset validation helpers', () => {
 
     form.temporal = { start: 'invalid', end: 'also-invalid' };
     expect(temporalWarningKind(form)).toBe('none');
+  });
+
+  it('rejects an Updated date before Created while allowing equal or later dates', () => {
+    const form = emptyDatasetForm();
+    form.created = '2026-01-02T12:00:00';
+    form.updated = '2026-01-01T12:00:00';
+
+    expect(createdUpdatedWarningKind(form)).toBe('error');
+    expect(createdUpdatedWarningMessage(form)).toBe(
+      'Updated date must be after or equal to Created date.'
+    );
+    expect(datasetDateValidationIssues(form)).toEqual([{
+      label: 'Updated',
+      message: 'Updated date must be after or equal to Created date.',
+      target: 'metadata.updated',
+    }]);
+
+    form.updated = form.created;
+    expect(createdUpdatedWarningKind(form)).toBe('none');
+    expect(datasetDateValidationIssues(form)).toEqual([]);
+
+    form.updated = '2026-01-03T12:00:00';
+    expect(createdUpdatedWarningKind(form)).toBe('none');
   });
 });

@@ -1,7 +1,7 @@
 import { PopupProperty, PopupPropertyType } from './popupProperty';
 import { AuthenticatedLink } from './authenticatedLink';
 import { ExecutionService } from 'services/execution.service';
-import { Feature, GeometryObject, Point, Position } from 'geojson';
+import { Feature, FeatureCollection, GeometryObject, Point, Position } from 'geojson';
 import { AuthenticatedClickService } from 'services/authenticatedClick.service';
 import { JsonHelper } from './jsonHelper';
 import { FeatureDisplayItem } from 'utility/eposLeaflet/eposLeaflet';
@@ -11,6 +11,15 @@ export class GeoJSONHelper extends JsonHelper {
 
   public static readonly IMAGE_OVERLAY_ID_SUFFIX = '_geojson_image_layer';
   public static readonly IMAGE_OVERLAY_ATTR = this.ATTR_PREFIX + '_image_overlay';
+
+  public static isFeatureCollection(data: unknown): data is FeatureCollection {
+    if (typeof data !== 'object' || data === null) {
+      return false;
+    }
+    const { type, features } = data as Partial<FeatureCollection>;
+    return type === 'FeatureCollection' && Array.isArray(features)
+      && features.every(feature => feature?.type === 'Feature' && 'geometry' in feature);
+  }
 
   public static getExternalPopupContentFromProperties(
     propertiesObj: Record<string, unknown>, layerName: string, propertyId: string, layerId: string

@@ -12,6 +12,9 @@ import type {
   VersioningStatus
 } from '../../generated/backofficeSchemas';
 import {
+  createdUpdatedWarningKind,
+  createdUpdatedWarningMessage,
+  datasetDateValidationIssues,
   datasetParameterDefaultValidationIssues,
   datasetRequiredFieldValidationIssues,
   datasetUrlValidationIssues,
@@ -115,10 +118,10 @@ const DATASET_NAVIGATION_ITEMS: ResourceDetailNavigationItem[] = [
         label: 'Web Service',
         anchor: 'web-service',
         children: [
+          { label: 'Parameters', anchor: 'webservice-parameters' },
           { label: 'Documentation', anchor: 'webservice-documentation' },
           { label: 'Provider', anchor: 'webservice-provider' },
-          { label: 'Contact Points', anchor: 'webservice-contact-points' },
-          { label: 'Parameters', anchor: 'webservice-parameters' }
+          { label: 'Contact Points', anchor: 'webservice-contact-points' }
         ]
       }
     ]
@@ -290,6 +293,14 @@ export class ResourceDetailStore {
     const form = this.datasetForm();
     return form ? temporalWarningMessage(form) : '';
   });
+  readonly createdUpdatedWarningKind = computed(() => {
+    const form = this.datasetForm();
+    return form ? createdUpdatedWarningKind(form) : 'none';
+  });
+  readonly createdUpdatedWarningMessage = computed(() => {
+    const form = this.datasetForm();
+    return form ? createdUpdatedWarningMessage(form) : '';
+  });
 
   readonly actionError = this.resourceActions.error;
   readonly saving = this.resourceActions.saving;
@@ -460,7 +471,7 @@ export class ResourceDetailStore {
   setDatasetForm(form: DatasetDetailForm): void {
     const state = this.state();
     if (state.kind === 'loaded-dataset') {
-      this.state.set({ ...state, form });
+      this.state.set({ ...state, form: { ...form } });
     }
   }
 
@@ -628,6 +639,7 @@ export class ResourceDetailStore {
     const datasetForm = this.datasetForm();
     if (datasetForm) {
       return [
+        ...datasetDateValidationIssues(datasetForm),
         ...datasetParameterDefaultValidationIssues(datasetForm),
         ...datasetRequiredFieldValidationIssues(datasetForm),
         ...datasetUrlValidationIssues(datasetForm),

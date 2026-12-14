@@ -205,7 +205,7 @@
                     <div class="detail-form-grid">
                         <label class="detail-field">
                           <span class="detail-label">Name * <app-field-info field="parameterName" /></span>
-                          <input #parameterNameInput class="app-input" type="text" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, parameterNameInput)" required />
+                          <input #parameterNameInput class="app-input" [class.app-input--invalid]="!parameter.name.trim()" [attr.aria-invalid]="!parameter.name.trim() || null" type="text" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, parameterNameInput)" required />
                         </label>
 
                         @if (parameter.kind !== 'TEMPLATE') {
@@ -221,7 +221,7 @@
 
                         <label class="detail-field detail-field--full">
                           <span class="detail-label">Label * <app-field-info field="label" /></span>
-                          <input class="app-input" type="text" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
+                          <input class="app-input" [class.app-input--invalid]="!parameter.label.trim()" [attr.aria-invalid]="!parameter.label.trim() || null" type="text" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required />
                         </label>
 
                         <label class="detail-field detail-field--full">

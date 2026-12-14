@@ -270,11 +270,13 @@ export class TableDisplayComponent implements OnInit, AfterViewInit, OnDestroy, 
           this.dataConfigurable.currentParamValues.slice()
         ).then((data: unknown) => {
 
-          if (null == data || JSON.stringify(data) === '{}') {
+          const jsonFallback = distributionFormat.getFormat().toLowerCase() === DistributionFormatType.APP_JSON;
+          if (null == data || (jsonFallback ? !GeoJSONHelper.isFeatureCollection(data) : JSON.stringify(data) === '{}')) {
             this.createEmptyTable();
           } else {
             switch (true) {
               // eslint-disable-next-line max-len
+              case jsonFallback:
               case (DistributionFormatType.in(distributionFormat.getFormat(), [DistributionFormatType.APP_GEOJSON, DistributionFormatType.APP_EPOS_GEOJSON, DistributionFormatType.APP_EPOS_TABLE_GEOJSON])):
                 this.data = data as FeatureCollection;
                 this.setTableHeaders(this.data);

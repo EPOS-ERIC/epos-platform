@@ -148,6 +148,17 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     return this.dataSource?.filteredData.length ?? 0;
   }
 
+  public get expandedElementOutsideResults(): DistributionItem | null {
+    if (this.expandedElement === null) {
+      return null;
+    }
+
+    const isInResults = this.dataSource?.filteredData.some(item => item !== undefined
+      && (this.activeDomain.code === 'FAV' || !item.hideToResult)
+      && this.isDistributionExpanded(item));
+    return isInResults ? null : this.expandedElement;
+  }
+
   @HostListener('window:beforeunload', ['$event'])
   onBeforeUnload(): void {
     this.configurables.setSelected(null, true);
@@ -199,6 +210,10 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
       });
     }
     this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, this.activeDomain.code, 'code');
+    if (this.paginator !== undefined) {
+      // Reset before attaching the new data source so no page event clears the selection.
+      this.paginator.pageIndex = 0;
+    }
     this.createItemsDisplay(results, filterTypeArray as Array<string>);
     this.selectedDatasetFacets.clear();
     this.rawTreeData = results;
@@ -234,9 +249,6 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
       });
       this.domainResultsCounterEmitter.emit(this.domainResultsCounter);
     }
-
-    // reset pagination after each search
-    this.resetPagination();
 
     this.panelsEvent.dataPanelToggle();
 

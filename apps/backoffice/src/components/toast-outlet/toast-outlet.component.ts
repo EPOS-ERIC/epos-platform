@@ -109,7 +109,12 @@ export class ToastOutletComponent {
     }
     target.closest('details')?.setAttribute('open', '');
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    this.document.defaultView?.history.replaceState(null, '', `#${anchor}`);
+    const window = this.document.defaultView;
+    if (window) {
+      const url = new URL(this.document.location.href);
+      url.hash = anchor;
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
     this.toastService.dismiss();
   }
 }

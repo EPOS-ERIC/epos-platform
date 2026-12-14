@@ -34,7 +34,7 @@ import type {
   DatasetWebServiceProviderForm,
   DatasetWebServiceScalarParameterForm,
 } from '../models/dataset-detail-form';
-import { httpUrlValidationIssue, type FormValidationIssue } from '../shared/http-url';
+import { httpUrlValidationIssue, type FormValidationIssue, urlComparisonKey } from '../shared/http-url';
 import { toUtcDateTimeLocalValue, toUtcIsoDateTimeOrNull } from '../shared/utc-date-time';
 
 export function toDatasetDetailForm(metadata: DatasetResourceMetadata): DatasetDetailForm {
@@ -100,7 +100,7 @@ export function toDatasetSaveRequest(
       title: form.title || 'Untitled dataset',
       description: form.description.trim(),
       keywords: [...form.keywords],
-      data_source: form.dataSources.map((dataSource) => dataSource.trim()).filter(Boolean),
+      data_source: uniqueDataSources(form.dataSources),
       accrual_periodicity: form.accrualPeriodicity || undefined,
       quality_annotation: normalizedOptionalUrl(form.qualityAnnotation),
       conforms_to: undefinedIfBlank(form.conformsTo),
@@ -186,6 +186,7 @@ export function hasBodyOnUnsupportedMethod(form: DatasetDetailForm): boolean {
 
 export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
   const issues: FormValidationIssue[] = [];
+  const seenDataSources = new Set<string>();
   const qualityAnnotationIssue = httpUrlValidationIssue(
     form.qualityAnnotation,
     'Quality annotation',
@@ -201,6 +202,16 @@ export function datasetUrlValidationIssues(form: DatasetDetailForm): FormValidat
       true
     );
     if (issue) issues.push(issue);
+
+    const normalized = urlComparisonKey(dataSource);
+    if (normalized && seenDataSources.has(normalized)) {
+      issues.push({
+        message: `Data source ${index + 1} duplicates another data source.`,
+        label: `Data source ${index + 1}`,
+        target: `metadata.data_source.${index}`
+      });
+    }
+    seenDataSources.add(normalized);
   });
 
   form.distributions.forEach((distribution, index) => {
@@ -277,8 +288,23 @@ export function datasetRequiredFieldValidationIssues(form: DatasetDetailForm): F
         target: `metadata.distributions.${index}.description`
       });
     }
+    if (distribution.kind === 'web-service') {
+      webServiceParameterGroups(distribution.webService.configuration).forEach(({ parameters, target }) => {
+        issues.push(...parameterRequiredFieldValidationIssues(parameters, index, `${target}`));
+      });
+    }
   });
   return issues;
+}
+
+export function datasetDateValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
+  return createdUpdatedWarningKind(form) === 'error'
+    ? [{
+        label: 'Updated',
+        message: createdUpdatedWarningMessage(form),
+        target: 'metadata.updated',
+      }]
+    : [];
 }
 
 export function datasetParameterDefaultValidationIssues(form: DatasetDetailForm): FormValidationIssue[] {
@@ -368,6 +394,60 @@ function webServiceAllParameters(
     : webServiceParameters(configuration);
 }
 
+function webServiceParameterGroups(
+  configuration: DatasetWebServiceConfigurationForm,
+): Array<{
+  parameters: Array<DatasetWebServiceParameterForm | DatasetWebServiceScalarParameterForm>;
+  target: string;
+}> {
+  switch (configuration.type) {
+    case 'HTTP':
+    case 'DYNAMIC':
+      return [
+        { parameters: configuration.parameters, target: 'parameters' },
+        { parameters: configuration.bodyParameters, target: 'body_parameters' },
+      ];
+    case 'WFS':
+      return [{ parameters: configuration.parameters, target: 'parameters' }];
+    case 'WMS':
+      return [
+        { parameters: configuration.getMapParameters, target: 'get_map_parameters' },
+        { parameters: configuration.getFeatureInfoParameters, target: 'get_feature_info_parameters' },
+      ];
+    case 'WMTS':
+      return [
+        { parameters: configuration.getTileParameters, target: 'get_tile_parameters' },
+        { parameters: configuration.getFeatureInfoParameters, target: 'get_feature_info_parameters' },
+      ];
+  }
+}
+
+function parameterRequiredFieldValidationIssues(
+  parameters: Array<DatasetWebServiceParameterForm | DatasetWebServiceScalarParameterForm>,
+  distributionIndex: number,
+  target: string,
+): FormValidationIssue[] {
+  return parameters.flatMap((parameter, parameterIndex) => {
+    const parameterTarget = `metadata.distributions.${distributionIndex}.web_service.${target}.${parameterIndex}`;
+    const label = `Distribution ${distributionIndex + 1} parameter ${parameterIndex + 1}`;
+    const issues: FormValidationIssue[] = [];
+    if (!parameter.name.trim()) {
+      issues.push({ label, message: `${label} name is required.`, target: `${parameterTarget}.name` });
+    }
+    if (!parameter.label.trim()) {
+      issues.push({ label, message: `${label} label is required.`, target: `${parameterTarget}.label` });
+    }
+    if (parameter.kind === 'TEMPLATE') {
+      issues.push(...parameterRequiredFieldValidationIssues(
+        parameter.parameters,
+        distributionIndex,
+        `${target}.${parameterIndex}.parameters`,
+      ));
+    }
+    return issues;
+  });
+}
+
 function webServiceConfigurationValidationError(
   configuration: DatasetWebServiceConfigurationForm,
 ): string | null {
@@ -442,6 +522,26 @@ export function temporalWarningKind(form: DatasetDetailForm): 'none' | 'warning'
   }
 
   return end <= start ? 'error' : 'none';
+}
+
+export function createdUpdatedWarningKind(form: DatasetDetailForm): 'none' | 'error' {
+  if (!form.created || !form.updated) {
+    return 'none';
+  }
+
+  const created = new Date(toUtcIsoDateTimeOrNull(form.created) ?? '').getTime();
+  const updated = new Date(toUtcIsoDateTimeOrNull(form.updated) ?? '').getTime();
+  if (!Number.isFinite(created) || !Number.isFinite(updated)) {
+    return 'none';
+  }
+
+  return updated < created ? 'error' : 'none';
+}
+
+export function createdUpdatedWarningMessage(form: DatasetDetailForm): string {
+  return createdUpdatedWarningKind(form) === 'error'
+    ? 'Updated date must be after or equal to Created date.'
+    : '';
 }
 
 export function temporalWarningMessage(form: DatasetDetailForm): string {
@@ -591,9 +691,7 @@ function buildWebServiceConfigurationForm(
 }
 
 function parameterForms(parameters: Parameter[] | undefined): DatasetWebServiceParameterForm[] {
-  return parameters?.length
-    ? parameters.map(buildWebServiceParameterForm)
-    : [buildEmptyWebServiceParameterForm()];
+  return parameters?.map(buildWebServiceParameterForm) ?? [];
 }
 
 function buildWebServiceParameterForm(parameter: Parameter): DatasetWebServiceParameterForm {
@@ -707,26 +805,6 @@ function buildWebServiceScalarParameterForm(
         layout: parameter.layout ?? '',
       };
   }
-}
-
-function buildEmptyWebServiceParameterForm(): DatasetWebServiceParameterForm {
-  return {
-    kind: 'STRING',
-    id: '',
-    position: 0,
-    name: '',
-    label: '',
-    description: '',
-    required: false,
-    location: 'QUERY',
-    role: '',
-    explode: false,
-    readOnly: false,
-    multipleValues: false,
-    defaultValue: [],
-    allowedValues: [],
-    pattern: '',
-  };
 }
 
 function buildDistributionDraft(distribution: DatasetDistributionForm): DistributionDraft {
@@ -852,9 +930,7 @@ function buildWebServiceConfigurationDraft(
 }
 
 function parameterDrafts(parameters: DatasetWebServiceParameterForm[]): ParameterDraft[] {
-  return parameters
-    .filter((parameter) => !isEmptyWebServiceParameter(parameter))
-    .map(buildWebServiceParameterDraft);
+  return parameters.map(buildWebServiceParameterDraft);
 }
 
 function buildWebServiceParameterDraft(
@@ -864,8 +940,8 @@ function buildWebServiceParameterDraft(
   const common = {
     resource_id: parameter.resourceId,
     position,
-    name: parameter.name,
-    label: parameter.label,
+    name: parameter.name.trim(),
+    label: parameter.label.trim(),
     description: undefinedIfBlank(parameter.description),
     required: parameter.required,
     location: parameter.location,
@@ -932,8 +1008,8 @@ function buildWebServiceScalarParameterDraft(
   const common = {
     resource_id: parameter.resourceId,
     position,
-    name: parameter.name,
-    label: parameter.label,
+    name: parameter.name.trim(),
+    label: parameter.label.trim(),
     description: undefinedIfBlank(parameter.description),
     required: parameter.required,
     read_only: parameter.readOnly,
@@ -1003,47 +1079,6 @@ function buildGeologicalTemporalCoverageDraft(
     start_mya: toNumberOrNull(temporal.startMya),
     end_mya: toNumberOrNull(temporal.endMya),
   };
-}
-
-function isEmptyWebServiceParameter(parameter: DatasetWebServiceParameterForm): boolean {
-  const isMetadataEmpty = [
-    parameter.name,
-    parameter.label,
-    parameter.description,
-  ].every((value) => !hasIdentifierValue(value));
-
-  switch (parameter.kind) {
-    case 'STRING':
-      return (
-        isMetadataEmpty &&
-        !parameter.defaultValue.some(hasIdentifierValue) &&
-        !parameter.allowedValues.length &&
-        !hasIdentifierValue(parameter.pattern)
-      );
-    case 'BOOLEAN':
-      return isMetadataEmpty && parameter.defaultValue === null;
-    case 'INTEGER':
-    case 'FLOAT':
-      return (
-        isMetadataEmpty &&
-        !hasIdentifierValue(parameter.minimum) &&
-        !hasIdentifierValue(parameter.maximum) &&
-        !parameter.defaultValue.some(hasIdentifierValue) &&
-        !parameter.allowedValues.length
-      );
-    case 'DATETIME':
-      return (
-        isMetadataEmpty &&
-        !hasIdentifierValue(parameter.minimum) &&
-        !hasIdentifierValue(parameter.maximum) &&
-        !hasIdentifierValue(parameter.defaultValue) &&
-        !hasIdentifierValue(parameter.layout)
-      );
-    case 'TEMPLATE':
-      return (
-        isMetadataEmpty && !hasIdentifierValue(parameter.template) && !parameter.parameters.length
-      );
-  }
 }
 
 function hasScalarDefaultOutsideAllowedValues(
@@ -1164,6 +1199,18 @@ function undefinedIfBlank(value: string | null | undefined): string | undefined 
 
 function normalizedOptionalUrl(value: string | null | undefined): string | undefined {
   return value?.trim() || undefined;
+}
+
+function uniqueDataSources(dataSources: string[]): string[] {
+  const seen = new Set<string>();
+  return dataSources
+    .map((dataSource) => dataSource.trim())
+    .filter((dataSource) => {
+      const normalized = urlComparisonKey(dataSource);
+      if (!normalized || seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    });
 }
 
 function hasIdentifierValue(value: string | number | null | undefined): value is string {

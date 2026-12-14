@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { NavigationStart, Router, type Event as RouterEvent } from '@angular/router';
 import { Subject } from 'rxjs';
+import { vi } from 'vitest';
 
 import { CapabilitiesService } from '../../services/capabilities.service';
 import { ToastService } from '../../services/toast.service';
@@ -52,6 +53,40 @@ describe('ToastOutletComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.toast-title-link')?.textContent.trim()).toBe('Something went wrong');
+  });
+
+  it('preserves the detail route and back-navigation parameters when navigating to an issue', async () => {
+    await TestBed.compileComponents();
+    const target = document.createElement('section');
+    target.id = 'persistent-identifiers';
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(target);
+    const previousUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const previousState = window.history.state;
+    window.history.replaceState(
+      { navigationId: 7 },
+      '',
+      '/data/resource-id/version-id?groupId=group-id&returnUrl=%2Fdata%3FgroupId%3Dgroup-id'
+    );
+
+    const toastService = TestBed.inject(ToastService);
+    toastService.error('Failed to save resource version.', {
+      duration: null,
+      issues: [{ message: 'Identifier is required.', target: 'metadata.persistent_identifiers.0.type' }]
+    });
+    const fixture = TestBed.createComponent(ToastOutletComponent);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.toast-title-link') as HTMLButtonElement).click();
+
+    expect(window.location.pathname).toBe('/data/resource-id/version-id');
+    expect(window.location.search).toBe('?groupId=group-id&returnUrl=%2Fdata%3FgroupId%3Dgroup-id');
+    expect(window.location.hash).toBe('#persistent-identifiers');
+    expect(window.history.state).toEqual({ navigationId: 7 });
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+
+    target.remove();
+    window.history.replaceState(previousState, '', previousUrl);
   });
 
   it('keeps the error heading as text when the issue has no target', async () => {
