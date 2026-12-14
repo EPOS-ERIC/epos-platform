@@ -52,7 +52,8 @@ describe('ResourceDetailStore', () => {
   const currentUserStore = {
     groupPermissions: vi.fn(() => ['group.resource.edit', 'group.resource.submit', 'group.resource.discard']),
     belongsToGroup: vi.fn(() => ({ status: 'ACTIVE' })),
-    isAdmin: vi.fn(() => false)
+    isAdmin: vi.fn(() => false),
+    hasGlobalPermission: vi.fn((_permission: string) => false)
   };
   const resourceActions = {
     error: actionError.asReadonly(),
@@ -94,6 +95,7 @@ describe('ResourceDetailStore', () => {
     currentUserStore.groupPermissions.mockReturnValue(['group.resource.edit', 'group.resource.submit', 'group.resource.discard']);
     currentUserStore.belongsToGroup.mockReturnValue({ status: 'ACTIVE' });
     currentUserStore.isAdmin.mockReturnValue(false);
+    currentUserStore.hasGlobalPermission.mockReturnValue(false);
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion()));
     apiService.getUser.mockReturnValue(of(user()));
     apiService.listResourceVersions.mockReturnValue(of([]));
@@ -668,6 +670,19 @@ describe('ResourceDetailStore', () => {
     store.load(context('dataset', 'dataset-id'));
 
     expect(store.canViewHistory()).toBe(true);
+  });
+
+  it('shows published version history to global resource readers outside the resource group', () => {
+    currentUserStore.belongsToGroup.mockReturnValue({ status: 'null' });
+    currentUserStore.hasGlobalPermission.mockImplementation(
+      (permission) => permission === 'global.resource.read'
+    );
+    apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'PUBLISHED' })));
+
+    store.load(context('dataset', 'dataset-id'));
+
+    expect(store.canViewHistory()).toBe(true);
+    expect(currentUserStore.hasGlobalPermission).toHaveBeenCalledWith('global.resource.read');
   });
 
   it('loads and sorts version history using the loaded resource identity', () => {
