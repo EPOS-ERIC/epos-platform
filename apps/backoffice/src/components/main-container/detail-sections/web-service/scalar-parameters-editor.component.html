@@ -31,9 +31,10 @@
             <div class="scalar-grid">
               <app-readonly-field label="Name" [value]="parameter.name" info="parameterName" />
               <app-readonly-field label="Label" [value]="parameter.label" info="label" />
-              <app-readonly-field label="Description" [value]="parameter.description" info="description" [full]="true" [multiline]="true" />
-              <app-readonly-field label="Semantic role" [value]="enumLabel(parameter.role)" info="semanticRole" />
-              <app-readonly-field label="Required" [value]="parameter.required" info="required" />
+               <app-readonly-field label="Description" [value]="parameter.description" info="description" [full]="true" [multiline]="true" />
+               <app-readonly-field label="Semantic role" [value]="enumLabel(parameter.role)" info="semanticRole" />
+               <app-readonly-field label="Position" [value]="parameter.position + 1" info="position" />
+               <app-readonly-field label="Required" [value]="parameter.required" info="required" />
               <app-readonly-field label="Read only" [value]="parameter.readOnly" info="readOnly" />
             </div>
 
@@ -77,9 +78,14 @@
           <div class="scalar-grid">
             <label><span>Name * <app-field-info field="parameterName" /></span><input #scalarNameInput class="app-input" [class.app-input--invalid]="!parameter.name.trim()" [attr.aria-invalid]="!parameter.name.trim() || null" [ngModel]="parameter.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateParameterName(parameter, $event, scalarNameInput)" required /></label>
             <label><span>Label * <app-field-info field="label" /></span><input class="app-input" [class.app-input--invalid]="!parameter.label.trim()" [attr.aria-invalid]="!parameter.label.trim() || null" [(ngModel)]="parameter.label" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
-            <label class="scalar-full"><span>Description <app-field-info field="description" /></span><textarea class="app-input" rows="2" [(ngModel)]="parameter.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea></label>
-            <label><span>Semantic role <app-field-info field="semanticRole" /></span><select class="app-input" [(ngModel)]="parameter.role" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">@for (role of roles(); track role) { <option [ngValue]="role">{{ enumLabel(role) }}</option> }</select></label>
-            <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.required" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Required <app-field-info field="required" /></label>
+             <label class="scalar-full"><span>Description <app-field-info field="description" /></span><textarea class="app-input" rows="2" [(ngModel)]="parameter.description" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()"></textarea></label>
+             <label><span>Semantic role <app-field-info field="semanticRole" /></span><select class="app-input" [(ngModel)]="parameter.role" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()">@for (role of roles(); track role) { <option [ngValue]="role">{{ enumLabel(role) }}</option> }</select></label>
+             <label>
+               <span>Position <app-field-info field="position" /></span>
+               <input class="app-input" type="number" min="1" [max]="model.length" step="1" [ngModel]="parameter.position + 1" [ngModelOptions]="{ standalone: true }" (ngModelChange)="moveParameterToPosition(parameter, $event)" />
+               <span class="scalar-position-help">Controls the order in which parameters are rendered. Position 1 appears first.</span>
+             </label>
+             <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.required" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Required <app-field-info field="required" /></label>
             <label class="scalar-check"><input type="checkbox" [(ngModel)]="parameter.readOnly" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /> Read only <app-field-info field="readOnly" /></label>
           </div>
 
