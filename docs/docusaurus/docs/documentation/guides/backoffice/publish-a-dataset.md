@@ -214,7 +214,7 @@ For the end date, add another `DATETIME` parameter:
 - **Default:** `2099-01-01 00:00` UTC.
 - **Layout:** `YYYY-MM-DD`.
 
-**Layout** controls how the date a user selects is written into the request value. For example, if the user selects 13 March 2016 and the layout is `YYYY-MM`, the API will receive `2016-03` rather than the full date. This API expects the full year-month-day value, so we'll use `YYYY-MM-DD`. See [date layout](./distribution-fields.md#date-layout) for details.
+**Layout** controls how the date a user selects is written into the request value. For example, if the user selects 13 March 2016 and the layout is `YYYY-MM`, the API will receive `2016-03` rather than the full date. This API expects the full year-month-day value, so we'll use `YYYY-MM-DD`. See [date layout](./distribution-fields.md#format-date-values) for details.
 
 ![Editable start_time parameter in a draft, showing its Start date role, required setting, default, and YYYY-MM-DD layout](/img/backoffice/backoffice-guide-date-parameter.png)
 
