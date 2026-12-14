@@ -355,7 +355,7 @@ categories AS (
         software_application_version_categories
     WHERE
         software_application_version_id = sqlc.arg(source_version_id)
-        AND sqlc.arg(copy_categories)::boolean
+        AND group_id = sqlc.arg(target_group_id)
 )
 SELECT
     id,

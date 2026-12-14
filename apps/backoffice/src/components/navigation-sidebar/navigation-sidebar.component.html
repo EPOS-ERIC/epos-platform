@@ -98,14 +98,10 @@
 
           @if (!collapsed() && detailRootExpanded()) {
             <div class="nav-tree-children nav-tree-children--root nav-tree-children--bounded">
-              <ng-container *ngTemplateOutlet="detailTree; context: { $implicit: detailRootItems }" />
+              <ng-container *ngTemplateOutlet="detailTree; context: { $implicit: detailItems }" />
             </div>
           }
         </div>
-
-        @if (!collapsed()) {
-          <ng-container *ngTemplateOutlet="detailTree; context: { $implicit: detailSiblingItems }" />
-        }
 
         <ng-template #detailTree let-treeItems>
           @for (item of treeItems; track item.anchor) {

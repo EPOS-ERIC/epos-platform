@@ -273,6 +273,9 @@ func (value *DatasetInput) Normalize() error {
 	if err := validateDatasetTemporal(value.TemporalCoverage, value.GeologicalTemporalCoverage); err != nil {
 		return err
 	}
+	if value.SourceCreated != nil && value.SourceUpdated != nil && value.SourceCreated.After(*value.SourceUpdated) {
+		return apperror.Field("updated", "Updated date must not be before created date.", nil)
+	}
 	if err := validateUUIDListField(value.ContactPointIDs, "contact_points", "Contact point"); err != nil {
 		return err
 	}

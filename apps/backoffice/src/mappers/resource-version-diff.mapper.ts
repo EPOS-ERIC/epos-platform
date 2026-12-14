@@ -23,7 +23,12 @@ const IGNORED_PATHS = new Set([
   'rejection_note',
   'metadata.resource_type',
   'metadata.id',
-  'metadata.access_right'
+  'metadata.access_right',
+  'metadata.conforms_to',
+  'metadata.provenance',
+  'metadata.type',
+  'metadata.spatial_resolution_in_meters',
+  'metadata.temporal_resolution'
 ]);
 
 const METADATA_SECTIONS: Record<string, string> = {

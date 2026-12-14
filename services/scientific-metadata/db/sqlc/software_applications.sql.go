@@ -271,7 +271,7 @@ categories AS (
         software_application_version_categories
     WHERE
         software_application_version_id = $1
-        AND $6::boolean
+        AND group_id = $5
 )
 SELECT
     id,
@@ -309,7 +309,6 @@ type CloneLifecycleSoftwareApplicationVersionParams struct {
 	TargetSoftwareApplicationID uuid.UUID
 	ActorID                     string
 	TargetGroupID               uuid.UUID
-	CopyCategories              bool
 }
 
 type CloneLifecycleSoftwareApplicationVersionRow struct {
@@ -347,7 +346,6 @@ func (q *Queries) CloneLifecycleSoftwareApplicationVersion(ctx context.Context, 
 		arg.TargetSoftwareApplicationID,
 		arg.ActorID,
 		arg.TargetGroupID,
-		arg.CopyCategories,
 	)
 	var i CloneLifecycleSoftwareApplicationVersionRow
 	err := row.Scan(

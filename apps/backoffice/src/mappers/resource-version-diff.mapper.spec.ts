@@ -70,6 +70,11 @@ describe('mapResourceVersionDiff', () => {
     const left = version({
       metadata: metadata({
         title: 'Same title',
+        conforms_to: 'Old standard',
+        provenance: 'Old provenance',
+        type: 'SCHEMA',
+        spatial_resolution_in_meters: 10,
+        temporal_resolution: 60,
         distributions: [{
           id: 'left-distribution-id',
           resource_id: 'distribution-resource-id',
@@ -84,6 +89,11 @@ describe('mapResourceVersionDiff', () => {
       updated_at: '2026-02-02T00:00:00Z',
       metadata: metadata({
         title: 'Same title',
+        conforms_to: 'New standard',
+        provenance: 'New provenance',
+        type: 'GEOSPATIAL',
+        spatial_resolution_in_meters: 20,
+        temporal_resolution: 120,
         distributions: [{
           id: 'right-distribution-id',
           resource_id: 'distribution-resource-id',

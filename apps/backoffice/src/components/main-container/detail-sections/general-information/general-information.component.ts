@@ -3,15 +3,16 @@ import { FormsModule } from '@angular/forms';
 
 import type { DatasetDetailForm } from '../../../../models/dataset-detail-form';
 import { enumLabel } from '../../../../shared/enum-label';
-import { httpUrlValidationMessage } from '../../../../shared/http-url';
+import { httpUrlValidationMessage, urlComparisonKey } from '../../../../shared/http-url';
 import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
+import { AppIconComponent } from '../../../../shared/ui/app-icon.component';
 import { KeywordChipsComponent } from '../../../../shared/ui/keyword-chips.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
 @Component({
   selector: 'app-general-information',
-  imports: [FieldInfoComponent, FormsModule, KeywordChipsComponent, ReadonlyFieldComponent],
+  imports: [AppIconComponent, FieldInfoComponent, FormsModule, KeywordChipsComponent, ReadonlyFieldComponent],
   templateUrl: './general-information.component.html',
   styleUrl: './general-information.component.css'
 })
@@ -40,6 +41,8 @@ export class GeneralInformationComponent {
   ];
   @Input() model: DatasetDetailForm | null = null;
   @Input() disabled = false;
+  @Input() warningKind: 'none' | 'error' = 'none';
+  @Input() warningMessage = '';
   @Input() readonlyView = false;
   @Output() modelChange = new EventEmitter<DatasetDetailForm>();
 
@@ -54,9 +57,14 @@ export class GeneralInformationComponent {
   }
 
   protected dataSourceValidationMessage(dataSources: string[]): string | null {
+    const seen = new Set<string>();
     for (const [index, dataSource] of dataSources.entries()) {
       const message = httpUrlValidationMessage(dataSource, `Data source ${index + 1}`, true);
       if (message) return message;
+
+      const normalized = urlComparisonKey(dataSource);
+      if (seen.has(normalized)) return `Data source ${index + 1} duplicates another data source.`;
+      seen.add(normalized);
     }
     return null;
   }
@@ -67,9 +75,21 @@ export class GeneralInformationComponent {
     this.emitModelChange();
   }
 
-  protected updateDataSources(dataSources: string[]): void {
+  protected addDataSource(): void {
     if (!this.model) return;
-    this.model.dataSources = dataSources;
+    this.model.dataSources.push('');
+    this.emitModelChange();
+  }
+
+  protected updateDataSource(index: number, dataSource: string): void {
+    if (!this.model) return;
+    this.model.dataSources[index] = dataSource;
+    this.emitModelChange();
+  }
+
+  protected removeDataSource(index: number): void {
+    if (!this.model) return;
+    this.model.dataSources.splice(index, 1);
     this.emitModelChange();
   }
 }
