@@ -49,7 +49,11 @@ describe('ResourceDetailStore', () => {
   const dialogService = { dismiss: vi.fn(), prompt: vi.fn(), confirm: vi.fn() };
   const router = { navigate: vi.fn() };
   const actionError = signal('');
-  const currentUserStore = { groupPermissions: vi.fn(() => ['group.resource.edit', 'group.resource.submit', 'group.resource.discard']) };
+  const currentUserStore = {
+    groupPermissions: vi.fn(() => ['group.resource.edit', 'group.resource.submit', 'group.resource.discard']),
+    belongsToGroup: vi.fn(() => ({ status: 'ACTIVE' })),
+    isAdmin: vi.fn(() => false)
+  };
   const resourceActions = {
     error: actionError.asReadonly(),
     saving: signal(false),
@@ -88,6 +92,8 @@ describe('ResourceDetailStore', () => {
     actionError.set('');
     copyGroups.set([]);
     currentUserStore.groupPermissions.mockReturnValue(['group.resource.edit', 'group.resource.submit', 'group.resource.discard']);
+    currentUserStore.belongsToGroup.mockReturnValue({ status: 'ACTIVE' });
+    currentUserStore.isAdmin.mockReturnValue(false);
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion()));
     apiService.getUser.mockReturnValue(of(user()));
     apiService.listResourceVersions.mockReturnValue(of([]));
@@ -630,7 +636,7 @@ describe('ResourceDetailStore', () => {
     );
   });
 
-  it('enables version history for loaded draft and submitted versions', () => {
+  it('enables version history for draft, submitted, and accessible published versions', () => {
     expect(store.canViewHistory()).toBe(false);
 
     store.load(context('dataset', 'dataset-id'));
@@ -642,6 +648,25 @@ describe('ResourceDetailStore', () => {
 
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'PUBLISHED' })));
     store.load(context('dataset', 'dataset-id'));
+    expect(store.canViewHistory()).toBe(true);
+  });
+
+  it('hides published version history for users outside the resource group', () => {
+    currentUserStore.belongsToGroup.mockReturnValue({ status: 'null' });
+    apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'PUBLISHED' })));
+
+    store.load(context('dataset', 'dataset-id'));
+
+    expect(store.canViewHistory()).toBe(false);
+  });
+
+  it('shows published version history to admins outside the resource group', () => {
+    currentUserStore.belongsToGroup.mockReturnValue({ status: 'null' });
+    currentUserStore.isAdmin.mockReturnValue(true);
+    apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'PUBLISHED' })));
+
+    store.load(context('dataset', 'dataset-id'));
+
     expect(store.canViewHistory()).toBe(true);
   });
 
