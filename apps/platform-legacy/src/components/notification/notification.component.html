@@ -4,7 +4,24 @@
     <span class="title" [innerHTML]="title"></span>
     <mat-icon class="normal">{{ icon }}</mat-icon>
   </div>
-  <div class="body nice-scrollbar" [innerHTML]="message"></div>
+  <div class="body nice-scrollbar" *ngIf="httpError as error; else standardMessage">
+    <p>{{ message }}</p>
+    <p>
+      <strong>{{ error.status >= 500 ? 'Contact IT Support.' : 'Open an issue for the service provider.' }}</strong>
+    </p>
+    <p *ngIf="issueUrl$ | async as issueUrl">
+      <a [href]="issueUrl" target="_blank" rel="noopener noreferrer">
+        Open an issue on GitLab
+      </a>
+    </p>
+    <details>
+      <summary>Error details</summary>
+      <pre class="error-details">{{ error.details }}</pre>
+    </details>
+  </div>
+  <ng-template #standardMessage>
+    <div class="body nice-scrollbar" [innerHTML]="message"></div>
+  </ng-template>
   <div class="actions">
     <button [color]="'primary'" mat-flat-button (click)="handleClose()" data-cy="app-notification-ok-button">
       Ok

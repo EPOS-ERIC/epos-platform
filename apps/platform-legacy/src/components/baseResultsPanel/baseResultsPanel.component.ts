@@ -77,6 +77,7 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
 
   public messageId: string;
   public messageText: string;
+  public messageHttpError?: NotificationMessage['httpError'];
   public messageShow = false;
   public messageTitle = 'Service data informations';
   public messageType = NotificationService.TYPE_INFO;
@@ -1029,11 +1030,19 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
   }
 
   private formatNotificationMessage(message: NotificationMessage): void {
+    if (this.messageShow && this.messageType === NotificationService.TYPE_ERROR &&
+      message.id === String(DistributionNotificationText.LS_DISTRIBUTION_MESSAGE_ID)) {
+      return;
+    }
+    if (message.httpError && message.id && message.id !== this.expandedElement?.distId) {
+      return;
+    }
     this.messageId = message.id ?? '';
     this.messageShow = true;
     this.messageTitle = message.title ?? this.messageTitle;
     this.messageType = message.type;
     this.messageText = message.message;
+    this.messageHttpError = message.httpError;
     this.messageCheckShowAgain = message.showAgain;
   }
 

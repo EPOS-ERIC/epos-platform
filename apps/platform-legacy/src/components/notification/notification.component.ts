@@ -2,7 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output, OnDestroy } from '@angu
 import { NotificationService } from './notification.service';
 import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
 import { TourService } from 'services/tour.service';
-import { Subscription } from 'rxjs';
+import { catchError, map, of, Subscription } from 'rxjs';
+import { CapabilitiesService } from 'services/capabilities.service';
+import { NotificationMessage } from 'services/notification.service';
 
 
 @Component({
@@ -18,15 +20,21 @@ export class NotificationComponent implements OnInit, OnDestroy {
   @Input() checkShowAgain = false;
   @Input() title = '';
   @Input() message = '';
+  @Input() httpError?: NotificationMessage['httpError'];
 
   @Output() showMessageEvent = new EventEmitter<boolean>();
 
   public icon = 'info';
+  public readonly issueUrl$ = this.capabilities.capabilities$.pipe(
+    map(capabilities => capabilities.issue_tracker?.open_new),
+    catchError(() => of(undefined)),
+  );
   private readonly subscriptions: Array<Subscription> = new Array<Subscription>();
 
   constructor(
     private readonly localStoragePersister: LocalStoragePersister,
-    private readonly tourService: TourService
+    private readonly tourService: TourService,
+    private readonly capabilities: CapabilitiesService,
   ) {
   }
   ngOnInit(): void {

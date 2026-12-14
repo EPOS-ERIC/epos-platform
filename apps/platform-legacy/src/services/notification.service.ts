@@ -39,6 +39,8 @@ export interface NotificationMessage {
   notification should be shown again in the future. It can be used to implement a feature where the
   user can choose to hide or show certain types of notifications. */
   showAgain: boolean;
+
+  httpError?: { status: number; details: string };
 }
 
 

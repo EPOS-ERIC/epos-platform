@@ -31,6 +31,10 @@
     div.body {
       word-break: break-word;
       overflow: auto;
+
+      .error-details {
+        white-space: pre-wrap;
+      }
     }
 
     div.actions {
