@@ -254,10 +254,21 @@ export class ResourceDetailStore {
     const groupId = version?.group_id ?? this.context()?.groupId ?? '';
     return this.currentUserStore.groupPermissions(groupId);
   });
+  readonly belongsToResourceGroup = computed(() => {
+    const version = this.datasetVersion() ?? this.resourceVersion();
+    const groupId = version?.group_id ?? this.context()?.groupId ?? '';
+    return this.currentUserStore.belongsToGroup(groupId).status === 'ACTIVE';
+  });
+  readonly userCanViewHistory = computed(() =>
+    this.belongsToResourceGroup()
+      || this.currentUserStore.isAdmin()
+      || this.currentUserStore.hasGlobalPermission('global.resource.read')
+  );
   readonly capabilities = computed(() => resourceCapabilities(
     this.status(),
     this.groupPermissions(),
-    this.resourceCreationDialog.groups().length > 0
+    this.resourceCreationDialog.groups().length > 0,
+    this.userCanViewHistory()
   ));
   readonly canEdit = computed(() => this.capabilities().edit && !this.resourceActions.saving());
   readonly canDelete = computed(() => this.capabilities().delete && Boolean(this.versionContext()));

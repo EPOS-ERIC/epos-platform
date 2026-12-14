@@ -68,8 +68,31 @@ export class ScalarParametersEditorComponent {
 
   protected removeParameter(index: number): void {
     if (!this.disabled && !this.readonlyView) {
-      this.modelChange.emit(this.model.filter((_, currentIndex) => currentIndex !== index));
+      this.modelChange.emit(
+        this.model
+          .filter((_, currentIndex) => currentIndex !== index)
+          .map((parameter, position) => ({ ...parameter, position }))
+      );
     }
+  }
+
+  protected moveParameterToPosition(
+    parameter: DatasetWebServiceScalarParameterForm,
+    displayedPosition: number | null
+  ): void {
+    if (displayedPosition === null || !Number.isFinite(displayedPosition)) return;
+
+    const sourceIndex = this.model.indexOf(parameter);
+    if (sourceIndex < 0) return;
+
+    const targetIndex = Math.min(
+      this.model.length - 1,
+      Math.max(0, Math.trunc(displayedPosition) - 1)
+    );
+    const reordered = [...this.model];
+    const [movedParameter] = reordered.splice(sourceIndex, 1);
+    reordered.splice(targetIndex, 0, movedParameter);
+    this.modelChange.emit(reordered.map((item, position) => ({ ...item, position })));
   }
 
   protected updateAllowedValues(parameter: DatasetWebServiceScalarParameterForm, values: DatasetEnumOptionForm[]): void {

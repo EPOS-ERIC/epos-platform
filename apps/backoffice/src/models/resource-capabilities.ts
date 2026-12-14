@@ -19,7 +19,8 @@ export type ResourceCapabilities = {
 export function resourceCapabilities(
   status: VersioningStatus | null,
   permissions: readonly GroupPermission[],
-  canCopyToTargetGroup = false
+  canCopyToTargetGroup = false,
+  userCanViewHistory = false
 ): ResourceCapabilities {
   const isDraft = status === 'DRAFT';
   const hasPermission = (permission: GroupPermission): boolean => permissions.includes(permission);
@@ -37,6 +38,6 @@ export function resourceCapabilities(
     copy: status === 'PUBLISHED' && canCopyToTargetGroup,
     createDraft: (status === 'PUBLISHED' || status === 'ARCHIVED')
       && hasPermission(RESOURCE_ACTION_PERMISSIONS['create-new-draft']),
-    viewHistory: isDraft || status === 'SUBMITTED' || status === 'PUBLISHED'
+    viewHistory: isDraft || status === 'SUBMITTED' || (status === 'PUBLISHED' && userCanViewHistory)
   };
 }

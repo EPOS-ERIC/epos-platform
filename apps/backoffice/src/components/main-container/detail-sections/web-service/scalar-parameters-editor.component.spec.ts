@@ -61,4 +61,36 @@ describe('ScalarParametersEditorComponent', () => {
     expect(parameters[1].name).toBe('second');
     expect(secondNameInput.value).toBe('second');
   });
+
+  it('moves a scalar parameter to the selected position and reindexes the list', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ScalarParametersEditorComponent]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ScalarParametersEditorComponent);
+    const parameters: DatasetWebServiceScalarParameterForm[] = [
+      {
+        kind: 'BOOLEAN', position: 0, name: 'first', label: 'First', description: '',
+        required: false, readOnly: false, defaultValue: null
+      },
+      {
+        kind: 'BOOLEAN', position: 1, name: 'second', label: 'Second', description: '',
+        required: false, readOnly: false, defaultValue: null
+      }
+    ];
+    let reordered: DatasetWebServiceScalarParameterForm[] = [];
+    fixture.componentRef.setInput('model', parameters);
+    fixture.componentInstance.modelChange.subscribe((model) => reordered = model);
+    fixture.detectChanges();
+
+    const secondItem = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.scalar-item'))[1];
+    const positionField = Array.from<HTMLElement>(secondItem.querySelectorAll('label'))
+      .find((label) => label.textContent?.trim().startsWith('Position'));
+    const positionInput = positionField?.querySelector('input') as HTMLInputElement;
+    positionInput.value = '1';
+    positionInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(reordered.map((parameter) => parameter.name)).toEqual(['second', 'first']);
+    expect(reordered.map((parameter) => parameter.position)).toEqual([0, 1]);
+  });
 });
