@@ -180,7 +180,7 @@
         [ngClass]="{ 'advanced-search-container': true, 'nice-scrollbar': true, 'advanced-search-container-min': messageShow }">
         <app-notification id="{{ messageId }}" [showMessage]="messageShow" type="{{ messageType }}"
           [checkShowAgain]="messageCheckShowAgain" title="{{ messageTitle }}" message="{{ messageText }}"
-          (showMessageEvent)="showMessage($event)"></app-notification>
+          [httpError]="messageHttpError" (showMessageEvent)="showMessage($event)"></app-notification>
         <app-data-configuration [ngClass]="{ 'flex, flex-col, flex-grow': true, disabled: messageShow }"
           [dataConfigurableSource]="selectedConfigurableSource"
           [showExpandButton]="true"></app-data-configuration>

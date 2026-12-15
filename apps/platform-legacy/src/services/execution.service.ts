@@ -275,6 +275,11 @@ export class ExecutionService {
     }
 
     if (error instanceof HttpErrorResponse) {
+      if (error.status >= 400 && error.status < 600) {
+        void this.notifyHttpError(error, serviceId, serviceName);
+        return;
+      }
+
       // eslint-disable-next-line max-len
       const message = `Problems on request for "${serviceName}" service.<br /><strong>Error message from web server:</strong> "${error.message}"`;
       this.notificationService.sendDistributionNotification({
@@ -287,6 +292,45 @@ export class ExecutionService {
     } else {
       this.notificationService.sendNotification(nonAuthErrorMessage, 'x', NotificationService.TYPE_ERROR, 10000);
     }
+  }
+
+  private async notifyHttpError(error: HttpErrorResponse, serviceId: string, serviceName: string): Promise<void> {
+    let body: unknown = error.error;
+    if (body instanceof Blob) {
+      body = await body.text().catch((readError: unknown) => {
+        console.error('Unable to read the error response', readError);
+        return undefined;
+      });
+    }
+
+    if (typeof body === 'string' && body.trimStart().startsWith('{')) {
+      try {
+        body = JSON.parse(body);
+      } catch (parseError) {
+        if (!(parseError instanceof SyntaxError)) {
+          throw parseError;
+        }
+        // The response can be plain text even when it starts with a brace.
+      }
+    }
+
+    // Orchestrator wraps provider HTTP errors in a 503 and preserves the original status.
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- API field name.
+    const problem = body as { upstream_response?: { status?: unknown } } | null | undefined;
+    const upstreamStatus = problem?.upstream_response?.status;
+    const status = typeof upstreamStatus === 'number' && Number.isInteger(upstreamStatus) &&
+      upstreamStatus >= 400 && upstreamStatus < 600 ? upstreamStatus : error.status;
+    const response = typeof body === 'string' ? body : body == null ? '' : JSON.stringify(body, null, 2);
+    const details = response ? `HTTP ${error.status}\n\n${response}` : `HTTP ${error.status}\nNo response body was available.`;
+
+    this.notificationService.sendDistributionNotification({
+      id: serviceId,
+      title: 'Service Error',
+      message: serviceName ? `The request for "${serviceName}" failed (HTTP ${status}).` : `The service request failed (HTTP ${status}).`,
+      type: NotificationService.TYPE_ERROR,
+      showAgain: false,
+      httpError: { status, details },
+    });
   }
 
 }

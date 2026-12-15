@@ -1,4 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { DataConfigurable } from 'utility/configurables/dataConfigurable.abstract';
 import { ExecutionService } from 'services/execution.service';
@@ -391,8 +392,10 @@ export class GraphPanelComponent implements OnInit {
       return traces;
     })
 
-      .catch((e) => {
-        this.sendWarning(dataConfigurable.id);
+      .catch((error: unknown) => {
+        if (!(error instanceof HttpErrorResponse && error.status >= 400 && error.status < 600)) {
+          this.sendWarning(dataConfigurable.id);
+        }
         return [];
       });
 

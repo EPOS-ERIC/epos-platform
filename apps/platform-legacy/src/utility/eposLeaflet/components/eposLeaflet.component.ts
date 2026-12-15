@@ -5,7 +5,7 @@ import moment from 'moment-es6';
 
 import * as L from 'leaflet';
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { LayerClickManager } from './layerClickManager/layerClickManager';
 import { BoundingBox } from './boundingBox';
 import { MoveMethod } from './moveMethod.enum';
@@ -19,6 +19,8 @@ import { LocalStorageVariables } from 'services/model/persisters/localStorageVar
 import { MapInteractionService } from 'utility/eposLeaflet/services/mapInteraction.service';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
 import { LeafletLoadingService } from '../services/leafletLoading.service';
+import { WmsTileLayer } from './layers/wmsTileLayer';
+import { NotificationService } from 'services/notification.service';
 
 export type CrsPreset = {
   initialLatLng: [number, number];
@@ -772,7 +774,24 @@ export class EposLeafletComponent implements OnInit, AfterViewInit {
       }
       if (null != redrawItem) {
         resolve(this.redrawLayer(redrawItem)
-          .catch(error => console.error(`Failed to redraw map layer ${layerId}`, error))
+          .catch((error: unknown) => {
+            console.error(`Failed to redraw map layer ${layerId}`, error);
+            if (redrawItem instanceof WmsTileLayer && redrawItem.options.customLayerOptionStylable.get() != null &&
+              error instanceof HttpErrorResponse && error.status === 0) {
+              this.injector.get(NotificationService).sendDistributionNotification({
+                id: redrawItem.id,
+                title: 'Service Error',
+                message: `The portal couldn’t reach "${redrawItem.name}" or the browser blocked access.`,
+                type: NotificationService.TYPE_ERROR,
+                showAgain: false,
+                httpError: {
+                  status: error.status,
+                  details: 'Browser-reported status: 0. No response body was available to the portal.\n' +
+                    'Check the browser developer console for a CORS or network error.',
+                },
+              });
+            }
+          })
           .then(() => this.redrawNextLayer(layerId)));
       } else {
         // all done
