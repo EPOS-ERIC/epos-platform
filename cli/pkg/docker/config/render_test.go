@@ -9,6 +9,7 @@ import (
 
 func TestDockerEnvConfig_Render(t *testing.T) {
 	cfg := newConfig(t)
+	cfg.Images.NginxImage = "nginx:custom"
 	cfg.Components.Orchestrator.Branding.LogoURL = "https://example.org/logo.png"
 	files, err := cfg.Render()
 	if err != nil {
@@ -17,7 +18,10 @@ func TestDockerEnvConfig_Render(t *testing.T) {
 	if !strings.Contains(files[".env"], "ORCHESTRATOR_AUTH_URL='http://aai-service:8080/oauth2/userinfo'") {
 		t.Error("managed AAI UserInfo URL missing")
 	}
-	if !strings.Contains(files["docker-compose.yaml"], `root_url: "http://localhost:35000"`) {
+	if !strings.Contains(files[".env"], "NGINX_IMAGE='nginx:custom'") {
+		t.Error("configured nginx image missing")
+	}
+	if !strings.Contains(files["docker-compose.yaml"], `root_url: "http://localhost:32000/aai"`) {
 		t.Error("public AAI root URL missing from Orchestrator configuration")
 	}
 	if !strings.Contains(files["docker-compose.yaml"], `logo_url: "https://example.org/logo.png"`) {
@@ -31,8 +35,8 @@ func TestDockerEnvConfig_Render(t *testing.T) {
 			t.Errorf("missing %s", name)
 		}
 	}
-	if count := strings.Count(files["docker-compose.yaml"], "platform: linux/amd64"); count != 12 {
-		t.Fatalf("got %d linux/amd64 services, want 12", count)
+	if count := strings.Count(files["docker-compose.yaml"], "platform: linux/amd64"); count != 13 {
+		t.Fatalf("got %d linux/amd64 services, want 13", count)
 	}
 	cfg.Components.Orchestrator.MetadataSync.Enabled = true
 	cfg.Components.Orchestrator.MetadataSync.Username = "sync-user"
@@ -68,5 +72,112 @@ func TestDockerEnvConfig_Render(t *testing.T) {
 	}
 	if strings.Contains(files["docker-compose.yaml"], "\n  converter-db:\n    image:") {
 		t.Fatal("managed converter database rendered when disabled")
+	}
+}
+
+func TestProxyRoutes(t *testing.T) {
+	cfg := newConfig(t)
+	data, err := cfg.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct {
+		Components map[string]map[string]any `yaml:"components"`
+	}
+	if err := yaml.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"orchestrator", "aai_service"} {
+		if _, ok := config.Components[name]["port"]; ok {
+			t.Errorf("%s still exports a port", name)
+		}
+	}
+	if _, ok := config.Components["backoffice"]; ok {
+		t.Error("backoffice still exports fixed configuration")
+	}
+	if _, ok := config.Components["platform_ui"]; ok {
+		t.Error("platform UI still exports fixed configuration")
+	}
+	if _, ok := config.Components["otel"]["grafana_port"]; ok {
+		t.Error("Grafana still exports a port")
+	}
+	cfg.Components.OpenTelemetry.Enabled = true
+	files, err := cfg.Render()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var compose struct {
+		Services map[string]struct {
+			Ports []string `yaml:"ports"`
+		} `yaml:"services"`
+		Configs map[string]struct {
+			Content string `yaml:"content"`
+		} `yaml:"configs"`
+	}
+	if err := yaml.Unmarshal([]byte(files["docker-compose.yaml"]), &compose); err != nil {
+		t.Fatal(err)
+	}
+	for name, service := range compose.Services {
+		if name == "nginx" && len(service.Ports) != 1 {
+			t.Errorf("nginx must expose one port, got %v", service.Ports)
+		}
+		if name != "nginx" && len(service.Ports) != 0 {
+			t.Errorf("%s unexpectedly exposes ports: %v", name, service.Ports)
+		}
+	}
+	nginx := compose.Configs["nginx_config"].Content
+	for _, route := range []string{"/backoffice/", "/v1/", "/aai/", "/grafana/", "openapi\\.yaml"} {
+		if !strings.Contains(nginx, route) {
+			t.Errorf("missing proxy route %s", route)
+		}
+	}
+	if !strings.Contains(nginx, "proxy_pass $$upstream;") {
+		t.Error("nginx variables must be escaped for Compose")
+	}
+	for _, block := range []string{
+		"set $$upstream http://backoffice:8080;\n    rewrite ^/backoffice/(.*)$$ /$$1 break;",
+		"set $$upstream http://orchestrator:5000;\n    rewrite ^ /v1/ break;",
+		"set $$upstream http://aai-service:8080;\n    rewrite ^/aai/(.*)$$ /$$1 break;",
+	} {
+		if !strings.Contains(nginx, block) {
+			t.Errorf("upstream must be set before rewrite: %s", block)
+		}
+	}
+	urls, err := cfg.BuildEnvURLs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if urls.GUIURL != "http://localhost:32000/" ||
+		urls.APIBaseURL != "http://localhost:32000/v1" ||
+		urls.APIDocsURL != "http://localhost:32000/scalar/" ||
+		*urls.BackofficeURL != "http://localhost:32000/backoffice/" ||
+		*urls.GrafanaURL != "http://localhost:32000/grafana/" {
+		t.Fatalf("unexpected URLs: %+v", urls)
+	}
+	cfg.Port = 32001
+	urls, err = cfg.BuildEnvURLs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if urls.GUIURL != "http://localhost:32001/" || *urls.BackofficeURL != "http://localhost:32001/backoffice/" ||
+		cfg.AAIAuthRootURL() != "http://localhost:32001/aai" {
+		t.Fatalf("unexpected URLs with custom proxy port: %+v", urls)
+	}
+	files, err = cfg.Render()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(files[".env"], "PROXY_PORT=32001") {
+		t.Error("custom proxy port missing from environment")
+	}
+	cfg.Components.AAIService.Enabled = false
+	cfg.Components.OpenTelemetry.Enabled = false
+	files, err = cfg.Render()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(files["docker-compose.yaml"], "location = /aai { return 404; }") ||
+		!strings.Contains(files["docker-compose.yaml"], "location = /grafana { return 404; }") {
+		t.Fatal("disabled services must return 404")
 	}
 }

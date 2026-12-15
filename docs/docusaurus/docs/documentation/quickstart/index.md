@@ -127,7 +127,7 @@ Open your web browser and go to the **EPOS Platform GUI** URL shown after deploy
 
 The Platform GUI lets you browse and search published catalogue records and access their distributions.
 
-Open the [API reference](../system-reference/api.md) using the API URL printed by the CLI. For a local deployment, the default address is `http://localhost:33000/api/v1/ui`.
+Open the [API reference](../system-reference/api.md) using the API URL printed by the CLI. For a local Docker deployment, the default address is `http://localhost:32000/scalar/`.
 
 ## Next steps
 

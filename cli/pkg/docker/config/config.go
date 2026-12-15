@@ -106,25 +106,25 @@ func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
 		base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(port))}
 		return url.JoinPath(base.String(), basePath)
 	}
-	guiURL, err := buildURL(e.Components.PlatformUI.Port, e.Components.PlatformUI.BaseURL)
+	guiURL, err := buildURL(e.Port, "/")
 	if err != nil {
 		return nil, fmt.Errorf("build GUI URL: %w", err)
 	}
-	apiURL, err := buildURL(e.Components.Orchestrator.Port, e.Components.Orchestrator.BaseURL)
+	apiURL, err := buildURL(e.Port, e.Components.Orchestrator.BaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("build API URL: %w", err)
 	}
-	backofficeURL, err := buildURL(e.Components.Backoffice.GUI.Port, e.Components.Backoffice.GUI.BaseURL)
+	backofficeURL, err := buildURL(e.Port, "/backoffice/")
 	if err != nil {
 		return nil, fmt.Errorf("build backoffice URL: %w", err)
 	}
-	docsURL, err := buildURL(e.Components.Orchestrator.Port, "/")
+	docsURL, err := buildURL(e.Port, "/scalar/")
 	if err != nil {
 		return nil, fmt.Errorf("build API docs URL: %w", err)
 	}
 	urls := &common.URLs{GUIURL: guiURL, APIDocsURL: docsURL, APIBaseURL: apiURL, BackofficeURL: &backofficeURL}
 	if e.Components.OpenTelemetry.ManagedCollectorEnabled() {
-		grafanaURL, err := buildURL(e.Components.OpenTelemetry.GrafanaPort, "/")
+		grafanaURL, err := buildURL(e.Port, "/grafana/")
 		if err != nil {
 			return nil, fmt.Errorf("build Grafana URL: %w", err)
 		}
@@ -135,18 +135,23 @@ func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
 
 // BackofficeURL returns the externally reachable backoffice base URL.
 func (e *EnvConfig) BackofficeURL() string {
-	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Components.Backoffice.GUI.Port))}
-	result, err := url.JoinPath(base.String(), e.Components.Backoffice.GUI.BaseURL)
+	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Port))}
+	result, err := url.JoinPath(base.String(), "/backoffice/")
 	if err != nil {
 		return ""
 	}
 	return result
 }
 
+func (e *EnvConfig) GrafanaURL() string {
+	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Port)), Path: "/grafana/"}
+	return base.String()
+}
+
 // PlatformURL returns the externally reachable platform GUI base URL.
 func (e *EnvConfig) PlatformURL() string {
-	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Components.PlatformUI.Port))}
-	result, err := url.JoinPath(base.String(), e.Components.PlatformUI.BaseURL)
+	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Port))}
+	result, err := url.JoinPath(base.String(), "/")
 	if err != nil {
 		return ""
 	}
@@ -167,40 +172,18 @@ func (e *EnvConfig) EnsurePortsFree() error {
 	if !e.UsingDefaultPorts() {
 		return nil
 	}
-	ports := []struct {
-		name string
-		port *int
-	}{
-		{"platform UI", &e.Components.PlatformUI.Port},
-		{"orchestrator", &e.Components.Orchestrator.Port},
-		{"backoffice", &e.Components.Backoffice.GUI.Port},
+	free, err := common.IsPortFree(e.Port)
+	if err != nil {
+		display.Warn("error checking availability of port for proxy: %d. Continuing anyway", e.Port)
+		return nil
 	}
-	if e.Components.AAIService.Enabled {
-		ports = append(ports, struct {
-			name string
-			port *int
-		}{"AAI", &e.Components.AAIService.Port})
-	}
-	if e.Components.OpenTelemetry.ManagedCollectorEnabled() {
-		ports = append(ports, struct {
-			name string
-			port *int
-		}{"OpenTelemetry Grafana", &e.Components.OpenTelemetry.GrafanaPort})
-	}
-	for _, item := range ports {
-		free, err := common.IsPortFree(*item.port)
+	if !free {
+		port, err := common.FindFreePort()
 		if err != nil {
-			display.Warn("error checking availability of port for %s: %d. Continuing anyway", item.name, *item.port)
-			continue
+			return fmt.Errorf("find free proxy port: %w", err)
 		}
-		if !free {
-			port, err := common.FindFreePort()
-			if err != nil {
-				return fmt.Errorf("find free %s port: %w", item.name, err)
-			}
-			display.Info("Port %d for %s is already used, using %d", *item.port, item.name, port)
-			*item.port = port
-		}
+		display.Info("Port %d for proxy is already used, using %d", e.Port, port)
+		e.Port = port
 	}
 	return nil
 }
@@ -237,25 +220,8 @@ func (e *EnvConfig) Validate() error {
 	if e.Components.Orchestrator.BaseURL != "/v1" {
 		return fmt.Errorf("orchestrator base_url must be /v1")
 	}
-	if e.Components.PlatformUI.BaseURL == "" || !strings.HasPrefix(e.Components.PlatformUI.BaseURL, "/") {
-		return fmt.Errorf("platform UI base_url must start with /")
-	}
-	if e.Components.Backoffice.GUI.BaseURL != "/" {
-		return fmt.Errorf("backoffice base_url must be /")
-	}
-	ports := []int{e.Components.PlatformUI.Port, e.Components.Orchestrator.Port, e.Components.Backoffice.GUI.Port}
-	if e.Components.AAIService.Enabled {
-		ports = append(ports, e.Components.AAIService.Port)
-	}
-	if e.Components.OpenTelemetry.ManagedCollectorEnabled() {
-		ports = append(ports, e.Components.OpenTelemetry.GrafanaPort)
-	}
-	seen := make(map[int]bool)
-	for _, port := range ports {
-		if port < 1 || port > 65535 || seen[port] {
-			return fmt.Errorf("service ports must be unique and between 1 and 65535")
-		}
-		seen[port] = true
+	if port := e.Port; port < 1 || port > 65535 {
+		return fmt.Errorf("proxy port must be between 1 and 65535")
 	}
 	if !e.Components.Orchestrator.AAI.Enabled || e.AAIAuthRootURL() == "" || e.AAIServiceEndpoint() == "" {
 		return fmt.Errorf("orchestrator AAI and its public and orchestrator endpoints are required")

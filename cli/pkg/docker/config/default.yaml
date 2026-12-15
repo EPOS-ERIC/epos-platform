@@ -1,14 +1,11 @@
 # Public host and protocol. HTTPS requires an external reverse proxy.
 domain: "localhost"
 protocol: "http"
+port: 32000
 debug: false
 
 components:
-  platform_ui:
-    base_url: "/"
-    port: 32000
   orchestrator:
-    port: 33000
     base_url: "/v1"
     branding:
       logo_url: ""
@@ -37,13 +34,8 @@ components:
       # Leave both empty for managed AAI; disable aai_service when using external endpoints.
       service_endpoint: ""
       orchestrator_endpoint: ""
-  backoffice:
-    gui:
-      base_url: "/"
-      port: 34000
   aai_service:
     enabled: true
-    port: 35000
     name: "EPOS"
     surname: "User"
     email: "epos@epos.eu"
@@ -82,7 +74,6 @@ components:
   otel:
     enabled: false
     endpoint: ""
-    grafana_port: 36000
     admin_user: "admin"
     admin_password: ""
 
@@ -100,3 +91,4 @@ images:
   converter_database: "postgres:18-alpine"
   portal_configurator_database: "postgres:18-alpine"
   otel_lgtm: "grafana/otel-lgtm:latest"
+  nginx: "nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e"
