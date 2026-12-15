@@ -56,10 +56,9 @@ func TestConfigValidate(t *testing.T) {
 		{"missing portal-configurator password", func() { cfg.Components.PortalConfiguratorDatabase.Password = "" }},
 		{"missing AAI password", func() { cfg.Components.AAIService.Password = "" }},
 		{"missing orchestrator image", func() { cfg.Images.OrchestratorImage = "" }},
-		{"invalid UI port", func() { cfg.Components.PlatformUI.Port = 65536 }},
-		{"duplicate ports", func() { cfg.Components.Orchestrator.Port = cfg.Components.PlatformUI.Port }},
+		{"missing nginx image", func() { cfg.Images.NginxImage = "" }},
+		{"invalid proxy port", func() { cfg.Port = 65536 }},
 		{"invalid orchestrator path", func() { cfg.Components.Orchestrator.BaseURL = "/api/v1" }},
-		{"invalid backoffice path", func() { cfg.Components.Backoffice.GUI.BaseURL = "/backoffice" }},
 		{"invalid external database", func() {
 			cfg.Components.PortalConfiguratorDatabase.Enabled = false
 			cfg.Components.PortalConfiguratorDatabase.Host = ""

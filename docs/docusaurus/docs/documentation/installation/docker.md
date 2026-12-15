@@ -10,6 +10,8 @@ This guide covers the `epos docker` commands for deploying and managing EPOS loc
 
 Docker deployments use YAML configuration rendered as [Docker Compose](https://docs.docker.com/compose/) runtime files. Install Docker Engine with the Compose plugin and start Docker before running these commands.
 
+An Nginx container exposes the deployment on one port. By default, the Platform is at `http://localhost:32000/`, Backoffice at `/backoffice/`, the API at `/v1/`, and the API reference at `/scalar/`. Managed AAI uses `/aai/`; managed Grafana, when enabled, uses `/grafana/`.
+
 ## Common Workflow
 
 ### 1. Deploy a New Environment
@@ -94,13 +96,10 @@ This creates `./my-docker-config/docker-config.yaml`.
 
 Default template: see [Default Docker Config](#default-docker-config).
 
-Backoffice is included in the Docker deployment by default. For example, change its port by editing this field in the exported config:
+Change the shared proxy port by editing this field in the exported config:
 
 ```yaml
-components:
-  backoffice:
-    gui:
-      port: 34001
+port: 32001
 ```
 
 ### 3. Render Runtime Files (optional)

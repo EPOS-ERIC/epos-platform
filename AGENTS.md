@@ -61,4 +61,5 @@
 ## Documentation And Guidance
 
 - Keep user/developer docs aligned with behavior/workflows. Update relevant README, API spec, changelog, or docs when needed.
+- For behavior or workflow changes, check `docs/docusaurus/` for affected documentation and update it in the same change.
 - Keep affected `AGENTS.md` aligned with current structure/workflows. Remove guidance duplicated by available skill.
