@@ -10,6 +10,7 @@ import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 import { BulkValuesDialogComponent } from '../../../../shared/ui/bulk-values-dialog.component';
 import { SplitAddButtonComponent } from '../../../../shared/ui/split-add-button.component';
+import { LayerStylesEditorComponent } from './layer-styles-editor.component';
 import { httpUrlValidationMessage } from '../../../../shared/http-url';
 import type {
   DatasetWebServiceConfigurationForm,
@@ -25,6 +26,9 @@ type ParameterCollection =
   | 'getFeatureInfoParameters'
   | 'getTileParameters';
 
+type LayerConfiguration = Extract<DatasetWebServiceConfigurationForm, { type: 'WMS' | 'WMTS' }>;
+type LayerForm = LayerConfiguration['layers'][number];
+
 @Component({
   selector: 'app-web-service',
   imports: [BulkValuesDialogComponent,
@@ -35,6 +39,7 @@ type ParameterCollection =
             DistributionConversionsComponent,
             ProvidersComponent,
             ReadonlyFieldComponent,
+            LayerStylesEditorComponent,
             ScalarParametersEditorComponent,
             SplitAddButtonComponent,
             WebServiceParametersComponent
@@ -191,9 +196,39 @@ export class WebServiceComponent {
     if (this.disabled || this.readonlyView || this.comparisonMode) return;
     const configuration = this.model?.configuration;
     if (configuration?.type === 'WMS' || configuration?.type === 'WMTS') {
-      configuration.layers.splice(index, 1);
+      const [removedLayer] = configuration.layers.splice(index, 1);
+      if (removedLayer && configuration.defaultLayer === removedLayer.name) {
+        configuration.defaultLayer = '';
+      }
       this.emitModelChange();
     }
+  }
+
+  protected setDefaultLayer(
+    configuration: LayerConfiguration,
+    layerName: string,
+    checked: boolean
+  ): void {
+    const normalizedName = layerName.trim();
+    if (checked && normalizedName) {
+      configuration.defaultLayer = layerName;
+    } else if (!checked && configuration.defaultLayer === layerName) {
+      configuration.defaultLayer = '';
+    }
+    this.emitModelChange();
+  }
+
+  protected updateLayerName(
+    configuration: LayerConfiguration,
+    layer: LayerForm,
+    name: string
+  ): void {
+    const wasDefault = configuration.defaultLayer === layer.name;
+    layer.name = name;
+    if (wasDefault) {
+      configuration.defaultLayer = name;
+    }
+    this.emitModelChange();
   }
 
   protected toggleVisibleOn(value: DatasetWebServiceForm['visibleOn'][number], checked: boolean): void {

@@ -1,0 +1,44 @@
+<section class="layer-styles-editor">
+  <header class="layer-styles-header">
+    <div>
+      <strong>Styles</strong>
+      <span>{{ model.styles.length }}</span>
+    </div>
+    @if (!disabled && !readonlyView) {
+      <button type="button" class="app-button app-button--primary" (click)="addStyle()">Add style</button>
+    }
+  </header>
+
+  @if (model.styles.length) {
+    <ul class="layer-style-list">
+      @for (style of model.styles; track $index) {
+        <li class="layer-style-row">
+          @if (readonlyView) {
+            <span class="layer-style-value">{{ style || 'Not specified' }}</span>
+          } @else {
+            <label class="layer-style-input">
+              <span class="app-visually-hidden">Style {{ $index + 1 }}</span>
+              <input class="app-input" type="text" [ngModel]="style" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateStyle($index, $event)" />
+            </label>
+          }
+
+          <label class="layer-style-default">
+            <input
+              type="checkbox"
+              [checked]="!!style.trim() && model.defaultStyle === style"
+              [disabled]="readonlyView || !style.trim()"
+              (change)="setDefaultStyle(style, $any($event.target).checked)"
+            />
+            <span class="detail-label">Default style <app-field-info field="defaultStyle" /></span>
+          </label>
+
+          @if (!disabled && !readonlyView) {
+            <button type="button" class="app-button app-button--ghost layer-style-remove" (click)="removeStyle($index)">Remove</button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="layer-style-empty">No styles configured.</p>
+  }
+</section>

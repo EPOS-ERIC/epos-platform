@@ -237,6 +237,48 @@ describe('WebServiceComponent', () => {
     expect(emissions).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('app-bulk-values-dialog')).toBeNull();
   });
+
+  it('selects the WMS default layer from the layer list and keeps it aligned when renamed', async () => {
+    const fixture = TestBed.createComponent(WebServiceComponent);
+    const model: DatasetWebServiceForm = {
+      ...webServiceModel(),
+      configuration: {
+        type: 'WMS',
+        capabilitiesUrl: 'https://example.org/wms',
+        defaultLayer: 'roads',
+        layers: [
+          { name: 'roads', defaultStyle: '', styles: [] },
+          { name: 'stations', defaultStyle: '', styles: [] }
+        ],
+        transparencyEditable: false,
+        defaultTransparency: true,
+        getMapParameters: [],
+        getFeatureInfoParameters: []
+      }
+    };
+    fixture.componentRef.setInput('model', model);
+    fixture.detectChanges();
+
+    const defaultLayerControls = fixture.nativeElement.querySelectorAll(
+      '.layer-default-field > input'
+    ) as NodeListOf<HTMLInputElement>;
+    expect(Array.from(defaultLayerControls, (control) => control.checked)).toEqual([true, false]);
+    expect(defaultLayerControls).toHaveLength(2);
+    expect(Array.from(defaultLayerControls).every((control) => control.closest('.layer-card') !== null)).toBe(true);
+
+    defaultLayerControls[1].checked = true;
+    defaultLayerControls[1].dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    if (model.configuration.type !== 'WMS') throw new Error('Expected WMS configuration');
+    expect(model.configuration.defaultLayer).toBe('stations');
+
+    const secondLayer = fixture.nativeElement.querySelectorAll('.layer-card')[1] as HTMLElement;
+    const secondLayerName = secondLayer.querySelector('label.detail-field input.app-input') as HTMLInputElement;
+    secondLayerName.value = 'seismic-stations';
+    secondLayerName.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(model.configuration.defaultLayer).toBe('seismic-stations');
+  });
 });
 
 function webServiceModel(): DatasetWebServiceForm {
