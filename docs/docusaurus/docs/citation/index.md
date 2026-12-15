@@ -96,4 +96,4 @@ If your organization is using the EPOS Platform open source and would like to be
 
 ## Questions?
 
-If you have questions about citing the EPOS Platform or need additional citation formats, please feel free to [open an issue on GitHub](https://github.com/EPOS-ERIC/epos-opensource/issues) or contact the EPOS team.
+If you have questions about citing the EPOS Platform or need additional citation formats, please feel free to [open an issue on GitHub](https://github.com/EPOS-ERIC/epos-platform/issues) or contact the EPOS team.

@@ -22,7 +22,7 @@ var debug bool
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use:   "epos-cli",
+	Use:   "epos",
 	Short: "Manage EPOS environments and utilities.",
 	Long:  "Manage EPOS environments and utilities. Use the docker and k8s command groups to work with local Docker Compose and Kubernetes environments. Run the CLI without a command to open the terminal UI.",
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {

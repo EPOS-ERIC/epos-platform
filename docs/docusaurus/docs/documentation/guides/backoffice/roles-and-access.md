@@ -2,7 +2,7 @@
 title: Backoffice roles and access
 ---
 
-A **concept** is a top-level catalogue area such as **Data**. A **group** organizes resources within a concept and sets the scope of access. A **membership** connects your account to a group. Roles and direct permissions determine which actions you can take there.
+Use this guide to find the role you need, check your access, or review requests as an administrator. A **group** organizes resources and scopes access; a **membership** connects your account to a group. Your roles and any direct permissions determine what you can do.
 
 ## Which role do I need?
 
@@ -11,11 +11,11 @@ A **concept** is a top-level catalogue area such as **Data**. A **group** organi
 - To approve group membership requests or manage group settings, ask for `GROUP_ADMIN`.
 - `ADMIN` is for deployment-wide administration, not dataset contribution.
 
-For your first role, follow [Request access to a group](./join-a-group.md). Group administrators assign roles; the role you request is not guaranteed.
+For your first membership, follow [Request access to a group](./join-a-group.md). An administrator will review your request and assign roles; the role you request is not guaranteed.
 
 ## Roles
 
-Roles grant sets of permissions. A user can have more than one role, and administrators can grant individual permissions. Check **Direct permissions** and **Role permissions** in **My memberships** if the UI differs from what you expect.
+Roles grant sets of permissions. You can have more than one role in a group, and an administrator can also grant individual permissions directly.
 
 ### Global admin (`ADMIN`)
 
@@ -27,13 +27,67 @@ This role applies within its assigned group. Group admins can manage group membe
 
 ### Editor (`EDITOR`)
 
-This role applies within its assigned group. Editors can create and edit drafts, preview them on the Platform, submit them for review, and manage their own draft workflow.
+This role applies within its assigned group. Editors can create and edit drafts, preview them on the Platform, submit them for review, and manage draft workflow actions in that group.
 
 ### Reviewer (`REVIEWER`)
 
 This role applies within its assigned group. Reviewers can review submitted versions and publish or reject them.
 
-Administrators can grant additional direct permissions. Some permissions are global and others apply to one group. A direct permission adds access without assigning a role.
+## Check your access
+
+Open **My memberships** and find your group. **Assigned roles** shows your roles; expand **Role permissions** to see the permissions they grant, or **Direct permissions** to see permissions granted separately. These lists describe group access; global permissions apply across the deployment.
+
+![Active group membership with assigned roles, permission sections, and Request role highlighted](/img/backoffice/backoffice-roles-membership-access.png)
+
+## Request access or another role
+
+For your first membership, follow [Request access to a group](./join-a-group.md). If you are already an active member, select **Request role** on that group's card, choose the additional role you need, and submit your request. An administrator will review it. `GROUP_ADMIN` is not a contributor request option; ask an authorized administrator to assign it.
+
+## Approve a request
+
+Before we start, open the appropriate Requests page: group administrators can select **Manage Group -> Requests** within their group; global administrators can select **Manage -> Requests** to review requests across groups.
+
+![Global Administration page with Requests highlighted](/img/backoffice/backoffice-guide-manage-requests-home.png)
+
+1. Find the request under **Membership Requests** or **Role Requests** and check the user, group, and requested role.
+2. For a membership request, select the appropriate roles and choose **Accept and assign**. If your account can manage memberships but cannot assign roles, the button will say **Accept membership** instead.
+3. For an additional role request, choose **Accept role**. For either kind of request, choose **Reject** if it is not appropriate.
+4. Ask the contributor to check **My memberships** for the result.
+
+![Membership request with requested group, roles to assign, and Accept and assign highlighted](/img/backoffice/backoffice-roles-membership-request.png)
+
+Use **Manage Group -> Members** to inspect active members and adjust roles or permissions if your account allows it. Only an administrator with global role-management permission can assign `GROUP_ADMIN`. For email preferences, see [Email notifications](./notifications.md).
+
+## Change a member's access
+
+Administrators with the relevant role or permission management access can change access for active group members. Changes to checkboxes are saved as they are made; check the user, group, and scope before making changes.
+
+### Within a group
+
+1. Open the group and select **Manage Group -> Members**.
+2. Find the member and select **Manage**. This will open the member's access settings.
+
+   ![Group member list with Manage highlighted for an example editor](/img/backoffice/backoffice-roles-group-member-list.png)
+
+3. Under **Roles**, select or clear the roles the member needs. Expand **Direct permissions** to grant or remove individual permissions. **Role permissions** lists permissions inherited from roles; those cannot be removed individually while the role grants them.
+
+   ![Group member access dialog with roles and direct permissions highlighted](/img/backoffice/backoffice-roles-group-member-access.png)
+
+The screenshot shows a global administrator's view. Group role managers can assign `EDITOR` and `REVIEWER`; assigning or removing `GROUP_ADMIN` requires global role-management permission. Available controls depend on your permissions.
+
+### Across the deployment
+
+1. Select **Manage -> Members**, find the user, and select **Manage**. This will open the user's access settings.
+
+   ![Global users list with Manage highlighted for an example editor](/img/backoffice/backoffice-roles-global-member-list.png)
+
+2. Under **Global Access**, use **Roles** or **Direct Permissions** to manage deployment-wide access, if your account has the required global permissions.
+
+   ![User access dialog with global Administrator role and direct permissions highlighted](/img/backoffice/backoffice-roles-global-user-access.png)
+
+3. Find an active group membership in the same dialog to change its **Roles** or **Direct permissions**. These changes apply to that group, not the whole deployment.
+
+   ![User access dialog with group roles and direct permissions highlighted](/img/backoffice/backoffice-roles-global-group-access.png)
 
 ## Group permissions
 
@@ -126,21 +180,3 @@ Global resource permissions apply to resources in any group.
 **Manage converters** <span id="global-converter-manage"> </span> (`global.converter.manage`) allows managing conversion plugins and their distribution relations.
 
 **Read monitoring targets** <span id="global-monitoring-read"> </span> (`global.monitoring.read`) allows reading published distribution monitoring targets.
-
-## Request access or another role
-
-On an active membership card, select **Request role** if you need an additional role in the same group. `GROUP_ADMIN` is assigned by an authorized administrator; it isn't a contributor request option. For a first membership, follow [Request access to a group](./join-a-group.md).
-
-## Approve a request
-
-1. As a group admin, open the group and select **Manage Group -> Requests**. As a global admin, select **Manage -> Requests** for requests across the deployment.
-2. Check the group and requested role. Select the roles the user needs, then choose **Accept and assign**. If the request isn't appropriate, choose **Reject**.
-3. Ask the contributor to check their **My memberships** page for the result.
-
-![Global Administration page with Requests highlighted](/img/backoffice/backoffice-guide-manage-requests-home.png)
-
-The Requests page separates membership requests from requests for additional roles. Open a pending membership request, select the roles to assign, and choose **Accept and assign**.
-
-![Global Requests page with a pending membership request and role choices](/img/backoffice/backoffice-guide-manage-requests.png)
-
-Use **Manage Group -> Members** to inspect active members and adjust roles or permissions if your account allows it. To change email preferences, see [Email notifications](./notifications.md).

@@ -4,7 +4,7 @@ title: "Start using the Platform"
 
 # Start using the Platform
 
-The EPOS Platform helps end users discover, visualize, and access geospatial data services from one catalogue interface. These guides walk through common ways of using the Platform with the Santorini area as a consistent example, so you can learn the main interface patterns for exploring services, using prepared `Scientific Examples`, and moving into notebook-based analysis.
+The EPOS Platform helps end users discover, visualize, and access geospatial data services from one catalogue interface. These guides use the Santorini area to demonstrate catalogue exploration and prepared `Scientific Examples`.
 
 No matter which path you choose, the same core features appear throughout the Platform:
 
@@ -28,8 +28,4 @@ To add a resource to the catalogue, follow the [Backoffice publishing walkthroug
 
 ### How to explore the Platform interface
 
-Use [How to explore the Platform interface](./explore-platform-interface.md) to learn the main interactive approach: search for an area, apply filters, open services, compare views, share the result, and use `Scientific Examples` as prepared starting points.
-
-### How to use Jupyter Notebooks in the Virtual Research Environment
-
-Use [How to use Jupyter Notebooks in the Virtual Research Environment](./use-jupyter-notebooks-vre.md) when you want to move from the standard Platform views into notebook-based analysis in a VRE.
+Use [How to explore the Platform interface](./explore-platform-interface.md) to search an area, filter the catalogue, compare services, and save or share a workspace.

@@ -15,7 +15,7 @@ The EPOS Platform natively supports or extends the following key data formats:
 *   **[GeoJSON](./geojson.md):** A widely used open standard for encoding geographic data structures using JSON. The EPOS Platform extends GeoJSON to include additional properties for enhanced visualization.
 *   **[CoverageJSON (CovJSON)](./coveragejson/index.md):** A format for encoding spatiotemporal data, such as grids and time series, using JSON. The EPOS Platform extends CovJSON to support specific geophysical data visualization needs.
 *   **WMS (Web Map Service):** An OGC standard for requesting geo-registered map images from distributed geospatial databases.
-*   **WFS (Web Feature Service):** An OGC standard that defines a web interface for querying and editing vector geographic features.
+*   **WFS (Web Feature Service):** An OGC standard for querying and retrieving vector geographic features. The Platform uses WFS GetFeature requests; it does not edit features.
 
 ## Importance of Data Formats in EPOS
 

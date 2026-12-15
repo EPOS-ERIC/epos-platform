@@ -6,7 +6,13 @@ title: "How to explore the Platform interface"
 
 Use the EPOS Platform interface to move from a place on the map to a set of services you can inspect, compare, and share.
 
-The exact service names, labels, and result list may vary between deployments. What stays the same is the overall flow: start from an area of interest, narrow the catalogue, open useful services, compare the available views, and save the result when the workspace becomes useful.
+:::info[Guide note]
+
+This guide was written some time ago. Interface elements and service names may have changed slightly, but the overall interaction process remains the same.
+
+:::
+
+The exact service names, labels, and result list may vary between deployments.
 
 ## Before you begin
 
@@ -56,7 +62,7 @@ Once the request finishes, the map and any other available views update to refle
 
 ## Compare the available views
 
-The same data returned by a service can sometimes be visualized in multiple ways. What makes the Platform useful is not just that these views exist, but that they stay tied to the same underlying data while you move between them.
+Some services support multiple views of the same returned data.
 
 ### Inspect the map and table views
 
@@ -74,7 +80,7 @@ If the service exposes an **Access URL** or **Endpoint URL**, this is also the p
 
 ## Add supporting layers
 
-Once one core service is in place, we can start building context around it. The idea is not just to collect more layers, but to add layers that help explain what we are already seeing.
+Add supporting layers to put the main service in context.
 
 ### Add a fault layer
 
@@ -138,7 +144,7 @@ From there, use the trace selector above the graph to add the components you wan
 
 ![Use graph view to inspect the three GNSS components interactively](/img/platform-usage-guides/santorini-graph-view.jpg)
 
-Now we are looking at the same area through yet another lens: not just where the station is, but how its time series behaves over time. This is a good example of how the Platform lets you move from discovery to a more analytical view without leaving the same workspace.
+Graph view shows how the station's time series changes over time, within the same workspace.
 
 ## Save and share the workspace
 
@@ -146,11 +152,11 @@ Once the workspace contains the services and filters you care about, it is worth
 
 ![Use the Share button to generate a permanent link for the current setup](/img/platform-usage-guides/santorini-share-link.jpg)
 
-That link can preserve the map extent, selected services, and active filters, which makes it useful when you want to send the setup to a colleague, reopen it later, or use it as a teaching starting point. It is also worth remembering that this is different from the preconfigured examples in `Scientific Examples`: the share link preserves the state we just built in the current session.
+The link preserves the map extent, selected services, and active filters so you can share or reopen the workspace. Unlike `Scientific Examples`, it captures the current session state.
 
 ## Use Scientific Examples as a prepared starting point
 
-Up to this point, we have built a workspace manually by choosing services, applying filters, and configuring the views ourselves. The Platform also includes a feature based on the same idea: instead of building that curated workspace by hand, we can open one that has already been prepared in the deployment for a specific use case.
+`Scientific Examples` are deployment-provided workspaces prepared for specific use cases.
 
 That feature appears under `Scientific Examples` in the top toolbar. Opening it brings up the list of curated examples available in the current deployment.
 
@@ -160,11 +166,11 @@ For this Santorini example, we can select `Geodynamic activity near Santorini, G
 
 ![Choose the Santorini example, inspect its description and services, and load it](/img/platform-usage-guides/scientific-example-santorini.jpg)
 
-What gets set up is not just the map position. Depending on how the example was prepared, it can bring back a full workspace state with selected services, configured parameters, and active views already arranged for a specific use case.
+Depending on how it was prepared, an example can restore selected services, configured parameters, and active views as well as the map position.
 
 ![Loaded Santorini preconfigured workspace with services already restored](/img/platform-usage-guides/santorini-saved-workspace.jpg)
 
-Once the example is open, we can inspect the service details, adjust filters, switch between views, create a fresh share link from the restored state, or continue into notebook-based analysis in a VRE. That is why `Scientific Examples` is useful for onboarding, teaching, and demos: it gives us a strong prepared starting point, but still leaves the interface fully explorable.
+Once the example is open, inspect service details, adjust filters, switch views, or create a fresh share link from the restored state. `Scientific Examples` provide a prepared starting point that remains fully explorable.
 
 ## Tip: Reuse the same Favorites in another area
 
@@ -176,8 +182,4 @@ That can save a lot of time when you already know which services help answer a r
 
 ---
 
-We have now gone through the main way of exploring the Platform: start from a place, narrow the catalogue, open and configure useful services, compare the available views, and save a workspace worth keeping. Santorini is only the example here; once this flow feels familiar, you can repeat the same approach in other areas and adapt it to other questions you want to explore in the Platform.
-
-## Next steps
-
-If you want to take the same exploration further and move from interactive use of the interface into notebook-based analysis, continue with [How to use Jupyter Notebooks in the Virtual Research Environment](./use-jupyter-notebooks-vre.md).
+Repeat this workflow in other areas with services relevant to your question. Santorini is only the example.

@@ -17,7 +17,7 @@ build-release:
 
 install: build
 	install -d $(PREFIX)/bin
-	install -m 755 $(BIN) $(PREFIX)/bin/$(BIN)
+	install -m 755 $(BIN) $(PREFIX)/bin/epos
 
 clean:
 	rm -f $(BIN) $(BIN)-* || true

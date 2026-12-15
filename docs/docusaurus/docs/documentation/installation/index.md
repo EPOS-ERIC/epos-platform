@@ -4,25 +4,14 @@ title: Install and Deploy
 
 # Install and Deploy EPOS Platform
 
-The EPOS open source CLI (`epos-opensource`) is the primary way to deploy, configure, and manage EPOS Platform environments.
+The EPOS CLI (`epos-cli`, invoked with the `epos` command) is the primary way to deploy, configure, and manage EPOS Platform environments.
 
 ![EPOS CLI TUI](/img/tui-details.png)
 
-## What's New in v2.0.0
+## Requirements
 
-Starting from `v2.x`, environment management is config-driven:
-
-- **Docker** uses YAML config (`docker-config.yaml`) rendered into `.env` and `docker-compose.yaml`.
-- **K8s** uses an embedded [Helm](https://helm.sh/) chart with values from `k8s-config.yaml`.
-- Both command groups support `export`, `render`, and `get` workflows.
-
-:::warning[Breaking Change in v2.0.0]
-
-Updating to `v2.0.0` resets the CLI local database.
-
-Previously deployed environments will no longer appear in CLI lists after the update, even if Docker containers or Kubernetes resources still exist. Clean old resources manually with Docker or `kubectl` if needed.
-
-:::
+- **Docker deployments:** Docker Engine and Docker Compose support, with Docker running.
+- **Kubernetes deployments:** `kubectl` installed and configured for the target cluster. Helm is embedded in the CLI; you do not need to install Helm separately.
 
 ## Core Concepts
 
@@ -39,24 +28,24 @@ Use this workflow when you want to customize an environment before deployment:
 
 ```bash
 # 1) Export default templates
-epos-opensource docker export ./my-config
-epos-opensource k8s export ./my-config
+epos docker export ./my-config
+epos k8s export ./my-config
 
 # 2) Edit generated files
 # - ./my-config/docker-config.yaml
 # - ./my-config/k8s-config.yaml
 
 # 3) Render files locally for review (optional)
-epos-opensource docker render my-docker --config ./my-config/docker-config.yaml --output ./rendered/docker
-epos-opensource k8s render my-k8s --config ./my-config/k8s-config.yaml --output ./rendered/k8s
+epos docker render my-docker --config ./my-config/docker-config.yaml --output ./rendered/docker
+epos k8s render my-k8s --config ./my-config/k8s-config.yaml --output ./rendered/k8s
 
 # 4) Deploy using your config
-epos-opensource docker deploy my-docker --config ./my-config/docker-config.yaml
-epos-opensource k8s deploy my-k8s --config ./my-config/k8s-config.yaml
+epos docker deploy my-docker --config ./my-config/docker-config.yaml
+epos k8s deploy my-k8s --config ./my-config/k8s-config.yaml
 
 # 5) Inspect currently applied config
-epos-opensource docker get my-docker --output ./applied-docker-config.yaml
-epos-opensource k8s get my-k8s --output ./applied-k8s-config.yaml
+epos docker get my-docker --output ./applied-docker-config.yaml
+epos k8s get my-k8s --output ./applied-k8s-config.yaml
 ```
 
 ## Getting Help
@@ -64,60 +53,68 @@ epos-opensource k8s get my-k8s --output ./applied-k8s-config.yaml
 The CLI has built-in help for every command:
 
 ```bash
-epos-opensource              # Launch interactive TUI
-epos-opensource --help       # Root help
-epos-opensource docker --help
-epos-opensource k8s --help
-epos-opensource init-config --help
-epos-opensource update --help
+epos              # Launch interactive TUI
+epos --help       # Root help
+epos docker --help
+epos k8s --help
+epos init-config --help
+epos update --help
 ```
 
 For TUI-specific behavior and keyboard navigation, see [Terminal User Interface (TUI)](./tui.md).
 
 ## Installation
 
-### Installation Script (Linux/macOS/WSL)
+### Installation Script (Linux/macOS)
+
+The installer supports macOS on Intel or Apple silicon and Linux on `amd64`. Linux `arm64` is not currently supported. It installs `epos` in `/usr/local/bin` when writable; otherwise it uses `~/.local/bin` and prints PATH setup instructions if needed.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EPOS-ERIC/epos-opensource/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EPOS-ERIC/epos-platform/main/cli/install.sh | bash
 ```
 
 :::caution
 
-Inspect scripts before running them. You can review the installer source code [here](https://raw.githubusercontent.com/EPOS-ERIC/epos-opensource/main/install.sh).
+Inspect scripts before running them. You can review the installer source code [here](https://github.com/EPOS-ERIC/epos-platform/blob/main/cli/install.sh).
 
 :::
 
 ### Pre-built Binaries (Windows, Linux, macOS)
 
-1. Download the appropriate binary from the [releases page](https://github.com/EPOS-ERIC/epos-opensource/releases).
-2. Make it executable and place it in your `PATH` (Linux/macOS example):
+Release binaries are available for Linux `amd64`, macOS `amd64` and `arm64`, and Windows `amd64`. Linux `arm64` has no release binary.
+
+1. Download the binary for your platform from the [releases page](https://github.com/EPOS-ERIC/epos-platform/releases).
+2. On Linux or macOS, rename it to `epos`, make it executable, and place it in your `PATH`:
 
    ```shell
-   chmod +x epos-opensource-{your-version}
-   mv epos-opensource-{your-version} /usr/local/bin/epos-opensource
+   mv epos-cli-{your-os}-{your-arch} epos
+   chmod +x epos
+   sudo install -m 755 epos /usr/local/bin/epos
    ```
 
-3. On Windows, place `epos-opensource.exe` in a folder included in your `Path` environment variable.
+3. On Windows, rename `epos-cli-windows-amd64.exe` to `epos.exe` and place it in a folder included in your `Path` environment variable.
 
 ### Build from Source
 
-If you have Go installed (version `1.26` or later):
+If you have Go `1.27.4` or later installed:
 
 ```shell
-go install github.com/EPOS-ERIC/epos-opensource@latest
+git clone https://github.com/EPOS-ERIC/epos-platform.git
+cd epos-platform/cli
+go build -o epos .
+sudo install -m 755 epos /usr/local/bin/epos
 ```
 
 ## Verify Installation
 
 ```bash
-epos-opensource --version
+epos --version
 ```
 
 ## Updating the CLI
 
 ```bash
-epos-opensource update
+epos update
 ```
 
 The updater prompts before major upgrades and links to release notes.
@@ -133,8 +130,4 @@ The updater prompts before major upgrades and links to release notes.
 
 If you encounter issues, open an issue on GitHub:
 
-[**Open an Issue on GitHub**](https://github.com/EPOS-ERIC/epos-opensource/issues)
-
-## Troubleshooting
-
-For solutions to common issues, see [Troubleshooting](./troubleshooting.md).
+[**Open an Issue on GitHub**](https://github.com/EPOS-ERIC/epos-platform/issues)

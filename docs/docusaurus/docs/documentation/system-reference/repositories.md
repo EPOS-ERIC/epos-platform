@@ -34,7 +34,7 @@ Backend services live in separate folders:
 
 ## Deployment and development
 
-- `cli/` contains the `epos-opensource` command-line tool for managing deployments. See [Install and Deploy](../installation/index.md).
+- `cli/` contains the `epos-cli` command-line tool (run as `epos`) for managing deployments. See [Install and Deploy](../installation/index.md).
 - `docker/` contains Docker assets for local development and CI.
 - `helm/` contains the repository's Helm chart.
 - `tests/contract/` contains contract tests.

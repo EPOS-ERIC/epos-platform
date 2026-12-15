@@ -6,19 +6,21 @@ import RemoteCodeBlock from '@site/src/components/RemoteCodeBlock';
 
 # Managing Kubernetes Deployments
 
-This guide covers the `epos-opensource k8s` commands for deploying and managing EPOS on Kubernetes.
+This guide covers the `epos k8s` commands for deploying and managing EPOS on Kubernetes.
 
-Starting from `v2.x`, K8s deployments are managed through an embedded [Helm](https://helm.sh/) chart and YAML values.
+Kubernetes deployments use an embedded [Helm](https://helm.sh/) chart and YAML configuration. Cluster commands use the current `kubectl` context unless you pass `--context`; `epos k8s list` checks all configured contexts by default.
 
 ## Prerequisites
 
 - A running Kubernetes cluster
 - `kubectl` installed and configured
-- An ingress controller using class `nginx`
+- Permission to create and manage namespaces, workloads, services, ingresses, and persistent volume claims
+- A default `StorageClass` that can provision `ReadWriteOnce` persistent volume claims
+- An ingress controller using class `nginx` (the embedded chart uses this class)
 
 :::info
 
-You do **not** need to install Helm CLI separately. Helm logic is embedded in the `epos-opensource` cli.
+You do **not** need to install Helm CLI separately. Helm logic is embedded in the `epos` CLI.
 
 :::
 
@@ -27,120 +29,107 @@ You do **not** need to install Helm CLI separately. Helm logic is embedded in th
 ### 1. Deploy a New Environment
 
 ```bash
-epos-opensource k8s deploy my-kube-platform
+epos k8s deploy my-kube-platform
 ```
 
-`k8s deploy` creates a namespace and deploys EPOS services using the embedded Helm chart and config values. Use it for first-time creation of a new environment in the cluster. If you want to inspect generated manifests first, run `k8s render` (optionally providing a custom config file); if the environment already exists, use `k8s update` instead.
+`k8s deploy` creates a namespace named after the environment and installs the embedded chart. Use it for a new environment. Render manifests first with `k8s render` if you want to review the resources before deployment; update an existing environment with `k8s update`.
 
 Useful options:
 
-- `--config <path>`: use a custom `k8s-config.yaml`
-- `--context <name>`: choose kubectl context
-- `--timeout <duration>`: override default timeout (`5m`)
+- `--config <path>`: use a complete custom `k8s-config.yaml`
+- `--context <name>`: select the Kubernetes context (defaults to the current context)
+- `--timeout <duration>`: set operation timeout (default: `5m`)
 
-### 2. Populate with Example Data
-
-```bash
-epos-opensource k8s populate my-kube-platform --example
-```
-
-`k8s populate` loads metadata into the running environment using bundled examples (`--example`) or your `.ttl` files. Use it after deployment or after a reset when you need fresh metadata ingestion. If old populated data must be removed first, run `k8s clean` before populating.
-
-If you are ingesting custom metadata instead of bundled examples, pass one or more `.ttl` file or directory paths:
+### 2. List Environments
 
 ```bash
-epos-opensource k8s populate my-kube-platform ./metadata ./more-data/file.ttl
+epos k8s list
 ```
 
-### 3. List Environments
+`k8s list` discovers EPOS environments and shows each environment's context and endpoint URLs.
+
+By default, it checks all available `kubectl` contexts. Use `--context <name>` to check only one.
+
+### 3. Update an Environment
 
 ```bash
-epos-opensource k8s list
+epos k8s update my-kube-platform
 ```
 
-`k8s list` discovers EPOS environments and shows their context and endpoint URLs. Use it as a quick inventory of what is deployed and where it is reachable, then continue with whichever command fits your next step (for example `k8s get`, `k8s update`, `k8s populate`, `k8s clean`, or `k8s delete`).
-
-By default, this checks all available kubectl contexts. Use `--context` to scope to one context.
-
-### 4. Update an Environment
-
-```bash
-epos-opensource k8s update my-kube-platform
-```
-
-`k8s update` updates an existing environment using its applied config or a file passed with `--config`. Use it for iterative changes without redeploying an environment. A safe workflow is to export current values with `k8s get`, edit them, and apply with `k8s update --config`; use `k8s deploy` for new environment.
+Without `--config`, `k8s update` reuses the environment's applied config. Pass a complete config file to apply changes. Use `k8s deploy` for a new environment.
 
 Useful options:
 
-- `--config <path>`: apply custom YAML config
-- `--reset`: reset to embedded default config (see [Default K8s Config](#default-k8s-config))
-- `--force`: reinstall from scratch (delete namespace + reinstall)
+- `--config <path>`: apply a complete YAML config
+- `--context <name>`: select the Kubernetes context
+- `--timeout <duration>`: set operation timeout (default: `5m`)
+- `--force` (`-f`): delete and reinstall the environment
 
-### 5. Clean Environment Data
+:::danger[Use `--force` with care]
 
-```bash
-epos-opensource k8s clean my-kube-platform
-```
-
-`k8s clean` runs cleanup jobs to remove populated data without a full redeploy. Use it when you want to reset data but keep the same namespace and deployment. After cleaning, run `k8s populate` to ingest data again; use `k8s delete` if you need complete removal of all resources.
-
-### 6. Delete an Environment
-
-```bash
-epos-opensource k8s delete my-kube-platform
-```
-
-`k8s delete` deletes the environment namespace and associated resources. Use it for permanent cleanup of one or more environments. It is good practice to check names and contexts with `k8s list` first; if you only need a data reset, use `k8s clean` instead.
-
-:::warning
-
-`delete` removes the namespace and all associated resources.
+Force update deletes the entire namespace before reinstalling, including unrelated resources and persistent volume claims. It does not prompt for confirmation; AAI data may be lost. Backing storage may be deleted or retained according to the storage reclaim policy.
 
 :::
 
-Use `--force` to skip confirmation.
+### 4. Delete an Environment
+
+```bash
+epos k8s delete my-kube-platform
+```
+
+`k8s delete` uninstalls the Helm release and deletes the environment namespace. You can pass multiple environment names. Check names and contexts with `k8s list` first.
+
+:::warning
+
+`delete` removes the entire namespace, including unrelated resources and persistent volume claims. Backing storage may be deleted or retained according to the storage reclaim policy. The command prompts for confirmation by default.
+
+:::
+
+Use `--force` (`-f`) to skip confirmation. `--context <name>` selects the Kubernetes context; `--timeout <duration>` sets the operation timeout (default: `5m`).
 
 ## Config-First Workflow
 
 ### 1. Export the Default K8s Template
 
 ```bash
-epos-opensource k8s export ./my-k8s-config
+epos k8s export ./my-k8s-config
 ```
 
-`k8s export` writes the default `k8s-config.yaml` template to the target directory. Use it to begin customization from a valid default config, then edit the file and continue with `k8s render`, `k8s deploy --config` or `k8s update --config`.
+`k8s export` writes a complete `k8s-config.yaml` with generated credentials to the target directory. Use it as the starting point for customization. Exporting again replaces the existing file. Config files are not merged with defaults; pass the full exported file to `--config`. Keep credentials private and do not commit them.
 
 This creates `./my-k8s-config/k8s-config.yaml`.
 
 Default template: see [Default K8s Config](#default-k8s-config).
 
+The defaults use `localhost` for the domain and ingress host. For a remotely accessible deployment, set these values to the host name routed to your `nginx` ingress controller, and configure TLS as needed.
+
 ### 2. Render Manifests Locally
 
 ```bash
-epos-opensource k8s render my-kube-platform --config ./my-k8s-config/k8s-config.yaml --output ./rendered-k8s
+epos k8s render my-kube-platform --config ./my-k8s-config/k8s-config.yaml --output ./rendered-k8s
 ```
 
-`k8s render` renders Kubernetes manifests from config without deploying to a cluster. Use it for review, diff, or CI validation before applying changes. After review, apply the same config with `k8s deploy --config` for new environments or `k8s update --config` for existing ones.
+`k8s render` generates manifests locally without deploying to a cluster. If `--output` is omitted, files are written to the current directory and can overwrite existing files. If you set `--output`, choose a directory that does not already exist. Review the manifests, then apply the same config with `k8s deploy --config` or `k8s update --config`.
 
 ### 3. Deploy or Update with Config
 
 ```bash
-epos-opensource k8s deploy my-kube-platform --config ./my-k8s-config/k8s-config.yaml
-epos-opensource k8s update my-kube-platform --config ./my-k8s-config/k8s-config.yaml
+epos k8s deploy my-kube-platform --config ./my-k8s-config/k8s-config.yaml
+epos k8s update my-kube-platform --config ./my-k8s-config/k8s-config.yaml
 ```
 
-These commands apply your custom config for creation (`deploy`) or modification (`update`). Use this path for repeatable, version-controlled environment changes. For updates, you can start with `k8s get`, edit the exported config, and apply it back with `--config`.
+These commands apply the full config during creation (`deploy`) or modification (`update`). To modify an existing environment, start from `k8s get`, edit the resulting config, and apply it with `--config`. Protect config files because they contain environment credentials.
 
 ### 4. Inspect Applied Config
 
 ```bash
-epos-opensource k8s get my-kube-platform --output ./applied-k8s-config.yaml
+epos k8s get my-kube-platform --output ./applied-k8s-config.yaml
 ```
 
-`k8s get` prints the configuration currently applied to an environment (or writes it to `--output`). Use it for audit, backup, and as a safe baseline for updates. A common flow is to export with `k8s get`, edit the YAML, and apply it with `k8s update --config`.
+`k8s get` prints the applied config as YAML or writes it to the path passed with `--output`. Use it as a baseline for updates. The output contains environment credentials; store it securely and keep it out of source control.
 
 If `--output` is omitted, YAML is printed to stdout.
 
 ## Default K8s Config
 
-<RemoteCodeBlock url="https://raw.githubusercontent.com/EPOS-ERIC/epos-opensource/refs/heads/main/pkg/k8s/config/helm/values.yaml" language="yaml" />
+<RemoteCodeBlock url="https://raw.githubusercontent.com/EPOS-ERIC/epos-platform/refs/heads/main/cli/pkg/k8s/config/helm/values.yaml" language="yaml" />

@@ -6,98 +6,87 @@ import RemoteCodeBlock from '@site/src/components/RemoteCodeBlock';
 
 # Managing Docker Deployments
 
-This guide covers the `epos-opensource docker` commands for deploying and managing EPOS locally with Docker Compose.
+This guide covers the `epos docker` commands for deploying and managing EPOS locally with Docker Compose.
 
-Starting from `v2.x`, Docker deployments are managed through YAML config and rendered [Docker Compose](https://docs.docker.com/compose/) runtime files.
+Docker deployments use YAML configuration rendered as [Docker Compose](https://docs.docker.com/compose/) runtime files. Install Docker Engine with the Compose plugin and start Docker before running these commands.
 
 ## Common Workflow
 
 ### 1. Deploy a New Environment
 
 ```bash
-epos-opensource docker deploy my-epos-platform
+epos docker deploy my-epos-platform
 ```
 
 `docker deploy` creates a new Docker Compose EPOS environment from the embedded defaults or a file passed with `--config`. Use it for first-time creation of a new environment. If you want to inspect generated runtime files first, run `docker render` (optionally providing a custom config file); if the environment already exists, use `docker update` instead.
 
-### 2. Populate with Example Data
+The CLI pulls images that are not already local. Use `--update-images` (`-u`) to pull images even when a local copy exists.
+
+### 2. List Environments
 
 ```bash
-epos-opensource docker populate my-epos-platform --example
+epos docker list
 ```
 
-`docker populate` loads metadata into the environment from bundled examples (`--example`) or from your `.ttl` files. Use it right after deployment or after a reset when you need fresh data. If you want to clear existing populated data first, run `docker clean` before it.
+`docker list` shows Docker environments tracked in the CLI's local database, with GUI, API, Backoffice, and (when enabled) Grafana URLs.
 
-If you are ingesting custom metadata instead of bundled examples, pass one or more `.ttl` file or directory paths:
+### 3. Update an Environment
 
 ```bash
-epos-opensource docker populate my-epos-platform ./metadata ./more-data/file.ttl
+epos docker update my-epos-platform
 ```
 
-### 3. List Environments
-
-```bash
-epos-opensource docker list
-```
-
-`docker list` shows all Docker environments tracked by the CLI, together with GUI, API, and Backoffice URLs. Use it as a quick inventory of what is deployed and where it is reachable, then continue with whichever command fits your next step (for example `docker get`, `docker update`, `docker populate`, `docker clean`, or `docker delete`).
-
-### 4. Update an Environment
-
-```bash
-epos-opensource docker update my-epos-platform
-```
-
-`docker update` updates an existing environment using its applied config or a custom one passed with `--config`. Use it for iterative changes without redeploying an environment. A safe workflow is to export current values with `docker get`, edit them, and apply with `docker update --config`; use `docker deploy` for a new environment.
+Without `--config`, `docker update` reuses the environment's applied configuration. Pass a full configuration file to change settings. Use `docker deploy` for a new environment.
 
 Useful options:
 
 - `--config <path>`: apply a custom YAML config
-- `--update-images`: pull images before starting
-- `--force`: recreate containers from scratch
-- `--reset`: reset to embedded default config (see [Default Docker Config](#default-docker-config))
+- `--update-images` (`-u`): pull images before starting
+- `--force` (`-f`): remove and recreate containers and volumes; prompts for confirmation
 
-### 5. Clean Environment Data
+`--force` removes managed volumes and can permanently delete environment data. Use it only when you intend to reset those volumes.
+
+### 4. Clean Environment Data
 
 ```bash
-epos-opensource docker clean my-epos-platform
+epos docker clean my-epos-platform
 ```
 
-`docker clean` removes populated data and ingestion records, then restarts services and restores base ontologies while keeping the same deployment. Use it when you need a data reset without tearing the environment down. After cleaning, run `docker populate` to load data again; use `docker delete` if you need complete removal of all resources.
+`docker clean` removes managed Scientific Metadata, Data Accessor, Portal Configurator, and telemetry volumes, clears tracked ingested-file records, and restarts the environment. It preserves the Converter database, AAI data, and external resources. Use it to reset managed data without deleting the deployment.
 
 :::warning
 
-`clean` permanently removes populated environment data.
+`clean` permanently deletes the managed data listed above. The command prompts for confirmation by default.
 
 :::
 
-Use `--force` to skip confirmation.
+Use `--force` (`-f`) to skip confirmation.
 
-### 6. Delete an Environment
+### 5. Delete an Environment
 
 ```bash
-epos-opensource docker delete my-epos-platform
+epos docker delete my-epos-platform
 ```
 
-`docker delete` permanently removes the Docker environment, including containers, volumes, and tracked metadata. Use it for full removal of one or more environments. It is best to confirm targets with `docker list` first; if you only need a data reset, use `docker clean` instead.
+`docker delete` stops and removes the environment's containers, managed volumes, and CLI tracking records. You can pass multiple environment names to delete more than one. Check names with `docker list` first; use `docker clean` if you want to keep the deployment.
 
 :::warning
 
-`delete` permanently removes the full Docker environment (containers, volumes, and metadata).
+`delete` permanently removes containers, managed volumes, and tracked metadata. Docker external resources are not removed.
 
 :::
 
-Use `--force` to skip confirmation.
+Use `--force` (`-f`) to skip confirmation.
 
 ## Config-First Workflow
 
 ### 1. Export the Default Docker Template
 
 ```bash
-epos-opensource docker export ./my-docker-config
+epos docker export ./my-docker-config
 ```
 
-`docker export` writes the default `docker-config.yaml` template to the target directory. Use it to begin customization from a valid default config, then edit the file and continue with `docker render`, `docker deploy --config` or `docker update --config`.
+`docker export` writes a complete `docker-config.yaml` with generated credentials to the target directory. Use this file as the starting point for customization. Exporting again replaces the existing file. Config files are not merged with defaults; pass the full exported file to `--config`. Keep credentials private and do not commit them.
 
 This creates `./my-docker-config/docker-config.yaml`.
 
@@ -105,47 +94,48 @@ This creates `./my-docker-config/docker-config.yaml`.
 
 Default template: see [Default Docker Config](#default-docker-config).
 
-Example: enable the Backoffice module by setting `enabled` to `true`:
+Backoffice is included in the Docker deployment by default. For example, change its port by editing this field in the exported config:
 
 ```yaml
 components:
   backoffice:
-    enabled: true
+    gui:
+      port: 34001
 ```
 
 ### 3. Render Runtime Files (optional)
 
 ```bash
-epos-opensource docker render my-epos-platform --config ./my-docker-config/docker-config.yaml --output ./rendered-docker
+epos docker render my-epos-platform --config ./my-docker-config/docker-config.yaml --output ./rendered-docker
 ```
 
-`docker render` generates `.env` and `docker-compose.yaml` locally from the default config or a file passed with `--config`, without deploying anything. Use it to validate runtime output before making changes to running environments. After review, apply the same config with `docker deploy --config` for new environments or `docker update --config` for existing ones.
+`docker render` generates `.env` and `docker-compose.yaml` locally without deploying anything. If `--output` is omitted, files are written to the current directory and can overwrite files with the same names. If you set `--output`, choose a directory that does not already exist. Review the rendered files, then use the same config with `docker deploy --config` or `docker update --config`.
 
 ### 4. Deploy or Update with Config
 
 ```bash
-epos-opensource docker deploy my-epos-platform --config ./my-docker-config/docker-config.yaml
-epos-opensource docker update my-epos-platform --config ./my-docker-config/docker-config.yaml
+epos docker deploy my-epos-platform --config ./my-docker-config/docker-config.yaml
+epos docker update my-epos-platform --config ./my-docker-config/docker-config.yaml
 ```
 
-These commands apply your customized config during creation (`deploy`) or modification (`update`). This is the recommended path for reproducible, version-controlled environment changes. For updates, you can start from `docker get`, edit that config, and apply it back with `--config`.
+These commands apply the full config during creation (`deploy`) or modification (`update`). To modify an existing environment, start from `docker get`, edit the resulting config, and apply it with `--config`. Protect config files because they contain environment credentials.
 
 ### 5. Inspect Applied Config
 
 ```bash
-epos-opensource docker get my-epos-platform --output ./applied-docker-config.yaml
+epos docker get my-epos-platform --output ./applied-docker-config.yaml
 ```
 
-`docker get` reads the config currently stored for a deployed environment and prints YAML to stdout (or writes it to `--output`). Use it for backup, audit, and as a safe baseline for updates. A common flow is to export with `docker get`, edit the file, then apply it with `docker update --config`.
+`docker get` prints the applied config as YAML or writes it to the path passed with `--output`. Use it as a baseline for updates. The output contains environment credentials; store it securely and keep it out of source control.
 
 If `--output` is omitted, YAML is printed to stdout.
 
 :::info
 
-In `v2.x`, Docker commands are config-driven. Use `--config` instead of older `.env`/compose-file flags.
+Docker commands use YAML configuration. Use `--config` to pass a complete config file.
 
 :::
 
 ## Default Docker Config
 
-<RemoteCodeBlock url="https://raw.githubusercontent.com/EPOS-ERIC/epos-opensource/refs/heads/main/pkg/docker/config/default.yaml" language="yaml" />
+<RemoteCodeBlock url="https://raw.githubusercontent.com/EPOS-ERIC/epos-platform/refs/heads/main/cli/pkg/docker/config/default.yaml" language="yaml" />

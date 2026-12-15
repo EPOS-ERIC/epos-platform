@@ -2,19 +2,48 @@
 title: Backoffice email notifications
 ---
 
-The Backoffice can send email for access requests, resource review, and conversion requests. Email depends on your deployment's configuration. When enabled, users with an active group membership can subscribe to eligible group events from **My memberships**. Global subscriptions are managed by an administrator. Direct emails about your own request or resource do not require a subscription.
-
-![My Memberships page with the Notifications section expanded and group email subscriptions visible](/img/backoffice/backoffice-guide-own-notifications.png)
+Use this guide to choose which Backoffice events you hear about and to find out who receives each email. Email notifications must be enabled in your deployment. Group subscriptions cover one group; global subscriptions cover events across groups. Direct emails about your own requests, access, or resources do not require a subscription.
 
 ## Manage your subscriptions
 
-1. Open **My memberships** and find an **ACTIVE** membership.
-2. Expand **Notifications** and select or clear the events you want to receive.
-3. A disabled topic requires a permission your account does not have. Ask a group or global administrator if you need that subscription.
+Let's choose the group events you want to receive. You need an **ACTIVE** membership in that group.
 
-Administrators can manage another member's group subscriptions in **Manage Group -> Members** and global subscriptions in **Admin -> Manage -> Members -> Global Notifications**, where available.
+1. Open **My memberships** and find the group.
+2. Expand **Notifications**. This will show the group's available email topics.
+3. Select or clear the events you want to receive. Your selection will be saved as you make changes.
 
-If **Notifications** is absent on an active membership, ask the deployment administrator whether email is enabled. If options are available but messages do not arrive, verify your subscription and spam folder, then ask the administrator to check mail delivery.
+![Active membership with the Notifications section and group email topics highlighted](/img/backoffice/backoffice-guide-own-notifications.png)
+
+A disabled topic requires a permission you do not have. Ask a group or global administrator if you need it; see [roles and access](./roles-and-access.md) for the available permissions.
+
+## Manage another member's notifications
+
+Administrators with notification-management permission can change subscriptions for other users. Before changing a setting, check the selected user and group; changes are saved as they are made.
+
+### Group subscriptions
+
+1. Open the group and select **Manage Group -> Members**.
+2. Find an active member and select **Manage**. This will open the member's settings.
+3. Under **Notifications**, select or clear the eligible group events for that member.
+
+![Group member settings with notification topics and unavailable options highlighted](/img/backoffice/backoffice-notifications-group-admin.png)
+
+### Global subscriptions
+
+1. Select **Manage -> Members**, find the user, and select **Manage**.
+2. Under **Global Notifications**, select or clear the eligible deployment-wide events. In the same dialog, expand **Notifications** on an active group membership to manage that group's subscriptions.
+
+![Global user settings with group and global notification options highlighted](/img/backoffice/backoffice-notifications-global-admin.png)
+
+Unavailable topics indicate that the selected user lacks a required permission. Global notification management requires `global.notification.manage`; group notification management requires `group.notification.manage` or `global.notification.manage`. The event descriptions below list recipient requirements.
+
+## Not receiving emails?
+
+If **Notifications** is absent on an active membership, ask your deployment administrator whether email is enabled. If options are available but messages do not arrive, check the subscription and spam folder, then ask the administrator to check mail delivery.
+
+## Which events send email?
+
+The following sections describe each subscription topic and direct email. A user must meet the listed permission requirements as well as have the relevant subscription for subscribed events.
 
 ## Group membership requests
 
@@ -90,7 +119,7 @@ If **Notifications** is absent on an active membership, ask the deployment admin
 
 ## Direct emails
 
-Direct emails go to the person whose request or access changed. They do not appear as subscription options.
+Direct emails go to the person whose request, access, or resource changed. They do not appear as subscription options.
 
 ### Membership accepted
 
@@ -115,6 +144,10 @@ Sent to the user when an administrator assigns a role. The email names the role 
 ### Permission assigned
 
 Sent to the user when an administrator grants a direct permission. The email names the permission and granting administrator. It also identifies the group for group-scoped access.
+
+### Resource published
+
+Sent to the resource submitter when a reviewer publishes the resource. This direct email does not require a publication subscription.
 
 ### Resource rejected
 

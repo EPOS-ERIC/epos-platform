@@ -42,7 +42,6 @@ const sidebars = {
 			label: 'Use the Platform',
 			items: [
 				'documentation/guides/platform-usage/explore-platform-interface',
-				'documentation/guides/platform-usage/use-jupyter-notebooks-vre',
 			],
 		},
 		{
@@ -103,7 +102,7 @@ const sidebars = {
 						id: 'documentation/system-reference/services/index',
 					},
 					items: [
-						'documentation/system-reference/services/backoffice',
+						'documentation/system-reference/services/scientific-metadata',
 						{
 							type: 'category',
 							label: 'Converter',
@@ -113,7 +112,6 @@ const sidebars = {
 							},
 							items: [
 								'documentation/system-reference/services/converter/plugins',
-								'documentation/system-reference/services/converter/plugin-populator',
 							],
 						},
 					],

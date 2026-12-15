@@ -16,7 +16,7 @@ A TTL file is a metadata file written in the [Turtle format](https://www.w3.org/
 
 ## Backoffice
 
-A web-based interface for managing the platform's metadata, users, and configurations. It provides a graphical way to create, edit, and publish service descriptions without needing to manually edit files. For more information, see the [Backoffice Service documentation](./services/backoffice.md).
+A web-based interface for managing the platform's metadata and access. It provides a graphical way to create, edit, and publish resources. See the [Backoffice guide](../guides/backoffice-user-guide.md) and [Scientific Metadata Service](./services/scientific-metadata.md).
 
 ## Converter Service
 
@@ -62,9 +62,9 @@ An OGC standard that provides an interface for requesting vector geographic feat
 
 An OGC standard that provides an interface for requesting geo-registered map images from a web server. Unlike WFS, which provides feature data, WMS provides rendered images of map layers. More information can be found on the [OGC website](https://www.ogc.org/standards/wms).
 
-## API Gateway
+## API Orchestrator (API Gateway)
 
-A component that acts as a single entry point for all client requests to the platform's backend services. It routes requests, handles authentication, and can provide other cross-cutting concerns like rate limiting and logging. For more information, see the [Wikipedia article on API Gateway](https://en.wikipedia.org/wiki/API_gateway).
+The service that exposes the Platform HTTP API, authenticates requests, and coordinates backend services. “API Gateway” is a general architectural term for this entry point. See [Services Overview](./services/index.md#api-orchestrator).
 
 ## Docker Compose
 

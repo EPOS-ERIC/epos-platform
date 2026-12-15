@@ -5,109 +5,66 @@ title: Converter Plugins
 
 # Converter Plugins
 
-Converter plugins are the core mechanism that enables the EPOS Platform to transform data from external services into formats that can be visualized by the GUI. These plugins provide the flexibility to integrate any data format without requiring changes to the core platform.
+Converter plugins are programs that transform a distribution's native payload into another format. This page explains the current plugin interface and how an administrator can register a plugin and associate it with a distribution.
 
-## What are Converter Plugins?
+## Plugin Interface
 
-Converter plugins are standalone programs designed to act as intermediaries between external data services and the EPOS GUI. They perform the crucial task of data transformation, allowing the platform to support a wide array of data formats, including proprietary or non-standard ones. This design ensures the platform remains highly extensible without requiring modifications to its core codebase.
+The Converter runs each plugin as a separate process in its installation directory. The plugin reads the original payload from **standard input** and writes the converted payload to **standard output**. It must exit with status `0` and produce non-empty output; write diagnostics to **standard error**, not standard output, and exit non-zero on failure. Input and output file paths are not passed.
 
-## Plugin Architecture
+The repository root must contain the entrypoint for the selected runtime:
 
-### Execution Model
+| Runtime | Required entrypoint | Invocation |
+| --- | --- | --- |
+| `python` | `plugin.py` | `python plugin.py [arguments...]` |
+| `java` | `plugin.jar` | `java -jar plugin.jar [arguments...]` |
+| `binary` | `plugin` | `./plugin [arguments...]` |
 
-Plugins are executed as separate processes with a standardized command-line interface. The Converter Service invokes each plugin with specific arguments:
+The binary entrypoint must be executable on the deployment's platform. For Python, Converter creates a virtual environment and installs dependencies from `requirements.txt` if present. Registered arguments are passed as individual command-line arguments; no shell expansion is applied.
+
+For a minimal interface check, this Python entrypoint copies input to output without converting it:
+
+```python
+import sys
+
+sys.stdout.buffer.write(sys.stdin.buffer.read())
+```
+
+Save it as `plugin.py` and test it locally:
 
 ```bash
-./plugin-executable [custom-arguments] input-file output-file
+printf 'example' | python3 plugin.py
 ```
 
-*   **`plugin-executable`**: The path to the plugin's executable file (e.g., a compiled binary, a Java JAR, or a Python script).
-*   **`custom-arguments`**: Optional, plugin-specific parameters defined in the plugin's metadata.
-*   **`input-file`**: The absolute path to a temporary file containing the original data payload from the external service. Plugins must read their input from this file.
-*   **`output-file`**: The absolute path to a temporary file where the plugin must write the converted data. Plugins are responsible for creating this file if it doesn't exist.
+Converter rejects empty input or output. The default execution timeout is 30 seconds; `EXECUTION_TIMEOUT` and `MAX_PAYLOAD_BYTES` configure the timeout and input/output size limit. Input and output are buffered in memory.
 
-### Supported Runtimes
+## Register a Plugin
 
-The Converter system supports plugins developed in various technologies:
+Before we start, prepare a public Git repository containing the required entrypoint on a branch. Plugin management requires `global.converter.manage`. Only register trusted code: plugins run as processes in the Converter environment.
 
-*   **Java/Kotlin**: Packaged as precompiled JAR files.
-*   **Python**: Provided as source files, with dependencies managed via a `requirements.txt` file.
-*   **Binary**: Any self-contained executable compiled for Linux x86.
+1. In the Backoffice, select **Manage -> Conversions**, then **Add New Plugin**.
 
-### Plugin Interface Guidelines
+   ![Conversion Plugins page with Add New Plugin highlighted](/img/backoffice/converter-plugins-add.png)
 
-All plugins, regardless of their runtime, must adhere to the following command-line interface guidelines:
+2. Enter a **Name**, select the **Runtime**, and provide the **Repository URL** and **Branch**. Add a description and optional **Arguments**; enter one argument per line. The repository URL must not contain credentials.
 
-*   **Input Handling:** Read the original data payload from the specified `input-file` path.
-*   **Output Handling:** Write the converted data to the specified `output-file` path.
-*   **Error Handling:** Provide meaningful error messages to `stderr` and exit with a non-zero status code for failures.
-*   **Clean Exit:** Exit with a zero status code (`0`) upon successful completion.
+   ![Register conversion plugin form with required fields and Arguments highlighted](/img/backoffice/converter-plugins-register.png)
 
-## Developing Custom Plugins
+3. Select **Register plugin**. The plugin will be enabled by default and Converter will attempt installation. Check **Installed** status before using it: registration can succeed even if installation fails. The service retries synchronization at startup and on its schedule; select **Sync** to retry manually.
 
-Developing a custom converter plugin involves creating a standalone program that adheres to the Plugin Interface Guidelines described above. The choice of programming language or runtime is flexible, as long as the plugin can be executed via the command line and respects the input/output file contract.
+Converter tracks a Git branch, not a configurable tag or entrypoint. Changing the repository, branch, or runtime triggers synchronization. The installed commit and status describe the responding Converter instance.
 
-{/* TODO: Add a simple example plugin in a common language (e.g., Python) to illustrate the interface. */}
+## Associate a Distribution
 
-### Plugin Development Guidelines
+1. Open a distribution in the Backoffice and expand **Conversions**.
 
-*   **Input/Output Handling:**
-    *   Plugins should only read from the provided input file.
-    *   Plugins must create the output file if it doesn't exist and write the converted result to it.
-*   **Performance Considerations:**
-    *   Optimize for reasonable execution times, as plugins are executed dynamically at request time.
-    *   Avoid excessive memory consumption.
-    *   Ensure proper resource cleanup (e.g., closing file handles).
-    *   Plugins have a default timeout of 30 seconds; ensure your plugin completes within this limit.
-*   **Error Handling:**
-    *   Implement robust error handling within your plugin.
-    *   Return appropriate exit codes (0 for success, non-zero for failure).
-    *   Log detailed error messages to `stderr` for easier debugging.
+   ![Available example plugin and Associate button highlighted in the distribution Conversions section](/img/backoffice/converter-plugin-associate.png)
 
-## Plugin Management
+2. Under **Available plugins**, select **Associate** or **Add relation** for the plugin. Choose the distribution's native **Input format**, enter a valid **Output MIME type**, and select **Associate plugin** or **Add relation**.
 
-Plugins are managed through a centralized catalogue, defined by a metadata model, and can be associated with specific data distributions.
+   ![Example association form with input format, output MIME type, and Associate plugin highlighted](/img/backoffice/converter-plugin-associate-form.png)
 
-### Plugin Metadata Model
+An eligible conversion must use an enabled, installed plugin. If no plugins appear under **Available plugins**, register one first.
 
-To register a new plugin, its metadata is described using the following JSON structure. This metadata is used by the `converter-routine` for provisioning and by the `converter-service` for execution.
+## Troubleshooting
 
-```json
-{
-  "arguments": "string",       // Custom execution arguments (excluding input/output paths)
-  "description": "string",     // Plugin description
-  "enabled": true,             // Whether the plugin is active
-  "executable": "string",      // Entry point: JAR file, Python main script, or binary name
-  "name": "string",            // Unique name for the plugin
-  "repository": "string",      // Git URL hosting the plugin's source code
-  "runtime": "binary",         // Runtime environment: "java", "python", or "binary"
-  "version_type": "branch",    // Git versioning strategy: "branch" or "tag"
-  "version": "string"          // Git branch or tag name (e.g., "main" or "v1.0.0")
-}
-```
-
-### Plugin-Distribution Relation Model
-
-Once registered, a plugin can be associated with one or more **distributions** (web services) that require its conversion capabilities. This association is defined by the following relation model:
-
-```json
-{
-  "input_format": "string",    // MIME type of the original payload the plugin expects
-  "output_format": "string",   // MIME type of the converted payload the plugin produces
-  "plugin_id": "string",       // The unique ID of the plugin from the catalogue
-  "relation_id": "string"      // The unique ID of the distribution instance to associate with
-}
-```
-
-## Official EPOS Plugins
-
-The EPOS project maintains a collection of official converter plugins that serve as examples and ready-to-use solutions:
-
-*   **GitLab Repository**: [https://gitlab.com/epos-eric/epos/converter-plugins](https://gitlab.com/epos-eric/epos/converter-plugins)
-
-These official plugins can be used in several ways:
-
-*   **Direct Use**: Deploy them as-is for your specific data formats.
-*   **Template Reference**: Study their code to understand plugin development patterns.
-*   **Customization**: Modify existing plugins to fit your unique requirements.
-*   **Learning Resource**: Use them as practical examples for developing your own custom plugins.
+If a plugin is **Not installed**, check its public repository, branch, runtime entrypoint, and Converter logs, then retry **Sync**. If execution fails, check the plugin's exit status, standard error, output size, and timeout. Changing or removing a plugin can affect its associated conversions; removing a plugin also deletes its relations and local installation.

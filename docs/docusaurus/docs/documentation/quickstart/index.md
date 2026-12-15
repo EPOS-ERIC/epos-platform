@@ -5,7 +5,7 @@ title: Quickstart
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-This guide will get you up and running with a local instance of the EPOS Platform in just a few minutes. By the end, you'll have a fully functional data catalogue populated with example metadata.
+This guide will get you up and running with a local instance of the EPOS Platform. You'll deploy the services, then add catalogue records through the Backoffice.
 
 ## Prerequisites
 
@@ -19,38 +19,38 @@ Before you begin, make sure you have the following installed and running:
 
 ## 1. Install the EPOS CLI
 
-First, you need to install the `epos-opensource` command-line interface (CLI). This tool will handle the deployment and management of your platform. Choose the tab for your operating system below.
+First, install the `epos-cli` command-line interface (CLI). The installer adds the `epos` command to your shell. Choose the tab for your operating system below.
 
 <Tabs>
   <TabItem value="linux-macos" label="Linux / macOS">
         You can install the CLI with a single command in your terminal:
         ```bash
-        curl -fsSL https://raw.githubusercontent.com/EPOS-ERIC/epos-opensource/main/install.sh | bash
+        curl -fsSL https://raw.githubusercontent.com/EPOS-ERIC/epos-platform/main/cli/install.sh | bash
         ```
   </TabItem>
   <TabItem value="windows" label="Windows">
     <p>For Windows, you'll download the command-line tool directly:</p>
     <ol>
-      <li>Go to the <a href="https://github.com/EPOS-ERIC/epos-opensource/releases">EPOS open source releases page</a>.</li>
-      <li>Download the latest file named <code>epos-opensource-windows-amd64.exe</code>.</li>
-      <li>Rename the downloaded file to <code>epos-opensource.exe</code>.</li>
+      <li>Go to the <a href="https://github.com/EPOS-ERIC/epos-platform/releases">EPOS CLI releases page</a>.</li>
+      <li>Download the latest file named <code>epos-cli-windows-amd64.exe</code>.</li>
+      <li>Rename the downloaded file to <code>epos.exe</code>.</li>
       <li>Move this file to a memorable location, for example, <code>C:\epos</code>.</li>
     </ol>
-    <p>To use the CLI, you will need to open a terminal (like Command Prompt or PowerShell) and navigate to the folder where you saved <code>epos-opensource.exe</code>. For example:</p>
+    <p>To use the CLI, open a terminal (like Command Prompt or PowerShell) and navigate to the folder where you saved <code>epos.exe</code>. For example:</p>
         ```
 cd C:\epos
         ```
-    <p>All subsequent <code>epos-opensource</code> commands in this guide should be run from that terminal session.</p>
+    <p>All subsequent <code>epos</code> commands in this guide should be run from that terminal session.</p>
   </TabItem>
 </Tabs>
 
 To make sure it's installed correctly, open a new terminal and run:
 
 ```bash
-epos-opensource --version
+epos --version
 ```
 
-You should see an output like `epos-opensource version v2.0.0` (the exact version number may vary).
+You should see the installed CLI version (the exact version number may vary).
 
 For other installation methods and deployment options, see [Install and Deploy](../installation/index.md).
 
@@ -59,7 +59,7 @@ For other installation methods and deployment options, see [Install and Deploy](
 To keep your CLI up to date, you can use the `update` command. It is the recommended way to get the latest version.
 
 ```bash
-epos-opensource update
+epos update
 ```
 
 :::warning
@@ -78,7 +78,7 @@ Now, with Docker running, you can deploy the entire EPOS Platform with a single 
 Launch the interactive TUI:
 
 ```bash
-epos-opensource
+epos
 ```
 
 ![TUI Home](/img/tui-home.png)
@@ -99,7 +99,7 @@ The TUI will show progress as Docker images are downloaded and services start.
 Deploy using the CLI command:
 
 ```bash
-epos-opensource docker deploy my-epos-platform
+epos docker deploy my-epos-platform
 ```
 
 ![Deploy with CLI](/img/docker-deploy-urls.png)
@@ -111,66 +111,21 @@ When it's done, you'll see a confirmation message with the access URLs for your 
   </TabItem>
 </Tabs>
 
-## 3. Populate with Example Data
+## 3. Add catalogue data in the Backoffice
 
-To see your platform in action, you can populate it with example metadata we provide. This will create a few entries in your data catalogue.
+Add catalogue records directly in the Backoffice UI. If Backoffice is not enabled on your deployment, follow [Set up the Backoffice](../guides/backoffice/set-up-backoffice.md) first. You will need access to a group to create records.
 
-<Tabs defaultValue="tui">
-  <TabItem value="tui" label="Interactive TUI (Recommended)">
+You also need a Backoffice account with the global `ADMIN` role to set up the first group. Ask the deployment operator to provision this access before continuing. The local OSS AAI service can seed an initial login account, but the repository does not assign that account the global `ADMIN` role or document a universal bootstrap procedure.
 
-Navigate to a deployed environment details by clicking on it
-
-![TUI Env Details](/img/tui-details.png)
-
-Here you can perform different actions on a deployed environment and see its options/status. As you can see in the `Ingested Files` section there is nothing, let's add data to our environment. Press on the `Populate` button
-
-![Populate with TUI](/img/tui-populate.png)
-
-Here you can specify the paths to directories or files to ingest. You can also populate an environment with pre-provided example data by checking the `Populate Examples` checkbox and clicking `Populate`.
-
-  </TabItem>
-  <TabItem value="cli" label="Command Line">
-
-Populate using the CLI command:
-
-```bash
-epos-opensource docker populate my-epos-platform --example
-```
-
-Or, if you already have your own `.ttl` data, you can use that instead:
-
-```bash
-epos-opensource docker populate my-epos-platform ./metadata ./more-data/file.ttl
-```
-
-![Populate with CLI](/img/docker-populate-example.png)
-
-  </TabItem>
-</Tabs>
-
-:::info
-After you populate the platform, new data may take a short time to appear in the catalogue. This is expected: the platform refreshes its data in the background every so often, so waiting a little is usually enough.
-
-If you do not want to wait, you can restart the `resources-service` container:
-
-```bash
-docker restart my-epos-platform-resources-service
-```
-
-Remember to replace `my-epos-platform` with the name you used when deploying the environment.
-
-If the data still does not appear after a short wait or a restart, please open an issue on [GitHub](https://github.com/EPOS-ERIC/epos-opensource/issues).
-:::
+Follow the [dataset publishing walkthrough](../guides/backoffice/publish-a-dataset.md) to create a dataset and connect its distribution to your data service. To add other resource types, see the relevant [Backoffice guides](../guides/backoffice-user-guide.md).
 
 ## 4. Explore Your New Platform
 
-Congratulations, your EPOS Platform is live!
+Your EPOS Platform is live. After a reviewer publishes your catalogue record, open the Platform GUI to explore it.
 
 Open your web browser and go to the **EPOS Platform GUI** URL shown after deployment (or click `Open` in the TUI). The default URL is [http://localhost:32000/](http://localhost:32000/), but use the printed URL if your machine required different ports.
 
-![The EPOS Platform](/img/dataportal-after-populate.png)
-
-You should see the main interface for browsing and searching for geospatial services. The example metadata will appear on the top-left side of the interface.
+The Platform GUI lets you browse and search published catalogue records and access their distributions.
 
 Open the [API reference](../system-reference/api.md) using the API URL printed by the CLI. For a local deployment, the default address is `http://localhost:33000/api/v1/ui`.
 

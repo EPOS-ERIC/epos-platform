@@ -38,7 +38,7 @@ func Export(opts ExportOpts) error {
 
 	display.Debug("exported docker config path: %s", path)
 	display.Done("Exported config: %s", path)
-	display.Info("You can now use the config to deploy the environment with 'epos-cli docker deploy --config %s'", path)
+	display.Info("You can now use the config to deploy the environment with 'epos docker deploy --config %s'", path)
 
 	return nil
 }

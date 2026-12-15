@@ -4,46 +4,47 @@ title: Terminal User Interface (TUI)
 
 # Terminal User Interface (TUI)
 
-The EPOS CLI includes an interactive Terminal User Interface (TUI) built with `tview`. It provides a menu-driven experience for managing Docker and K8s environments without memorizing command syntax.
+The EPOS CLI includes an interactive Terminal User Interface (TUI) built with `tview`. Use it to deploy and manage Docker and Kubernetes environments without memorizing command syntax.
 
 ## Launching the TUI
 
 Run the CLI without arguments to launch the TUI:
 
 ```bash
-epos-opensource
+epos
 ```
 
-Press `q` or `Ctrl+C` to exit at any time.
+Press `q` or `Ctrl+C` to exit.
 
-At any time, press `?` to open the help menu for the current section.
+On the home screen or in the embedded file picker, press `?` to open contextual keyboard help. This shortcut is not available while editing text fields.
 
 ## Navigation
 
-Full mouse navigation is supported, but if you prefer you can also use the keyboard:
+Mouse navigation is supported. You can also use the keyboard:
 
-- **Arrow keys/TAB key**: Navigate menus and lists
-- **Enter**: Select/open/confirm
-- **Esc**: Go back/cancel
+- **Arrow keys**: Move through environment lists and details.
+- **Tab / Shift+Tab**: Switch between Docker and Kubernetes lists, cycle through detail actions, or move between form fields.
+- **Enter**: Open the selection, activate an action, or confirm.
+- **Esc**: Go back or cancel the current form.
 - **Ctrl+C**: Exit TUI
 
 ## Custom Configuration
 
 You can customize TUI behavior with a user config file.
 
-To create the default config file automatically:
+Create the default config file with:
 
 ```bash
-epos-opensource init-config
+epos init-config
 ```
 
-The file location is platform-specific:
+This command replaces an existing config file with defaults. Back it up first if you have customized settings. The file location is platform-specific:
 
 | Platform | Path                                             |
 | -------- | ------------------------------------------------ |
-| macOS    | `$HOME/.config/epos-opensource.yaml`             |
-| Linux    | `$HOME/.config/epos-opensource.yaml`             |
-| Windows  | `%APPDATA%\epos-opensource.yaml`                |
+| macOS    | `$HOME/.config/epos-cli.yaml`                    |
+| Linux    | `${XDG_CONFIG_HOME:-$HOME/.config}/epos-cli.yaml` |
+| Windows  | `%APPDATA%\epos-cli.yaml`                        |
 
 ### Configuration Options
 
@@ -52,8 +53,8 @@ tui:
   # File picker mode: "native" (system dialog) or "tui" (embedded)
   filePickerMode: "native"
 
-  # Platform-specific commands for opening URLs, directories, and files
-  openURLCommand: "open" # macOS: "open", Linux: "xdg-open", Windows: "cmd /c start"
+  # Commands for opening URLs, directories, and files
+  openURLCommand: "open" # macOS: "open", Linux: "xdg-open", Windows: "cmd /c start %s"
   openDirectoryCommand: "open" # macOS: "open", Linux: "xdg-open", Windows: "explorer"
   openFileCommand: "open" # macOS: "open", Linux: "xdg-open", Windows: "explorer"
 ```
@@ -72,17 +73,17 @@ tui:
 
 :::tip
 
-The TUI file picker supports two modes:
+The TUI file picker has two modes:
 
-- **native**: Uses your system's native file dialog
-- **tui**: Uses an embedded file browser within the terminal
+- **native**: Opens a system file dialog for files or directories. If the dialog fails, the CLI falls back to its embedded picker.
+- **tui**: Opens an embedded file browser within the terminal.
 
-The native file picker provides better integration with your desktop environment, while the TUI file picker works in headless environments without a display server.
+Use `tui` for headless environments or when you prefer to stay in the terminal.
 
 :::
 
 :::caution
 
-The configuration file uses YAML format. Incorrect configuration will fall back to defaults.
+The configuration file uses YAML. A missing file uses defaults. Invalid settings are logged and defaults are used; malformed YAML prevents the TUI from starting until you fix or remove the file.
 
 :::

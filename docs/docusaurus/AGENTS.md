@@ -1,13 +1,6 @@
 # Docusaurus documentation
 
-This site lives in the EPOS platform monorepo. Root `AGENTS.md` also applies.
 Paths below are relative to `docs/docusaurus/` unless stated otherwise.
-
-## Migration context
-
-- The site and its content were copied from the old deployment. Treat existing documentation, examples, screenshots, terminology, links, and configuration as legacy until verified against the refactored platform.
-- Check relevant monorepo code, configuration, and module guidance before documenting behavior. Ask when behavior or terminology cannot be verified; do not infer that legacy behavior still applies.
-- `docusaurus.config.js` targets GitHub Pages at `https://epos-eric.github.io/epos-platform/`. Check the current configuration when editing routes or assets.
 
 ## Commands
 
@@ -17,8 +10,6 @@ Run from `docs/docusaurus/`:
 - Develop: `make dev`
 - Build: `make build`
 - Clear Docusaurus cache: `npm run clear`
-
-There is no dedicated lint or test script. Use the build to verify documentation and site changes.
 
 ## Site structure
 
@@ -34,10 +25,21 @@ There is no dedicated lint or test script. Use the build to verify documentation
 
 - Put content in the closest appropriate section under `docs/documentation/`, unless it is a standalone page. Use lowercase kebab-case names and `index.md` for section landing pages.
 - Use front matter with at least `title`. Add `id` only when a custom doc ID is needed.
-- Lead with the reader's goal. Keep guides task-oriented, reference pages precise, and landing pages focused on navigation. Use consistent, verified platform terminology.
+- Lead with the reader's goal. Use consistent, verified platform terminology.
 - Use relative links between nearby docs. Store images and attachments in `static/`; ensure links in React and raw HTML work with the configured base URL. Give images meaningful alt text.
 - Markdown files support MDX. Reuse existing tabs, admonitions, Mermaid, and components where useful; avoid custom UI or raw HTML when existing features suffice.
 - Use language-tagged code fences and verify commands and examples against the current platform. Use realistic placeholders without exposing credentials.
+
+### Guide style
+
+- Write in concise, direct language. Each paragraph should explain one idea or help the reader take the next step; remove repeated context and filler.
+- Keep the tone friendly and practical. Use reader-facing question headings when they help navigation (for example, **Which role do I need?**) and occasional first-person plural to guide a walkthrough (for example, "Now we'll add the dataset's catalogue record.").
+- In procedures, use imperatives for actions and future tense for their expected result: "Select **Add New Group**. This will open the group form." Avoid describing an action's result in present tense ("This opens the form"). Use present tense for facts that are currently true.
+- Use brief orientation lines before a step when they help readers prepare (for example, "Before we start, find the details your service needs for a request."). Keep these useful, not conversational filler.
+- For task guides, state the goal, audience, and prerequisites up front. Use numbered steps, exact UI labels, and short explanations of required versus optional choices. End with the relevant next step or links.
+- For field-reference guides, group fields by Backoffice section and give each field its own heading and one cohesive paragraph. Explain the field's purpose, what to enter (with a realistic example when useful), and any important distinction from nearby fields.
+- Describe Platform display or EPOS-DCAT-AP mappings only when verified against current code or behavior. State when a field is not displayed or uses a different Platform label; do not imply a counterpart where none exists.
+- Place screenshots next to the step or field they illustrate. Prefer contextual Backoffice views with the relevant control outlined in red; add a Platform screenshot only when it clearly shows the corresponding value or UI.
 
 ## Navigation and verification
 
