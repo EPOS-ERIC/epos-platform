@@ -62,6 +62,22 @@ describe('ScalarParametersEditorComponent', () => {
     expect(secondNameInput.value).toBe('second');
   });
 
+  it('renders default values outside the allowed values box', async () => {
+    await TestBed.configureTestingModule({ imports: [ScalarParametersEditorComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(ScalarParametersEditorComponent);
+    fixture.componentRef.setInput('model', [{
+      kind: 'STRING', position: 0, name: 'format', label: 'Format', description: '',
+      required: false, readOnly: false, defaultValue: ['json'],
+      allowedValues: [{ value: 'json', label: 'JSON' }], pattern: ''
+    }]);
+    fixture.detectChanges();
+
+    const defaultEditor = fixture.nativeElement.querySelector('app-default-values-editor') as HTMLElement;
+    const allowedEditor = fixture.nativeElement.querySelector('app-allowed-values-editor') as HTMLElement;
+    expect(defaultEditor).not.toBeNull();
+    expect(allowedEditor.contains(defaultEditor)).toBe(false);
+  });
+
   it('moves a scalar parameter to the selected position and reindexes the list', async () => {
     await TestBed.configureTestingModule({
       imports: [ScalarParametersEditorComponent]

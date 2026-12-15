@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+.default-values-editor {
+  display: grid;
+  gap: 9px;
+}
+
+.default-values-title {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.default-values-list,
+.default-value-field {
+  display: grid;
+  gap: 7px;
+}
+
+.default-values-list {
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.default-value-row {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+
+.default-value-field {
+  flex: 1;
+}
+
+.default-value-remove,
+.default-value-add {
+  border: 0;
+  background: transparent;
+  color: var(--olive-600);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.default-value-remove {
+  padding: 8px 4px;
+}
+
+.default-value-add {
+  justify-self: start;
+  padding: 4px 0;
+}

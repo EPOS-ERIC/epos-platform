@@ -41,4 +41,20 @@ describe('LayerStylesEditorComponent', () => {
     expect(layer.styles).toEqual([]);
     expect(layer.defaultStyle).toBe('');
   });
+
+  it('does not select a newly entered style as default from a blank row', async () => {
+    await TestBed.configureTestingModule({ imports: [LayerStylesEditorComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(LayerStylesEditorComponent);
+    const layer = { name: 'roads', defaultStyle: '', styles: [''] };
+    fixture.componentRef.setInput('model', layer);
+    fixture.detectChanges();
+
+    const styleInput = fixture.nativeElement.querySelector('.layer-style-input input') as HTMLInputElement;
+    styleInput.value = 'line';
+    styleInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(layer.styles).toEqual(['line']);
+    expect(layer.defaultStyle).toBe('');
+  });
 });

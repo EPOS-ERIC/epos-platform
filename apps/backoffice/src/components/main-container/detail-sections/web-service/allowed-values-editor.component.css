@@ -92,22 +92,6 @@
   flex: 0 1 42%;
 }
 
-.allowed-value-default {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.allowed-value-default input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--olive-400);
-}
-
 .allowed-value-remove {
   padding: 7px 4px;
   border: 0;

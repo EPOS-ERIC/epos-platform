@@ -18,11 +18,9 @@ export class AllowedValuesEditorComponent {
   @Input() values: DatasetEnumOptionForm[] = [];
   @Input() kind: 'STRING' | 'INTEGER' | 'FLOAT' = 'STRING';
   @Input() defaultValue: string[] = [];
-  @Input() allowMultiple = false;
   @Input() disabled = false;
   @Input() readonlyView = false;
   @Output() valuesChange = new EventEmitter<DatasetEnumOptionForm[]>();
-  @Output() defaultValueChange = new EventEmitter<string[]>();
 
   protected searchQuery = '';
   protected bulkDialogOpen = false;
@@ -63,13 +61,7 @@ export class AllowedValuesEditorComponent {
       return;
     }
 
-    const previousValue = this.values[index]?.value ?? '';
     this.valuesChange.emit(this.values.map((option, currentIndex) => currentIndex === index ? { ...option, value } : option));
-    if (this.isDefaultValue(previousValue)) {
-      this.defaultValueChange.emit(this.defaultValue.map((currentValue) =>
-        this.optionKey(currentValue) === this.optionKey(previousValue) ? value : currentValue
-      ));
-    }
   }
 
   protected updateLabel(index: number, label: string): void {
@@ -82,30 +74,7 @@ export class AllowedValuesEditorComponent {
       return;
     }
 
-    const removedValue = this.values[index]?.value ?? '';
     this.valuesChange.emit(this.values.filter((_, currentIndex) => currentIndex !== index));
-    if (removedValue.trim() && this.isDefaultValue(removedValue)) {
-      this.defaultValueChange.emit(this.defaultValue.filter(
-        (value) => this.optionKey(value) !== this.optionKey(removedValue)
-      ));
-    }
-  }
-
-  protected isDefaultValue(value: string): boolean {
-    if (!value.trim()) return false;
-    const defaults = this.allowMultiple ? this.defaultValue : this.defaultValue.slice(0, 1);
-    return defaults.some((defaultValue) => this.optionKey(defaultValue) === this.optionKey(value));
-  }
-
-  protected toggleDefaultValue(value: string, checked: boolean): void {
-    if (this.disabled || this.readonlyView || !value.trim()) return;
-    const valueKey = this.optionKey(value);
-    const remainingDefaults = this.defaultValue.filter(
-      (defaultValue) => this.optionKey(defaultValue) !== valueKey
-    );
-    this.defaultValueChange.emit(
-      checked ? (this.allowMultiple ? [...remainingDefaults, value] : [value]) : remainingDefaults
-    );
   }
 
   protected addOption(): void {
