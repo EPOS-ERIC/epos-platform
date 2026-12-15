@@ -61,7 +61,7 @@ var UpdateCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		display.URLs(urls.GUIURL, urls.APIDocsURL, fmt.Sprintf("epos-cli docker update %s", name), urls.BackofficeURL, urls.GrafanaURL)
+		display.URLs(urls.GUIURL, urls.APIDocsURL, fmt.Sprintf("epos docker update %s", name), urls.BackofficeURL, urls.GrafanaURL)
 	},
 }
 
