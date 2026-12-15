@@ -7,7 +7,6 @@ import type { DatasetEnumOptionForm, DatasetWebServiceScalarParameterForm } from
 import { enumLabel } from '../../../../shared/enum-label';
 import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { AllowedValuesEditorComponent } from './allowed-values-editor.component';
-import { DefaultValuesEditorComponent } from './default-values-editor.component';
 
 type ScalarParameterKind = DatasetWebServiceScalarParameterForm['kind'];
 
@@ -15,7 +14,7 @@ type ScalarParameterKind = DatasetWebServiceScalarParameterForm['kind'];
 // (= parameters used inside of the Template parameters; do not have 'location', 'explode' and 'multiple_values' (but they have enum for options) properties)
 @Component({
   selector: 'app-scalar-parameters-editor',
-  imports: [AllowedValuesEditorComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
+  imports: [AllowedValuesEditorComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent],
   templateUrl: './scalar-parameters-editor.component.html',
   styleUrl: './scalar-parameters-editor.component.css'
 })

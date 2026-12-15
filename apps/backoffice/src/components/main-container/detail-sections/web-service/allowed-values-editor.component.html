@@ -49,6 +49,17 @@
           [disabled]="disabled"
           placeholder="Label (optional)"
         />
+        }
+        <label class="allowed-value-default">
+          <input
+            type="checkbox"
+            [checked]="isDefaultValue(item.option.value)"
+            [disabled]="disabled || readonlyView || !item.option.value.trim()"
+            (change)="toggleDefaultValue(item.option.value, $any($event.target).checked)"
+          />
+          <span>Default</span>
+        </label>
+        @if (!readonlyView) {
         @if (!disabled) {
           <button type="button" class="allowed-value-remove" (click)="removeValue(item.index)">Remove</button>
         }
