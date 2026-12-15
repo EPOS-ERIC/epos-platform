@@ -35,7 +35,8 @@ export class LayerStylesEditorComponent {
   }
 
   protected updateStyle(index: number, style: string): void {
-    const wasDefault = this.model.defaultStyle === this.model.styles[index];
+    const currentStyle = this.model.styles[index] ?? '';
+    const wasDefault = !!currentStyle.trim() && this.model.defaultStyle === currentStyle;
     this.model.styles[index] = style;
     if (wasDefault) {
       this.model.defaultStyle = style;

@@ -8,6 +8,7 @@ import type { DatasetEnumOptionForm, DatasetWebServiceParameterForm } from '../.
 import { enumLabel } from '../../../../shared/enum-label';
 import { utcDateTimeDisplayValue } from '../../../../shared/utc-date-time';
 import { AllowedValuesEditorComponent } from './allowed-values-editor.component';
+import { DefaultValuesEditorComponent } from './default-values-editor.component';
 import { ScalarParametersEditorComponent } from './scalar-parameters-editor.component';
 
 type ParameterFormKind = DatasetWebServiceParameterForm['kind'];
@@ -20,7 +21,7 @@ interface ParameterListItem {
 
 @Component({
   selector: 'app-web-service-parameters',
-  imports: [AllowedValuesEditorComponent, AppIconComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent, ScalarParametersEditorComponent],
+  imports: [AllowedValuesEditorComponent, AppIconComponent, DefaultValuesEditorComponent, FieldInfoComponent, FormsModule, ReadonlyFieldComponent, ScalarParametersEditorComponent],
   templateUrl: './web-service-parameters.component.html',
   styleUrl: './web-service-parameters.component.css'
 })
