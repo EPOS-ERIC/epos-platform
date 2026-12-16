@@ -46,7 +46,9 @@
     },
     "css-minimizer-webpack-plugin": {
       "serialize-javascript": "^7.1.5"
-    }
+    },
+    "domutils@<4.1.0": "4.1.0",
+    "dom-serializer@<3.1.2": "3.1.2"
   },
   "browserslist": {
     "production": [
