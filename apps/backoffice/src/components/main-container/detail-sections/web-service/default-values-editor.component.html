@@ -3,35 +3,35 @@
   @if (readonlyView) {
     <app-readonly-field label="Default values" [value]="values" info="defaultValue" />
   } @else {
-  <div class="default-values-list">
-    @for (value of displayedValues(); track $index) {
-      <div class="default-value-row">
-        <div class="default-value-field">
-          <input
-            class="app-input"
-            [class.app-input--invalid]="validationMessage(value)"
-            type="text"
-            [attr.inputmode]="kind === 'STRING' ? null : 'decimal'"
-            [attr.aria-label]="'Default value ' + ($index + 1)"
-            [attr.aria-invalid]="validationMessage(value) ? true : null"
-            [ngModel]="value"
-            [ngModelOptions]="{ standalone: true }"
-            (ngModelChange)="updateValue($index, $event)"
-            [disabled]="disabled"
-            [placeholder]="'Default value ' + ($index + 1)"
-          />
-          @if (validationMessage(value); as error) {
-            <span class="app-field-error" role="alert">{{ error }}</span>
+    <div class="default-values-list">
+      @for (value of displayedValues(); track $index) {
+        <div class="default-value-row">
+          <div class="default-value-field">
+            <input
+              class="app-input"
+              [class.app-input--invalid]="validationMessage(value)"
+              type="text"
+              [attr.inputmode]="kind === 'STRING' ? null : 'decimal'"
+              [attr.aria-label]="'Default value ' + ($index + 1)"
+              [attr.aria-invalid]="validationMessage(value) ? true : null"
+              [ngModel]="value"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="updateValue($index, $event)"
+              [disabled]="disabled"
+              [placeholder]="'Default value ' + ($index + 1)"
+            />
+            @if (validationMessage(value); as error) {
+              <span class="app-field-error" role="alert">{{ error }}</span>
+            }
+          </div>
+          @if (!disabled && allowMultiple && displayedValues().length > 1) {
+            <button type="button" class="default-value-remove" (click)="removeValue($index)">Remove</button>
           }
         </div>
-        @if (!disabled && allowMultiple && displayedValues().length > 1) {
-          <button type="button" class="default-value-remove" (click)="removeValue($index)">Remove</button>
-        }
-      </div>
+      }
+    </div>
+    @if (!disabled && allowMultiple) {
+      <button type="button" class="default-value-add" (click)="addValue()">+ Add default value</button>
     }
-  </div>
-  @if (!disabled && allowMultiple) {
-    <button type="button" class="default-value-add" (click)="addValue()">+ Add default value</button>
-  }
   }
 </section>

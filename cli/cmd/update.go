@@ -189,7 +189,7 @@ var updateCmd = &cobra.Command{
 				os.Exit(1)
 			}
 			if strings.Contains(strings.ToLower(err.Error()), "permission denied") {
-				display.Error("Update failed due to insufficient permissions. Please run with sudo: 'sudo epos-cli update'")
+				display.Error("Update failed due to insufficient permissions. Please run with sudo: 'sudo epos update'")
 			} else {
 				display.Error("Update failed: %v", err)
 			}

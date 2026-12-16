@@ -297,7 +297,6 @@
   @if (readonlyView) {
     <div class="detail-form-grid webservice-request-fields">
       <app-readonly-field label="Capabilities URL" [value]="configuration.capabilitiesUrl" info="capabilitiesUrl" [full]="true" />
-      <app-readonly-field label="Default layer" [value]="configuration.defaultLayer" info="defaultLayer" />
     </div>
     <section class="layer-editor">
       <header class="layer-editor-header">
@@ -306,11 +305,16 @@
       <div class="layer-list">
         @for (layer of configuration.layers; track layer.resourceId ?? $index) {
           <section class="layer-card" [attr.data-comparison-resource-id]="layer.resourceId ?? null">
-            <header class="layer-card-header"><strong>{{ layer.name || 'Layer ' + ($index + 1) }}</strong></header>
+            <header class="layer-card-header">
+              <strong>{{ layer.name || 'Layer ' + ($index + 1) }}</strong>
+            </header>
             <div class="detail-form-grid">
               <app-readonly-field label="Layer name" [value]="layer.name" info="layerName" />
-              <app-readonly-field label="Default style" [value]="layer.defaultStyle" info="defaultStyle" />
-              <app-readonly-field label="Styles" [value]="layer.styles" info="styles" [full]="true" />
+              <label class="detail-field web-service-checkbox-field layer-default-field">
+                <input type="checkbox" [checked]="!!layer.name.trim() && configuration.defaultLayer === layer.name" disabled />
+                <span class="detail-label">Default layer <app-field-info field="defaultLayer" /></span>
+              </label>
+              <app-layer-styles-editor class="detail-field--full" [model]="layer" [disabled]="true" [readonlyView]="true" />
             </div>
           </section>
         }
@@ -326,7 +330,6 @@
           <span class="app-field-error" role="alert">{{ error }}</span>
         }
       </label>
-      <label class="detail-field"><span class="detail-label">Default layer * <app-field-info field="defaultLayer" /></span><input class="app-input" [(ngModel)]="configuration.defaultLayer" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" required /></label>
     </div>
     <section class="layer-editor">
       <header class="layer-editor-header">
@@ -348,9 +351,17 @@
               }
             </header>
             <div class="detail-form-grid">
-              <label class="detail-field"><span class="detail-label">Layer name * <app-field-info field="layerName" /></span><input class="app-input" [(ngModel)]="layer.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-              <label class="detail-field"><span class="detail-label">Default style <app-field-info field="defaultStyle" /></span><input class="app-input" [(ngModel)]="layer.defaultStyle" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" /></label>
-              <label class="detail-field detail-field--full"><span class="detail-label">Styles <app-field-info field="styles" /></span><input class="app-input" [ngModel]="joinValues(layer.styles)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="layer.styles = splitValues($event); emitModelChange()" /></label>
+              <label class="detail-field"><span class="detail-label">Layer name * <app-field-info field="layerName" /></span><input class="app-input" [ngModel]="layer.name" [ngModelOptions]="{ standalone: true }" (ngModelChange)="updateLayerName(configuration, layer, $event)" /></label>
+              <label class="detail-field web-service-checkbox-field layer-default-field">
+                <input
+                  type="checkbox"
+                  [checked]="!!layer.name.trim() && configuration.defaultLayer === layer.name"
+                  [disabled]="!layer.name.trim()"
+                  (change)="setDefaultLayer(configuration, layer.name, $any($event.target).checked)"
+                />
+                <span class="detail-label">Default layer <app-field-info field="defaultLayer" /></span>
+              </label>
+              <app-layer-styles-editor class="detail-field--full" [model]="layer" [disabled]="disabled" [readonlyView]="readonlyView" (modelChange)="emitModelChange()" />
             </div>
           </section>
         }

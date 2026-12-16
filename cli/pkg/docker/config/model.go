@@ -16,12 +16,14 @@ type EnvConfig struct {
 	Domain     string     `yaml:"domain"`
 	Protocol   string     `yaml:"protocol"`
 	Debug      bool       `yaml:"debug"`
+	Port       int        `yaml:"port"`
 	Components Components `yaml:"components"`
 	Images     Images     `yaml:"images"`
 }
 
 // Images lists the container images used by the Docker deployment.
 type Images struct {
+	NginxImage                     string `yaml:"nginx"`
 	PlatformUIImage                string `yaml:"platform_ui"`
 	BackofficeUIImage              string `yaml:"backoffice_ui"`
 	OrchestratorImage              string `yaml:"orchestrator"`
@@ -54,12 +56,6 @@ func (i *Images) UnmarshalYAML(node *yaml.Node) error {
 	return node.Decode((*images)(i))
 }
 
-// PlatformUI configures the platform UI endpoint.
-type PlatformUI struct {
-	BaseURL string `yaml:"base_url"`
-	Port    int    `yaml:"port"`
-}
-
 // AAI configures AAI integration for orchestrator services.
 type AAI struct {
 	Enabled              bool   `yaml:"enabled"`
@@ -67,11 +63,10 @@ type AAI struct {
 	OrchestratorEndpoint string `yaml:"orchestrator_endpoint"`
 }
 
-// Orchestrator configures orchestrator URLs, port, and auth integrations.
+// Orchestrator configures orchestrator URLs and auth integrations.
 type Orchestrator struct {
 	AAI          AAI                 `yaml:"aai"`
 	BaseURL      string              `yaml:"base_url"`
-	Port         int                 `yaml:"port"`
 	Mailgun      Mailgun             `yaml:"mailgun"`
 	MetadataSync common.MetadataSync `yaml:"metadata_sync"`
 	IssueTracker common.IssueTracker `yaml:"issue_tracker"`
@@ -86,17 +81,6 @@ type Mailgun struct {
 	RecipientOverrides []string `yaml:"recipient_overrides"`
 }
 
-// GUI configures a generic GUI service endpoint.
-type GUI struct {
-	BaseURL string `yaml:"base_url"`
-	Port    int    `yaml:"port"`
-}
-
-// Backoffice configures backoffice UI and service behavior.
-type Backoffice struct {
-	GUI GUI `yaml:"gui"`
-}
-
 // MetadataDatabase configures metadata database connection and pooling.
 type MetadataDatabase struct {
 	Enabled  bool   `yaml:"enabled"`
@@ -109,7 +93,6 @@ type MetadataDatabase struct {
 
 type AAIService struct {
 	Enabled  bool   `yaml:"enabled"`
-	Port     int    `yaml:"port"`
 	Name     string `yaml:"name"`
 	Surname  string `yaml:"surname"`
 	Email    string `yaml:"email"`
@@ -120,7 +103,6 @@ type AAIService struct {
 type OpenTelemetry struct {
 	Enabled       bool   `yaml:"enabled"`
 	Endpoint      string `yaml:"endpoint"`
-	GrafanaPort   int    `yaml:"grafana_port"`
 	AdminUser     string `yaml:"admin_user"`
 	AdminPassword string `yaml:"admin_password"`
 }
@@ -141,9 +123,7 @@ func (o OpenTelemetry) ExporterEndpoint() string {
 
 // Components groups all service-level component settings.
 type Components struct {
-	PlatformUI                 PlatformUI       `yaml:"platform_ui"`
 	Orchestrator               Orchestrator     `yaml:"orchestrator"`
-	Backoffice                 Backoffice       `yaml:"backoffice"`
 	ScientificMetadataDatabase MetadataDatabase `yaml:"scientific_metadata_database"`
 	DataAccessorDatabase       MetadataDatabase `yaml:"data_accessor_database"`
 	ConverterDatabase          MetadataDatabase `yaml:"converter_database"`
@@ -152,22 +132,10 @@ type Components struct {
 	OpenTelemetry              OpenTelemetry    `yaml:"otel"`
 }
 
-// UnmarshalYAML rejects the obsolete platform GUI key.
-func (c *Components) UnmarshalYAML(node *yaml.Node) error {
-	if node.Kind == yaml.MappingNode {
-		for n := 0; n+1 < len(node.Content); n += 2 {
-			if node.Content[n].Value == "platform_gui" {
-				return fmt.Errorf("obsolete component key %q: use platform_ui", "platform_gui")
-			}
-		}
-	}
-	type components Components
-	return node.Decode((*components)(c))
-}
-
 // ActiveImages returns the ordered list of configured images required by enabled services.
 func (e *EnvConfig) ActiveImages() []common.NamedImage {
 	images := []common.NamedImage{
+		{Name: "Nginx", Ref: e.Images.NginxImage},
 		{Name: "Platform UI", Ref: e.Images.PlatformUIImage},
 		{Name: "Backoffice UI", Ref: e.Images.BackofficeUIImage},
 		{Name: "Orchestrator", Ref: e.Images.OrchestratorImage},
@@ -201,22 +169,7 @@ func (e *EnvConfig) ActiveImages() []common.NamedImage {
 
 // UsingDefaultPorts reports whether configured ports still match defaults.
 func (e *EnvConfig) UsingDefaultPorts() bool {
-	if e.Components.PlatformUI.Port != 32000 {
-		return false
-	}
-	if e.Components.Orchestrator.Port != 33000 {
-		return false
-	}
-	if e.Components.Backoffice.GUI.Port != 34000 {
-		return false
-	}
-	if e.Components.AAIService.Enabled && e.Components.AAIService.Port != 35000 {
-		return false
-	}
-	if e.Components.OpenTelemetry.ManagedCollectorEnabled() && e.Components.OpenTelemetry.GrafanaPort != 36000 {
-		return false
-	}
-	return true
+	return e.Port == 32000
 }
 
 // AAIAuthRootURL returns the externally reachable auth root URL used by UIs.
@@ -232,7 +185,7 @@ func (e *EnvConfig) AAIAuthRootURL() string {
 	}
 
 	if e.Components.AAIService.Enabled {
-		return fmt.Sprintf("%s://%s", e.Protocol, net.JoinHostPort(e.Domain, strconv.Itoa(e.Components.AAIService.Port)))
+		return fmt.Sprintf("%s://%s/aai", e.Protocol, net.JoinHostPort(e.Domain, strconv.Itoa(e.Port)))
 	}
 
 	return ""

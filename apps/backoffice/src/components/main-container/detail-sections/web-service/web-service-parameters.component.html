@@ -314,7 +314,7 @@
                         @case ('STRING') {
                           <div class="detail-form-grid distribution-parameter-grid">
                              <app-default-values-editor [values]="parameter.defaultValue" [kind]="parameter.kind" [allowMultiple]="parameter.multipleValues" [disabled]="disabled" [readonlyView]="readonlyView" (valuesChange)="parameter.defaultValue = $event; emitModelChange()" />
-                            <label class="detail-field">
+                             <label class="detail-field">
                               <span class="detail-label">Pattern <app-field-info field="pattern" /></span>
                               <input class="app-input" type="text" [(ngModel)]="parameter.pattern" [ngModelOptions]="{ standalone: true }" (ngModelChange)="emitModelChange()" />
                             </label>

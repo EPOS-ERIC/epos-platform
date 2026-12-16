@@ -84,4 +84,5 @@ describe('AllowedValuesEditorComponent', () => {
     expect(emittedValues).toHaveLength(0);
     expect(fixture.nativeElement.querySelector('.allowed-values-error')?.textContent).toContain('Third option');
   });
+
 });

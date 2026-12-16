@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { FieldInfoComponent } from '../../../../shared/ui/field-info.component';
 import { ReadonlyFieldComponent } from '../../../../shared/ui/readonly-field.component';
 
@@ -38,7 +39,6 @@ export class DefaultValuesEditorComponent {
 
   protected updateValue(index: number, value: string): void {
     if (this.disabled || this.readonlyView) return;
-
     const values = [...this.displayedValues()];
     values[index] = value;
     this.valuesChange.emit(values);

@@ -49,9 +49,9 @@
           [disabled]="disabled"
           placeholder="Label (optional)"
         />
-        @if (!disabled) {
+          @if (!disabled) {
           <button type="button" class="allowed-value-remove" (click)="removeValue(item.index)">Remove</button>
-        }
+          }
         }
       </div>
     } @empty {

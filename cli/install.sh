@@ -21,8 +21,10 @@ set -euo pipefail
 
 # GitHub repository for the CLI tool.
 readonly REPO="EPOS-ERIC/epos-platform"
-# The name of the binary to be installed.
-readonly BINARY_NAME="epos-cli"
+# Release asset name and installed command are intentionally different.
+readonly RELEASE_BINARY_NAME="epos-cli"
+readonly BINARY_NAME="epos"
+readonly LEGACY_BINARY_NAME="epos-cli"
 # GitHub API URL for the latest release.
 readonly GITHUB_API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 
@@ -101,26 +103,24 @@ get_platform_and_arch() {
 # get_current_install_path returns the full path to the currently installed binary.
 # Returns an empty string if not found.
 get_current_install_path() {
-    if command -v "${BINARY_NAME}" &>/dev/null; then
-        command -v "${BINARY_NAME}"
-    else
-        echo ""
-    fi
+    command -v "${BINARY_NAME}" 2>/dev/null || command -v "${LEGACY_BINARY_NAME}" 2>/dev/null || true
 }
 
 # get_local_version checks for an existing installation of the binary and extracts its version.
 # Returns a semantic version string (e.g., "1.2.3"), a DEV_BUILD prefixed string for
 # non-standard versions, or an empty string if not found.
 get_local_version() {
-    if ! command -v "${BINARY_NAME}" &>/dev/null; then
+    local binary_path
+    binary_path="$(get_current_install_path)"
+    if [ -z "${binary_path}" ]; then
         echo ""
         return
     fi
 
     local version_output
     # Try the standard '--version' flag first, then the 'version' subcommand as a fallback.
-    if ! version_output="$(${BINARY_NAME} --version 2>/dev/null || ${BINARY_NAME} version 2>/dev/null)"; then
-        log_warn "Found '${BINARY_NAME}' but could not determine its version."
+    if ! version_output="$("${binary_path}" --version 2>/dev/null || "${binary_path}" version 2>/dev/null)"; then
+        log_warn "Found '${binary_path}' but could not determine its version."
         echo ""
         return
     fi
@@ -154,10 +154,10 @@ get_latest_release_info() {
     if [ -z "${tag_name}" ]; then
         log_error "Could not find the latest release tag in the GitHub API response."
     fi
-    LATEST_VERSION=$(echo "${tag_name}" | sed 's/^v//')
+    LATEST_VERSION="${tag_name#v}"
 
     # Construct the expected asset name and find its download URL.
-    local asset_name="${BINARY_NAME}-${OS}-${ARCH}"
+    local asset_name="${RELEASE_BINARY_NAME}-${OS}-${ARCH}"
     DOWNLOAD_URL=$(echo "${api_json}" | grep -o '"browser_download_url": *"[^"]*'"${asset_name}"'"' | cut -d'"' -f4)
 
     if [ -z "${DOWNLOAD_URL}" ]; then
@@ -170,7 +170,7 @@ get_latest_release_info() {
 get_install_dir() {
     # Preferred installation directory.
     # On both macOS and Linux, /usr/local/bin is a common choice.
-    if [ -d "/usr/local/bin" ]; then
+    if [ -d "/usr/local/bin" ] && [ -w "/usr/local/bin" ]; then
         echo "/usr/local/bin"
         return
     fi
@@ -277,7 +277,7 @@ main() {
         log_info "Latest available release:      ${LATEST_VERSION}"
         log_warn "Cannot automatically compare a development build with the latest release."
 
-        printf "  ${BOLD}Do you want to replace your local build with the official ${LATEST_VERSION} release? [y/N]: ${NC}"
+        printf '  %sDo you want to replace your local build with the official %s release? [y/N]: %s' "${BOLD}" "${LATEST_VERSION}" "${NC}"
         read -r answer < /dev/tty
         if [[ ! "$answer" =~ ^[Yy]$ ]]; then
             log_info "Installation cancelled by user."
@@ -288,13 +288,16 @@ main() {
         log_info "Latest available version:  ${LATEST_VERSION}"
 
         if [ "${local_version}" = "${LATEST_VERSION}" ]; then
-            log_done "You already have the latest version installed. Nothing to do."
-            exit 0
+            if [ "$(basename "${current_install_path}")" = "${BINARY_NAME}" ]; then
+                log_done "You already have the latest version installed. Nothing to do."
+                exit 0
+            fi
+            log_info "Migrating the existing installation to the '${BINARY_NAME}' command."
         fi
         
         # Check if the local version is newer than the latest release to prevent downgrades.
         # We use `sort -V` which correctly handles semantic versioning. The oldest version comes first.
-        if [ "$(printf '%s\n' "${LATEST_VERSION}" "${local_version}" | sort -V | head -n 1)" = "${LATEST_VERSION}" ]; then
+        if [ "${local_version}" != "${LATEST_VERSION}" ] && [ "$(printf '%s\n' "${LATEST_VERSION}" "${local_version}" | sort -V | head -n 1)" = "${LATEST_VERSION}" ]; then
             log_info "Your local version (${local_version}) is newer than the latest release (${LATEST_VERSION})."
             log_done "No update necessary. Keeping your current version."
             exit 0
@@ -310,7 +313,7 @@ main() {
             log_warn "Major version upgrade: ${local_version} -> ${LATEST_VERSION}."
             log_warn "Updating across a major version may break existing environments."
             
-            printf "  ${BOLD}Do you want to proceed with the update? [y/N]: ${NC}"
+            printf '  %sDo you want to proceed with the update? [y/N]: %s' "${BOLD}" "${NC}"
             read -r answer < /dev/tty
             if [[ ! "$answer" =~ ^[Yy]$ ]]; then
                 log_info "Installation cancelled by user."
@@ -340,6 +343,7 @@ main() {
     log_step "Step 4: Downloading and Installing..."
     local temp_file
     temp_file=$(mktemp)
+    trap 'rm -f "${temp_file}"' EXIT
     local install_path="${install_dir}/${BINARY_NAME}"
 
     log_info "Downloading from ${DOWNLOAD_URL}"
@@ -350,16 +354,8 @@ main() {
 
     chmod +x "${temp_file}"
     log_info "Moving binary to ${install_path}"
-    if [ ! -w "${install_dir}" ]; then
-        log_info "Administrator privileges are required to write to ${install_dir}."
-        if command -v sudo &>/dev/null; then
-            sudo mv "${temp_file}" "${install_path}"
-        else
-            log_error "sudo not found. Cannot move file to ${install_path}."
-        fi
-    else
-        mv "${temp_file}" "${install_path}"
-    fi
+    mv "${temp_file}" "${install_path}"
+    trap - EXIT
 
     # 5. Remove old installation only after the replacement is installed.
     if [ -n "${current_install_path}" ] && [ "${current_install_path}" != "${install_path}" ]; then
@@ -371,7 +367,7 @@ main() {
     if [ "${path_needs_update}" = true ]; then
         log_warn "Restart your terminal for PATH changes to take effect."
     fi
-    log_info "Run '${BINARY_NAME} --help' to get started."
+    log_info "Run 'epos --help' to get started."
 }
 
 # Run the main function.
