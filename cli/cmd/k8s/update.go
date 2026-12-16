@@ -12,6 +12,7 @@ import (
 )
 
 var force bool
+var updateRecoverOnFailure bool
 
 var UpdateCmd = &cobra.Command{
 	Use:               "update <env-name>",
@@ -58,7 +59,7 @@ var UpdateCmd = &cobra.Command{
 			Timeout:    timeout,
 		})
 		if err != nil {
-			display.Error("%v", err)
+			common.PromptRecovery(err, updateRecoverOnFailure)
 			os.Exit(1)
 		}
 
@@ -73,6 +74,7 @@ var UpdateCmd = &cobra.Command{
 }
 
 func init() {
+	UpdateCmd.Flags().BoolVar(&updateRecoverOnFailure, "recover-on-failure", false, "Automatically restore on failure, or uninstall failed replacement with --force")
 	addContextFlag(UpdateCmd)
 	UpdateCmd.Flags().BoolVarP(&force, "force", "f", false, "Recreate the namespace and its resources")
 	UpdateCmd.Flags().StringVar(&configFilePath, "config", "", "Path to YAML configuration file")

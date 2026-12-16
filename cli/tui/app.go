@@ -80,6 +80,7 @@ type TaskOptions struct {
 	Operation    string
 	EnvName      string
 	IsDocker     bool
+	Force        bool
 	Task         func() (string, error) // Returns success message or error
 	OnSuccess    func()
 	ClearDetails bool
@@ -550,6 +551,42 @@ func (a *App) RunBackgroundTask(opts TaskOptions) {
 	go func() {
 		msg, err := opts.Task()
 		if err != nil {
+			var recovery *common.RecoveryError
+			if errors.As(err, &recovery) {
+				message := taskErrorMessage(opts, err)
+				a.tview.QueueUpdateDraw(func() {
+					warning := "Operation failed. The environment may be in an inconsistent state."
+					if opts.Force {
+						warning += " The forced update may already have deleted data."
+					}
+					a.ShowConfirmation(ConfirmationOptions{
+						PageName:           "recovery-confirmation",
+						Title:              " Operation failed ",
+						Message:            tview.Escape(warning + "\n\n" + message),
+						ConfirmLabel:       recovery.Action,
+						CancelLabel:        "Keep",
+						ConfirmDestructive: true,
+						OnConfirm: func() {
+							a.PopFocus()
+							go func() {
+								if recoveryErr := recovery.Run(); recoveryErr != nil {
+									display.Error("Recovery failed: %v", recoveryErr)
+									progress.Complete(false, message+"\nRecovery failed: "+recoveryErr.Error())
+									return
+								}
+								display.Done("Recovery completed.")
+								progress.Complete(false, message+"\nRecovery completed.")
+							}()
+						},
+						OnCancel: func() {
+							a.pages.RemovePage("recovery-confirmation")
+							a.PopFocus()
+							go progress.Complete(false, message+"\nCurrent state kept.")
+						},
+					})
+				})
+				return
+			}
 			progress.Complete(false, taskErrorMessage(opts, err))
 		} else {
 			if msg == "" {

@@ -167,6 +167,7 @@ func (a *App) showUpdateProgress(data *updateFormData, isDocker bool, dockerCfg 
 		Operation: "Update",
 		EnvName:   data.name,
 		IsDocker:  isDocker,
+		Force:     data.force,
 		Task: func() (string, error) {
 			var err error
 			if isDocker {
