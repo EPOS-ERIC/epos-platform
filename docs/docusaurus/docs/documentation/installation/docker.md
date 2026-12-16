@@ -10,7 +10,7 @@ This guide covers the `epos-cli docker` commands for deploying and managing EPOS
 
 Docker deployments use YAML configuration rendered as [Docker Compose](https://docs.docker.com/compose/) runtime files. Install Docker Engine with the Compose plugin and start Docker before running these commands.
 
-An Nginx container exposes the deployment on one port. By default, the Platform is at `http://localhost:32000/`, Backoffice at `/backoffice/`, the API at `/v1/`, and the API reference at `/scalar/`. Managed AAI uses `/aai/`; managed Grafana, when enabled, uses `/grafana/`.
+Caddy exposes the deployment over HTTP or HTTPS. By default, the Platform is at `http://localhost:32000/`, Backoffice at `/backoffice/`, the API at `/v1/`, and the API reference at `/scalar/`. Managed AAI uses `/aai/`; managed Grafana, when enabled, uses `/grafana/`.
 
 ## Common Workflow
 
@@ -98,11 +98,20 @@ This creates `./my-docker-config/docker-config.yaml`.
 
 Default template: see [Default Docker Config](#default-docker-config).
 
-Change the shared proxy port by editing this field in the exported config:
+For automatic HTTPS, point your public domain to the Docker host and allow inbound TCP ports 80 and 443. Set:
 
 ```yaml
-port: 32001
+domain: "platform.example.org"
+tls: "automatic"
+port: 0
+listen_port: 0
 ```
+
+Caddy obtains and renews publicly trusted certificates and redirects HTTP to HTTPS.
+
+For an existing HTTPS reverse proxy, use `tls: "external"` and set `listen_port` to the host port the proxy reaches over HTTP, such as `32000`. Set `port` to the public HTTPS port, or leave it at `0` for 443. Restrict access to `listen_port` with a firewall: the upstream proxy is responsible for HTTPS.
+
+Use `tls: "disabled"` for HTTP. In all modes, `port: 0` selects the protocol's standard public port, and `listen_port: 0` uses the public port for Caddy. An explicit `port` changes generated URLs; an explicit `listen_port` changes the Docker host listener. Automatic HTTPS always also binds host port 80 for validation and redirects.
 
 ### 3. Render Runtime Files (optional)
 

@@ -25,12 +25,6 @@ func Deploy(opts DeployOpts) (*Env, error) {
 		return nil, fmt.Errorf("invalid deploy parameters: %w", err)
 	}
 
-	display.Debug("ensuring ports are free")
-
-	if err := opts.Config.EnsurePortsFree(); err != nil {
-		return nil, fmt.Errorf("failed to ensure ports are free: %w", err)
-	}
-
 	display.Step("Deploying environment: %s", opts.Config.Name)
 
 	if !opts.PullImages {

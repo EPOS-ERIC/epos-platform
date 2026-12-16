@@ -10,6 +10,7 @@ import (
 	"net/mail"
 	"net/url"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -102,29 +103,28 @@ func (e *EnvConfig) Save(path string) error {
 
 // BuildEnvURLs builds public GUI, API, backoffice, and optional Grafana URLs.
 func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
-	buildURL := func(port int, basePath string) (string, error) {
-		base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(port))}
-		return url.JoinPath(base.String(), basePath)
+	buildURL := func(basePath string) (string, error) {
+		return url.JoinPath(e.publicBaseURL().String(), basePath)
 	}
-	guiURL, err := buildURL(e.Port, "/")
+	guiURL, err := buildURL("/")
 	if err != nil {
 		return nil, fmt.Errorf("build GUI URL: %w", err)
 	}
-	apiURL, err := buildURL(e.Port, e.Components.Orchestrator.BaseURL)
+	apiURL, err := buildURL(e.Components.Orchestrator.BaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("build API URL: %w", err)
 	}
-	backofficeURL, err := buildURL(e.Port, "/backoffice/")
+	backofficeURL, err := buildURL("/backoffice/")
 	if err != nil {
 		return nil, fmt.Errorf("build backoffice URL: %w", err)
 	}
-	docsURL, err := buildURL(e.Port, "/scalar/")
+	docsURL, err := buildURL("/scalar/")
 	if err != nil {
 		return nil, fmt.Errorf("build API docs URL: %w", err)
 	}
 	urls := &common.URLs{GUIURL: guiURL, APIDocsURL: docsURL, APIBaseURL: apiURL, BackofficeURL: &backofficeURL}
 	if e.Components.OpenTelemetry.ManagedCollectorEnabled() {
-		grafanaURL, err := buildURL(e.Port, "/grafana/")
+		grafanaURL, err := buildURL("/grafana/")
 		if err != nil {
 			return nil, fmt.Errorf("build Grafana URL: %w", err)
 		}
@@ -133,10 +133,49 @@ func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
 	return urls, nil
 }
 
+func (e *EnvConfig) PublicScheme() string {
+	if e.TLS == "disabled" {
+		return "http"
+	}
+	return "https"
+}
+
+func (e *EnvConfig) PublicPort() int {
+	if e.Port != 0 {
+		return e.Port
+	}
+	if e.TLS == "disabled" {
+		return 80
+	}
+	return 443
+}
+
+func (e *EnvConfig) ProxyListenPort() int {
+	if e.ListenPort != 0 {
+		return e.ListenPort
+	}
+	return e.PublicPort()
+}
+
+func (e *EnvConfig) publicBaseURL() *url.URL {
+	scheme := e.PublicScheme()
+	host := e.Domain
+	if (e.PublicPort() != 80 || scheme != "http") && (e.PublicPort() != 443 || scheme != "https") {
+		host = net.JoinHostPort(host, strconv.Itoa(e.PublicPort()))
+	} else if strings.Contains(host, ":") {
+		host = "[" + host + "]"
+	}
+
+	return &url.URL{Scheme: scheme, Host: host}
+}
+
+func (e *EnvConfig) PublicOrigin() string {
+	return e.publicBaseURL().String()
+}
+
 // BackofficeURL returns the externally reachable backoffice base URL.
 func (e *EnvConfig) BackofficeURL() string {
-	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Port))}
-	result, err := url.JoinPath(base.String(), "/backoffice/")
+	result, err := url.JoinPath(e.publicBaseURL().String(), "/backoffice/")
 	if err != nil {
 		return ""
 	}
@@ -144,14 +183,14 @@ func (e *EnvConfig) BackofficeURL() string {
 }
 
 func (e *EnvConfig) GrafanaURL() string {
-	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Port)), Path: "/grafana/"}
+	base := e.publicBaseURL()
+	base.Path = "/grafana/"
 	return base.String()
 }
 
 // PlatformURL returns the externally reachable platform GUI base URL.
 func (e *EnvConfig) PlatformURL() string {
-	base := &url.URL{Scheme: e.Protocol, Host: net.JoinHostPort(e.Domain, strconv.Itoa(e.Port))}
-	result, err := url.JoinPath(base.String(), "/")
+	result, err := url.JoinPath(e.publicBaseURL().String(), "/")
 	if err != nil {
 		return ""
 	}
@@ -165,27 +204,6 @@ func (e *EnvConfig) CheckForUpdates() ([]display.ImageUpdateInfo, error) {
 		return nil, fmt.Errorf("check images for updates: %w", err)
 	}
 	return updates, nil
-}
-
-// EnsurePortsFree auto-selects available ports when the defaults are in use.
-func (e *EnvConfig) EnsurePortsFree() error {
-	if !e.UsingDefaultPorts() {
-		return nil
-	}
-	free, err := common.IsPortFree(e.Port)
-	if err != nil {
-		display.Warn("error checking availability of port for proxy: %d. Continuing anyway", e.Port)
-		return nil
-	}
-	if !free {
-		port, err := common.FindFreePort()
-		if err != nil {
-			return fmt.Errorf("find free proxy port: %w", err)
-		}
-		display.Info("Port %d for proxy is already used, using %d", e.Port, port)
-		e.Port = port
-	}
-	return nil
 }
 
 // Validate checks whether the configuration contains all required values.
@@ -211,17 +229,23 @@ func (e *EnvConfig) Validate() error {
 	if e.Name == "" || e.Domain == "" {
 		return fmt.Errorf("environment name and domain are required")
 	}
-	if e.Protocol != "http" && e.Protocol != "https" {
-		return fmt.Errorf("protocol must be http or https")
+	if e.TLS != "disabled" && e.TLS != "automatic" && e.TLS != "external" {
+		return fmt.Errorf("tls must be disabled, automatic, or external")
 	}
-	if strings.ContainsAny(e.Domain, "/@?#[]\\\" \t\r\n") || (strings.Contains(e.Domain, ":") && net.ParseIP(e.Domain) == nil) {
+	if !regexp.MustCompile(`^[a-zA-Z0-9.-]+$`).MatchString(e.Domain) && net.ParseIP(e.Domain) == nil {
 		return fmt.Errorf("domain must be a hostname or unbracketed IP address")
+	}
+	if e.TLS == "automatic" && (net.ParseIP(e.Domain) != nil || !strings.Contains(e.Domain, ".") || strings.HasSuffix(strings.ToLower(e.Domain), ".localhost")) {
+		return fmt.Errorf("automatic TLS requires a public domain name")
 	}
 	if e.Components.Orchestrator.BaseURL != "/v1" {
 		return fmt.Errorf("orchestrator base_url must be /v1")
 	}
-	if port := e.Port; port < 1 || port > 65535 {
-		return fmt.Errorf("proxy port must be between 1 and 65535")
+	if e.Port < 0 || e.Port > 65535 || e.ListenPort < 0 || e.ListenPort > 65535 {
+		return fmt.Errorf("port and listen_port must be between 0 and 65535")
+	}
+	if e.TLS == "automatic" && (e.PublicPort() == 80 || e.ProxyListenPort() == 80) {
+		return fmt.Errorf("automatic TLS port and listen_port cannot be 80, which is reserved for HTTP validation")
 	}
 	if !e.Components.Orchestrator.AAI.Enabled || e.AAIAuthRootURL() == "" || e.AAIServiceEndpoint() == "" {
 		return fmt.Errorf("orchestrator AAI and its public and orchestrator endpoints are required")
