@@ -1,6 +1,6 @@
 {
   "/testpath/api": {
-    "target": "https://ics-c.epos-ip.org/dev/",
+    "target": "http://orchestrator-service:5000",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug",

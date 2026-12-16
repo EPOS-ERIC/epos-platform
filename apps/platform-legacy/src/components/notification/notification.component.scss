@@ -28,12 +28,62 @@
     margin-top: 50px;
     max-height: 400px;
 
+    &.error>div.body {
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
     div.body {
       word-break: break-word;
       overflow: auto;
 
+      details {
+        text-align: left;
+      }
+
+      .copy-error-details {
+        margin-top: 8px;
+      }
+
+      .copy-request-url {
+        width: 32px;
+        height: 32px;
+        line-height: 32px;
+
+        mat-icon {
+          width: 17px;
+          height: 17px;
+          font-size: 17px;
+          line-height: 17px;
+        }
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .request-url:not(:hover):not(:focus-within) .copy-request-url {
+          opacity: 0;
+        }
+      }
+
+      .error-fields {
+        dt {
+          font-weight: 600;
+        }
+
+        dd {
+          margin: 4px 0 12px;
+          overflow-wrap: anywhere;
+        }
+      }
+
       .error-details {
+        margin: 0;
+        padding: 8px;
+        background-color: rgba(255, 255, 255, 0.6);
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
     }
 

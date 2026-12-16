@@ -40,7 +40,7 @@ export interface NotificationMessage {
   user can choose to hide or show certain types of notifications. */
   showAgain: boolean;
 
-  httpError?: { status: number; details: string };
+  httpError?: { status: number; details: string; requestUrl?: string | null };
 }
 
 
