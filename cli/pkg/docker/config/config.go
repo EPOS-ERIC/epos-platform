@@ -244,8 +244,8 @@ func (e *EnvConfig) Validate() error {
 	if e.Port < 0 || e.Port > 65535 || e.ListenPort < 0 || e.ListenPort > 65535 {
 		return fmt.Errorf("port and listen_port must be between 0 and 65535")
 	}
-	if e.TLS == "automatic" && e.ProxyListenPort() == 80 {
-		return fmt.Errorf("automatic TLS listen_port cannot be 80, which is reserved for HTTP validation")
+	if e.TLS == "automatic" && (e.PublicPort() == 80 || e.ProxyListenPort() == 80) {
+		return fmt.Errorf("automatic TLS port and listen_port cannot be 80, which is reserved for HTTP validation")
 	}
 	if !e.Components.Orchestrator.AAI.Enabled || e.AAIAuthRootURL() == "" || e.AAIServiceEndpoint() == "" {
 		return fmt.Errorf("orchestrator AAI and its public and orchestrator endpoints are required")
