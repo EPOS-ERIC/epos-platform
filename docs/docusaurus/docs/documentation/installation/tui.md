@@ -11,7 +11,7 @@ The EPOS CLI includes an interactive Terminal User Interface (TUI) built with `t
 Run the CLI without arguments to launch the TUI:
 
 ```bash
-epos
+epos-cli
 ```
 
 Press `q` or `Ctrl+C` to exit.
@@ -35,7 +35,7 @@ You can customize TUI behavior with a user config file.
 Create the default config file with:
 
 ```bash
-epos init-config
+epos-cli init-config
 ```
 
 This command replaces an existing config file with defaults. Back it up first if you have customized settings. The file location is platform-specific:

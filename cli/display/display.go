@@ -180,7 +180,7 @@ func UpdateAvailable(currentVersion, latestVersion string) {
 	t.AppendSeparator()
 	t.AppendRow(table.Row{"Latest Version", latestVersion})
 	t.AppendSeparator()
-	t.AppendRow(table.Row{"Update Command", "Run 'epos update' to upgrade"})
+	t.AppendRow(table.Row{"Update Command", "Run 'epos-cli update' to upgrade"})
 
 	_, _ = fmt.Fprintf(Stdout, "%s\n", t.Render())
 }
@@ -204,7 +204,7 @@ func UpdateStarting(oldVersion, newVersion string) {
 	t.AppendSeparator()
 	t.AppendRow(table.Row{"Target Version", newVersion})
 	t.AppendSeparator()
-	t.AppendRow(table.Row{"Release Notes", fmt.Sprintf("https://github.com/EPOS-ERIC/epos-platform/cli/releases/tag/%s", newVersion)})
+	t.AppendRow(table.Row{"Release Notes", fmt.Sprintf("https://github.com/EPOS-ERIC/epos-platform/releases/tag/%s", newVersion)})
 
 	_, _ = fmt.Fprintf(Stdout, "%s\n", t.Render())
 }
@@ -240,7 +240,7 @@ func ImageUpdatesAvailable(updates []ImageUpdateInfo, envName string) {
 
 	// Update instruction row
 	prefix := "To update your environment with the new images, run: "
-	command := fmt.Sprintf("epos docker update %s -u", envName)
+	command := fmt.Sprintf("epos-cli docker update %s -u", envName)
 
 	coloredPrefix := text.Colors{text.FgWhite}.Sprint(prefix)
 	coloredCommand := text.Colors{text.FgGreen, text.Bold}.Sprint(command)

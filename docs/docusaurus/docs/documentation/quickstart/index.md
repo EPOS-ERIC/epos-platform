@@ -19,7 +19,7 @@ Before you begin, make sure you have the following installed and running:
 
 ## 1. Install the EPOS CLI
 
-First, install the `epos-cli` command-line interface (CLI). The installer adds the `epos` command to your shell. Choose the tab for your operating system below.
+First, install the `epos-cli` command-line interface (CLI). The installer adds the `epos-cli` command to your shell. Choose the tab for your operating system below.
 
 <Tabs>
   <TabItem value="linux-macos" label="Linux / macOS">
@@ -33,21 +33,21 @@ First, install the `epos-cli` command-line interface (CLI). The installer adds t
     <ol>
       <li>Go to the <a href="https://github.com/EPOS-ERIC/epos-platform/releases">EPOS CLI releases page</a>.</li>
       <li>Download the latest file named <code>epos-cli-windows-amd64.exe</code>.</li>
-      <li>Rename the downloaded file to <code>epos.exe</code>.</li>
+      <li>Rename the downloaded file to <code>epos-cli.exe</code>.</li>
       <li>Move this file to a memorable location, for example, <code>C:\epos</code>.</li>
     </ol>
-    <p>To use the CLI, open a terminal (like Command Prompt or PowerShell) and navigate to the folder where you saved <code>epos.exe</code>. For example:</p>
+    <p>To use the CLI, open a terminal (like Command Prompt or PowerShell) and navigate to the folder where you saved <code>epos-cli.exe</code>. For example:</p>
         ```
 cd C:\epos
         ```
-    <p>All subsequent <code>epos</code> commands in this guide should be run from that terminal session.</p>
+    <p>All subsequent <code>epos-cli</code> commands in this guide should be run from that terminal session.</p>
   </TabItem>
 </Tabs>
 
 To make sure it's installed correctly, open a new terminal and run:
 
 ```bash
-epos --version
+epos-cli --version
 ```
 
 You should see the installed CLI version (the exact version number may vary).
@@ -59,7 +59,7 @@ For other installation methods and deployment options, see [Install and Deploy](
 To keep your CLI up to date, you can use the `update` command. It is the recommended way to get the latest version.
 
 ```bash
-epos update
+epos-cli update
 ```
 
 :::warning
@@ -78,7 +78,7 @@ Now, with Docker running, you can deploy the entire EPOS Platform with a single 
 Launch the interactive TUI:
 
 ```bash
-epos
+epos-cli
 ```
 
 ![TUI Home](/img/tui-home.png)
@@ -99,7 +99,7 @@ The TUI will show progress as Docker images are downloaded and services start.
 Deploy using the CLI command:
 
 ```bash
-epos docker deploy my-epos-platform
+epos-cli docker deploy my-epos-platform
 ```
 
 ![Deploy with CLI](/img/docker-deploy-urls.png)
