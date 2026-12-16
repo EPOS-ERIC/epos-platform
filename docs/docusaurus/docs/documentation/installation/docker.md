@@ -48,9 +48,7 @@ Useful options:
 
 `--force` removes managed volumes and can permanently delete environment data. Use it only when you intend to reset those volumes.
 
-If deployment or update fails after changing the stack, the CLI and TUI ask whether to recover or keep the current, potentially inconsistent state. Recovery removes a failed deployment or restores the previous configuration after a normal update. After a forced update, recovery removes the failed replacement and its volumes; deleted data cannot be restored.
-
-Use `--recover-on-failure` on `docker deploy` or `docker update` to accept failure recovery automatically. It does not skip the separate forced-update confirmation. Without an interactive terminal or this flag, the CLI keeps the current state and exits with an error. A kept environment is tracked with the attempted configuration when it can be saved.
+Use `--recover-on-failure` on `docker deploy` or `docker update` to accept failure recovery automatically.
 
 ### 4. Clean Environment Data
 

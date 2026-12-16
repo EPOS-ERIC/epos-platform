@@ -47,7 +47,7 @@ func Deploy(opts DeployOpts) (*Env, error) {
 			Err:    err,
 			Action: "Delete failed deployment",
 			Run: func() error {
-				if err := downStack(opts.Config, false); err != nil {
+				if err := downStack(opts.Config, true); err != nil {
 					return err
 				}
 				return db.DeleteDocker(opts.Config.Name)
