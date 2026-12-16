@@ -51,7 +51,7 @@ var DeployCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		display.URLs(URLs.GUIURL, URLs.APIDocsURL, fmt.Sprintf("epos k8s deploy %s", name), URLs.BackofficeURL, URLs.GrafanaURL)
+		display.URLs(URLs.GUIURL, URLs.APIDocsURL, fmt.Sprintf("epos-cli k8s deploy %s", name), URLs.BackofficeURL, URLs.GrafanaURL)
 	},
 }
 

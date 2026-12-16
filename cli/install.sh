@@ -21,10 +21,7 @@ set -euo pipefail
 
 # GitHub repository for the CLI tool.
 readonly REPO="EPOS-ERIC/epos-platform"
-# Release asset name and installed command are intentionally different.
-readonly RELEASE_BINARY_NAME="epos-cli"
-readonly BINARY_NAME="epos"
-readonly LEGACY_BINARY_NAME="epos-cli"
+readonly BINARY_NAME="epos-cli"
 # GitHub API URL for the latest release.
 readonly GITHUB_API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 
@@ -103,7 +100,7 @@ get_platform_and_arch() {
 # get_current_install_path returns the full path to the currently installed binary.
 # Returns an empty string if not found.
 get_current_install_path() {
-    command -v "${BINARY_NAME}" 2>/dev/null || command -v "${LEGACY_BINARY_NAME}" 2>/dev/null || true
+    command -v "${BINARY_NAME}" 2>/dev/null || true
 }
 
 # get_local_version checks for an existing installation of the binary and extracts its version.
@@ -157,8 +154,8 @@ get_latest_release_info() {
     LATEST_VERSION="${tag_name#v}"
 
     # Construct the expected asset name and find its download URL.
-    local asset_name="${RELEASE_BINARY_NAME}-${OS}-${ARCH}"
-    DOWNLOAD_URL=$(echo "${api_json}" | grep -o '"browser_download_url": *"[^"]*'"${asset_name}"'"' | cut -d'"' -f4)
+    local asset_name="${BINARY_NAME}-${OS}-${ARCH}"
+    DOWNLOAD_URL=$(echo "${api_json}" | grep -o '"browser_download_url": *"[^"]*/'"${asset_name}"'"' | cut -d'"' -f4 || true)
 
     if [ -z "${DOWNLOAD_URL}" ]; then
         log_error "Could not find the download URL for asset '${asset_name}' in the latest release."
@@ -367,7 +364,7 @@ main() {
     if [ "${path_needs_update}" = true ]; then
         log_warn "Restart your terminal for PATH changes to take effect."
     fi
-    log_info "Run 'epos --help' to get started."
+    log_info "Run 'epos-cli --help' to get started."
 }
 
 # Run the main function.

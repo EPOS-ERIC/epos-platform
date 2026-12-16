@@ -10,22 +10,22 @@ This page covers common issues with the EPOS CLI and environment management.
 
 ### TUI vs CLI Commands
 
-- Run `epos` to launch the interactive TUI
-- Run `epos --help` to see CLI syntax
+- Run `epos-cli` to launch the interactive TUI
+- Run `epos-cli --help` to see CLI syntax
 - Press `Esc` or `Ctrl+C` to exit the TUI
 
 ### `update` vs `docker update` vs `k8s update`
 
-- `epos update`: updates the CLI binary itself
-- `epos docker update <env-name>`: updates a Docker environment
-- `epos k8s update <env-name>`: updates a K8s environment
+- `epos-cli update`: updates the CLI binary itself
+- `epos-cli docker update <env-name>`: updates a Docker environment
+- `epos-cli k8s update <env-name>`: updates a K8s environment
 
 ## Command and Flag Changes in v2
 
 ### Old Syntax No Longer Works
 
-- **Issue:** commands like `epos kubernetes ...` fail.
-- **Solution:** use `epos k8s ...`.
+- **Issue:** commands like `epos-cli kubernetes ...` fail.
+- **Solution:** use `epos-cli k8s ...`.
 
 ### Deprecated Flags No Longer Work
 
@@ -56,8 +56,8 @@ This page covers common issues with the EPOS CLI and environment management.
 - **Issue:** update/clean/delete reports missing environment.
 - **Solution:**
   - First, list available environments to confirm the exact environment name:
-    - Docker: `epos docker list`
-    - K8s: `epos k8s list` (or `epos k8s list --context <name>`)
+    - Docker: `epos-cli docker list`
+    - K8s: `epos-cli k8s list` (or `epos-cli k8s list --context <name>`)
   - Docker: run commands as the same user profile used to create the environment
   - K8s: verify cluster context and release name
 
@@ -65,7 +65,7 @@ This page covers common issues with the EPOS CLI and environment management.
 
 If the problem persists, open a GitHub issue with:
 
-- CLI version (`epos --version`)
+- CLI version (`epos-cli --version`)
 - Full command used
 - Full error output
 - OS and runtime details (Docker/K8s context)

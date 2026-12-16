@@ -4,7 +4,7 @@ title: Install and Deploy
 
 # Install and Deploy EPOS Platform
 
-The EPOS CLI (`epos-cli`, invoked with the `epos` command) is the primary way to deploy, configure, and manage EPOS Platform environments.
+The EPOS CLI (`epos-cli`) is the primary way to deploy, configure, and manage EPOS Platform environments.
 
 ![EPOS CLI TUI](/img/tui-details.png)
 
@@ -28,24 +28,24 @@ Use this workflow when you want to customize an environment before deployment:
 
 ```bash
 # 1) Export default templates
-epos docker export ./my-config
-epos k8s export ./my-config
+epos-cli docker export ./my-config
+epos-cli k8s export ./my-config
 
 # 2) Edit generated files
 # - ./my-config/docker-config.yaml
 # - ./my-config/k8s-config.yaml
 
 # 3) Render files locally for review (optional)
-epos docker render my-docker --config ./my-config/docker-config.yaml --output ./rendered/docker
-epos k8s render my-k8s --config ./my-config/k8s-config.yaml --output ./rendered/k8s
+epos-cli docker render my-docker --config ./my-config/docker-config.yaml --output ./rendered/docker
+epos-cli k8s render my-k8s --config ./my-config/k8s-config.yaml --output ./rendered/k8s
 
 # 4) Deploy using your config
-epos docker deploy my-docker --config ./my-config/docker-config.yaml
-epos k8s deploy my-k8s --config ./my-config/k8s-config.yaml
+epos-cli docker deploy my-docker --config ./my-config/docker-config.yaml
+epos-cli k8s deploy my-k8s --config ./my-config/k8s-config.yaml
 
 # 5) Inspect currently applied config
-epos docker get my-docker --output ./applied-docker-config.yaml
-epos k8s get my-k8s --output ./applied-k8s-config.yaml
+epos-cli docker get my-docker --output ./applied-docker-config.yaml
+epos-cli k8s get my-k8s --output ./applied-k8s-config.yaml
 ```
 
 ## Getting Help
@@ -53,12 +53,12 @@ epos k8s get my-k8s --output ./applied-k8s-config.yaml
 The CLI has built-in help for every command:
 
 ```bash
-epos              # Launch interactive TUI
-epos --help       # Root help
-epos docker --help
-epos k8s --help
-epos init-config --help
-epos update --help
+epos-cli              # Launch interactive TUI
+epos-cli --help       # Root help
+epos-cli docker --help
+epos-cli k8s --help
+epos-cli init-config --help
+epos-cli update --help
 ```
 
 For TUI-specific behavior and keyboard navigation, see [Terminal User Interface (TUI)](./tui.md).
@@ -67,7 +67,7 @@ For TUI-specific behavior and keyboard navigation, see [Terminal User Interface 
 
 ### Installation Script (Linux/macOS)
 
-The installer supports macOS on Intel or Apple silicon and Linux on `amd64`. Linux `arm64` is not currently supported. It installs `epos` in `/usr/local/bin` when writable; otherwise it uses `~/.local/bin` and prints PATH setup instructions if needed.
+The installer supports macOS on Intel or Apple silicon and Linux on `amd64`. Linux `arm64` is not currently supported. It installs `epos-cli` in `/usr/local/bin` when writable; otherwise it uses `~/.local/bin` and prints PATH setup instructions if needed.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EPOS-ERIC/epos-platform/main/cli/install.sh | bash
@@ -84,15 +84,15 @@ Inspect scripts before running them. You can review the installer source code [h
 Release binaries are available for Linux `amd64`, macOS `amd64` and `arm64`, and Windows `amd64`. Linux `arm64` has no release binary.
 
 1. Download the binary for your platform from the [releases page](https://github.com/EPOS-ERIC/epos-platform/releases).
-2. On Linux or macOS, rename it to `epos`, make it executable, and place it in your `PATH`:
+2. On Linux or macOS, rename it to `epos-cli`, make it executable, and place it in your `PATH`:
 
    ```shell
-   mv epos-cli-{your-os}-{your-arch} epos
-   chmod +x epos
-   sudo install -m 755 epos /usr/local/bin/epos
+   mv epos-cli-{your-os}-{your-arch} epos-cli
+   chmod +x epos-cli
+   sudo install -m 755 epos-cli /usr/local/bin/epos-cli
    ```
 
-3. On Windows, rename `epos-cli-windows-amd64.exe` to `epos.exe` and place it in a folder included in your `Path` environment variable.
+3. On Windows, rename `epos-cli-windows-amd64.exe` to `epos-cli.exe` and place it in a folder included in your `Path` environment variable.
 
 ### Build from Source
 
@@ -101,20 +101,20 @@ If you have Go `1.27.4` or later installed:
 ```shell
 git clone https://github.com/EPOS-ERIC/epos-platform.git
 cd epos-platform/cli
-go build -o epos .
-sudo install -m 755 epos /usr/local/bin/epos
+go build -o epos-cli .
+sudo install -m 755 epos-cli /usr/local/bin/epos-cli
 ```
 
 ## Verify Installation
 
 ```bash
-epos --version
+epos-cli --version
 ```
 
 ## Updating the CLI
 
 ```bash
-epos update
+epos-cli update
 ```
 
 The updater prompts before major upgrades and links to release notes.
