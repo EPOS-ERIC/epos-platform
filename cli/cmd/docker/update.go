@@ -13,6 +13,7 @@ import (
 )
 
 var force bool
+var updateRecoverOnFailure bool
 
 var UpdateCmd = &cobra.Command{
 	Use:   "update <env-name>",
@@ -51,7 +52,7 @@ var UpdateCmd = &cobra.Command{
 			NewConfig:  cfg,
 		})
 		if err != nil {
-			display.Error("%v", err)
+			common.PromptRecovery(err, updateRecoverOnFailure)
 			os.Exit(1)
 		}
 
@@ -66,6 +67,7 @@ var UpdateCmd = &cobra.Command{
 }
 
 func init() {
+	UpdateCmd.Flags().BoolVar(&updateRecoverOnFailure, "recover-on-failure", false, "Automatically restore on failure, or delete failed replacement with --force")
 	UpdateCmd.Flags().BoolVarP(&force, "force", "f", false, "Recreate containers and volumes")
 	UpdateCmd.Flags().BoolVarP(&pullImages, "update-images", "u", false, "Pull Docker images before starting")
 	UpdateCmd.Flags().StringVar(&configFilePath, "config", "", "Path to YAML configuration file")

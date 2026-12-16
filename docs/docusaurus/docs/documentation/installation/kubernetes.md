@@ -71,6 +71,10 @@ Force update deletes the entire namespace before reinstalling, including unrelat
 
 :::
 
+If deployment or update fails after changing resources, the CLI and TUI ask whether to recover or keep the current, potentially inconsistent state. Recovery uninstalls a failed deployment or rolls a normal update back to its previous Helm revision. After a forced update, recovery uninstalls the failed replacement; it does not restore deleted data. Failed-install recovery leaves the namespace in place.
+
+Use `--recover-on-failure` on `k8s deploy` or `k8s update` to accept failure recovery automatically. Without an interactive terminal or this flag, the CLI keeps the current state and exits with an error.
+
 ### 4. Delete an Environment
 
 ```bash

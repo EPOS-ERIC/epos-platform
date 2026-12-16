@@ -1,6 +1,7 @@
 package k8s
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/cli/validate"
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/cli"
+	"helm.sh/helm/v3/pkg/storage/driver"
 )
 
 // DeployOpts defines inputs for Deploy.
@@ -73,26 +75,52 @@ func Deploy(opts DeployOpts) (*Env, error) {
 	client.CreateNamespace = opts.Config.CreateNamespace
 	client.Wait = true
 	client.WaitForJobs = true
-	client.Atomic = true
 	client.Timeout = opts.Timeout
+
+	recoverInstall := func(err error) error {
+		return &common.RecoveryError{
+			Err:    err,
+			Action: "Delete failed deployment",
+			Run:    func() error { return uninstallFailedRelease(actionConfig, opts.Config.Name, opts.Timeout) },
+		}
+	}
 
 	display.Debug("running helm install")
 
 	rel, err := client.Run(chart, values.AsMap())
 	if err != nil {
-		return nil, fmt.Errorf("failed to install helm chart: %w", err)
+		return nil, recoverInstall(fmt.Errorf("failed to install helm chart: %w", err))
 	}
 
 	display.Debug("installed release: %s (status: %s)", rel.Name, rel.Info.Status)
 
 	env, err := EnvFromRelease(rel, opts.Context)
 	if err != nil {
-		return nil, fmt.Errorf("failed to convert release to environment: %w", err)
+		return nil, recoverInstall(fmt.Errorf("failed to convert release to environment: %w", err))
 	}
 
 	display.Done("Deployed environment: %s", opts.Config.Name)
 
 	return env, nil
+}
+
+func uninstallFailedRelease(config *action.Configuration, name string, timeout time.Duration) error {
+	if _, err := config.Releases.History(name); err != nil {
+		if errors.Is(err, driver.ErrReleaseNotFound) {
+			return nil
+		}
+
+		return fmt.Errorf("failed to inspect helm release %q: %w", name, err)
+	}
+
+	uninstall := action.NewUninstall(config)
+	uninstall.Wait = true
+	uninstall.Timeout = timeout
+	if _, err := uninstall.Run(name); err != nil {
+		return fmt.Errorf("failed to uninstall helm release %q: %w", name, err)
+	}
+
+	return nil
 }
 
 // Validate checks DeployOpts and resolves required deployment preconditions.
