@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/k8s"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/k8s/config"
 
 	"github.com/spf13/cobra"
 )
+
+var deployRecoverOnFailure bool
 
 var DeployCmd = &cobra.Command{
 	Use:   "deploy <env-name>",
@@ -38,7 +41,7 @@ var DeployCmd = &cobra.Command{
 			Config:  cfg,
 		})
 		if err != nil {
-			display.Error("%v", err)
+			common.PromptRecovery(err, deployRecoverOnFailure)
 			os.Exit(1)
 		}
 
@@ -48,11 +51,12 @@ var DeployCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		display.URLs(URLs.GUIURL, URLs.APIDocsURL, fmt.Sprintf("epos k8s deploy %s", name), URLs.BackofficeURL, URLs.GrafanaURL)
+		display.URLs(URLs.GUIURL, URLs.APIDocsURL, fmt.Sprintf("epos-cli k8s deploy %s", name), URLs.BackofficeURL, URLs.GrafanaURL)
 	},
 }
 
 func init() {
+	DeployCmd.Flags().BoolVar(&deployRecoverOnFailure, "recover-on-failure", false, "Automatically uninstall failed deployment")
 	addContextFlag(DeployCmd)
 	DeployCmd.Flags().StringVar(&configFilePath, "config", "", "Path to YAML configuration file")
 	DeployCmd.Flags().DurationVar(&timeout, "timeout", 0, "Operation timeout (default: 5m)")

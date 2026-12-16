@@ -173,16 +173,15 @@ func (op *OperationProgress) formatElapsedTime(d time.Duration) string {
 
 // Complete marks the operation as finished and shows the completion overlay.
 func (op *OperationProgress) Complete(success bool, errorMsg string) {
-	if success {
-		op.state = StateSuccess
-	} else {
-		op.state = StateError
-		op.errorMsg = errorMsg
-	}
-
 	close(op.done)
 
 	op.app.tview.QueueUpdateDraw(func() {
+		if success {
+			op.state = StateSuccess
+		} else {
+			op.state = StateError
+			op.errorMsg = errorMsg
+		}
 		borderColor := DefaultTheme.Success
 		if !success {
 			borderColor = DefaultTheme.Error
@@ -191,9 +190,8 @@ func (op *OperationProgress) Complete(success bool, errorMsg string) {
 
 		footerTitle := fmt.Sprintf("[%s Progress]", op.operation)
 		op.app.UpdateFooterCustom(footerTitle, []string{op.getProgressStatus()})
+		op.showCompletionOverlay()
 	})
-
-	op.showCompletionOverlay()
 }
 
 // showCompletionOverlay displays the completion modal with results and actions.
@@ -306,7 +304,7 @@ func (op *OperationProgress) returnToHome() {
 	op.app.ResetToHome(ResetOptions{
 		PageNames:     []string{pageName, "completion-overlay"},
 		ClearDetails:  op.operation == opDelete && op.state == StateSuccess,
-		RefreshFiles:  (op.operation == opPopulate || op.operation == opClean || op.operation == opUpdate) && op.state == StateSuccess,
+		RefreshFiles:  op.operation == opUpdate || ((op.operation == opPopulate || op.operation == opClean) && op.state == StateSuccess),
 		RestoreFocus:  op.operation != opDeploy || op.state != StateSuccess,
 		ForceEnvFocus: op.operation == opDeploy && op.state == StateSuccess,
 	})
@@ -315,7 +313,7 @@ func (op *OperationProgress) returnToHome() {
 	// to show changed information (like new GUIs or updated config).
 	if detailsCleared {
 		op.app.envList.FocusActiveList()
-	} else if op.wasInDetails && op.operation != opDelete && op.state == StateSuccess {
+	} else if op.wasInDetails && op.operation != opDelete && (op.state == StateSuccess || op.operation == opUpdate) {
 		op.app.detailsPanel.Update(op.savedDetailsName, op.savedDetailsType, op.savedDetailsContext, true)
 	}
 }

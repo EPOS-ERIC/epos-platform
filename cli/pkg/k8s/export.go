@@ -35,7 +35,7 @@ func Export(opts ExportOpts) error {
 
 	display.Debug("exported k8s config path: %s", path)
 	display.Done("Exported config: %s", path)
-	display.Info("You can now use the config to deploy the environment with 'epos k8s deploy --config %s'", path)
+	display.Info("You can now use the config to deploy the environment with 'epos-cli k8s deploy --config %s'", path)
 
 	return nil
 }

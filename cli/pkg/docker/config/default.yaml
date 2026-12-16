@@ -1,7 +1,14 @@
-# Public host and protocol. HTTPS requires an external reverse proxy.
+# Public hostname used in links, redirects, and certificates.
 domain: "localhost"
-protocol: "http"
+# disabled: HTTP
+# automatic: internal Caddy manages HTTPS certificates
+# external: an upstream reverse proxy handles HTTPS and connects to Caddy over HTTP
+tls: "disabled"
+# Public URL port. 0 uses 80 for HTTP or 443 for HTTPS.
 port: 32000
+# Docker host port for Caddy. 0 uses the public port; set separately behind an external proxy.
+# Automatic TLS also requires public port 80 for certificate validation and redirects.
+listen_port: 0
 debug: false
 
 components:
@@ -78,17 +85,17 @@ components:
     admin_password: ""
 
 images:
-  platform_ui: "ghcr.io/epos-eric/epos-platform/platform-legacy:main"
-  backoffice_ui: "ghcr.io/epos-eric/epos-platform/backoffice:main"
-  orchestrator: "ghcr.io/epos-eric/epos-platform/orchestrator:main"
-  scientific_metadata: "ghcr.io/epos-eric/epos-platform/scientific-metadata:main"
-  data_accessor: "ghcr.io/epos-eric/epos-platform/data-accessor:main"
-  converter: "ghcr.io/epos-eric/epos-platform/converter:main"
-  portal_configurator_service: "ghcr.io/epos-eric/epos-platform/portal-configurator:main"
-  aai_service: "ghcr.io/epos-eric/epos-platform/oss-aai-service:main"
+  platform_ui: "ghcr.io/epos-eric/epos-platform/platform-legacy:latest"
+  backoffice_ui: "ghcr.io/epos-eric/epos-platform/backoffice:latest"
+  orchestrator: "ghcr.io/epos-eric/epos-platform/orchestrator:latest"
+  scientific_metadata: "ghcr.io/epos-eric/epos-platform/scientific-metadata:latest"
+  data_accessor: "ghcr.io/epos-eric/epos-platform/data-accessor:latest"
+  converter: "ghcr.io/epos-eric/epos-platform/converter:latest"
+  portal_configurator_service: "ghcr.io/epos-eric/epos-platform/portal-configurator:latest"
+  aai_service: "ghcr.io/epos-eric/epos-platform/oss-aai-service:latest"
   scientific_metadata_database: "postgis/postgis:18-3.6-alpine"
   data_accessor_database: "postgres:18-alpine"
   converter_database: "postgres:18-alpine"
   portal_configurator_database: "postgres:18-alpine"
   otel_lgtm: "grafana/otel-lgtm:latest"
-  nginx: "nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e"
+  caddy: "caddy:2.11.9-alpine"

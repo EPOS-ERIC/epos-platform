@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/k8s/config"
 	"github.com/EPOS-ERIC/epos-platform/cli/validate"
@@ -52,24 +53,48 @@ func Update(opts UpdateOpts) (*Env, error) {
 
 	display.Step("Updating stack")
 
+	settings := cli.New()
+	settings.KubeContext = opts.Context
+	settings.SetNamespace(opts.OldEnvName)
+	actionConfig := &action.Configuration{}
+	err := actionConfig.Init(
+		settings.RESTClientGetter(),
+		opts.OldEnvName,
+		"secret",
+		func(format string, v ...any) { display.Info(format, v...) },
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to init helm action config: %w", err)
+	}
+
 	// if force do uninstall + install again
 	if opts.Force {
 		display.Info("Force flag enabled: reinstalling environment")
 
-		if err := Delete(DeleteOpts{
+		err := Delete(DeleteOpts{
 			Name:    []string{opts.OldEnvName},
 			Context: opts.Context,
 			Timeout: opts.Timeout,
-		}); err != nil {
-			return nil, fmt.Errorf("failed to delete environment: %w", err)
+		})
+		if err != nil {
+			return nil, &common.RecoveryError{
+				Err:    fmt.Errorf("failed to delete environment: %w", err),
+				Action: "Delete failed replacement",
+				Run:    func() error { return uninstallFailedRelease(actionConfig, opts.OldEnvName, opts.Timeout) },
+			}
 		}
+
 		env, err := Deploy(DeployOpts{
 			Context: opts.Context,
 			Timeout: opts.Timeout,
 			Config:  opts.NewConfig,
 		})
 		if err != nil {
-			return nil, fmt.Errorf("failed to deploy new environment: %w", err)
+			return nil, &common.RecoveryError{
+				Err:    fmt.Errorf("failed to deploy new environment: %w", err),
+				Action: "Delete failed replacement",
+				Run:    func() error { return uninstallFailedRelease(actionConfig, opts.OldEnvName, opts.Timeout) },
+			}
 		}
 
 		display.Done("Updated environment: %s", opts.OldEnvName)
@@ -91,39 +116,48 @@ func Update(opts UpdateOpts) (*Env, error) {
 		return nil, fmt.Errorf("failed to build helm values from config: %w", err)
 	}
 
-	settings := cli.New()
-	settings.KubeContext = opts.Context
-	settings.SetNamespace(opts.NewConfig.Name)
-
-	actionConfig := &action.Configuration{}
-	if err := actionConfig.Init(
-		settings.RESTClientGetter(),
-		opts.NewConfig.Name,
-		"secret",
-		func(format string, v ...any) { display.Info(format, v...) },
-	); err != nil {
-		return nil, fmt.Errorf("failed to init helm action config: %w", err)
+	previous, err := action.NewGet(actionConfig).Run(opts.OldEnvName)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get previous helm revision: %w", err)
 	}
 
 	client := action.NewUpgrade(actionConfig)
-	client.Namespace = opts.NewConfig.Name
+	client.Namespace = opts.OldEnvName
 	client.Wait = true
 	client.WaitForJobs = true
-	client.Atomic = true
 	client.Timeout = opts.Timeout
+
+	recoverUpgrade := func(err error) error {
+		return &common.RecoveryError{
+			Err:    err,
+			Action: "Restore previous configuration",
+			Run: func() error {
+				rollback := action.NewRollback(actionConfig)
+				rollback.Version = previous.Version
+				rollback.Wait = true
+				rollback.WaitForJobs = true
+				rollback.Timeout = opts.Timeout
+
+				if err := rollback.Run(opts.OldEnvName); err != nil {
+					return fmt.Errorf("failed to roll back helm release: %w", err)
+				}
+				return nil
+			},
+		}
+	}
 
 	display.Debug("running helm upgrade")
 
-	rel, err := client.Run(opts.NewConfig.Name, chart, values.AsMap())
+	rel, err := client.Run(opts.OldEnvName, chart, values.AsMap())
 	if err != nil {
-		return nil, fmt.Errorf("failed to install helm chart: %w", err)
+		return nil, recoverUpgrade(fmt.Errorf("failed to upgrade helm chart: %w", err))
 	}
 
 	display.Debug("upgraded release: %s (status: %s)", rel.Name, rel.Info.Status)
 
 	newEnv, err := EnvFromRelease(rel, opts.Context)
 	if err != nil {
-		return nil, fmt.Errorf("failed to convert upgraded release to environment: %w", err)
+		return nil, recoverUpgrade(fmt.Errorf("failed to convert upgraded release to environment: %w", err))
 	}
 
 	display.Done("Updated environment: %s", opts.OldEnvName)

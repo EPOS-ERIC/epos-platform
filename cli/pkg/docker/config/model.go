@@ -2,8 +2,6 @@ package config
 
 import (
 	"fmt"
-	"net"
-	"strconv"
 	"strings"
 
 	"github.com/EPOS-ERIC/epos-platform/cli/common"
@@ -14,16 +12,17 @@ import (
 type EnvConfig struct {
 	Name       string     `yaml:"name"`
 	Domain     string     `yaml:"domain"`
-	Protocol   string     `yaml:"protocol"`
+	TLS        string     `yaml:"tls"`
 	Debug      bool       `yaml:"debug"`
 	Port       int        `yaml:"port"`
+	ListenPort int        `yaml:"listen_port"`
 	Components Components `yaml:"components"`
 	Images     Images     `yaml:"images"`
 }
 
 // Images lists the container images used by the Docker deployment.
 type Images struct {
-	NginxImage                     string `yaml:"nginx"`
+	CaddyImage                     string `yaml:"caddy"`
 	PlatformUIImage                string `yaml:"platform_ui"`
 	BackofficeUIImage              string `yaml:"backoffice_ui"`
 	OrchestratorImage              string `yaml:"orchestrator"`
@@ -135,7 +134,7 @@ type Components struct {
 // ActiveImages returns the ordered list of configured images required by enabled services.
 func (e *EnvConfig) ActiveImages() []common.NamedImage {
 	images := []common.NamedImage{
-		{Name: "Nginx", Ref: e.Images.NginxImage},
+		{Name: "Caddy", Ref: e.Images.CaddyImage},
 		{Name: "Platform UI", Ref: e.Images.PlatformUIImage},
 		{Name: "Backoffice UI", Ref: e.Images.BackofficeUIImage},
 		{Name: "Orchestrator", Ref: e.Images.OrchestratorImage},
@@ -167,11 +166,6 @@ func (e *EnvConfig) ActiveImages() []common.NamedImage {
 	return images
 }
 
-// UsingDefaultPorts reports whether configured ports still match defaults.
-func (e *EnvConfig) UsingDefaultPorts() bool {
-	return e.Port == 32000
-}
-
 // AAIAuthRootURL returns the externally reachable auth root URL used by UIs.
 func (e *EnvConfig) AAIAuthRootURL() string {
 	if !e.Components.Orchestrator.AAI.Enabled {
@@ -185,7 +179,7 @@ func (e *EnvConfig) AAIAuthRootURL() string {
 	}
 
 	if e.Components.AAIService.Enabled {
-		return fmt.Sprintf("%s://%s/aai", e.Protocol, net.JoinHostPort(e.Domain, strconv.Itoa(e.Port)))
+		return e.publicBaseURL().String() + "/aai"
 	}
 
 	return ""

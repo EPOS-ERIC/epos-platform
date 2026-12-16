@@ -48,7 +48,7 @@ var RenderCmd = &cobra.Command{
 			display.Done("\t%s", path)
 		}
 
-		display.Info("You can now deploy this environment with 'epos docker deploy [env-name] --config <path-to-config.yaml>'")
+		display.Info("You can now deploy this environment with 'epos-cli docker deploy [env-name] --config <path-to-config.yaml>'")
 	},
 }
 

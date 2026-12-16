@@ -41,7 +41,7 @@ var RenderCmd = &cobra.Command{
 		for _, path := range outputPaths {
 			display.Done("\t%s", path)
 		}
-		display.Info("You can now deploy this environment with 'epos k8s deploy [env-name] --config <path-to-config.yaml>'")
+		display.Info("You can now deploy this environment with 'epos-cli k8s deploy [env-name] --config <path-to-config.yaml>'")
 	},
 }
 

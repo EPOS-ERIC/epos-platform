@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"github.com/EPOS-ERIC/epos-platform/cli/db"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/docker/config"
@@ -58,19 +59,45 @@ func Update(opts UpdateOpts) (*Env, error) {
 	handleFailure := func(msg string, mainErr error) (*Env, error) {
 		display.Error("Failed to update environment: %v", mainErr)
 
-		if rollbackNeeded {
-			display.Step("Restoring previous environment configuration")
-			display.Warn("update failed, rolling back")
+		err := fmt.Errorf(msg, mainErr)
+		if !rollbackNeeded {
+			return nil, err
+		}
 
-			rollbackConfig := oldConfig
-			if err := deployStack(true, &rollbackConfig); err != nil {
-				display.Error("Failed to rollback environment: %v", err)
-			} else {
-				display.Done("Rollback completed")
+		if _, persistErr := upsertEnvConfig(opts.NewConfig); persistErr != nil {
+			err = fmt.Errorf("%w; failed to save attempted configuration: %v; inspect Docker resources by project name and reconstruct the configuration for manual recovery", err, persistErr)
+		}
+
+		if opts.Force {
+			return nil, &common.RecoveryError{
+				Err:    err,
+				Action: "Delete failed replacement",
+				Run: func() error {
+					if err := downStack(opts.NewConfig, true); err != nil {
+						return err
+					}
+
+					if err := db.DeleteIngestedFilesByEnvironment(opts.OldEnvName); err != nil {
+						return err
+					}
+
+					return db.DeleteDocker(opts.OldEnvName)
+				},
 			}
 		}
 
-		return nil, fmt.Errorf(msg, mainErr)
+		return nil, &common.RecoveryError{
+			Err:    err,
+			Action: "Restore previous configuration",
+			Run: func() error {
+				if err := deployStack(true, &oldConfig); err != nil {
+					return err
+				}
+
+				_, err := upsertEnvConfig(&oldConfig)
+				return err
+			},
+		}
 	}
 
 	display.Step("Updating stack")
@@ -80,11 +107,10 @@ func Update(opts UpdateOpts) (*Env, error) {
 		display.Info("Force flag enabled: stopping old environment with volumes")
 		display.Step("Stopping old environment")
 
+		rollbackNeeded = true
 		if err := downStack(&oldConfig, true); err != nil {
 			return handleFailure("docker compose down failed: %w", err)
 		}
-
-		rollbackNeeded = true
 
 		display.Done("Stopped environment: %s", oldConfig.Name)
 	}

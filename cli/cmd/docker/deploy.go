@@ -4,12 +4,15 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/docker"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/docker/config"
 
 	"github.com/spf13/cobra"
 )
+
+var deployRecoverOnFailure bool
 
 var DeployCmd = &cobra.Command{
 	Use:   "deploy <env-name>",
@@ -42,7 +45,7 @@ var DeployCmd = &cobra.Command{
 			Config:     cfg,
 		})
 		if err != nil {
-			display.Error("%v", err)
+			common.PromptRecovery(err, deployRecoverOnFailure)
 			os.Exit(1)
 		}
 
@@ -52,11 +55,12 @@ var DeployCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		display.URLs(urls.GUIURL, urls.APIDocsURL, fmt.Sprintf("epos docker deploy %s", env.Name), urls.BackofficeURL, urls.GrafanaURL)
+		display.URLs(urls.GUIURL, urls.APIDocsURL, fmt.Sprintf("epos-cli docker deploy %s", env.Name), urls.BackofficeURL, urls.GrafanaURL)
 	},
 }
 
 func init() {
+	DeployCmd.Flags().BoolVar(&deployRecoverOnFailure, "recover-on-failure", false, "Automatically delete failed deployment resources")
 	DeployCmd.Flags().BoolVarP(&pullImages, "update-images", "u", false, "Pull Docker images before starting")
 	DeployCmd.Flags().StringVar(&configFilePath, "config", "", "Path to YAML configuration file")
 }

@@ -9,7 +9,7 @@ import (
 
 func TestDockerEnvConfig_Render(t *testing.T) {
 	cfg := newConfig(t)
-	cfg.Images.NginxImage = "nginx:custom"
+	cfg.Images.CaddyImage = "caddy:custom"
 	cfg.Components.Orchestrator.Branding.LogoURL = "https://example.org/logo.png"
 	files, err := cfg.Render()
 	if err != nil {
@@ -18,8 +18,8 @@ func TestDockerEnvConfig_Render(t *testing.T) {
 	if !strings.Contains(files[".env"], "ORCHESTRATOR_AUTH_URL='http://aai-service:8080/oauth2/userinfo'") {
 		t.Error("managed AAI UserInfo URL missing")
 	}
-	if !strings.Contains(files[".env"], "NGINX_IMAGE='nginx:custom'") {
-		t.Error("configured nginx image missing")
+	if !strings.Contains(files[".env"], "CADDY_IMAGE='caddy:custom'") {
+		t.Error("configured Caddy image missing")
 	}
 	if !strings.Contains(files["docker-compose.yaml"], `root_url: "http://localhost:32000/aai"`) {
 		t.Error("public AAI root URL missing from Orchestrator configuration")
@@ -118,29 +118,26 @@ func TestProxyRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, service := range compose.Services {
-		if name == "nginx" && len(service.Ports) != 1 {
-			t.Errorf("nginx must expose one port, got %v", service.Ports)
+		if name == "caddy" && len(service.Ports) != 1 {
+			t.Errorf("caddy must expose one port, got %v", service.Ports)
 		}
-		if name != "nginx" && len(service.Ports) != 0 {
+		if name != "caddy" && len(service.Ports) != 0 {
 			t.Errorf("%s unexpectedly exposes ports: %v", name, service.Ports)
 		}
 	}
-	nginx := compose.Configs["nginx_config"].Content
-	for _, route := range []string{"/backoffice/", "/v1/", "/aai/", "/grafana/", "openapi\\.yaml"} {
-		if !strings.Contains(nginx, route) {
+	caddy := compose.Configs["caddy_config"].Content
+	for _, route := range []string{"/backoffice/*", "/v1/*", "/aai/*", "/grafana/*", "/openapi.yaml"} {
+		if !strings.Contains(caddy, route) {
 			t.Errorf("missing proxy route %s", route)
 		}
 	}
-	if !strings.Contains(nginx, "proxy_pass $$upstream;") {
-		t.Error("nginx variables must be escaped for Compose")
-	}
 	for _, block := range []string{
-		"set $$upstream http://backoffice:8080;\n    rewrite ^/backoffice/(.*)$$ /$$1 break;",
-		"set $$upstream http://orchestrator:5000;\n    rewrite ^ /v1/ break;",
-		"set $$upstream http://aai-service:8080;\n    rewrite ^/aai/(.*)$$ /$$1 break;",
+		"handle_path /backoffice/*",
+		"rewrite * /v1/",
+		"handle_path /aai/*",
 	} {
-		if !strings.Contains(nginx, block) {
-			t.Errorf("upstream must be set before rewrite: %s", block)
+		if !strings.Contains(caddy, block) {
+			t.Errorf("missing proxy path handling: %s", block)
 		}
 	}
 	urls, err := cfg.BuildEnvURLs()
@@ -176,8 +173,8 @@ func TestProxyRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(files["docker-compose.yaml"], "location = /aai { return 404; }") ||
-		!strings.Contains(files["docker-compose.yaml"], "location = /grafana { return 404; }") {
+	if !strings.Contains(files["docker-compose.yaml"], "respond @aai_root 404") ||
+		!strings.Contains(files["docker-compose.yaml"], "respond @grafana_root 404") {
 		t.Fatal("disabled services must return 404")
 	}
 }

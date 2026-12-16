@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
+	"github.com/EPOS-ERIC/epos-platform/cli/db"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/docker/config"
 	"github.com/EPOS-ERIC/epos-platform/cli/validate"
@@ -23,12 +25,6 @@ func Deploy(opts DeployOpts) (*Env, error) {
 		return nil, fmt.Errorf("invalid deploy parameters: %w", err)
 	}
 
-	display.Debug("ensuring ports are free")
-
-	if err := opts.Config.EnsurePortsFree(); err != nil {
-		return nil, fmt.Errorf("failed to ensure ports are free: %w", err)
-	}
-
 	display.Step("Deploying environment: %s", opts.Config.Name)
 
 	if !opts.PullImages {
@@ -39,28 +35,34 @@ func Deploy(opts DeployOpts) (*Env, error) {
 		display.ImageUpdatesAvailable(updates, opts.Config.Name)
 	}
 
-	var stackDeployed bool
 	handleFailure := func(msg string, mainErr error) (*Env, error) {
-		if stackDeployed {
-			if derr := downStack(opts.Config, false); derr != nil {
-				display.Warn("docker compose down failed, there may be dangling resources: %v", derr)
-			}
+		err := fmt.Errorf(msg, mainErr)
+		return nil, &common.RecoveryError{
+			Err:    err,
+			Action: "Delete failed deployment",
+			Run: func() error {
+				if err := downStack(opts.Config, true); err != nil {
+					return err
+				}
+				return db.DeleteDocker(opts.Config.Name)
+			},
 		}
-
-		display.Error("stack deployment failed")
-		return nil, fmt.Errorf(msg, mainErr)
 	}
 
 	display.Debug("preparing images before stack deployment")
 
 	if err := syncEnvImages(opts.Config, opts.PullImages); err != nil {
 		display.Error("Preparing Docker images failed: %v", err)
-		return handleFailure("preparing docker images failed: %w", err)
+		return nil, fmt.Errorf("preparing docker images failed: %w", err)
 	}
 
-	stackDeployed = true
+	// save the config before deploying so that we can delete the env if it fails the deploy later
+	env, err := upsertEnvConfig(opts.Config)
+	if err != nil {
+		return nil, fmt.Errorf("failed to persist environment config: %w", err)
+	}
 
-	err := deployStack(true, opts.Config)
+	err = deployStack(true, opts.Config)
 	if err != nil {
 		display.Error("Deploy failed: %v", err)
 		return handleFailure("deploy failed: %w", err)
@@ -75,11 +77,6 @@ func Deploy(opts DeployOpts) (*Env, error) {
 	}
 
 	display.Debug("urls: %+v", urls)
-
-	env, err := upsertEnvConfig(opts.Config)
-	if err != nil {
-		return handleFailure("failed to persist environment config: %w", err)
-	}
 
 	display.Done("Created environment: %s", opts.Config.Name)
 
