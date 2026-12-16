@@ -560,8 +560,8 @@ export class EposLeafletComponent implements OnInit, AfterViewInit {
         null == layerToAdd
           ? Promise.resolve()
           : new Promise<void>((resolve) => {
-              resolve(layerToAdd.addSelfToMap(this, this.http));
-            })
+            resolve(layerToAdd.addSelfToMap(this, this.http));
+          })
       ).then(() => {
         // order layer on map
         this.orderLayerOnMap();
@@ -786,8 +786,8 @@ export class EposLeafletComponent implements OnInit, AfterViewInit {
                 showAgain: false,
                 httpError: {
                   status: error.status,
-                  details: 'Browser-reported status: 0. No response body was available to the portal.\n' +
-                    'Check the browser developer console for a CORS or network error.',
+                  details: 'Response Status: 0.\n' +
+                    'There was a CORS or network error.',
                 },
               });
             }

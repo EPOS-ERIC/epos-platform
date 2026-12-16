@@ -16,7 +16,33 @@
     </p>
     <details>
       <summary>Error details</summary>
-      <pre class="error-details">{{ error.details }}</pre>
+      <button type="button" mat-stroked-button class="copy-error-details" (click)="copyErrorDetails(error)">
+        <mat-icon>content_copy</mat-icon>
+        Copy error details
+      </button>
+      <dl class="error-fields" *ngIf="error.requestUrl !== undefined">
+        <div class="request-url">
+          <dt>
+            Request URL:
+            <button *ngIf="error.requestUrl as url" type="button" mat-icon-button class="copy-request-url"
+              aria-label="Copy request URL" matTooltip="Copy request URL" (click)="copyRequestUrl(url)">
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          </dt>
+          <dd>{{ error.requestUrl ?? 'Unavailable' }}</dd>
+        </div>
+        <div class="flex" style="gap: 0.25em">
+          <dt>Response status:</dt>
+          <dd style="margin-top: 0">{{ error.status }}</dd>
+        </div>
+        <div>
+          <dt>Body:</dt>
+          <dd>
+            <pre class="error-details">{{ error.details }}</pre>
+          </dd>
+        </div>
+      </dl>
+      <pre *ngIf="error.requestUrl === undefined" class="error-details">{{ error.details }}</pre>
     </details>
   </div>
   <ng-template #standardMessage>
