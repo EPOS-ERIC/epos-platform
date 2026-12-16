@@ -85,7 +85,8 @@ export class ExecutionService {
 
     return this._executeDistributionFormat(format, paramDefinitions, params)
       .catch(error => {
-        this.notifyError(error, distSummary.getIdentifier(), distSummary.getName(), 'An error occured whilst executing a distribution.');
+        this.notifyError(error, distSummary.getIdentifier(), distSummary.getName(), 'An error occured whilst executing a distribution.',
+          () => this.getOriginatorUrl(distSummary, paramDefinitions, params, format.getType() === 'CONVERTED' ? undefined : format));
         throw (error);
       });
   }
@@ -267,6 +268,7 @@ export class ExecutionService {
     serviceId: string,
     serviceName: string,
     nonAuthErrorMessage: string,
+    getRequestUrl?: () => Promise<string | null>,
   ): void {
     // TODO: show a better, nicer looking, generic authentication failed dialog??
     if ((error instanceof HttpResponse) && (error.status as HttpStatus.StatusCodes === HttpStatus.StatusCodes.UNAUTHORIZED)) {
@@ -276,7 +278,7 @@ export class ExecutionService {
 
     if (error instanceof HttpErrorResponse) {
       if (error.status >= 400 && error.status < 600) {
-        void this.notifyHttpError(error, serviceId, serviceName);
+        void this.notifyHttpError(error, serviceId, serviceName, getRequestUrl);
         return;
       }
 
@@ -294,7 +296,12 @@ export class ExecutionService {
     }
   }
 
-  private async notifyHttpError(error: HttpErrorResponse, serviceId: string, serviceName: string): Promise<void> {
+  private async notifyHttpError(
+    error: HttpErrorResponse,
+    serviceId: string,
+    serviceName: string,
+    getRequestUrl?: () => Promise<string | null>,
+  ): Promise<void> {
     let body: unknown = error.error;
     if (body instanceof Blob) {
       body = await body.text().catch((readError: unknown) => {
@@ -303,25 +310,18 @@ export class ExecutionService {
       });
     }
 
-    if (typeof body === 'string' && body.trimStart().startsWith('{')) {
-      try {
-        body = JSON.parse(body);
-      } catch (parseError) {
-        if (!(parseError instanceof SyntaxError)) {
-          throw parseError;
-        }
-        // The response can be plain text even when it starts with a brace.
-      }
-    }
-
+    body = this.parseJsonBody(body);
     // Orchestrator wraps provider HTTP errors in a 503 and preserves the original status.
     // eslint-disable-next-line @typescript-eslint/naming-convention -- API field name.
-    const problem = body as { upstream_response?: { status?: unknown } } | null | undefined;
-    const upstreamStatus = problem?.upstream_response?.status;
-    const status = typeof upstreamStatus === 'number' && Number.isInteger(upstreamStatus) &&
-      upstreamStatus >= 400 && upstreamStatus < 600 ? upstreamStatus : error.status;
+    const problem = body as { upstream_response?: { status?: unknown; body?: unknown } } | null | undefined;
+    const upstream = problem?.upstream_response;
+    let status = error.status;
+    if (typeof upstream?.status === 'number' && Number.isInteger(upstream.status) && upstream.status >= 400 && upstream.status < 600) {
+      status = upstream.status;
+      body = this.parseJsonBody(upstream.body);
+    }
     const response = typeof body === 'string' ? body : body == null ? '' : JSON.stringify(body, null, 2);
-    const details = response ? `HTTP ${error.status}\n\n${response}` : `HTTP ${error.status}\nNo response body was available.`;
+    const providerUrl = await getRequestUrl?.().catch<null>(() => null);
 
     this.notificationService.sendDistributionNotification({
       id: serviceId,
@@ -329,8 +329,25 @@ export class ExecutionService {
       message: serviceName ? `The request for "${serviceName}" failed (HTTP ${status}).` : `The service request failed (HTTP ${status}).`,
       type: NotificationService.TYPE_ERROR,
       showAgain: false,
-      httpError: { status, details },
+      httpError: {
+        status,
+        requestUrl: providerUrl || error.url,
+        details: response || 'No response body was available.',
+      },
     });
+  }
+
+  private parseJsonBody(body: unknown): unknown {
+    if (typeof body === 'string' && /^\s*(?:\{|\[)/.test(body)) {
+      try {
+        return JSON.parse(body) as unknown;
+      } catch (parseError) {
+        if (!(parseError instanceof SyntaxError)) {
+          throw parseError;
+        }
+      }
+    }
+    return body;
   }
 
 }

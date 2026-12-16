@@ -60,6 +60,8 @@ Most service cards expose parameters that let you refine the request sent to tha
 
 Once the request finishes, the map and any other available views update to reflect the new result set. If that exact date range stops being useful in the future, the same approach still works: use a recent start date, increase the limit if needed, and apply the parameters.
 
+If the service request fails, expand **Error details** to see the request URL, response status, and response body. To copy the address, hover over **Request URL** and select **Copy request URL**. Select **Copy error details** to include all three fields in a support request.
+
 ## Compare the available views
 
 Some services support multiple views of the same returned data.
