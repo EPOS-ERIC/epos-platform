@@ -33,7 +33,10 @@ func TestConfigValidate(t *testing.T) {
 		{"branding without logo", func() { cfg.Components.Orchestrator.Branding.FaviconURL = "https://example.org/icon.png" }},
 		{"missing name", func() { cfg.Name = "" }},
 		{"missing domain", func() { cfg.Domain = "" }},
-		{"invalid protocol", func() { cfg.Protocol = "ftp" }},
+		{"invalid TLS mode", func() { cfg.TLS = "invalid" }},
+		{"automatic TLS on localhost", func() { cfg.TLS = "automatic" }},
+		{"automatic TLS port 80 collision", func() { cfg.TLS = "automatic"; cfg.Domain = "example.org"; cfg.ListenPort = 80 }},
+		{"invalid listen port", func() { cfg.ListenPort = 65536 }},
 		{"invalid Mailgun recipient override", func() { cfg.Components.Orchestrator.Mailgun.RecipientOverrides = []string{"invalid"} }},
 		{"metadata sync missing credentials", func() { cfg.Components.Orchestrator.MetadataSync.Enabled = true }},
 		{"metadata sync invalid cron", func() {
@@ -56,7 +59,7 @@ func TestConfigValidate(t *testing.T) {
 		{"missing portal-configurator password", func() { cfg.Components.PortalConfiguratorDatabase.Password = "" }},
 		{"missing AAI password", func() { cfg.Components.AAIService.Password = "" }},
 		{"missing orchestrator image", func() { cfg.Images.OrchestratorImage = "" }},
-		{"missing nginx image", func() { cfg.Images.NginxImage = "" }},
+		{"missing caddy image", func() { cfg.Images.CaddyImage = "" }},
 		{"invalid proxy port", func() { cfg.Port = 65536 }},
 		{"invalid orchestrator path", func() { cfg.Components.Orchestrator.BaseURL = "/api/v1" }},
 		{"invalid external database", func() {

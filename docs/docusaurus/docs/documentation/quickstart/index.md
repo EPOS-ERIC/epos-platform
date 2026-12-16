@@ -123,7 +123,7 @@ Follow the [dataset publishing walkthrough](../guides/backoffice/publish-a-datas
 
 Your EPOS Platform is live. After a reviewer publishes your catalogue record, open the Platform GUI to explore it.
 
-Open your web browser and go to the **EPOS Platform GUI** URL shown after deployment (or click `Open` in the TUI). The default URL is [http://localhost:32000/](http://localhost:32000/), but use the printed URL if your machine required different ports.
+Open your web browser and go to the **EPOS Platform GUI** URL shown after deployment (or click `Open` in the TUI). The default URL is [http://localhost:32000/](http://localhost:32000/).
 
 The Platform GUI lets you browse and search published catalogue records and access their distributions.
 
