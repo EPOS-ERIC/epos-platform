@@ -4,7 +4,6 @@ import { AAAIUser } from './aaai/aaaiUser.interface';
 import { AuthenticationProvider } from './aaai/authProvider.interface';
 import { OAuthAuthenticationProvider } from './aaai/impl/oAuthProvider';
 import { Injector } from '@angular/core';
-import moment from 'moment-es6';
 
 /**
  * This uses a plugin ({@link https://www.npmjs.com/package/angular-oauth2-oidc})
@@ -13,14 +12,7 @@ import moment from 'moment-es6';
  * logout and user information access to the rest of the GUI.
  */
 export class AaaiService {
-  private lastUserInteraction = moment();
-  private readonly logOutAfterInactivityPeriod = moment.duration(60, 'minutes');
-
-  private constructor(
-    private readonly authProvider: AuthenticationProvider,
-  ) {
-    this.startLogoutInterval();
-  }
+  private constructor(private readonly authProvider: AuthenticationProvider) {}
 
   /** Static factory method that creates and configures aaai service */
   public static make(authProvider: AuthenticationProvider): AaaiService {
@@ -50,19 +42,6 @@ export class AaaiService {
 
   public getManageUrl(): string {
     return this.authProvider.getManageUrl();
-  }
-
-  public userInteracted(): void {
-    this.lastUserInteraction = moment();
-  }
-
-  private startLogoutInterval(): void {
-    setInterval(() => {
-      const logoutTime = this.lastUserInteraction.clone().add(this.logOutAfterInactivityPeriod);
-      if ((null != this.getUser()) && (logoutTime.isBefore(moment()))) {
-        this.logout();
-      }
-    }, 60 * 1000); // 1 mins
   }
 }
 
