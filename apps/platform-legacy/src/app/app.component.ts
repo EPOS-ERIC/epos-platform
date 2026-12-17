@@ -127,19 +127,6 @@ export class AppComponent implements OnInit {
     );
   }
 
-  /**
-   * Detect user mouse interactions are trigger updates {@link AaaiService} to ensure an
-   * "active" user isn't logged out prematurely.
-   */
-  @HostListener('window:mousemove', ['$event'])
-  mousemove(event: MouseEvent): void {
-    this.aaaiService.userInteracted();
-  }
-  @HostListener('window:touchstart', ['$event'])
-  touchstart(event: MouseEvent): void {
-    this.aaaiService.userInteracted();
-  }
-
   @HostListener('window:resize', ['$event'])
   onResize(event: MouseEvent): void {
     this.checkMobile();
