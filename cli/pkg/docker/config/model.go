@@ -12,12 +12,28 @@ import (
 type EnvConfig struct {
 	Name       string     `yaml:"name"`
 	Domain     string     `yaml:"domain"`
-	TLS        string     `yaml:"tls"`
+	TLS        TLS        `yaml:"tls"`
 	Debug      bool       `yaml:"debug"`
 	Port       int        `yaml:"port"`
 	ListenPort int        `yaml:"listen_port"`
 	Components Components `yaml:"components"`
 	Images     Images     `yaml:"images"`
+}
+
+type TLSKind string
+
+const (
+	TLSDisabled  TLSKind = "disabled"
+	TLSAutomatic TLSKind = "automatic"
+	TLSCustom    TLSKind = "custom"
+	TLSExternal  TLSKind = "external"
+)
+
+// TLS configures the public proxy's TLS mode and optional certificate files.
+type TLS struct {
+	Kind     TLSKind `yaml:"kind"`
+	CertFile string  `yaml:"cert_file"`
+	KeyFile  string  `yaml:"key_file"`
 }
 
 // Images lists the container images used by the Docker deployment.

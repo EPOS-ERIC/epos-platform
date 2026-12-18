@@ -1,9 +1,14 @@
 # Public hostname used in links, redirects, and certificates.
 domain: "localhost"
-# disabled: HTTP
-# automatic: internal Caddy manages HTTPS certificates
-# external: an upstream reverse proxy handles HTTPS and connects to Caddy over HTTP
-tls: "disabled"
+tls:
+  # disabled: HTTP only
+  # automatic: internal Caddy manages HTTPS certificates
+  # custom: Caddy uses the provided certificate and private key
+  # external: an upstream reverse proxy handles HTTPS and connects to Caddy over HTTP
+  kind: "disabled"
+  # Absolute paths to the files; required only for custom TLS.
+  cert_file: ""
+  key_file: ""
 # Public URL port. 0 uses 80 for HTTP or 443 for HTTPS.
 port: 32000
 # Docker host port for Caddy. 0 uses the public port; set separately behind an external proxy.
