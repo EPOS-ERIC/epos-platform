@@ -66,7 +66,7 @@ Resource-specific form and lifecycle logic must not be added back to this compon
 - save, submit, publish, reject, archive, reopen, draft creation, and deletion workflows;
 - reload and post-action navigation.
 
-Draft details can open the version-history dialog. The store loads discovery entries for the current group and resource, limits comparison selection to two versions, and navigates to the section-specific comparison route.
+The version-history dialog lists versions of the current resource. **View** opens a version's detail page and preserves the return URL to the results. Selecting two versions enables **Compare Selected Versions**.
 
 Detail loads use `switchMap`. Starting another load or clearing the store cancels the previous request and prevents stale responses from replacing the current route state.
 
@@ -91,7 +91,8 @@ Angular route
     -> ApiService / ResourceActionsService
     -> ResourceDetailPageComponent and navigation sidebar
     -> Version History dialog
-    -> ResourceVersionComparisonPageComponent
+        -> View: ResourceDetailPageComponent
+        -> Compare: ResourceVersionComparisonPageComponent
 ```
 
 The main results flow is:
