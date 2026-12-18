@@ -551,8 +551,7 @@ func (a *App) RunBackgroundTask(opts TaskOptions) {
 	go func() {
 		msg, err := opts.Task()
 		if err != nil {
-			var recovery *common.RecoveryError
-			if errors.As(err, &recovery) {
+			if recovery, ok := errors.AsType[*common.RecoveryError](err); ok {
 				message := taskErrorMessage(opts, err)
 				a.tview.QueueUpdateDraw(func() {
 					warning := "Operation failed. The environment may be in an inconsistent state."
