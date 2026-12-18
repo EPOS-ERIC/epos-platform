@@ -8,8 +8,7 @@ from distribution_fixtures import (
     web_distribution,
 )
 from fixtures import assert_problem, create_group
-from test_dynamic_web_services import coordinate, dynamic_distribution
-from test_wfs import wfs_distribution
+from distribution_fixtures import coordinate, dynamic_distribution, wfs_distribution
 
 
 class DistributionRequestRenderingContractTest(DistributionContractTestCase):

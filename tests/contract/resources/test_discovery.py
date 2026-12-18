@@ -1,11 +1,8 @@
-import os
 import unittest
 from typing import Any
 from uuid import uuid4
 
-from auth import get_token
-from client import SCHEMA, OrchestratorClient
-from fixtures import create_group
+from fixtures import admin_client, create_group
 
 RESOURCE_TYPES = ("dataset", "software-application", "software-source-code")
 
@@ -13,11 +10,7 @@ RESOURCE_TYPES = ("dataset", "software-application", "software-source-code")
 class DiscoveryContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.orchestrator = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(),
-        )
+        cls.orchestrator = admin_client()
 
     def test_draft_discovery_and_details(self) -> None:
         """Verify DRAFT resources of each type can be fetched by version."""

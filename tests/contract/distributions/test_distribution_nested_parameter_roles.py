@@ -6,7 +6,7 @@ from distribution_fixtures import (
     parameter,
     web_distribution,
 )
-from test_wfs import wfs_distribution
+from distribution_fixtures import wfs_distribution
 
 
 class DistributionNestedParameterRolesContractTest(DistributionContractTestCase):

@@ -105,18 +105,24 @@ generate-protobuf:
 generate-cli:
 	$(MAKE) -C $(CLI_DIR) generate
 
-# Space-separated test files or unittest selectors; empty runs full discovery.
+# Space-separated pytest paths or node IDs; empty runs full discovery.
 TESTS ?=
+DEBUG ?= 0
 test-integration:
-	docker run --rm \
+	@docker run --rm \
 		--add-host host.docker.internal:host-gateway \
 		-v "$(CURDIR):/work:ro" \
 		-w /work/tests/contract \
 		-e ORCHESTRATOR_API_URL=http://host.docker.internal:33000/v1 \
 		-e AAI_URL=http://host.docker.internal:35000 \
+		-e INTEGRATION_DEBUG=$(DEBUG) \
+		-e PYTHONDONTWRITEBYTECODE=1 \
+		-e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
 		--entrypoint python \
 		ghcr.io/schemathesis/schemathesis:latest \
-		-m unittest $(if $(strip $(TESTS)),-v $(patsubst %.py,%,$(TESTS)),discover -s . -p 'test_*.py' -v)
+		-m pytest -p no:cacheprovider --show-capture=no -ra --durations=10 \
+		--color=$(shell if test -t 2 && test -z "$$NO_COLOR"; then printf yes; else printf no; fi) \
+		$(if $(filter 1,$(DEBUG)),-v -s) $(TESTS)
 
 get-dev-token:
 	curl -s -X POST http://localhost:35000/oauth/token \

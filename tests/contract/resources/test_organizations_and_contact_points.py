@@ -1,24 +1,20 @@
-import os
 import unittest
 from uuid import uuid4
 
-from auth import get_token
-from client import SCHEMA, OrchestratorClient
-from fixtures import assert_problem
+from fixtures import admin_client, assert_problem, create_contact_point, create_organization
 
 
 class OrganizationsAndContactPointsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.orchestrator = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(),
-        )
+        cls.orchestrator = admin_client()
 
-    def test_imported_organization_and_contact_point_reads(self) -> None:
-        """Verify imported organization and contact-point records can be read."""
+    def test_organization_and_contact_point_reads(self) -> None:
+        """Verify organization and contact-point records can be read."""
 
+        suffix = uuid4().hex
+        expected_organization = create_organization(self.orchestrator, suffix)
+        expected_contact = create_contact_point(self.orchestrator, suffix)
         public_headers = {"Authorization": ""}
         organizations_response = self.orchestrator.get(
             "/organizations",
@@ -31,8 +27,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             organization
             for organization in organizations
             if isinstance(organization, dict)
-            and organization.get("name")
-            == "INGV - Istituto Nazionale di Geofisica e Vulcanologia"
+            and organization.get("id") == expected_organization["id"]
         ]
         self.assertEqual(len(organization_matches), 1)
         organization = organization_matches[0]
@@ -47,7 +42,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             if identifier.get("type") == "pic"
         ]
         self.assertEqual(len(identifier_matches), 1)
-        self.assertEqual(identifier_matches[0]["value"], "999472675")
+        self.assertEqual(identifier_matches[0]["value"], f"contract-{suffix}")
 
         organization_response = self.orchestrator.get(
             "/organizations/{organizationId}",
@@ -59,7 +54,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(organization_by_id["id"], organization_id)
         self.assertEqual(
             organization_by_id["name"],
-            "INGV - Istituto Nazionale di Geofisica e Vulcanologia",
+            expected_organization["name"],
         )
 
         contact_points_response = self.orchestrator.get("/contact-points")
@@ -70,7 +65,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
             contact_point
             for contact_point in contact_points
             if isinstance(contact_point, dict)
-            and contact_point.get("email") == "andrea.rovida@ingv.it"
+            and contact_point.get("id") == expected_contact["id"]
         ]
         self.assertEqual(len(contact_matches), 1)
         contact_point_id = contact_matches[0]["id"]
@@ -82,7 +77,7 @@ class OrganizationsAndContactPointsContractTest(unittest.TestCase):
         self.assertEqual(contact_point_response.status_code, 200)
         contact_point = contact_point_response.json()
         self.assertEqual(contact_point["id"], contact_point_id)
-        self.assertEqual(contact_point["email"], "andrea.rovida@ingv.it")
+        self.assertEqual(contact_point["email"], f"contract-{suffix}@example.org")
 
     def test_organization_list_filters(self) -> None:
         """Verify organization list filters match names and country codes."""

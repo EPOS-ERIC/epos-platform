@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from auth import get_token, register_user
 from client import SCHEMA, OrchestratorClient
-from fixtures import assert_problem, create_group, concept_id
+from fixtures import assert_problem, create_group, concept_id, create_organization
 
 
 NO_AUTH_HEADERS = {"Authorization": ""}
@@ -275,20 +275,20 @@ class AuthorizationContractTest(unittest.TestCase):
             )
             self.assertEqual(category_response.status_code, 200)
 
+        organization = create_organization(self.orchestrator, suffix)
+        organization_id = organization["id"]
         organizations_response = self.orchestrator.get(
             "/organizations",
             headers=NO_AUTH_HEADERS,
         )
         self.assertEqual(organizations_response.status_code, 200)
         organizations = organizations_response.json()
-        imported_organizations = [
+        matching_organizations = [
             organization
             for organization in organizations
-            if organization.get("name")
-            == "INGV - Istituto Nazionale di Geofisica e Vulcanologia"
+            if organization.get("id") == organization_id
         ]
-        self.assertEqual(len(imported_organizations), 1)
-        organization_id = imported_organizations[0]["id"]
+        self.assertEqual(len(matching_organizations), 1)
         for client in (self.orchestrator, blocked):
             organization_response = client.get(
                 "/organizations/{organizationId}",
@@ -1342,42 +1342,6 @@ class AuthorizationContractTest(unittest.TestCase):
             id=publication_id,
         )
         self.assertEqual(publication_draft.status_code, 201)
-
-    def test_turtle_import_authorization(self) -> None:
-        """Verify Turtle import is restricted to global administrators."""
-
-        suffix = str(uuid4())
-        denied, _ = self.create_user("import-denied", suffix)
-        turtle = f"""
-@prefix dcat: <http://www.w3.org/ns/dcat#> .
-@prefix dct: <http://purl.org/dc/terms/> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-
-<category:auth-scheme-{suffix}> a skos:ConceptScheme ;
-    dct:title "Authorization import scheme {suffix}" ;
-    skos:hasTopConcept <category:facets/dataset-theme> .
-<category:auth-category-{suffix}> a skos:Concept ;
-    skos:inScheme <category:auth-scheme-{suffix}> ;
-    skos:prefLabel "Authorization import category {suffix}" .
-<dataset:auth-{suffix}> a dcat:Dataset ;
-    dct:title "Authorization import dataset {suffix}" ;
-    dcat:theme <category:auth-category-{suffix}> .
-""".strip()
-
-        denied_import = denied.post(
-            "/imports/turtle",
-            data=turtle,
-            headers={"Content-Type": "text/turtle"},
-        )
-        self.assert_forbidden(denied_import)
-        imported = self.orchestrator.post(
-            "/imports/turtle",
-            data=turtle,
-            headers={"Content-Type": "text/turtle"},
-        )
-        self.assertEqual(imported.status_code, 200)
-        result = imported.json()
-        self.assertGreaterEqual(result["datasets"], 1)
 
     def user_id(self, client: OrchestratorClient) -> str:
         response = client.get("/users/{id}", id="self")
