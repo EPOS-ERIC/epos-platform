@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -33,9 +34,23 @@ func TestConfigValidate(t *testing.T) {
 		{"branding without logo", func() { cfg.Components.Orchestrator.Branding.FaviconURL = "https://example.org/icon.png" }},
 		{"missing name", func() { cfg.Name = "" }},
 		{"missing domain", func() { cfg.Domain = "" }},
-		{"invalid TLS mode", func() { cfg.TLS = "invalid" }},
-		{"automatic TLS on localhost", func() { cfg.TLS = "automatic" }},
-		{"automatic TLS port 80 collision", func() { cfg.TLS = "automatic"; cfg.Domain = "example.org"; cfg.ListenPort = 80 }},
+		{"invalid TLS mode", func() { cfg.TLS.Kind = "invalid" }},
+		{"automatic TLS on localhost", func() { cfg.TLS.Kind = "automatic" }},
+		{"automatic TLS port 80 collision", func() { cfg.TLS.Kind = "automatic"; cfg.Domain = "example.org"; cfg.ListenPort = 80 }},
+		{"custom TLS missing files", func() { cfg.TLS.Kind = "custom" }},
+		{"custom TLS missing key", func() { cfg.TLS.Kind = "custom"; cfg.TLS.CertFile = filepath.Join(t.TempDir(), "cert.pem") }},
+		{"custom TLS relative certificate", func() {
+			cfg.TLS.Kind = "custom"
+			cfg.TLS.CertFile = "cert.pem"
+			cfg.TLS.KeyFile = filepath.Join(t.TempDir(), "key.pem")
+		}},
+		{"custom TLS relative key", func() {
+			cfg.TLS.Kind = "custom"
+			cfg.TLS.CertFile = filepath.Join(t.TempDir(), "cert.pem")
+			cfg.TLS.KeyFile = "key.pem"
+		}},
+		{"certificate without custom TLS", func() { cfg.TLS.CertFile = filepath.Join(t.TempDir(), "cert.pem") }},
+		{"key without custom TLS", func() { cfg.TLS.Kind = "external"; cfg.TLS.KeyFile = filepath.Join(t.TempDir(), "key.pem") }},
 		{"invalid listen port", func() { cfg.ListenPort = 65536 }},
 		{"invalid Mailgun recipient override", func() { cfg.Components.Orchestrator.Mailgun.RecipientOverrides = []string{"invalid"} }},
 		{"metadata sync missing credentials", func() { cfg.Components.Orchestrator.MetadataSync.Enabled = true }},
