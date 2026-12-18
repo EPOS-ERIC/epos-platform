@@ -40,7 +40,7 @@ We'll start by adding the access option to the dataset. A distribution describes
 
    ![Backoffice web service editor with Dynamic web service enabled](/img/backoffice/dynamic-guide-enable.png)
 
-4. Under **Visible on**, select views only after confirming that the response can be displayed in them. The example's graph requires a suitable converter, as explained below.
+4. Under **Visible on**, select **MAP** to make the service available to the map and its dynamic point tool. The screenshot above shows dynamic mode before selecting the view. Select other views only after confirming their response-format requirements.
 
 ## 2. Configure the request
 
@@ -50,6 +50,23 @@ Now we'll tell the Platform where to send the request and how to identify each v
 2. Choose `GET` as **Method** and enter `application/json` as **Format**. The placeholders in the URL refer to values we'll configure under **Parameters**. Each one must match a `PATH` parameter.
 
    ![Dynamic HTTP request configuration showing the Paleolatitude template URL, GET method and JSON format](/img/backoffice/dynamic-guide-request.png)
+
+### Check the dynamic graph response
+
+The map-point tool reads the native JSON response and builds a paleolatitude trace directly; it does not need a CoverageJSON converter. The response must contain a non-empty `paleolatitude` array with numeric `age` and `lat` fields for each point:
+
+```json
+{
+  "plate": { "id": "315", "name": "Eurasia" },
+  "paleolatitude": [
+    { "age": 1.4, "lat": 51.53413, "lowerbound": 50.83852, "upperbound": 52.23854 }
+  ]
+}
+```
+
+The graph plots age against paleolatitude. `plate` is optional and its name is used in the result label. Numeric `lowerbound` and `upperbound` values are optional; error bars appear only when both are numeric for every point. An empty or missing array, or a non-null `error` or `message` field, produces no trace. This contract is specific to the current paleolatitude dynamic tool; an arbitrary JSON response will not work.
+
+An ordinary **GRAPH** view is a separate path and may require a compatible representation or converter. Do not configure one as a prerequisite for the map-point graph.
 
 ## 3. Add the coordinate parameters
 
@@ -86,8 +103,8 @@ Add service documentation, provider, and contact points as appropriate, then sel
 
 ## 5. Check the draft
 
-Let's check the distribution from a Platform user's point of view. Open the draft in [Platform Metadata Preview](./publish-a-dataset.md#6-preview-the-draft-on-the-platform) and compare the generated request and response with the maintainer's working example. Check whether changing the selected map point changes the coordinates sent to the service, and check each view you selected. If the response cannot be displayed, ask the maintainer or deployment operator for help.
+Let's check the distribution from a Platform user's point of view. Open the draft in [Platform Metadata Preview](./publish-a-dataset.md#6-preview-the-draft-on-the-platform), select the distribution, and double-click a point on the map when prompted by the dynamic tool. Check that a graph appears and compare the generated request and response with the maintainer's working example. Select another point and check that the coordinates change. Check each additional view you selected. If no graph appears, check the response contract above and ask the maintainer or deployment operator for help.
 
-The example service describes a converted CoverageJSON graph. Its native JSON response alone is not that graph; configuring it requires a suitable converter. This draft has not yet been verified end to end in the Platform.
+The example's native response has been checked against the contract above, but this draft has not yet been verified end to end in the Platform.
 
 When your own preview looks right, return to the walkthrough to [submit the draft](./publish-a-dataset.md#review-and-publish).
