@@ -12,7 +12,7 @@
         <p class="history-eyebrow app-badge app-badge--primary">Resource Versions</p>
         <h2 id="version-history-title">Version History</h2>
         <p id="version-history-description" class="history-description app-muted">
-          Select exactly two versions to compare their metadata.
+          View a version or select two versions to compare their metadata.
         </p>
       </header>
 
@@ -24,25 +24,34 @@
         } @else if (store.historyItems().length) {
           <div class="history-list" role="group" aria-label="Available resource versions">
             @for (item of store.historyItems(); track item.id) {
-              <label
+              @let selectionDisabled = store.isVersionSelectionDisabled(item.id);
+              <div
                 class="history-item"
                 [class.history-item--selected]="store.isVersionSelected(item.id)"
-                [class.history-item--disabled]="store.isVersionSelectionDisabled(item.id)"
+                [class.history-item--disabled]="selectionDisabled"
               >
-                <input
-                  type="checkbox"
-                  [checked]="store.isVersionSelected(item.id)"
-                  [disabled]="store.isVersionSelectionDisabled(item.id)"
-                  (change)="store.toggleVersionSelection(item.id)"
-                />
-                <span class="history-item-content">
-                  <span class="history-item-heading">
-                    <strong>{{ item.status }}</strong>
-                    <span class="history-date">{{ item.updated_at }}</span>
+                <label class="history-selection">
+                  <input
+                    type="checkbox"
+                    [checked]="store.isVersionSelected(item.id)"
+                    [disabled]="selectionDisabled"
+                    (change)="store.toggleVersionSelection(item.id)"
+                  />
+                  <span class="history-item-content">
+                    <span class="history-item-heading">
+                      <strong>{{ item.status }}</strong>
+                      <span class="history-date">{{ item.updated_at }}</span>
+                    </span>
+                    <span class="history-version-id">{{ item.id }}</span>
                   </span>
-                  <span class="history-version-id">{{ item.id }}</span>
-                </span>
-              </label>
+                </label>
+                <button
+                  type="button"
+                  class="app-button app-button--ghost history-view"
+                  aria-label="View version {{ item.id }}"
+                  (click)="store.viewVersion(item.id)"
+                >View</button>
+              </div>
             }
           </div>
         } @else {
