@@ -24,6 +24,7 @@ func TestCodeMapping(t *testing.T) {
 		{apperror.CodeUpstreamTimeout, codes.DeadlineExceeded},
 		{apperror.CodeUpstreamUnavailable, codes.Unavailable},
 		{apperror.CodeUpstreamHTTPFailure, codes.Unavailable},
+		{apperror.CodeSubmissionCheckFailed, codes.InvalidArgument},
 		{apperror.CodeUnsupportedMedia, codes.InvalidArgument},
 		{apperror.CodeRequestTooLarge, codes.InvalidArgument},
 	}

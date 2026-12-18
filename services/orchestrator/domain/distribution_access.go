@@ -154,6 +154,11 @@ type PreparedRequest struct {
 	Body       []byte
 }
 
+type SubmissionDistribution struct {
+	ID      uuid.UUID
+	Request PreparedRequest
+}
+
 type RetrievalResponse struct {
 	StatusCode int
 	Body       io.ReadCloser

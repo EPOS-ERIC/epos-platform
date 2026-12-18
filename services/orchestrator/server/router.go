@@ -71,7 +71,7 @@ func NewRouter(
 	accessService := distributionaccess.NewService(scientificMetadataClient, dataAccessorClient, converterClient)
 	contactRequestService := contactrequest.New(scientificMetadataClient, contactRequestSender)
 	converterService := converter.New(converterClient, scientificMetadataClient)
-	resourceService := resource.New(log, scientificMetadataClient, converterService)
+	resourceService := resource.New(log, scientificMetadataClient, converterService, dataAccessorClient)
 	generatedHandler := handlers.NewOgenHandler(
 		identityService,
 		scientificMetadataClient,

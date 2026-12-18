@@ -20,7 +20,7 @@ type Store interface {
 	GetActive(context.Context, uuid.UUID) (domain.DatasetVersion, error)
 	CreateDraft(context.Context, string, uuid.UUID, domain.DatasetInput) (domain.DatasetVersion, error)
 	ReplaceDraft(context.Context, uuid.UUID, uuid.UUID, domain.DatasetDraftInput) (domain.DatasetVersion, []uuid.UUID, error)
-	Submit(context.Context, string, uuid.UUID, uuid.UUID) (domain.DatasetVersion, error)
+	Submit(context.Context, string, uuid.UUID, uuid.UUID, int32) (domain.DatasetVersion, error)
 	Withdraw(context.Context, uuid.UUID, uuid.UUID) (domain.DatasetVersion, error)
 	Reject(context.Context, string, uuid.UUID, uuid.UUID, domain.RejectionInput) (domain.DatasetVersion, error)
 	Reopen(context.Context, uuid.UUID, uuid.UUID) (domain.DatasetVersion, error)
@@ -152,15 +152,52 @@ func (s *Service) ListVersions(ctx context.Context, actor string, datasetID uuid
 	return versions, operationError("list dataset versions", err)
 }
 
+// PrepareSubmission builds the same provider requests as monitoring for a draft.
+func (s *Service) PrepareSubmission(ctx context.Context, actor string, datasetID, versionID uuid.UUID) (int32, []domain.MonitoringTarget, error) {
+	if err := s.authorizeResource(ctx, actor, datasetID, domain.GroupPermissionResourceSubmit); err != nil {
+		return 0, nil, operationError("authorize submission", err)
+	}
+
+	dataset, err := s.store.Get(ctx, datasetID, versionID)
+	if err != nil {
+		return 0, nil, operationError("get draft", err)
+	}
+
+	if dataset.Status != domain.Draft {
+		return 0, nil, apperror.Default(apperror.CodeInvalidTransition)
+	}
+
+	targets := make([]domain.MonitoringTarget, 0, len(dataset.Metadata.Distributions))
+	for _, distribution := range dataset.Metadata.Distributions {
+		request, err := distribution.DefaultRequest()
+		if err != nil {
+			return 0, nil, apperror.Wrap(apperror.CodeSubmissionCheckFailed, fmt.Sprintf("Distribution %s: request preparation failed.", distribution.ID), err)
+		}
+
+		targets = append(targets, domain.MonitoringTarget{ID: distribution.ID, Request: request})
+	}
+
+	return dataset.Revision, targets, nil
+}
+
 //nolint:dupl // Resource lifecycle paths intentionally mirror each other.
-func (s *Service) Submit(ctx context.Context, actor string, datasetID, versionID uuid.UUID) (domain.DatasetVersion, []domain.Notification, error) {
+func (s *Service) Submit(ctx context.Context, actor string, datasetID, versionID uuid.UUID, revision int32) (domain.DatasetVersion, []domain.Notification, error) {
 	if err := s.authorizeResource(ctx, actor, datasetID, domain.GroupPermissionResourceSubmit); err != nil {
 		return domain.DatasetVersion{}, nil, operationError("authorize submission", err)
 	}
 
-	dataset, err := s.store.Submit(ctx, actor, datasetID, versionID)
+	dataset, err := s.store.Submit(ctx, actor, datasetID, versionID, revision)
 	if err != nil {
 		if apperror.IsCode(err, apperror.CodeConflict) {
+			current, readErr := s.store.Get(ctx, datasetID, versionID)
+			if readErr != nil {
+				return domain.DatasetVersion{}, nil, operationError("get draft after submission conflict", readErr)
+			}
+
+			if current.Status == domain.Draft && current.Revision != revision {
+				return domain.DatasetVersion{}, nil, apperror.New(apperror.CodeConflict, "The draft changed after distribution checks. Submit it again.")
+			}
+
 			return domain.DatasetVersion{}, nil, apperror.Wrap(
 				apperror.CodeInvalidTransition,
 				"The resource cannot be submitted from its current state.",

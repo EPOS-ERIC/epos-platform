@@ -18,7 +18,7 @@ down:
 	tilt down $(TILT_CONTEXT_ARG)
 
 clean: down
-	docker volume rm -f local_data-accessor-db-data local_oss-aai-data local_scientific-metadata-db-data local_portal-configurator-db-data local_platform-legacy-node-modules local_converter-db-data local_converter-plugins
+	docker volume rm -f local_data-accessor-db-data local_oss-aai-data local_scientific-metadata-db-data local_portal-configurator-db-data local_platform-legacy-node-modules local_converter-db-data local_converter-plugins local_backoffice-angular-cache local_backoffice-node-modules local_platform-legacy-angular-cache
 
 populate:
 	./packages/scripts/populatescript.sh

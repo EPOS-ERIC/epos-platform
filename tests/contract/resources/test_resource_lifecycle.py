@@ -6,6 +6,9 @@ from fixtures import admin_client, assert_problem, create_group
 
 
 class ResourceLifecycleContractTest(unittest.TestCase):
+    # TODO: Once an upstream mock service is available, test submission checks
+    # for successful, failed, and empty distribution responses, including that
+    # failures leave the dataset draft unsubmitted.
     @classmethod
     def setUpClass(cls) -> None:
         cls.orchestrator = admin_client()
