@@ -223,14 +223,15 @@ func (r *Repo) GetActive(ctx context.Context, datasetID uuid.UUID) (domain.Datas
 	return r.Get(ctx, datasetID, version.ID)
 }
 
-func (r *Repo) Submit(ctx context.Context, actorID string, datasetID, versionID uuid.UUID) (domain.DatasetVersion, error) {
+func (r *Repo) Submit(ctx context.Context, actorID string, datasetID, versionID uuid.UUID, revision int32) (domain.DatasetVersion, error) {
 	if err := r.ensureVersion(ctx, datasetID, versionID); err != nil {
 		return domain.DatasetVersion{}, fmt.Errorf("submit dataset version: %w", err)
 	}
 
 	v, err := r.q.SubmitLifecycleDatasetVersion(ctx, sqlc.SubmitLifecycleDatasetVersionParams{
-		ActorID: &actorID,
-		ID:      versionID,
+		ActorID:  &actorID,
+		ID:       versionID,
+		Revision: revision,
 	})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

@@ -109,6 +109,7 @@ SET
 WHERE
     id = sqlc.arg(id)
     AND STATUS = 'DRAFT'
+    AND revision = sqlc.arg(revision)
 RETURNING
     *;
 
