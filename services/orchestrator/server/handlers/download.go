@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 
@@ -57,7 +58,7 @@ func (h *ogenHandler) prepareRetrievalResponse(ctx context.Context, download dom
 			return domain.RetrievalResponse{}, err
 		}
 
-		failure := apperror.Default(apperror.CodeUpstreamHTTPFailure)
+		failure := apperror.Wrap(apperror.CodeUpstreamHTTPFailure, "", fmt.Errorf("upstream HTTP status: %d", status))
 		problemStatus, problem := problemResponse(ctx, failure)
 		problem.UpstreamResponse = orchestratorapi.NewOptProblemUpstreamResponse(orchestratorapi.ProblemUpstreamResponse{
 			Status: status,

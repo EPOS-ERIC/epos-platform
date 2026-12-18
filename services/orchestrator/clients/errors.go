@@ -17,7 +17,7 @@ func wrapRPCError(log *slog.Logger, ctx context.Context, service, operation stri
 		if errors.Is(ctxErr, context.DeadlineExceeded) {
 			return fmt.Errorf("%s: %w", operation, apperror.Wrap(apperror.CodeUpstreamTimeout, "", err))
 		}
-		return fmt.Errorf("%s: %w", operation, ctxErr)
+		return fmt.Errorf("%s: %w: %w", operation, ctxErr, err)
 	}
 
 	if appErr, ok := apperrorgrpc.FromStatus(err); ok {
