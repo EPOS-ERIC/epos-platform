@@ -58,6 +58,13 @@ const config = {
 			mermaid: {
 				theme: { light: 'neutral', dark: 'neutral' },
 			},
+			announcementBar: {
+				id: 'documentation-in-progress',
+				content: '⚠️ This documentation is a work in progress. Some information may be incomplete or inaccurate. ⚠️',
+				backgroundColor: '#fff3cd',
+				textColor: '#332701',
+				isCloseable: false,
+			},
 			image: 'img/logo-opensource-2-light.png',
 			navbar: {
 				logo: {
