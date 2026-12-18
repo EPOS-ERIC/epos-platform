@@ -26,6 +26,8 @@ Start at [HTTP service setup](./publish-a-dataset.md#4-add-a-web-service-distrib
 - **Visible on** includes **MAP**, and the service returns features with geometry for the requested format. Open **TABLE** to check whether records arrived even when no points are visible.
 - The service accepts the generated parameter names, order, and dates. For the Iceland example, a default bounding box of `63,-25,68.5,-10` uses latitude before longitude. This need not match your own service.
 - The coordinates and dates overlap the service's data. Widen the filters or test the endpoint directly with a known working request. Then apply the same values on the Platform.
+- Compare the download dialog's **Copy URL** result with the known working request, as described in [Preview the draft](./publish-a-dataset.md#6-preview-the-draft-on-the-platform). Check any error notification for response details.
+- If a direct request works but the Platform reports a connection error, ask the deployment operator to check reachability and access from the deployment. If data arrives but cannot be displayed, check its structure and the [supported view guidance](./distribution-fields.md#visible-on) or ask about a converter.
 
 ## I can see the resource signed in, but not signed out
 
