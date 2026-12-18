@@ -60,12 +60,16 @@ jobs:
       - name: Generate API types
         if: ${{ inputs.codegen-command != '' }}
         working-directory: ${{ inputs.app }}
-        run: ${{ inputs.codegen-command }}
+        env:
+          CODEGEN_COMMAND: ${{ inputs.codegen-command }}
+        run: $CODEGEN_COMMAND
 
       - name: Run lint
         if: ${{ inputs.lint-command != '' }}
         working-directory: ${{ inputs.app }}
-        run: ${{ inputs.lint-command }}
+        env:
+          LINT_COMMAND: ${{ inputs.lint-command }}
+        run: $LINT_COMMAND
 
       - name: Run tests
         working-directory: ${{ inputs.app }}
@@ -73,7 +77,9 @@ jobs:
 
       - name: Build app
         working-directory: ${{ inputs.app }}
-        run: ${{ inputs.build-command }}
+        env:
+          BUILD_COMMAND: ${{ inputs.build-command }}
+        run: $BUILD_COMMAND
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
