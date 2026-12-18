@@ -1,20 +1,13 @@
-import os
 import unittest
 from uuid import uuid4
 
-from auth import get_token
-from client import SCHEMA, OrchestratorClient
-from fixtures import assert_problem, create_group
+from fixtures import admin_client, assert_problem, create_group
 
 
 class ConversionRequestsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.orchestrator = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(),
-        )
+        cls.orchestrator = admin_client()
 
     def test_request_requires_native_format(self) -> None:
         """Conversion requests accept draft web services and reject undeclared formats."""

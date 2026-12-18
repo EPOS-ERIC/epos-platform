@@ -4,30 +4,12 @@ from uuid import uuid4
 
 from distribution_fixtures import (
     DistributionContractTestCase,
-    bbox_parameters,
     child,
     parameter,
     web_distribution,
+    wfs_distribution,
 )
 from fixtures import assert_problem, create_group
-
-
-def wfs_distribution(**configuration: Any) -> dict[str, Any]:
-    return {
-        "type": "WEB_SERVICE",
-        "title": "WFS",
-        "description": "Synthetic WFS contract",
-        "web_service": {
-            "type": "WFS",
-            "get_feature_template_url": "https://provider.invalid/ows",
-            "version": "2.0.0",
-            "feature_types": ["example:faults", "example:quakes"],
-            "default_feature_type": "example:faults",
-            "format": "GEOJSON",
-            "parameters": [],
-            **configuration,
-        },
-    }
 
 
 class WFSContractTest(DistributionContractTestCase):

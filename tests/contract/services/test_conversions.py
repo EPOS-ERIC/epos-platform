@@ -8,7 +8,7 @@ from distribution_fixtures import (
     web_distribution,
 )
 from fixtures import assert_problem
-from test_wfs import wfs_distribution
+from distribution_fixtures import wfs_distribution
 
 
 class ConversionsContractTest(DistributionContractTestCase):

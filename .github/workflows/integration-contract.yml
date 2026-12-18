@@ -12,7 +12,6 @@ on:
       - "packages/go/observability/**"
       - "packages/go/middleware/**"
       - "packages/scripts/epos-banner.sh"
-      - "packages/scripts/metadatone.sh"
       - "docker/ci/docker-compose.yaml"
       - "docker/ci/orchestrator-config.yaml"
       - "Makefile"
@@ -30,7 +29,6 @@ on:
       - "packages/go/observability/**"
       - "packages/go/middleware/**"
       - "packages/scripts/epos-banner.sh"
-      - "packages/scripts/metadatone.sh"
       - "docker/ci/docker-compose.yaml"
       - "docker/ci/orchestrator-config.yaml"
       - "Makefile"
@@ -70,14 +68,10 @@ jobs:
         shell: bash
         run: make ci-start
 
-      - name: Populate integration metadata
-        shell: bash
-        run: make populate-metadatone
-
-      - name: Wait for populated orchestrator data
+      - name: Wait for orchestrator
         shell: bash
         run: |
-          for i in {1..90}; do
+          for ((i = 0; i < 90; i++)); do
             if curl -fsS 'http://localhost:33000/health' >/dev/null; then
               exit 0
             fi

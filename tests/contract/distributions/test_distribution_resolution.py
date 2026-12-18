@@ -1,8 +1,7 @@
 from uuid import uuid4
 
 from distribution_fixtures import DistributionContractTestCase, parameter, web_distribution
-from test_dynamic_web_services import coordinate, dynamic_distribution
-from test_wfs import wfs_distribution
+from distribution_fixtures import coordinate, dynamic_distribution, wfs_distribution
 
 
 class DistributionResolutionContractTest(DistributionContractTestCase):

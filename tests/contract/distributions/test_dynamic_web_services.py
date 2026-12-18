@@ -6,23 +6,13 @@ from distribution_fixtures import (
     DistributionContractTestCase,
     bbox_parameters,
     child,
+    coordinate,
+    dynamic_distribution,
     parameter,
     web_distribution,
+    wfs_distribution,
 )
 from fixtures import assert_problem, create_group
-from test_wfs import wfs_distribution
-
-
-def coordinate(name: str, role: str, **fields: Any) -> dict[str, Any]:
-    return parameter(
-        name, "FLOAT", role=role, required=True, **{"default": 0.0, **fields}
-    )
-
-
-def dynamic_distribution(
-    parameters: list[dict[str, Any]], **configuration: Any
-) -> dict[str, Any]:
-    return web_distribution(parameters, type="DYNAMIC", **configuration)
 
 
 class DynamicWebServiceContractTest(DistributionContractTestCase):

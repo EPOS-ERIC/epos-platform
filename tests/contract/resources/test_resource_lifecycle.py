@@ -1,25 +1,19 @@
-import os
 import unittest
 from typing import Any
 from uuid import uuid4
 
-from auth import get_token
-from client import SCHEMA, OrchestratorClient
-from fixtures import assert_problem
+from fixtures import admin_client, assert_problem, create_group
 
 
 class ResourceLifecycleContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.orchestrator = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(),
-        )
+        cls.orchestrator = admin_client()
 
     def test_dataset_create_replace_submit_publish(self) -> None:
         """Verify an admin can create, edit, submit, and publish a dataset."""
 
+        group_id = create_group(self.orchestrator, f"contract-lifecycle-{uuid4()}")
         groups_response = self.orchestrator.get("/groups")
         self.assertEqual(groups_response.status_code, 200)
         groups = groups_response.json()
@@ -28,12 +22,12 @@ class ResourceLifecycleContractTest(unittest.TestCase):
         matches = [
             group
             for group in groups
-            if isinstance(group, dict) and group.get("name") == "Seismology"
+            if isinstance(group, dict) and group.get("id") == group_id
         ]
         self.assertEqual(
             len(matches),
             1,
-            "expected exactly one imported Seismology group",
+            "expected exactly one test group",
         )
         group = matches[0]
         group_id = group["id"]

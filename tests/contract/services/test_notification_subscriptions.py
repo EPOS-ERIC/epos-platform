@@ -1,40 +1,22 @@
-import os
 import unittest
 from uuid import uuid4
 
-from auth import get_token, register_user
-from client import SCHEMA, OrchestratorClient
-from fixtures import assert_problem, create_group
+from client import OrchestratorClient
+from fixtures import admin_client, assert_problem, create_group, create_user
 
 
 class NotificationSubscriptionsContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.orchestrator = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(),
-        )
+        cls.orchestrator = admin_client()
 
     def create_user(self, label: str, suffix: str) -> tuple[OrchestratorClient, str]:
-        credentials = register_user(
+        return create_user(
             name="Notification",
             surname=f"{label.title()} {suffix}",
             email=f"notification-{uuid4().hex}@example.org",
             password=uuid4().hex,
         )
-        client = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(
-                username=credentials.username,
-                password=credentials.password,
-            ),
-        )
-        profile = client.get("/users/{id}", id="self")
-        self.assertEqual(profile.status_code, 200)
-        return client, profile.json()["id"]
-
     def accept_membership(self, client: OrchestratorClient, group_id: str) -> str:
         request = client.post(
             "/groups/{groupId}/membership-requests",
