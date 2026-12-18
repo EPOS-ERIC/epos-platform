@@ -638,7 +638,7 @@ describe('ResourceDetailStore', () => {
     );
   });
 
-  it('enables version history for draft, submitted, and accessible published versions', () => {
+  it('enables version history for draft, submitted, and accessible published and archived versions', () => {
     expect(store.canViewHistory()).toBe(false);
 
     store.load(context('dataset', 'dataset-id'));
@@ -649,6 +649,10 @@ describe('ResourceDetailStore', () => {
     expect(store.canViewHistory()).toBe(true);
 
     apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'PUBLISHED' })));
+    store.load(context('dataset', 'dataset-id'));
+    expect(store.canViewHistory()).toBe(true);
+
+    apiService.getResourceVersion.mockReturnValue(of(datasetVersion({ status: 'ARCHIVED' })));
     store.load(context('dataset', 'dataset-id'));
     expect(store.canViewHistory()).toBe(true);
   });
