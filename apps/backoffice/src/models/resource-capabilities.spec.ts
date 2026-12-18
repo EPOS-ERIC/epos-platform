@@ -36,9 +36,11 @@ describe('resourceCapabilities', () => {
     expect(Object.values(resourceCapabilities(null, ['group.resource.publish'])).some(Boolean)).toBe(false);
   });
 
-  it('allows published version history only to resource group members', () => {
+  it('allows published and archived version history only to authorized users', () => {
     expect(resourceCapabilities('PUBLISHED', ['group.resource.edit'], false, false).viewHistory).toBe(false);
     expect(resourceCapabilities('PUBLISHED', [], false, true).viewHistory).toBe(true);
+    expect(resourceCapabilities('ARCHIVED', ['group.resource.edit'], false, false).viewHistory).toBe(false);
+    expect(resourceCapabilities('ARCHIVED', [], false, true).viewHistory).toBe(true);
   });
 
   it('allows copy only for a published resource with at least one writable target group', () => {
