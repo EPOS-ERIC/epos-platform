@@ -91,6 +91,10 @@
   border-radius: 12px;
   background: var(--surface-2);
 }
+/* Removes the green dot preceding the list item */
+.identifiers-readonly-list .identifier-item::before {
+  content: none;
+}
 
 .identifier-readonly-value {
   display: grid;

@@ -10,10 +10,7 @@ ORDER BY
 
 -- name: UpsertDocker :one
 INSERT INTO
-    docker (
-        name,
-        config_yaml
-    )
+    docker (name, config_yaml)
 VALUES
     (?, ?) ON CONFLICT (name) DO
 UPDATE
@@ -69,7 +66,12 @@ WHERE
 
 -- name: UpsertImageUpdateCache :exec
 INSERT INTO
-    image_update_cache (image_ref, remote_digest, remote_created_at, fetched_at)
+    image_update_cache (
+        image_ref,
+        remote_digest,
+        remote_created_at,
+        fetched_at
+    )
 VALUES
     (?, ?, ?, ?) ON CONFLICT (image_ref) DO
 UPDATE
@@ -77,33 +79,3 @@ SET
     remote_digest = excluded.remote_digest,
     remote_created_at = excluded.remote_created_at,
     fetched_at = excluded.fetched_at;
-
--- name: InsertIngestedFile :exec
-INSERT INTO
-    ingested_files (
-        environment_name,
-        file_path,
-        ingested_at
-    )
-VALUES
-    (?, ?, CURRENT_TIMESTAMP) ON CONFLICT (environment_name, file_path) DO
-UPDATE
-SET
-    ingested_at = CURRENT_TIMESTAMP;
-
--- name: DeleteIngestedFilesByEnvironment :exec
-DELETE FROM
-    ingested_files
-WHERE
-    environment_name = ?;
-
--- name: GetIngestedFilesByEnvironment :many
-SELECT
-    file_path,
-    ingested_at
-FROM
-    ingested_files
-WHERE
-    environment_name = ?
-ORDER BY
-    ingested_at DESC;

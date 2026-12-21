@@ -52,6 +52,16 @@ const sidebars = {
 				'documentation/guides/backoffice/publish-a-dataset',
 				{
 					type: 'category',
+					label: 'Configure a web service',
+					items: [
+						'documentation/guides/backoffice/configure-wfs',
+						'documentation/guides/backoffice/configure-wms',
+						'documentation/guides/backoffice/configure-wmts',
+						'documentation/guides/backoffice/configure-dynamic-http',
+					],
+				},
+				{
+					type: 'category',
 					label: 'Dataset',
 					link: {
 						type: 'doc',

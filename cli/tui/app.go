@@ -55,7 +55,6 @@ type App struct {
 type ResetOptions struct {
 	PageNames     []string // Pages to remove
 	ClearDetails  bool     // Clear details panel (e.g., after delete)
-	RefreshFiles  bool     // Refresh files list (e.g., after populate)
 	RestoreFocus  bool     // Restore focus from stack
 	ForceEnvFocus bool     // Explicitly focus environment list
 }
@@ -394,10 +393,6 @@ func (a *App) ResetToHome(opts ResetOptions) {
 	a.currentPage = homePageName
 	a.refreshEnvListsAsync()
 
-	if opts.RefreshFiles {
-		a.detailsPanel.RefreshFiles()
-	}
-
 	switch {
 	case opts.ClearDetails:
 		a.detailsPanel.Clear()
@@ -551,8 +546,7 @@ func (a *App) RunBackgroundTask(opts TaskOptions) {
 	go func() {
 		msg, err := opts.Task()
 		if err != nil {
-			var recovery *common.RecoveryError
-			if errors.As(err, &recovery) {
+			if recovery, ok := errors.AsType[*common.RecoveryError](err); ok {
 				message := taskErrorMessage(opts, err)
 				a.tview.QueueUpdateDraw(func() {
 					warning := "Operation failed. The environment may be in an inconsistent state."

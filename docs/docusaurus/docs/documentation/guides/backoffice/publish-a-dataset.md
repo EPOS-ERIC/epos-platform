@@ -68,13 +68,20 @@ WKT coordinates use longitude-latitude order. The map preview will help you chec
 
 ![Draft dataset with the Spatial Coverage form and WKT map preview](/img/backoffice/backoffice-guide-dataset-coverage-editing.png)
 
-Select **Temporal Coverage** in the left-side menu. Choose the type of time range that describes your dataset and enter its extent. For this example, we'll choose **Calendar dates** and use 1996-01-01 to 1997-01-01 UTC. These dates describe when the dataset's contents were collected; the HTTP query's start and end defaults are separate settings.
+Select **Temporal Coverage** in the left-side menu. Choose the type of time range that describes your dataset and enter its extent. For this example, choose **Calendar dates** and use 1996-01-01 to 2016-01-01 UTC, covering the example response's records through 2015. Check the actual extent of your dataset and update it as needed. These dates describe the dataset's contents; the HTTP query's start and end defaults are separate settings.
 
-![Draft dataset with the Temporal Coverage date fields being edited](/img/backoffice/backoffice-guide-dataset-temporal-editing.png)
-
-Use the other sections (identifiers, contacts, providers, and categories) when they apply. See [dataset fields](./resource-fields.md#dataset-general-information) for more information about what each field represents.
+Use the other sections (identifiers, contacts, providers, and categories) when they apply. If an organization or contact is missing, see [shared organizations and contact points](./set-up-backoffice.md#shared-organizations-and-contact-points). See [dataset fields](./resource-fields.md#dataset-general-information) for more information about what each field represents.
 
 ## 4. Add a web-service distribution
+
+The following steps configure an HTTP service for the Iceland dataset. If your dataset uses another service type, follow the matching guide to configure your own distribution, then return to [preview and submit](#6-preview-the-draft-on-the-platform):
+
+- [WFS](./configure-wfs.md) - geographic features and their properties.
+- [WMS](./configure-wms.md) - rendered map images.
+- [WMTS](./configure-wmts.md) - tiled map images.
+- [Dynamic HTTP](./configure-dynamic-http.md) - data requested for a single map point.
+
+Each guide uses a different example, not the Iceland dataset. If you are unsure which type your service uses, ask its maintainer.
 
 A **distribution** tells the Platform how people can access a dataset. A dataset can have more than one distribution; here we'll add one that connects it to the Iceland API. When someone will open the distribution card on the Platform GUI, a request will be sent to that service in real time and the Platform will display its response.
 
@@ -133,7 +140,7 @@ If your API accepts a parameter that decides the output response format (like `j
 - Set **Semantic role** to **Format**. This lets the Platform recognize this parameter as the way to specify the output format of a request.
 - **Allowed values:** `GeoJSON` and `JSON`. These are the values this API accepts for `format_type`.
 - **Default:** `GeoJSON`. Add the allowed values first, then set the default to one of them.
-- **Required:** off. This parameter is not required, when not set in a request the format returned by the response is the `application/geo+json` format we set before at the start of the distribution. See [format and allowed-value fields](./distribution-fields.md#parameters).
+- **Required:** off. The Platform uses the configured default `GeoJSON` when no format is selected; when a format is selected, it sends that value instead. The distribution's `application/geo+json` **Format** describes a response format; it does not set the API's own default. See [format and allowed-value fields](./distribution-fields.md#parameters).
 - **Read only:** on. This prevents users from editing the format parameter on the service card. The Platform can then use it to request supported output formats and show each response in compatible views. Parameters with the **Format** role must always be read-only.
 
 ![Full Backoffice draft editor showing the format parameter fields and allowed values](/img/backoffice/backoffice-guide-format-parameter-editing.png)
@@ -155,7 +162,7 @@ If your API also combines coordinates into one value, adapt the template and its
 - **Name:** `bbox` - the API's query key.
 - **Label:** **Bounding box**.
 - **Location:** `QUERY`.
-- **Required:** on, because we want to always make a request to the service with our default bounding box. An user is always able to edit the default values.
+- **Required:** on, so the Platform must have a complete bounding-box value for the request. The scalar defaults below supply it initially; users can change them. This is a choice for our example, not a claim that every API requires a bounding box.
 - **Template:**
 
   ```text
@@ -230,9 +237,19 @@ Now we'll check the draft from a Platform user's point of view. A draft is priva
 2. Sign in with the same account you used to create the draft. When prompted, activate the **Metadata Preview** mode to see drafts that are not public yet.
 3. In the preview status menu in the top right, include **Draft** so to be able to see all the drafts you have access to.
 4. Under the **Data** tab, open your group. We'll use **Volcano Observations**. Select your distribution marked **DRAFT** to load its results.
-5. Check the map or **TABLE**. Use **Advanced search filters** to enable the coordinate and date controls, narrow the northern bound or end date, then select **Apply**. If you want to return to the configured values, select **Set to defaults**.
+5. Check the views and filters you configured against the expected service response. Use your service-specific guide for checks that apply to your distribution.
+
+### Check the Iceland HTTP example
+
+For the Iceland example, check the map or **TABLE**. Use **Advanced search filters** to enable the coordinate and date controls, narrow the northern bound or end date, then select **Apply**. If you want to return to the configured values, select **Set to defaults**.
 
 ![Full Platform page showing Metadata Preview, the draft distribution, and map results](/img/backoffice/backoffice-platform-draft-map.png)
+
+To compare the Iceland request with a known working request, select **Set to defaults** if needed, then select **Download** on the service card. In the download dialog, select the link icon under **Copy URL** for the native GeoJSON format and paste it into a text editor. Compare the endpoint and decoded query values; URL-encoded characters and parameter order may differ. The copied URL describes the provider request that the system builds and executes with the default or user provided parameters.
+
+![Platform download dialog for the published Iceland example, with the GeoJSON Copy URL icon outlined](/img/backoffice/backoffice-platform-copy-url.png)
+
+If the Platform reports an error, inspect the notification for its request URL and response details. See [Backoffice troubleshooting](./troubleshooting.md#the-service-returns-no-map-results) if results are missing.
 
 ## 7. Submit the draft and publish it {/* #review-and-publish */}
 

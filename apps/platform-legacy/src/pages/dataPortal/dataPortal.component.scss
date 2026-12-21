@@ -68,12 +68,40 @@
     width: $sidenav-button-width;
     pointer-events: auto;
 
+    .mat-icon {
+      overflow: visible;
+    }
+
     .button-text {
+      text-transform: uppercase;
+    }
+  }
+
+  .left-sidenav-concept-toggle.left-sidenav-generic-toggle {
+    display: grid;
+    height: auto;
+    min-height: max(90px, #{$button-toggle-height});
+
+    ::ng-deep .mat-button-toggle-button {
+      display: grid;
+    }
+
+    ::ng-deep .mat-button-toggle-label-content {
+      height: auto;
+      justify-content: center;
+      padding: 8px 0;
+
+      .mat-icon {
+        flex: 0 0 auto;
+        margin: 0 0 8px;
+      }
+    }
+
+    .button-text {
+      line-height: 1;
+      margin-bottom: 0;
       writing-mode: vertical-rl;
-      rotate: 180deg;
-      max-height: 64px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transform: rotate(180deg);
     }
   }
 
@@ -111,15 +139,6 @@
 
   .sidenav-left-close {
     left: -40px;
-  }
-
-  .left-sidenav-registry-toggle {
-    height: 11vh !important;
-
-    .button-text {
-      margin-top: 5px;
-      margin-bottom: 20px;
-    }
   }
 
   .sidnav-opener-right {
@@ -171,6 +190,7 @@
 
     .button-text {
       font-weight: bold;
+      transform: rotate(-90deg);
       margin-bottom: 15px;
       font-size: 1.2vh;
     }
@@ -178,11 +198,6 @@
     .selected {
       color: $color-secondary;
     }
-  }
-
-  .right-sidenav-toggle .button-text,
-  .bottom-sidenav-toggle .button-text {
-    transform: rotate(-90deg);
   }
 
   .mat-drawer.sidenav,
@@ -249,6 +264,15 @@
 
     .mat-icon {
       cursor: pointer;
+    }
+  }
+
+  .left-sidenav-registry-toggle {
+    height: 11vh !important;
+
+    .button-text {
+      margin-top: 5px;
+      margin-bottom: 20px;
     }
   }
 

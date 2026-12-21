@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Domain } from 'api/webApi/data/domain.interface';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
+import { LocalStorageVariables } from 'services/model/persisters/localStorageVariables.enum';
 
 /**
  * Service that is used to manage landing page..
@@ -20,7 +22,7 @@ export class BaseLandingService {
   // eslint-disable-next-line @typescript-eslint/member-ordering
   public returnToLandingObs = this.returnToLandingSrc.asObservable();
 
-  protected activeDomainSrc = new Subject<string | boolean>();
+  protected activeDomainSrc = new BehaviorSubject<string | boolean>(false);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   public activeDomainSrcObs = this.activeDomainSrc.asObservable();
 
@@ -45,6 +47,15 @@ export class BaseLandingService {
   }
 
   public setDomain(value: string | boolean): void {
+  }
+
+  protected setDomains(domains: Domain[], persister: LocalStoragePersister, selectionKey: string): void {
+    const savedDomain = persister.getValue(LocalStorageVariables.LS_CONFIGURABLES, selectionKey);
+    this.domainsSrc.next(domains);
+
+    if (typeof savedDomain === 'string' && savedDomain !== '') {
+      this.setDomain(domains.some(domain => domain.code === savedDomain) ? savedDomain : false);
+    }
   }
 
 }

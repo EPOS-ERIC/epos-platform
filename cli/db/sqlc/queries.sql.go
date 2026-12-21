@@ -22,18 +22,6 @@ func (q *Queries) DeleteDocker(ctx context.Context, name string) error {
 	return err
 }
 
-const deleteIngestedFilesByEnvironment = `-- name: DeleteIngestedFilesByEnvironment :exec
-DELETE FROM
-    ingested_files
-WHERE
-    environment_name = ?
-`
-
-func (q *Queries) DeleteIngestedFilesByEnvironment(ctx context.Context, environmentName string) error {
-	_, err := q.db.ExecContext(ctx, deleteIngestedFilesByEnvironment, environmentName)
-	return err
-}
-
 const getAllDocker = `-- name: GetAllDocker :many
 SELECT
     name,
@@ -109,46 +97,6 @@ func (q *Queries) GetImageUpdateCache(ctx context.Context, imageRef string) (Ima
 	return i, err
 }
 
-const getIngestedFilesByEnvironment = `-- name: GetIngestedFilesByEnvironment :many
-SELECT
-    file_path,
-    ingested_at
-FROM
-    ingested_files
-WHERE
-    environment_name = ?
-ORDER BY
-    ingested_at DESC
-`
-
-type GetIngestedFilesByEnvironmentRow struct {
-	FilePath   string
-	IngestedAt *time.Time
-}
-
-func (q *Queries) GetIngestedFilesByEnvironment(ctx context.Context, environmentName string) ([]GetIngestedFilesByEnvironmentRow, error) {
-	rows, err := q.db.QueryContext(ctx, getIngestedFilesByEnvironment, environmentName)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []GetIngestedFilesByEnvironmentRow
-	for rows.Next() {
-		var i GetIngestedFilesByEnvironmentRow
-		if err := rows.Scan(&i.FilePath, &i.IngestedAt); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const getLatestReleaseCache = `-- name: GetLatestReleaseCache :one
 SELECT
     id, tag_name, fetched_at
@@ -165,36 +113,9 @@ func (q *Queries) GetLatestReleaseCache(ctx context.Context) (LatestReleaseCache
 	return i, err
 }
 
-const insertIngestedFile = `-- name: InsertIngestedFile :exec
-INSERT INTO
-    ingested_files (
-        environment_name,
-        file_path,
-        ingested_at
-    )
-VALUES
-    (?, ?, CURRENT_TIMESTAMP) ON CONFLICT (environment_name, file_path) DO
-UPDATE
-SET
-    ingested_at = CURRENT_TIMESTAMP
-`
-
-type InsertIngestedFileParams struct {
-	EnvironmentName string
-	FilePath        string
-}
-
-func (q *Queries) InsertIngestedFile(ctx context.Context, arg InsertIngestedFileParams) error {
-	_, err := q.db.ExecContext(ctx, insertIngestedFile, arg.EnvironmentName, arg.FilePath)
-	return err
-}
-
 const upsertDocker = `-- name: UpsertDocker :one
 INSERT INTO
-    docker (
-        name,
-        config_yaml
-    )
+    docker (name, config_yaml)
 VALUES
     (?, ?) ON CONFLICT (name) DO
 UPDATE
@@ -219,7 +140,12 @@ func (q *Queries) UpsertDocker(ctx context.Context, arg UpsertDockerParams) (Doc
 
 const upsertImageUpdateCache = `-- name: UpsertImageUpdateCache :exec
 INSERT INTO
-    image_update_cache (image_ref, remote_digest, remote_created_at, fetched_at)
+    image_update_cache (
+        image_ref,
+        remote_digest,
+        remote_created_at,
+        fetched_at
+    )
 VALUES
     (?, ?, ?, ?) ON CONFLICT (image_ref) DO
 UPDATE

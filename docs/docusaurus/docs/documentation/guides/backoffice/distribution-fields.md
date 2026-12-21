@@ -54,7 +54,11 @@ Enable **Dynamic web service** only when an HTTP endpoint is queried at one poin
 
 ### Visible on
 
-Select every Platform view in which users should be offered this service: **MAP**, **TABLE**, and/or **GRAPH**. For example, a WMS returning map images is typically offered on **MAP**, while tabular feature data may be offered on **TABLE**. This only controls where the Platform presents the service; it does not change the endpoint's response or map to a DCAT-AP property. Select only views that can handle the service's response.
+Select every Platform view in which users should be offered this service: **MAP**, **TABLE**, and/or **GRAPH**. This only controls where the Platform presents the service; it does not change the endpoint's response or map to a DCAT-AP property.
+
+For example, use **MAP** for WMS map images, or **MAP** and **TABLE** for a GeoJSON feature collection with geometry and feature properties. CoverageJSON can describe data for plots; see the [CoverageJSON guides](../../system-reference/data-formats/coveragejson/index.md) for graph examples. For GeoJSON structure and optional visualization extensions, see [EPOS GeoJSON](../../system-reference/data-formats/geojson.md). A MIME type alone does not guarantee that the response has the structure a view needs: preview the actual result in each selected view.
+
+If the native response cannot be displayed, check whether a suitable [conversion](#conversions) is available or ask the deployment administrator. Selecting a view does not convert arbitrary JSON or CSV into a supported structure.
 ![Backoffice Visible on field highlighted](/img/backoffice/distribution-field-visible-on.png)
 
 
@@ -62,7 +66,7 @@ Select every Platform view in which users should be offered this service: **MAP*
 
 #### Template URL
 
-Enter the HTTPS request URL that the Platform should call, including any fixed path or query parts required by the API. Insert configured parameter placeholders where users' values belong; for example, a path may end in `/{station_id}` or a query may contain `?format={{.format_type}}`. Confirm placeholder syntax against your service configuration and verify the resulting request against the endpoint. This is the service access URL and maps to [`dcat:endpointURL`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.endpointurl) on `dcat:DataService`.
+Enter the HTTPS endpoint URL. It may contain fixed path segments and path placeholders such as `https://example.org/stations/{station_id}`. Add a matching `PATH` parameter named `station_id` for each placeholder. Do not include a query string, fragment, or percent-encoded characters in this field; configure query values separately under **Parameters**. This is the service access URL and maps to [`dcat:endpointURL`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.endpointurl) on `dcat:DataService`.
 ![Backoffice Template URL field highlighted](/img/backoffice/distribution-field-http-template-url.png)
 
 
@@ -110,7 +114,7 @@ Enable this when the endpoint requires clients to send the configured body; leav
 
 #### GetFeature template URL
 
-Enter the WFS GetFeature request URL, including any fixed path or query components required by the service. Use this endpoint—not the GetCapabilities URL—when the Platform requests feature data, and confirm its WFS query syntax and parameters against the service. It maps to [`dcat:endpointURL`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.endpointurl) on `dcat:DataService`.
+Enter the HTTPS WFS GetFeature endpoint URL, without a query string, fragment, or percent-encoded characters. Configure additional request inputs under **Parameters**. Use this endpoint—not the GetCapabilities URL—when the Platform requests feature data, and confirm its WFS query syntax and parameters against the service. It maps to [`dcat:endpointURL`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.endpointurl) on `dcat:DataService`.
 ![Backoffice GetFeature template URL field highlighted](/img/backoffice/distribution-field-wfs-getfeature-template-url.png)
 
 
@@ -213,6 +217,17 @@ Optionally enter a URL to user-facing documentation for this service, such as an
 
 Parameters describe inputs the Platform sends with service requests. Configure them to match the service contract, then check the resulting request. They are Backoffice service configuration, not direct EPOS-DCAT-AP properties.
 
+For an HTTP service, these examples show how parameter locations affect a request. Values may be URL-encoded; these examples use simple values for clarity.
+
+| Configuration | Prepared request |
+| --- | --- |
+| URL `https://example.org/stations`, `QUERY` parameter `limit` with value `10` | `GET https://example.org/stations?limit=10` |
+| URL `https://example.org/stations/{station_id}`, `PATH` parameter `station_id` with value `ABC` | `GET https://example.org/stations/ABC` |
+| URL `https://example.org/stations`, `HEADER` parameter `api-version` with value `1` | `GET https://example.org/stations` with header `Api-Version: 1` |
+| URL `https://example.org/stations`, `QUERY` template parameter `bbox` with template `{{.west}},{{.south}}` and scalar values `west=-25`, `south=63` | `GET https://example.org/stations?bbox=-25%2C63` |
+
+Query and header parameters are added separately; do not put their placeholders in the URL. A template's `{{.name}}` placeholders refer to its nested scalar inputs, not to URL path placeholders. For fixed query or header values, configure a parameter with a default and enable **Read only**. See the [walkthrough](./publish-a-dataset.md#6-preview-the-draft-on-the-platform) for checking a prepared URL.
+
 ### Define the input
 
 #### Parameter type
@@ -223,7 +238,7 @@ Choose a type that matches the value the service expects: `STRING` for text, `BO
 
 #### Name
 
-Enter the exact request key expected by the endpoint, such as `volcano_name`; for a `TEMPLATE` parameter, enter the variable name referenced by its template. This technical name is used in the outgoing request or template and should be unique within its parameter list. Use **Label** for wording shown to users.
+Enter the exact request key expected by the endpoint, such as `volcano_name` or `bbox`. For a nested scalar, enter the name referenced by the parent template, such as `west` for `{{.west}}`. This technical name should be unique within its parameter list. Use **Label** for wording shown to users.
 ![Backoffice Name field highlighted](/img/backoffice/distribution-field-parameter-name.png)
 
 
@@ -261,7 +276,7 @@ Set the order in which inputs appear to Platform users; position `1` appears fir
 
 #### Required
 
-Enable **Required** when the service cannot make a valid request without this value. Leave it off when the endpoint accepts requests without it. For example, a required `bbox` must have a value before the request can be sent; a filter the API treats as optional should not be marked required.
+Enable **Required** when a request must include this value. The Platform uses a configured default when no value is supplied; if a required value cannot be resolved, the request cannot be prepared. Leave it off for an optional filter you want to allow users to omit. You may also require an otherwise optional API input if your distribution should always send it, as with the walkthrough's bounding box.
 ![Backoffice Required field highlighted](/img/backoffice/distribution-field-parameter-required.png)
 
 
@@ -378,13 +393,13 @@ The available plugin list depends on which plugins are installed and enabled in 
 
 ### Provider
 
-Choose the organization responsible for operating or publishing this web service. This is the service provider, not necessarily the organization that created the dataset; the latter is recorded separately as the [dataset provider](./resource-fields.md#providers). For a service hosted by a research infrastructure, select the organization accountable for that endpoint. It maps to [`dct:publisher`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.publisher) on `dcat:DataService`.
+Choose the organization responsible for operating or publishing this web service. This is the service provider, not necessarily the organization that created the dataset; the latter is recorded separately as the [dataset provider](./resource-fields.md#providers). For a service hosted by a research infrastructure, select the organization accountable for that endpoint. If it is missing, see [shared organizations and contact points](./set-up-backoffice.md#shared-organizations-and-contact-points). It maps to [`dct:publisher`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.publisher) on `dcat:DataService`.
 ![Backoffice Provider field highlighted](/img/backoffice/distribution-field-web-service-provider.png)
 
 
 ### Contact Points
 
-Select the existing contact point(s) users should approach with questions about this web service, its endpoint, or access problems. Choose contacts able to respond about the service rather than unrelated dataset contacts. They map to [`dcat:contactPoint`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.contactpoint).
+Select the existing contact point(s) users should approach with questions about this web service, its endpoint, or access problems. Choose contacts able to respond about the service rather than unrelated dataset contacts. If an entry is missing, see [shared organizations and contact points](./set-up-backoffice.md#shared-organizations-and-contact-points). They map to [`dcat:contactPoint`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#dataservice.contactpoint).
 ![Backoffice Contact Points field highlighted](/img/backoffice/distribution-field-web-service-contact-points.png)
 
 

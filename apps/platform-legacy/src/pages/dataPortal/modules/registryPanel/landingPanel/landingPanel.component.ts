@@ -1,8 +1,6 @@
 import { AfterContentInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
-import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
-import { LocalStorageVariables } from 'services/model/persisters/localStorageVariables.enum';
 import { PanelsEmitterService } from 'services/panelsEventEmitter.service';
 import { ResultsPanelService } from 'pages/dataPortal/services/resultsPanel.service';
 import { Domain } from 'api/webApi/data/domain.interface';
@@ -10,7 +8,6 @@ import { LandingService } from '../services/landing.service';
 import { DataSearchConfigurablesServiceRegistry } from '../services/dataSearchConfigurables.service';
 import { ResultsPanelComponent } from '../resultsPanel/resultsPanel.component';
 import { DistributionItem } from 'api/webApi/data/distributionItem.interface';
-import { CONTEXT_FACILITY } from 'api/api.service.factory';
 
 @Unsubscriber('subscriptions')
 @Component({
@@ -34,7 +31,6 @@ export class LandingPanelComponent implements OnInit, AfterContentInit {
   constructor(
     private landingService: LandingService,
     private readonly configurables: DataSearchConfigurablesServiceRegistry,
-    private readonly localStoragePersister: LocalStoragePersister,
     private readonly panelsEventEmitter: PanelsEmitterService,
     private readonly resultPanelService: ResultsPanelService
   ) {
@@ -67,13 +63,6 @@ export class LandingPanelComponent implements OnInit, AfterContentInit {
       }),
 
     );
-
-    const activeDomainCode = this.localStoragePersister.getValue(LocalStorageVariables.LS_CONFIGURABLES, LocalStorageVariables.LS_DOMAIN_OPEN + CONTEXT_FACILITY) as string | null ?? false;
-    if (activeDomainCode !== false && activeDomainCode !== '') {
-      this.landingService.showLanding(false);
-      this.activeDomainCode = activeDomainCode;
-      this.toggleDomain(activeDomainCode, false);
-    }
   }
 
   ngAfterContentInit(): void {
@@ -89,7 +78,7 @@ export class LandingPanelComponent implements OnInit, AfterContentInit {
   /** Set Domain selection
    * @param value Domain code.
    */
-  public toggleDomain(value: string, checkForClose = true): void {
+  public toggleDomain(value: string): void {
     if (this.domainResultsCounter[value] > 0) {
 
       // unselect last item
@@ -99,11 +88,7 @@ export class LandingPanelComponent implements OnInit, AfterContentInit {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call
       this.resultPanelComponent.resetPagination();
 
-      if (checkForClose === false) {
-        this.landingService.setDomain((value === undefined) ? false : value);
-      } else {
-        this.landingService.setDomain((value === undefined || value === this.activeDomainCode) ? false : value);
-      }
+      this.landingService.setDomain((value === undefined || value === this.activeDomainCode) ? false : value);
     }
   }
 

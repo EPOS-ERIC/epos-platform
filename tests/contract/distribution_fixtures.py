@@ -1,11 +1,10 @@
-import os
 import unittest
 from typing import Any
 from uuid import uuid4
 
 from auth import get_token, register_user
 from client import SCHEMA, OrchestratorClient
-from fixtures import assert_problem, create_group
+from fixtures import admin_client, assert_problem, create_group
 
 
 def parameter(
@@ -65,14 +64,40 @@ def web_distribution(
     }
 
 
+def coordinate(name: str, role: str, **fields: Any) -> dict[str, Any]:
+    return parameter(
+        name, "FLOAT", role=role, required=True, **{"default": 0.0, **fields}
+    )
+
+
+def dynamic_distribution(
+    parameters: list[dict[str, Any]], **configuration: Any
+) -> dict[str, Any]:
+    return web_distribution(parameters, type="DYNAMIC", **configuration)
+
+
+def wfs_distribution(**configuration: Any) -> dict[str, Any]:
+    return {
+        "type": "WEB_SERVICE",
+        "title": "WFS",
+        "description": "Synthetic WFS contract",
+        "web_service": {
+            "type": "WFS",
+            "get_feature_template_url": "https://provider.invalid/ows",
+            "version": "2.0.0",
+            "feature_types": ["example:faults", "example:quakes"],
+            "default_feature_type": "example:faults",
+            "format": "GEOJSON",
+            "parameters": [],
+            **configuration,
+        },
+    }
+
+
 class DistributionContractTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.orchestrator = OrchestratorClient(
-            SCHEMA,
-            os.getenv("ORCHESTRATOR_API_URL", "http://localhost:32000/v1"),
-            get_token(),
-        )
+        cls.orchestrator = admin_client()
 
     def create_draft(
         self,

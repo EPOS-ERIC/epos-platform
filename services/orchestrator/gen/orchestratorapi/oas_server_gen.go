@@ -304,14 +304,6 @@ type Handler interface {
 	//
 	// PUT /groups/{groupId}/memberships/{userId}/permissions/{permission}
 	GrantGroupPermission(ctx context.Context, params GrantGroupPermissionParams) error
-	// ImportTurtleMetadata implements importTurtleMetadata operation.
-	//
-	// Imports valid RDF Turtle metadata and publishes new resources. Existing resources, invalid entities,
-	// and invalid optional relations are skipped and reported in warnings. Requires global administrator
-	// access.
-	//
-	// POST /imports/turtle
-	ImportTurtleMetadata(ctx context.Context, req ImportTurtleMetadataReq) (*ImportResult, error)
 	// IssueUserAPIToken implements issueUserAPIToken operation.
 	//
 	// Issue one non-expiring token for the authenticated user. Requires OAuth; the secret is returned

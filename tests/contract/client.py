@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 from typing import Any, Mapping, cast
 from urllib.parse import quote
 
 import requests
 import schemathesis
+from reporting import record_request
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = schemathesis.openapi.from_path(
@@ -51,17 +53,36 @@ class OrchestratorClient:
         method = method.upper()
         operation = self._operation(path_template, method)
         url = self._url(path_template, path_parameters)
-        response = self.session.request(
-            method,
-            url,
-            params=params,
-            json=json,
-            data=data,
-            # Requests drops None-valued session overrides, but its stubs omit that case.
-            headers=cast(Mapping[str, str] | None, headers),
-            timeout=DEFAULT_TIMEOUT,
+        started = time.monotonic()
+        try:
+            response = self.session.request(
+                method,
+                url,
+                params=params,
+                json=json,
+                data=data,
+                # Requests drops None-valued session overrides, but its stubs omit that case.
+                headers=cast(Mapping[str, str] | None, headers),
+                timeout=DEFAULT_TIMEOUT,
+            )
+        except Exception as error:
+            record_request(
+                f"{method} {path_template} transport={type(error).__name__} "
+                f"duration={time.monotonic() - started:.3f}s"
+            )
+            raise
+        try:
+            operation.validate_response(response)
+        except Exception:
+            record_request(
+                f"{method} {path_template} status={response.status_code} "
+                f"schema=FAIL duration={time.monotonic() - started:.3f}s"
+            )
+            raise
+        record_request(
+            f"{method} {path_template} status={response.status_code} "
+            f"schema=OK duration={time.monotonic() - started:.3f}s"
         )
-        operation.validate_response(response)
         return response
 
     def get(

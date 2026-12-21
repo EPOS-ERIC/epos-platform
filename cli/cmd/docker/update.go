@@ -12,8 +12,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var force bool
-var updateRecoverOnFailure bool
+var (
+	force                  bool
+	updateRecoverOnFailure bool
+)
 
 var UpdateCmd = &cobra.Command{
 	Use:   "update <env-name>",

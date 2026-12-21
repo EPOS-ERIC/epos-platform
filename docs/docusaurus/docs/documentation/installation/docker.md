@@ -56,7 +56,7 @@ Use `--recover-on-failure` on `docker deploy` or `docker update` to accept failu
 epos-cli docker clean my-epos-platform
 ```
 
-`docker clean` removes managed Scientific Metadata, Data Accessor, Portal Configurator, and telemetry volumes, clears tracked ingested-file records, and restarts the environment. It preserves the Converter database, AAI data, and external resources. Use it to reset managed data without deleting the deployment.
+`docker clean` removes managed Scientific Metadata, Data Accessor, Portal Configurator, and telemetry volumes, then restarts the environment. It preserves the Converter database, AAI data, and external resources. Use it to reset managed data without deleting the deployment.
 
 :::warning
 
@@ -102,16 +102,41 @@ For automatic HTTPS, point your public domain to the Docker host and allow inbou
 
 ```yaml
 domain: "platform.example.org"
-tls: "automatic"
+tls:
+  kind: "automatic"
 port: 0
 listen_port: 0
 ```
 
 Caddy obtains and renews publicly trusted certificates and redirects HTTP to HTTPS.
 
-For an existing HTTPS reverse proxy, use `tls: "external"` and set `listen_port` to the host port the proxy reaches over HTTP, such as `32000`. Set `port` to the public HTTPS port, or leave it at `0` for 443. Restrict access to `listen_port` with a firewall: the upstream proxy is responsible for HTTPS.
+For an existing certificate and private key, use custom TLS:
 
-Use `tls: "disabled"` for HTTP. In all modes, `port: 0` selects the protocol's standard public port, and `listen_port: 0` uses the public port for Caddy. An explicit `port` changes generated URLs; an explicit `listen_port` changes the Docker host listener. Automatic HTTPS always also binds host port 80 for validation and redirects.
+```yaml
+domain: "platform.example.org"
+tls:
+  kind: "custom"
+  cert_file: "/etc/epos/tls/fullchain.pem"
+  key_file: "/etc/epos/tls/privkey.pem"
+port: 0
+listen_port: 0
+```
+
+Provide absolute paths to PEM files on the Docker host. The certificate file must include the certificate chain and match the configured domain and private key. Docker must be able to mount both files, and Caddy must be able to read them. Protect the private key with appropriate permissions. Caddy mounts both files read-only. Custom TLS exposes HTTPS only; it does not bind host port 80 or redirect HTTP.
+
+Renewal is not automatic. After replacing the files, recreate Caddy so it picks up replacements even when renewal changes the files' inodes. Render the currently applied configuration into a new directory, then run Compose with the deployment name:
+
+```bash
+epos-cli docker get my-epos-platform --output ./applied-docker-config.yaml
+epos-cli docker render my-epos-platform --config ./applied-docker-config.yaml --output ./rendered-docker
+docker compose -p my-epos-platform --env-file ./rendered-docker/.env -f ./rendered-docker/docker-compose.yaml up -d --force-recreate --no-deps caddy
+```
+
+Keep the exported config and rendered `.env` private: they contain credentials. Do not use `docker update --force` for renewal; it removes managed volumes.
+
+For an existing HTTPS reverse proxy, use `tls.kind: "external"` and set `listen_port` to the host port the proxy reaches over HTTP, such as `32000`. Set `port` to the public HTTPS port, or leave it at `0` for 443. Restrict access to `listen_port` with a firewall: the upstream proxy is responsible for HTTPS.
+
+Use `tls.kind: "disabled"` for HTTP. In all modes, `port: 0` selects the protocol's standard public port, and `listen_port: 0` uses the public port for Caddy. An explicit `port` changes generated URLs; an explicit `listen_port` changes the Docker host listener. Automatic HTTPS always also binds host port 80 for validation and redirects.
 
 ### 3. Render Runtime Files (optional)
 

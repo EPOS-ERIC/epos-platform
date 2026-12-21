@@ -452,6 +452,27 @@ export class ResourceDetailStore {
     return !this.isVersionSelected(versionId) && this.selectedVersionIds().length >= 2;
   }
 
+  viewVersion(versionId: string): void {
+    const context = this.context();
+    const version = this.versionContext();
+    if (!this.canViewHistory() || !context || !version || !this.historyItems().some((item) => item.id === versionId)) {
+      return;
+    }
+
+    this.closeVersionHistory();
+    if (versionId === version.versionId) {
+      return;
+    }
+
+    void this.router.navigate(['/', context.sectionPath, version.resourceId, versionId], {
+      queryParams: {
+        groupId: version.groupId,
+        dataType: version.resourceType,
+        returnUrl: context.returnUrl
+      }
+    });
+  }
+
   compareSelectedVersions(): void {
     const [firstVersionId, secondVersionId] = this.selectedVersionIds();
     const context = this.context();

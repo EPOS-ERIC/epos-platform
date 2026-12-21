@@ -4,8 +4,6 @@ import { ResultsPanelComponent } from '../resultsPanel/resultsPanel.component';
 import { LandingService } from '../services/landing.service';
 import { TourService } from 'services/tour.service';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
-import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
-import { LocalStorageVariables } from 'services/model/persisters/localStorageVariables.enum';
 import { PanelsEmitterService } from 'services/panelsEventEmitter.service';
 import { ResultsPanelService } from 'pages/dataPortal/services/resultsPanel.service';
 import { Domain } from 'api/webApi/data/domain.interface';
@@ -39,7 +37,6 @@ export class LandingPanelComponent implements OnInit, AfterContentInit, AfterVie
     private landingService: LandingService,
     private tourService: TourService,
     private readonly configurables: DataSearchConfigurablesServiceResource,
-    private readonly localStoragePersister: LocalStoragePersister,
     private readonly panelsEventEmitter: PanelsEmitterService,
     private readonly resultPanelService: ResultsPanelService,
     private readonly tracker: Tracker,
@@ -73,13 +70,6 @@ export class LandingPanelComponent implements OnInit, AfterContentInit, AfterVie
       }),
 
     );
-
-    const activeDomainCode = this.localStoragePersister.getValue(LocalStorageVariables.LS_CONFIGURABLES, LocalStorageVariables.LS_DOMAIN_OPEN) as string | null ?? false;
-    if (activeDomainCode !== false && activeDomainCode !== '') {
-      this.landingService.showLanding(false);
-      this.activeDomainCode = activeDomainCode;
-      this.toggleDomain(activeDomainCode, false);
-    }
   }
 
   ngAfterContentInit(): void {
@@ -102,7 +92,7 @@ export class LandingPanelComponent implements OnInit, AfterContentInit, AfterVie
   /** Set Domain selection
    * @param value Domain code.
    */
-  public toggleDomain(value: string, checkForClose = true): void {
+  public toggleDomain(value: string): void {
     if (this.domainResultsCounter[value] > 0) {
 
       // unselect last item
@@ -112,12 +102,8 @@ export class LandingPanelComponent implements OnInit, AfterContentInit, AfterVie
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call
       this.resultPanelComponent.resetPagination();
 
-      if (checkForClose === false) {
-        this.landingService.setDomain((value === undefined) ? false : value);
-      } else {
-        this.landingService.setDomain((value === undefined || value === this.activeDomainCode) ? false : value);
-        this.tracker.trackEvent(TrackerCategory.PANEL, TrackerAction.SELECT_DOMAIN, value);
-      }
+      this.landingService.setDomain((value === undefined || value === this.activeDomainCode) ? false : value);
+      this.tracker.trackEvent(TrackerCategory.PANEL, TrackerAction.SELECT_DOMAIN, value);
     }
   }
 

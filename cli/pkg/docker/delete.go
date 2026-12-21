@@ -14,7 +14,7 @@ type DeleteOpts struct {
 	Name []string // names of environments
 }
 
-// Delete stops and removes one or more Docker environments and their tracked metadata.
+// Delete stops and removes one or more Docker environments.
 func Delete(opts DeleteOpts) error {
 	if err := opts.Validate(); err != nil {
 		return fmt.Errorf("invalid delete parameters: %w", err)
@@ -40,12 +40,6 @@ func Delete(opts DeleteOpts) error {
 			}
 
 			display.Done("Stopped environment: %s", envName)
-
-			display.Debug("deleting ingested file records for: %s", envName)
-
-			if err := db.DeleteIngestedFilesByEnvironment(envName); err != nil {
-				return fmt.Errorf("failed to delete ingested files for '%s': %w", envName, err)
-			}
 
 			display.Debug("deleting docker environment record for: %s", envName)
 

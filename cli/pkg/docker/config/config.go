@@ -10,6 +10,7 @@ import (
 	"net/mail"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -134,7 +135,7 @@ func (e *EnvConfig) BuildEnvURLs() (*common.URLs, error) {
 }
 
 func (e *EnvConfig) PublicScheme() string {
-	if e.TLS == "disabled" {
+	if e.TLS.Kind == TLSDisabled {
 		return "http"
 	}
 	return "https"
@@ -144,7 +145,7 @@ func (e *EnvConfig) PublicPort() int {
 	if e.Port != 0 {
 		return e.Port
 	}
-	if e.TLS == "disabled" {
+	if e.TLS.Kind == TLSDisabled {
 		return 80
 	}
 	return 443
@@ -229,13 +230,20 @@ func (e *EnvConfig) Validate() error {
 	if e.Name == "" || e.Domain == "" {
 		return fmt.Errorf("environment name and domain are required")
 	}
-	if e.TLS != "disabled" && e.TLS != "automatic" && e.TLS != "external" {
-		return fmt.Errorf("tls must be disabled, automatic, or external")
+	if e.TLS.Kind != TLSDisabled && e.TLS.Kind != TLSAutomatic && e.TLS.Kind != TLSCustom && e.TLS.Kind != TLSExternal {
+		return fmt.Errorf("tls.kind must be disabled, automatic, custom, or external")
+	}
+	if e.TLS.Kind == TLSCustom {
+		if !filepath.IsAbs(e.TLS.CertFile) || !filepath.IsAbs(e.TLS.KeyFile) {
+			return fmt.Errorf("tls.cert_file and tls.key_file must be absolute paths when tls.kind is custom")
+		}
+	} else if e.TLS.CertFile != "" || e.TLS.KeyFile != "" {
+		return fmt.Errorf("tls.cert_file and tls.key_file require custom TLS")
 	}
 	if !regexp.MustCompile(`^[a-zA-Z0-9.-]+$`).MatchString(e.Domain) && net.ParseIP(e.Domain) == nil {
 		return fmt.Errorf("domain must be a hostname or unbracketed IP address")
 	}
-	if e.TLS == "automatic" && (net.ParseIP(e.Domain) != nil || !strings.Contains(e.Domain, ".") || strings.HasSuffix(strings.ToLower(e.Domain), ".localhost")) {
+	if e.TLS.Kind == TLSAutomatic && (net.ParseIP(e.Domain) != nil || !strings.Contains(e.Domain, ".") || strings.HasSuffix(strings.ToLower(e.Domain), ".localhost")) {
 		return fmt.Errorf("automatic TLS requires a public domain name")
 	}
 	if e.Components.Orchestrator.BaseURL != "/v1" {
@@ -244,7 +252,7 @@ func (e *EnvConfig) Validate() error {
 	if e.Port < 0 || e.Port > 65535 || e.ListenPort < 0 || e.ListenPort > 65535 {
 		return fmt.Errorf("port and listen_port must be between 0 and 65535")
 	}
-	if e.TLS == "automatic" && (e.PublicPort() == 80 || e.ProxyListenPort() == 80) {
+	if e.TLS.Kind == TLSAutomatic && (e.PublicPort() == 80 || e.ProxyListenPort() == 80) {
 		return fmt.Errorf("automatic TLS port and listen_port cannot be 80, which is reserved for HTTP validation")
 	}
 	if !e.Components.Orchestrator.AAI.Enabled || e.AAIAuthRootURL() == "" || e.AAIServiceEndpoint() == "" {

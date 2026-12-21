@@ -17,8 +17,6 @@ import (
 // TODO: clean up this package, create a sub package scientificmetadata and in there split the grpc functions into logical files
 
 type ScientificMetadata struct {
-	resolveSyncedOrganizations bool
-
 	log             *slog.Logger
 	authorization   scientificmetadatav1.AuthorizationServiceClient
 	users           scientificmetadatav1.UserServiceClient
@@ -31,7 +29,6 @@ type ScientificMetadata struct {
 	access          scientificmetadatav1.GroupAccessServiceClient
 	resources       scientificmetadatav1.ResourceServiceClient
 	discovery       scientificmetadatav1.DiscoveryServiceClient
-	import_         scientificmetadatav1.ImportServiceClient
 	identity        scientificmetadatav1.IdentityServiceClient
 	notifications   scientificmetadatav1.NotificationServiceClient
 	contactRequests scientificmetadatav1.ContactRequestServiceClient
@@ -43,7 +40,7 @@ type NotificationDispatcher interface {
 
 const actorMetadataKey = "x-epos-user-id"
 
-func NewScientificMetadata(log *slog.Logger, baseURL string, dispatcher NotificationDispatcher, resolveSyncedOrganizations bool) (*ScientificMetadata, error) {
+func NewScientificMetadata(log *slog.Logger, baseURL string, dispatcher NotificationDispatcher) (*ScientificMetadata, error) {
 	conn, err := grpc.NewClient(
 		baseURL,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
@@ -56,8 +53,6 @@ func NewScientificMetadata(log *slog.Logger, baseURL string, dispatcher Notifica
 	}
 
 	client := &ScientificMetadata{
-		resolveSyncedOrganizations: resolveSyncedOrganizations,
-
 		log:             log,
 		authorization:   scientificmetadatav1.NewAuthorizationServiceClient(conn),
 		users:           scientificmetadatav1.NewUserServiceClient(conn),
@@ -70,7 +65,6 @@ func NewScientificMetadata(log *slog.Logger, baseURL string, dispatcher Notifica
 		access:          scientificmetadatav1.NewGroupAccessServiceClient(conn),
 		resources:       scientificmetadatav1.NewResourceServiceClient(conn),
 		discovery:       scientificmetadatav1.NewDiscoveryServiceClient(conn),
-		import_:         scientificmetadatav1.NewImportServiceClient(conn),
 		identity:        scientificmetadatav1.NewIdentityServiceClient(conn),
 		notifications:   scientificmetadatav1.NewNotificationServiceClient(conn),
 		contactRequests: scientificmetadatav1.NewContactRequestServiceClient(conn),
@@ -350,16 +344,4 @@ func (c *ScientificMetadata) UnblockUser(ctx context.Context, actorID, userID st
 		return c.wrapError(ctx, "unblock scientific-metadata user", err)
 	}
 	return nil
-}
-
-func (c *ScientificMetadata) ImportTurtle(ctx context.Context, actorID string, data []byte) (*scientificmetadatav1.ImportTurtleResponse, error) {
-	ctx = metadata.AppendToOutgoingContext(ctx, actorMetadataKey, actorID)
-	response, err := c.import_.ImportTurtle(ctx, &scientificmetadatav1.ImportTurtleRequest{
-		Turtle:                     data,
-		ResolveSyncedOrganizations: c.resolveSyncedOrganizations,
-	})
-	if err != nil {
-		return nil, c.wrapError(ctx, "import scientific-metadata Turtle", err)
-	}
-	return response, nil
 }

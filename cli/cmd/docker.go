@@ -9,7 +9,7 @@ import (
 var dockerCmd = &cobra.Command{
 	Use:   "docker",
 	Short: "Manage EPOS environments with Docker Compose.",
-	Long:  "Manage EPOS environments with Docker Compose. Use these commands to deploy, update, list, populate, render, clean, and delete local environments.",
+	Long:  "Manage EPOS environments with Docker Compose. Use these commands to deploy, update, list, render, clean, and delete local environments.",
 	Run: func(cmd *cobra.Command, args []string) {
 		_ = cmd.Help()
 	},
@@ -19,7 +19,6 @@ func init() {
 	dockerCmd.AddCommand(docker.DeployCmd)
 	dockerCmd.AddCommand(docker.DeleteCmd)
 	dockerCmd.AddCommand(docker.UpdateCmd)
-	dockerCmd.AddCommand(docker.PopulateCmd)
 	dockerCmd.AddCommand(docker.ExportCmd)
 	dockerCmd.AddCommand(docker.GetCmd)
 	dockerCmd.AddCommand(docker.ListCmd)

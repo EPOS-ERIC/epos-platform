@@ -6,7 +6,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/EPOS-ERIC/epos-platform/cli/common"
-	"github.com/EPOS-ERIC/epos-platform/cli/db"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/docker"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/k8s"
@@ -39,10 +38,6 @@ type DetailsPanel struct {
 	cleanButton           *tview.Button
 	updateButton          *tview.Button
 	renderButton          *tview.Button
-	populateButton        *tview.Button
-	detailsList           *tview.List
-	detailsListEmpty      *tview.TextView
-	detailsListFlex       *tview.Flex
 	detailsEmpty          *tview.TextView
 	currentDetailsName    string
 	currentDetailsType    string
@@ -190,28 +185,8 @@ func (dp *DetailsPanel) buildUI() {
 		dp.app.showRenderForm(dp.selectedEnvironment())
 	})
 
-	dp.populateButton = NewStyledButton("Populate", func() {
-		dp.app.showPopulateForm(dp.selectedEnvironment())
-	})
-
 	dp.buttonsFlex = tview.NewFlex().SetDirection(tview.FlexColumn)
 	dp.updateActionButtons()
-
-	dp.detailsList = NewStyledList()
-	dp.detailsList.SetBorder(true)
-	dp.detailsList.SetTitle(" [::b]Ingested Files ")
-	dp.detailsList.SetTitleColor(DefaultTheme.Secondary)
-	dp.detailsList.SetBorderPadding(1, 0, 1, 1)
-
-	dp.detailsListEmpty = NewStyledTextView()
-	dp.detailsListEmpty.SetBorder(true)
-	dp.detailsListEmpty.SetTitle(" [::b]Ingested Files ")
-	dp.detailsListEmpty.SetTitleColor(DefaultTheme.Secondary)
-	dp.detailsListEmpty.SetTextAlign(tview.AlignCenter)
-	dp.detailsListEmpty.SetText("\n" + DefaultTheme.MutedTag("i") + "No ingested files yet")
-
-	dp.detailsListFlex = tview.NewFlex().SetDirection(tview.FlexRow)
-	dp.detailsListFlex.AddItem(dp.detailsList, 0, 1, false)
 
 	dp.detailsEmpty = NewStyledTextView()
 	dp.detailsEmpty.SetText(emptyDetailsText())
@@ -274,9 +249,7 @@ func padRight(value string, width int) string {
 func (dp *DetailsPanel) updateActionButtons() {
 	dp.buttonsFlex.Clear()
 	dp.buttonsFlex.AddItem(tview.NewBox(), 0, 1, false)
-	dp.buttonsFlex.AddItem(dp.populateButton, 14, 0, true)
-	dp.buttonsFlex.AddItem(tview.NewBox(), 0, 1, false)
-	dp.buttonsFlex.AddItem(dp.renderButton, 12, 0, false)
+	dp.buttonsFlex.AddItem(dp.renderButton, 12, 0, true)
 	dp.buttonsFlex.AddItem(tview.NewBox(), 0, 1, false)
 	dp.buttonsFlex.AddItem(dp.updateButton, 12, 0, false)
 	dp.buttonsFlex.AddItem(tview.NewBox(), 0, 1, false)
@@ -435,13 +408,10 @@ func (dp *DetailsPanel) Update(name, envType, context string, focus bool) {
 	dp.details.AddItem(dp.buttonsFlex, 1, 0, true)
 	dp.details.AddItem(dp.nameDirGrid, nameDirGridSize, 0, false)
 	dp.details.AddItem(dp.detailsGrid, detailsGridSize, 0, false)
-	dp.details.AddItem(dp.detailsListFlex, 0, 1, false)
 	if !dp.detailsShown {
 		dp.detailsShown = true
 		updateBoxStyle(dp.details, true)
 	}
-
-	dp.RefreshFiles()
 
 	if focus {
 		dp.app.tview.SetFocus(dp.details)
@@ -526,78 +496,6 @@ func (dp *DetailsPanel) Clear() {
 	}
 }
 
-// RefreshFiles refreshes the ingested files list if details are currently shown.
-func (dp *DetailsPanel) RefreshFiles() {
-	if dp.detailsShown {
-		dp.populateIngestedFilesList()
-	}
-}
-
-// populateIngestedFilesList populates the ingested files list.
-func (dp *DetailsPanel) populateIngestedFilesList() {
-	dp.detailsList.Clear()
-	dp.detailsListFlex.Clear()
-	dp.detailsList.SetSelectedFunc(nil)
-	dp.detailsList.SetTitle(" [::b]Ingested Files ")
-	dp.detailsListEmpty.SetTitle(" [::b]Ingested Files ")
-
-	if dp.currentDetailsType == string(K8sKey) {
-		dp.detailsListEmpty.SetText("\n" + DefaultTheme.MutedTag("i") + "Tracking is available only for Docker environments")
-		dp.detailsListFlex.AddItem(dp.detailsListEmpty, 0, 1, true)
-		dp.syncIngestedFilesFocus()
-
-		return
-	}
-
-	dp.detailsListEmpty.SetText("\n" + DefaultTheme.MutedTag("i") + "No ingested files yet")
-
-	if ingestedFiles, err := db.GetIngestedFilesByEnvironment(dp.currentDetailsName); err != nil {
-		dp.detailsListEmpty.SetText("\n" + DefaultTheme.DestructiveTag("i") + fmt.Sprintf("Error loading files: %v", err))
-		dp.detailsListFlex.AddItem(dp.detailsListEmpty, 0, 1, true)
-	} else {
-		count := len(ingestedFiles)
-		if count > 0 {
-			dp.detailsList.SetTitle(fmt.Sprintf(" [::b]Ingested Files (%d) ", count))
-			for i, file := range ingestedFiles {
-				itemText := fmt.Sprintf("%d. %s", i+1, file.FilePath)
-				dp.detailsList.AddItem(itemText, "", 0, nil)
-			}
-			dp.detailsList.SetSelectedFunc(func(index int, mainText, secondaryText string, shortcut rune) {
-				parts := strings.SplitN(mainText, ". ", 2)
-				if len(parts) == 2 {
-					filepath := parts[1]
-					dp.openValue(filepath)
-				}
-			})
-			dp.detailsListFlex.AddItem(dp.detailsList, 0, 1, true)
-		} else {
-			dp.detailsListFlex.AddItem(dp.detailsListEmpty, 0, 1, true)
-		}
-	}
-
-	dp.syncIngestedFilesFocus()
-}
-
-func (dp *DetailsPanel) focusIngestedFiles() {
-	if dp.detailsListFlex.GetItemCount() > 0 {
-		target := dp.detailsListFlex.GetItem(0)
-		if target != nil {
-			dp.app.tview.SetFocus(target)
-
-			return
-		}
-	}
-
-	dp.app.tview.SetFocus(dp.detailsListFlex)
-}
-
-func (dp *DetailsPanel) syncIngestedFilesFocus() {
-	focus := dp.app.tview.GetFocus()
-	if focus == dp.detailsList || focus == dp.detailsListEmpty || focus == dp.detailsListFlex {
-		dp.focusIngestedFiles()
-	}
-}
-
 func (dp *DetailsPanel) focusActiveEnvList() {
 	if dp.app.envList.IsDockerActive() {
 		if dp.app.envList.docker.GetItemCount() > 0 {
@@ -616,122 +514,23 @@ func (dp *DetailsPanel) focusActiveEnvList() {
 	}
 }
 
-// CycleFocus cycles focus between buttons, grid, and list in the details view.
-func (dp *DetailsPanel) CycleFocus() {
-	focus := dp.app.tview.GetFocus()
-	switch focus {
-	case dp.deleteButton:
-		switch {
-		case len(dp.nameDirButtons) > 0:
-			dp.app.tview.SetFocus(dp.nameDirButtons[0])
-		case len(dp.detailsButtons) > 0:
-			dp.app.tview.SetFocus(dp.detailsButtons[0])
-		default:
-			dp.focusIngestedFiles()
-		}
-	case dp.cleanButton:
-		dp.app.tview.SetFocus(dp.deleteButton)
-	case dp.updateButton:
-		if dp.currentDetailsType == string(DockerKey) {
-			dp.app.tview.SetFocus(dp.cleanButton)
-		} else {
-			dp.app.tview.SetFocus(dp.deleteButton)
-		}
-	case dp.renderButton:
-		dp.app.tview.SetFocus(dp.updateButton)
-	case dp.populateButton:
-		dp.app.tview.SetFocus(dp.renderButton)
-	case dp.detailsListFlex, dp.detailsList, dp.detailsListEmpty:
-		dp.app.tview.SetFocus(dp.populateButton)
-	default:
-		// Check if it's a details button
-		for i, btn := range dp.detailsButtons {
-			if focus == btn {
-				if i+1 < len(dp.detailsButtons) {
-					dp.app.tview.SetFocus(dp.detailsButtons[i+1])
-				} else {
-					dp.focusIngestedFiles()
-				}
-				return
-			}
-		}
-		// Check if it's a nameDir button
-		for i, btn := range dp.nameDirButtons {
-			if focus == btn {
-				if i+1 < len(dp.nameDirButtons) {
-					dp.app.tview.SetFocus(dp.nameDirButtons[i+1])
-				} else {
-					if len(dp.detailsButtons) > 0 {
-						dp.app.tview.SetFocus(dp.detailsButtons[0])
-					} else {
-						dp.focusIngestedFiles()
-					}
-				}
-				return
-			}
-		}
-		// If not, start at the top
-		dp.app.tview.SetFocus(dp.populateButton)
+func (dp *DetailsPanel) cycleFocus(step int) {
+	buttons := []*tview.Button{dp.renderButton, dp.updateButton}
+	if dp.currentDetailsType == string(DockerKey) {
+		buttons = append(buttons, dp.cleanButton)
 	}
-}
+	buttons = append(buttons, dp.deleteButton)
+	buttons = append(buttons, dp.nameDirButtons...)
+	buttons = append(buttons, dp.detailsButtons...)
 
-// CycleFocusBackward cycles focus backward between buttons, grid, and list in the details view.
-func (dp *DetailsPanel) CycleFocusBackward() {
 	focus := dp.app.tview.GetFocus()
-	switch focus {
-	case dp.detailsList, dp.detailsListEmpty, dp.detailsListFlex:
-		switch {
-		case len(dp.detailsButtons) > 0:
-			dp.app.tview.SetFocus(dp.detailsButtons[len(dp.detailsButtons)-1])
-		case len(dp.nameDirButtons) > 0:
-			dp.app.tview.SetFocus(dp.nameDirButtons[len(dp.nameDirButtons)-1])
-		default:
-			dp.app.tview.SetFocus(dp.deleteButton)
+	for i, button := range buttons {
+		if focus == button {
+			dp.app.tview.SetFocus(buttons[(i+step+len(buttons))%len(buttons)])
+			return
 		}
-	case dp.deleteButton:
-		if dp.currentDetailsType == string(DockerKey) {
-			dp.app.tview.SetFocus(dp.cleanButton)
-		} else {
-			dp.app.tview.SetFocus(dp.updateButton)
-		}
-	case dp.cleanButton:
-		dp.app.tview.SetFocus(dp.updateButton)
-	case dp.updateButton:
-		dp.app.tview.SetFocus(dp.renderButton)
-	case dp.renderButton:
-		dp.app.tview.SetFocus(dp.populateButton)
-	case dp.populateButton:
-		dp.focusIngestedFiles()
-	default:
-		// Check if it's a details button
-		for i, btn := range dp.detailsButtons {
-			if focus == btn {
-				if i > 0 {
-					dp.app.tview.SetFocus(dp.detailsButtons[i-1])
-				} else {
-					if len(dp.nameDirButtons) > 0 {
-						dp.app.tview.SetFocus(dp.nameDirButtons[len(dp.nameDirButtons)-1])
-					} else {
-						dp.app.tview.SetFocus(dp.deleteButton)
-					}
-				}
-				return
-			}
-		}
-		// Check if it's a nameDir button
-		for i, btn := range dp.nameDirButtons {
-			if focus == btn {
-				if i > 0 {
-					dp.app.tview.SetFocus(dp.nameDirButtons[i-1])
-				} else {
-					dp.app.tview.SetFocus(dp.deleteButton)
-				}
-				return
-			}
-		}
-		// If not, start at the end
-		dp.focusIngestedFiles()
 	}
+	dp.app.tview.SetFocus(buttons[0])
 }
 
 // SetupInput configures key handlers for the details panel.
@@ -743,13 +542,11 @@ func (dp *DetailsPanel) SetupInput() {
 			dp.focusActiveEnvList()
 			return nil
 		case event.Key() == tcell.KeyTab:
-			dp.CycleFocus()
+			dp.cycleFocus(1)
 			return nil
 		case event.Key() == tcell.KeyBacktab:
-			dp.CycleFocusBackward()
+			dp.cycleFocus(-1)
 			return nil
-		case event.Key() == tcell.KeyEnter:
-			return event // Let the table handle via SetSelectedFunc
 		case event.Rune() == 'd':
 			dp.app.showDeleteConfirm(dp.selectedEnvironment())
 			return nil
@@ -763,9 +560,6 @@ func (dp *DetailsPanel) SetupInput() {
 			return nil
 		case event.Rune() == 'r':
 			dp.app.showRenderForm(dp.selectedEnvironment())
-			return nil
-		case event.Rune() == 'p':
-			dp.app.showPopulateForm(dp.selectedEnvironment())
 			return nil
 		case event.Rune() == 'g':
 			if dp.detailsShown && len(dp.currentDetailsRows) > 0 {
@@ -812,24 +606,10 @@ func (dp *DetailsPanel) SetupInput() {
 				}
 				return nil
 			}
-		case event.Rune() == 'y':
-			if dp.app.tview.GetFocus() == dp.detailsList {
-				index := dp.detailsList.GetCurrentItem()
-				mainText, _ := dp.detailsList.GetItemText(index)
-				parts := strings.SplitN(mainText, ". ", 2)
-				if len(parts) == 2 {
-					filepath := parts[1]
-					dp.app.copyToClipboardWithFeedback(filepath, "Copied to clipboard", "Failed to copy to clipboard")
-					return nil
-				}
-			}
 		}
 		return event
 	}
 	dp.details.SetInputCapture(handler)
-	dp.detailsList.SetInputCapture(handler)
-	dp.detailsListEmpty.SetInputCapture(handler)
-	dp.detailsListFlex.SetInputCapture(handler)
 }
 
 func (dp *DetailsPanel) findDetailRowValue(label string) (string, bool) {
@@ -845,16 +625,6 @@ func (dp *DetailsPanel) findDetailRowValue(label string) (string, bool) {
 func (dp *DetailsPanel) hasDetailRow(label string) bool {
 	_, ok := dp.findDetailRowValue(label)
 	return ok
-}
-
-// setupFocusHandlers configures visual feedback when components gain/lose focus.
-func (dp *DetailsPanel) setupFocusHandlers() {
-	dp.detailsList.SetFocusFunc(func() {
-		updateListStyle(dp.detailsList, true)
-	})
-	dp.detailsList.SetBlurFunc(func() {
-		updateListStyle(dp.detailsList, false)
-	})
 }
 
 // createDetailsRows creates the grid rows for details.

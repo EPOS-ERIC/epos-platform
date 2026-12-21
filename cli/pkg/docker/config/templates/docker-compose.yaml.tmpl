@@ -3,16 +3,33 @@ services:
     image: ${CADDY_IMAGE}
     platform: linux/amd64
     ports:
-{{- if eq .TLS "automatic" }}
+{{- if or (eq .TLS.Kind "automatic") (eq .TLS.Kind "custom") }}
       - "${PROXY_PORT}:443"
+{{- if eq .TLS.Kind "automatic" }}
       - "80:80"
+{{- end }}
 {{- else }}
       - "${PROXY_PORT}:80"
 {{- end }}
     configs:
       - source: caddy_config
         target: /etc/caddy/Caddyfile
-    volumes: ["caddy-data:/data"]
+    volumes:
+      - caddy-data:/data
+{{- if eq .TLS.Kind "custom" }}
+      - type: bind
+        source: {{ yamlString .TLS.CertFile }}
+        target: /etc/caddy/tls/cert.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: {{ yamlString .TLS.KeyFile }}
+        target: /etc/caddy/tls/key.pem
+        read_only: true
+        bind:
+          create_host_path: false
+{{- end }}
     networks: [epos]
     restart: unless-stopped
 
@@ -313,11 +330,14 @@ configs:
         header_up X-Forwarded-Proto {{.PublicScheme}}
       }
 
-{{- if eq .TLS "automatic" }}
+{{- if eq .TLS.Kind "automatic" }}
       http://:80 {
         redir {{.PublicOrigin}}{uri} permanent
       }
       https://{{.Domain}}:443 {
+{{- else if eq .TLS.Kind "custom" }}
+      https://{{.Domain}}:443 {
+        tls /etc/caddy/tls/cert.pem /etc/caddy/tls/key.pem
 {{- else }}
       http://:80 {
 {{- end }}
