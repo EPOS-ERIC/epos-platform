@@ -12,7 +12,7 @@ An "environment" is a named, isolated instance of the EPOS Platform, with its ow
 
 ## TTL File
 
-A TTL file is a metadata file written in the [Turtle format](https://www.w3.org/TR/turtle/). These files are used to describe datasets and services so they can be discovered and used by the EPOS Platform. You can find or create these files to load your own data and visualize it in the GUI.
+A TTL file is a metadata file written in the [Turtle format](https://www.w3.org/TR/turtle/). EPOS metadata examples use Turtle to describe datasets and services. To add data to the Platform, follow [Publish a dataset](../guides/backoffice/publish-a-dataset.md).
 
 ## Backoffice
 

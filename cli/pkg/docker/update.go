@@ -77,10 +77,6 @@ func Update(opts UpdateOpts) (*Env, error) {
 						return err
 					}
 
-					if err := db.DeleteIngestedFilesByEnvironment(opts.OldEnvName); err != nil {
-						return err
-					}
-
 					return db.DeleteDocker(opts.OldEnvName)
 				},
 			}
@@ -141,14 +137,6 @@ func Update(opts UpdateOpts) (*Env, error) {
 	}
 
 	display.Debug("built urls: %+v", urls)
-
-	if opts.Force {
-		display.Debug("force update: clearing ingested tracking")
-
-		if err := db.DeleteIngestedFilesByEnvironment(opts.NewConfig.Name); err != nil {
-			return handleFailure("failed to clear ingested files tracking: %w", err)
-		}
-	}
 
 	newEnv, err := upsertEnvConfig(opts.NewConfig)
 	if err != nil {

@@ -21,6 +21,8 @@ make up
 
 Tilt builds and runs the services defined in `docker/local/docker-compose.yaml`. It watches source files and applies updates to the affected containers. Use the Tilt UI to inspect resources and logs.
 
+Run `make seed-local` after the stack is ready to load the local example catalog.
+
 - Platform: http://localhost:32000
 - Backoffice: http://localhost:34000
 - Orchestrator API: http://localhost:33000

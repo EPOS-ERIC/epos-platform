@@ -20,11 +20,11 @@ down:
 clean: down
 	docker volume rm -f local_data-accessor-db-data local_oss-aai-data local_scientific-metadata-db-data local_portal-configurator-db-data local_platform-legacy-node-modules local_converter-db-data local_converter-plugins
 
-populate:
-	./packages/scripts/populatescript.sh
-
-populate-metadatone:
-	./packages/scripts/metadatone.sh
+seed-local:
+	@$(MAKE) --silent get-dev-token | docker run --rm -i --name epos-seed-dev \
+		--add-host host.docker.internal:host-gateway \
+		-v "$(CURDIR)/packages/scripts:/seed:ro" \
+		python:3.14-alpine python -u /seed/seed-dev.py
 
 ci:
 	+$(MAKE) ci-images
@@ -131,4 +131,4 @@ get-dev-token:
 		-d username=admin@admin.org \
 		-d password=adminadmin
 
-.PHONY: up ci ci-images ci-start ci-orchestrator-image ci-scientific-metadata-image ci-data-accessor-image ci-converter-image ci-portal-configurator-image ci-oss-aai-image down populate populate-metadatone clean test test-orchestrator test-scientific-metadata test-portal-configurator test-data-accessor test-converter test-oss-aai-service test-cli test-backoffice test-platform-legacy lint lint-orchestrator lint-data-accessor lint-converter lint-oss-aai-service lint-scientific-metadata lint-portal-configurator lint-cli lint-platform-legacy test-integration get-dev-token generate generate-orchestrator generate-scientific-metadata generate-portal-configurator generate-data-accessor generate-converter generate-protobuf generate-cli
+.PHONY: up ci ci-images ci-start ci-orchestrator-image ci-scientific-metadata-image ci-data-accessor-image ci-converter-image ci-portal-configurator-image ci-oss-aai-image down seed-local clean test test-orchestrator test-scientific-metadata test-portal-configurator test-data-accessor test-converter test-oss-aai-service test-cli test-backoffice test-platform-legacy lint lint-orchestrator lint-data-accessor lint-converter lint-oss-aai-service lint-scientific-metadata lint-portal-configurator lint-cli lint-platform-legacy test-integration get-dev-token generate generate-orchestrator generate-scientific-metadata generate-portal-configurator generate-data-accessor generate-converter generate-protobuf generate-cli

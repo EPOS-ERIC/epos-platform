@@ -68,7 +68,6 @@ func (a *App) showUpdateForm(envName string, isDocker bool, k8sContext string) {
 			data.cleanupConfigSession()
 			a.ResetToHome(ResetOptions{
 				PageNames:    []string{"update"},
-				RefreshFiles: true,
 				RestoreFocus: true,
 			})
 		}},
@@ -94,7 +93,6 @@ func (a *App) showUpdateForm(envName string, isDocker bool, k8sContext string) {
 			data.cleanupConfigSession()
 			a.ResetToHome(ResetOptions{
 				PageNames:    []string{"update"},
-				RefreshFiles: true,
 				RestoreFocus: true,
 			})
 		},

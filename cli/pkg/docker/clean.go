@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/EPOS-ERIC/epos-platform/cli/command"
-	"github.com/EPOS-ERIC/epos-platform/cli/db"
 	"github.com/EPOS-ERIC/epos-platform/cli/display"
 )
 
@@ -50,12 +49,6 @@ func Clean(opts CleanOpts) (*Env, error) {
 			args := append([]string{"volume", "rm"}, strings.Fields(names)...)
 			if _, err := command.RunCommand(exec.Command("docker", args...), false); err != nil {
 				cleanErr = fmt.Errorf("remove %s volume: %w", volume, err)
-				break
-			}
-		}
-		if volume == "scientific-metadata-db" && env.Components.ScientificMetadataDatabase.Enabled {
-			if err := db.DeleteIngestedFilesByEnvironment(opts.Name); err != nil {
-				cleanErr = fmt.Errorf("clear ingested file tracking: %w", err)
 				break
 			}
 		}

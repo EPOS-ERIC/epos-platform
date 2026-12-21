@@ -49,7 +49,6 @@ const (
 	GetUserOperation                             OperationName = "GetUser"
 	GrantGlobalPermissionOperation               OperationName = "GrantGlobalPermission"
 	GrantGroupPermissionOperation                OperationName = "GrantGroupPermission"
-	ImportTurtleMetadataOperation                OperationName = "ImportTurtleMetadata"
 	IssueUserAPITokenOperation                   OperationName = "IssueUserAPIToken"
 	ListConceptsOperation                        OperationName = "ListConcepts"
 	ListConfigurationsOperation                  OperationName = "ListConfigurations"
