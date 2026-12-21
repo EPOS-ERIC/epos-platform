@@ -19,6 +19,13 @@ debug: false
 components:
   orchestrator:
     base_url: "/v1"
+    # Omit main_menu to use the default menu, or set it to [] to hide the menu.
+    # main_menu:
+    #   - name: "Help"
+    #     icon: "help"
+    #     url: "https://platform.example.org/help"
+    #   - name: "API reference"
+    #     url: "scalar/"
     branding:
       logo_url: ""
       logo_light_url: ""

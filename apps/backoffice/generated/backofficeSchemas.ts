@@ -9,6 +9,10 @@ export type UserAPIToken = {
 
 export type Capabilities = {
   /**
+   * Ordered main header menu override. Omitted when unconfigured. An empty list hides the menu.
+   */
+  main_menu?: MainMenuItem[];
+  /**
    * Shared management mode for organizations and contact points.
    */
   metadata_sync: {
@@ -70,6 +74,32 @@ export type Capabilities = {
     privacy?: PolicyDocument;
     cookies?: PolicyDocument;
   };
+};
+
+/**
+ * An entry has exactly one of url, action, or a nonempty children list.
+ */
+export type MainMenuItem = {
+  name: string;
+  /**
+   * Optional Material icon name.
+   */
+  icon?: string;
+  /**
+   * Absolute HTTP(S) URL or a path resolved against the Platform base URL.
+   */
+  url?: string;
+  /**
+   * Built-in Platform action identifier.
+   */
+  action?:
+    | "feedback"
+    | "startGuidedTour"
+    | "videoguide"
+    | "shareUrl"
+    | "stats"
+    | "resetall";
+  children?: MainMenuItem[];
 };
 
 export type PolicyDocument = {

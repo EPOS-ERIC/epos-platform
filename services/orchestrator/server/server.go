@@ -54,6 +54,7 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 		LogoURL:             cfg.Branding.LogoURL,
 		LogoLightURL:        cfg.Branding.LogoLightURL,
 		FaviconURL:          cfg.Branding.FaviconURL,
+		MainMenu:            cfg.MainMenu,
 		Policies: domain.Policies{
 			Enabled: cfg.Policies.Enabled,
 			Terms:   domain.PolicyDocument(cfg.Policies.Terms),

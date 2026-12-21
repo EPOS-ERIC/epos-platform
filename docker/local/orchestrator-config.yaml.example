@@ -10,6 +10,14 @@ issue_tracker:
   url: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items"
   open_new: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items/new?type=Issue"
 
+# Omit main_menu to use the open-source menu, or set it to [] to hide the menu.
+# main_menu:
+#   - name: "Help"
+#     icon: "help"
+#     url: "https://platform.example.org/help"
+#   - name: "API reference"
+#     url: "scalar/"
+
 policies:
   enabled: false
   # When enabled, uncomment and set both fields for all three policies.

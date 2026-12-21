@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { shareReplay, tap } from 'rxjs';
+import type { MenuItem } from 'components/menu/menu.model';
 
 interface PolicyDocument {
   url: string;
@@ -26,6 +27,7 @@ interface Capabilities {
     open_new: string;
   };
   policies?: PolicySettings | { enabled: false };
+  main_menu?: MenuItem[];
 }
 /* eslint-enable @typescript-eslint/naming-convention */
 

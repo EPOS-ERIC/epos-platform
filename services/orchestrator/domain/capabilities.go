@@ -13,6 +13,15 @@ type Capabilities struct {
 	LogoLightURL        string
 	FaviconURL          string
 	Policies            Policies
+	MainMenu            []MenuItem
+}
+
+type MenuItem struct {
+	Name     string
+	Icon     string
+	URL      string
+	Action   string
+	Children []MenuItem
 }
 
 type Policies struct {

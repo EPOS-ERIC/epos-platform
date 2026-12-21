@@ -2890,6 +2890,11 @@ components:
       type: object
       required: [metadata_sync, authentication, notifications, policies]
       properties:
+        main_menu:
+          type: array
+          description: Ordered main header menu override. Omitted when unconfigured. An empty list hides the menu.
+          items:
+            $ref: "#/components/schemas/MainMenuItem"
         metadata_sync:
           type: object
           description: Shared management mode for organizations and contact points.
@@ -2954,6 +2959,27 @@ components:
               $ref: "#/components/schemas/PolicyDocument"
             cookies:
               $ref: "#/components/schemas/PolicyDocument"
+    MainMenuItem:
+      type: object
+      description: An entry has exactly one of url, action, or a nonempty children list.
+      required: [name]
+      properties:
+        name:
+          type: string
+        icon:
+          type: string
+          description: Optional Material icon name.
+        url:
+          type: string
+          description: Absolute HTTP(S) URL or a path resolved against the Platform base URL.
+        action:
+          type: string
+          description: Built-in Platform action identifier.
+          enum: [feedback, startGuidedTour, videoguide, shareUrl, stats, resetall]
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/MainMenuItem"
     PolicyDocument:
       type: object
       required: [url, description]

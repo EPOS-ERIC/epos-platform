@@ -209,6 +209,9 @@ func (e *EnvConfig) CheckForUpdates() ([]display.ImageUpdateInfo, error) {
 
 // Validate checks whether the configuration contains all required values.
 func (e *EnvConfig) Validate() error {
+	if err := e.Components.Orchestrator.MainMenu.Validate(); err != nil {
+		return err
+	}
 	if err := e.Components.Orchestrator.Branding.Validate(); err != nil {
 		return err
 	}

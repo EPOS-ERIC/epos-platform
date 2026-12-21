@@ -419,6 +419,9 @@ configs:
         logo_url: {{yamlString .Components.Orchestrator.Branding.LogoURL}}
         logo_light_url: {{yamlString .Components.Orchestrator.Branding.LogoLightURL}}
         favicon_url: {{yamlString .Components.Orchestrator.Branding.FaviconURL}}
+      {{- with .Components.Orchestrator.MainMenu }}
+      {{ menuYAML . }}
+      {{- end }}
       {{- with .Components.Orchestrator.Policies }}
       policies:
         enabled: {{ .Enabled }}

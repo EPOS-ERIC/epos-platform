@@ -47,6 +47,7 @@ type Orchestrator struct {
 	IssueTracker common.IssueTracker `yaml:"issue_tracker"`
 	Branding     common.Branding     `yaml:"branding"`
 	Policies     common.Policies     `yaml:"policies"`
+	MainMenu     *common.MainMenu    `yaml:"main_menu,omitempty"`
 }
 
 type Mailgun struct {

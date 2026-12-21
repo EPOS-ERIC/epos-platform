@@ -56,7 +56,6 @@
       <!-- Share -->
       <li *ngIf="environment.menuShare === true">
         <div class="nav-top-items-item guest">
-          <!-- app-menu [trigger]="shareMenu[0]" [data]="shareMenu" [isRootNode]="true" [root]="{ name: 'Share', icon: 'share' }"></app-menu -->
           <a class="nav-top-items-item-text" (click)="share()" data-toggle="dropdown">
             <mat-icon>share</mat-icon>
             <span class="hidden-xs text">Share</span>
@@ -90,14 +89,16 @@
         </div>
       </li>
       <!-- Menu -->
-      <li>
-        <div class="nav-top-items-item guest" [ngClass]="{ 'nav-top-items-item--active': this.dropdown === 'menu' }"
-          appTour tourName="EPOS Overview" tourStage="21"
-          tourDescription="The tour can be accessed again from this menu." tourTitle="Tour Complete!"
-          tourPosition="left" (tourForwardFunction)="handleTourFinish()">
-          <app-menu [trigger]="initialMenuData[0]" [data]="initialMenuData" [isRootNode]="true"></app-menu>
-        </div>
-      </li>
+      <ng-container *ngIf="mainMenu$ | async as mainMenu">
+        <li *ngIf="mainMenu.length > 0">
+          <div class="nav-top-items-item guest"
+            appTour tourName="EPOS Overview" tourStage="21"
+            tourDescription="The tour can be accessed again from this menu." tourTitle="Tour Complete!"
+            tourPosition="left" (tourForwardFunction)="handleTourFinish()">
+            <app-menu [data]="mainMenu"></app-menu>
+          </div>
+        </li>
+      </ng-container>
     </ul>
   </div>
 </header>

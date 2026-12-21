@@ -38,7 +38,6 @@ import { VisibleOnComponent } from './visibleOn/visibleOn.component';
 import { BaseResultsPanelComponent } from './baseResultsPanel/baseResultsPanel.component';
 import { BaseLandingService } from 'pages/dataPortal/services/baseLanding.service';
 import { MenuComponent } from './menu/menu.component';
-import { MenuService } from './menu/menu.service';
 import { PoweredByComponent } from './powered-by/poweredBy.component';
 
 /**
@@ -116,7 +115,6 @@ export class ComponentsModule {
         userNotificationProvider,
         NotificationService,
         BaseLandingService,
-        MenuService
       ]
     };
   }

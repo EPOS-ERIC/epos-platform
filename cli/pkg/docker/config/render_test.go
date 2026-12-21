@@ -4,8 +4,38 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"gopkg.in/yaml.v3"
 )
+
+func TestDockerMainMenu(t *testing.T) {
+	cfg := newConfig(t)
+	for _, test := range []struct {
+		menu *common.MainMenu
+		want string
+	}{
+		{},
+		{menu: new(common.MainMenu{}), want: "main_menu: []"},
+		{
+			menu: new(common.MainMenu{{Name: "$Help", URL: "https://example.org/help"}}),
+			want: "main_menu:\n          - name: $$Help\n            url: https://example.org/help",
+		},
+	} {
+		cfg.Components.Orchestrator.MainMenu = test.menu
+		files, err := cfg.Render()
+		if err != nil {
+			t.Fatal(err)
+		}
+		compose := files["docker-compose.yaml"]
+		if test.want == "" {
+			if strings.Contains(compose, "main_menu:") {
+				t.Fatal("omitted menu was rendered")
+			}
+		} else if !strings.Contains(compose, test.want) {
+			t.Errorf("missing from rendered config: %s", test.want)
+		}
+	}
+}
 
 func TestDockerEnvConfig_Render(t *testing.T) {
 	cfg := newConfig(t)

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/k8s/config"
 )
 
@@ -26,6 +27,24 @@ func TestConfigRender(t *testing.T) {
 		wantContains map[string][]string
 		notContains  map[string][]string
 	}{
+		{
+			name: "custom main menu",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-menu"
+				cfg.Components.Orchestrator.MainMenu = new(common.MainMenu{{Name: "API docs", URL: "scalar/"}})
+			},
+			wantContains: map[string][]string{
+				"templates/orchestrator.yaml": {"main_menu:\n    - name: API docs\n      url: scalar/"},
+			},
+		},
+		{
+			name: "hidden main menu",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-hidden-menu"
+				cfg.Components.Orchestrator.MainMenu = new(common.MainMenu{})
+			},
+			wantContains: map[string][]string{"templates/orchestrator.yaml": {"main_menu: []"}},
+		},
 		{
 			name: "branding",
 			mutate: func(cfg *config.Config) {

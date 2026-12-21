@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	orchestratorapi "github.com/EPOS-ERIC/epos-platform/services/orchestrator/gen/orchestratorapi"
 )
 
@@ -17,6 +18,7 @@ func (h *ogenHandler) GetCapabilities(context.Context) (*orchestratorapi.Capabil
 		MetadataSync:   metadataSync,
 		Authentication: orchestratorapi.CapabilitiesAuthentication{RootURL: h.capabilities.AuthRootURL},
 		Notifications:  orchestratorapi.CapabilitiesNotifications{EmailEnabled: h.capabilities.EmailEnabled},
+		MainMenu:       toAPIMainMenu(h.capabilities.MainMenu),
 	}
 	if policies := h.capabilities.Policies; policies.Enabled {
 		capabilities.Policies = orchestratorapi.CapabilitiesPolicies{
@@ -43,4 +45,27 @@ func (h *ogenHandler) GetCapabilities(context.Context) (*orchestratorapi.Capabil
 		})
 	}
 	return capabilities, nil
+}
+
+func toAPIMainMenu(items []domain.MenuItem) []orchestratorapi.MainMenuItem {
+	if items == nil {
+		return nil
+	}
+	menu := make([]orchestratorapi.MainMenuItem, len(items))
+	for index, item := range items {
+		entry := orchestratorapi.MainMenuItem{Name: item.Name}
+		if item.Icon != "" {
+			entry.Icon = orchestratorapi.NewOptString(item.Icon)
+		}
+		switch {
+		case item.URL != "":
+			entry.URL = orchestratorapi.NewOptString(item.URL)
+		case item.Action != "":
+			entry.Action = orchestratorapi.NewOptMainMenuItemAction(orchestratorapi.MainMenuItemAction(item.Action))
+		default:
+			entry.Children = toAPIMainMenu(item.Children)
+		}
+		menu[index] = entry
+	}
+	return menu
 }

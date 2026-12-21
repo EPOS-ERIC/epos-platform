@@ -9,19 +9,21 @@ import (
 	"strings"
 	"time"
 
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/robfig/cron/v3"
 	"go.yaml.in/yaml/v3"
 )
 
 type Config struct {
-	Server         Server         `yaml:"server"`
-	Services       Services       `yaml:"services"`
-	Notifications  Notifications  `yaml:"notifications"`
-	MetadataSync   MetadataSync   `yaml:"metadata_sync"`
-	Authentication Authentication `yaml:"authentication"`
-	IssueTracker   IssueTracker   `yaml:"issue_tracker"`
-	Branding       Branding       `yaml:"branding"`
-	Policies       Policies       `yaml:"policies"`
+	Server         Server            `yaml:"server"`
+	Services       Services          `yaml:"services"`
+	Notifications  Notifications     `yaml:"notifications"`
+	MetadataSync   MetadataSync      `yaml:"metadata_sync"`
+	Authentication Authentication    `yaml:"authentication"`
+	IssueTracker   IssueTracker      `yaml:"issue_tracker"`
+	Branding       Branding          `yaml:"branding"`
+	Policies       Policies          `yaml:"policies"`
+	MainMenu       []domain.MenuItem `yaml:"main_menu"`
 }
 
 type Policies struct {
@@ -136,6 +138,10 @@ func Load(cfgPath string) (*Config, error) {
 
 // Validate validates the configuration
 func (c *Config) Validate() error {
+	if err := validateMenu(c.MainMenu, "main_menu"); err != nil {
+		return err
+	}
+
 	if c.Policies.Enabled {
 		for _, policy := range []struct {
 			name     string
