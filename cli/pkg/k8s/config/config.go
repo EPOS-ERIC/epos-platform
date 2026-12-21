@@ -157,6 +157,9 @@ func (c *Config) Validate() error {
 	if err := c.Components.Orchestrator.Branding.Validate(); err != nil {
 		return err
 	}
+	if err := c.Components.Orchestrator.Policies.Validate(); err != nil {
+		return err
+	}
 	if err := c.Components.Orchestrator.IssueTracker.Validate(); err != nil {
 		return err
 	}

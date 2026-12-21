@@ -419,6 +419,19 @@ configs:
         logo_url: {{yamlString .Components.Orchestrator.Branding.LogoURL}}
         logo_light_url: {{yamlString .Components.Orchestrator.Branding.LogoLightURL}}
         favicon_url: {{yamlString .Components.Orchestrator.Branding.FaviconURL}}
+      {{- with .Components.Orchestrator.Policies }}
+      policies:
+        enabled: {{ .Enabled }}
+        terms:
+          url: {{yamlString .Terms.URL}}
+          description: {{yamlString .Terms.Description}}
+        privacy:
+          url: {{yamlString .Privacy.URL}}
+          description: {{yamlString .Privacy.Description}}
+        cookies:
+          url: {{yamlString .Cookies.URL}}
+          description: {{yamlString .Cookies.Description}}
+      {{- end }}
       services:
         scientific-metadata:
           url: "scientific-metadata:5000"

@@ -37,6 +37,22 @@ func TestConfigRender(t *testing.T) {
 			},
 		},
 		{
+			name: "policies",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-policies"
+				cfg.Components.Orchestrator.Policies.Enabled = true
+				cfg.Components.Orchestrator.Policies.Terms.URL = "https://example.org/terms"
+				cfg.Components.Orchestrator.Policies.Terms.Description = "Terms of use."
+				cfg.Components.Orchestrator.Policies.Privacy.URL = "https://example.org/privacy"
+				cfg.Components.Orchestrator.Policies.Privacy.Description = "Privacy policy."
+				cfg.Components.Orchestrator.Policies.Cookies.URL = "https://example.org/cookies"
+				cfg.Components.Orchestrator.Policies.Cookies.Description = "How we use cookies."
+			},
+			wantContains: map[string][]string{
+				"templates/orchestrator.yaml": {"policies:", "enabled: true", "url: https://example.org/cookies", "description: How we use cookies."},
+			},
+		},
+		{
 			name: "metadata sync",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-sync"

@@ -12,4 +12,17 @@ type Capabilities struct {
 	LogoURL             string
 	LogoLightURL        string
 	FaviconURL          string
+	Policies            Policies
+}
+
+type Policies struct {
+	Enabled bool
+	Terms   PolicyDocument
+	Privacy PolicyDocument
+	Cookies PolicyDocument
+}
+
+type PolicyDocument struct {
+	URL         string
+	Description string
 }

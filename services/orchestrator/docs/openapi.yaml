@@ -2888,7 +2888,7 @@ components:
           type: string
     Capabilities:
       type: object
-      required: [metadata_sync, authentication, notifications]
+      required: [metadata_sync, authentication, notifications, policies]
       properties:
         metadata_sync:
           type: object
@@ -2941,6 +2941,29 @@ components:
               type: string
               format: uri
               description: Absolute URI for creating an issue.
+        policies:
+          type: object
+          description: Deployment settings for the welcome and policies dialog. Policy documents are present only when enabled is true.
+          required: [enabled]
+          properties:
+            enabled:
+              type: boolean
+            terms:
+              $ref: "#/components/schemas/PolicyDocument"
+            privacy:
+              $ref: "#/components/schemas/PolicyDocument"
+            cookies:
+              $ref: "#/components/schemas/PolicyDocument"
+    PolicyDocument:
+      type: object
+      required: [url, description]
+      properties:
+        url:
+          type: string
+          description: Browser-accessible HTTPS URL for the policy document.
+        description:
+          type: string
+          description: Plain-text summary shown in the dialog.
     ConversionRuntime:
       type: string
       enum: [python, java, binary]

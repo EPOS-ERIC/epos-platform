@@ -61,6 +61,26 @@ export type Capabilities = {
      */
     open_new: string;
   };
+  /**
+   * Deployment settings for the welcome and policies dialog. Policy documents are present only when enabled is true.
+   */
+  policies: {
+    enabled: boolean;
+    terms?: PolicyDocument;
+    privacy?: PolicyDocument;
+    cookies?: PolicyDocument;
+  };
+};
+
+export type PolicyDocument = {
+  /**
+   * Browser-accessible HTTPS URL for the policy document.
+   */
+  url: string;
+  /**
+   * Plain-text summary shown in the dialog.
+   */
+  description: string;
 };
 
 export type ConversionRuntime = "python" | "java" | "binary";

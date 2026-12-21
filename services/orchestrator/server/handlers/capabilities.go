@@ -18,6 +18,14 @@ func (h *ogenHandler) GetCapabilities(context.Context) (*orchestratorapi.Capabil
 		Authentication: orchestratorapi.CapabilitiesAuthentication{RootURL: h.capabilities.AuthRootURL},
 		Notifications:  orchestratorapi.CapabilitiesNotifications{EmailEnabled: h.capabilities.EmailEnabled},
 	}
+	if policies := h.capabilities.Policies; policies.Enabled {
+		capabilities.Policies = orchestratorapi.CapabilitiesPolicies{
+			Enabled: true,
+			Terms:   orchestratorapi.NewOptPolicyDocument(orchestratorapi.PolicyDocument(policies.Terms)),
+			Privacy: orchestratorapi.NewOptPolicyDocument(orchestratorapi.PolicyDocument(policies.Privacy)),
+			Cookies: orchestratorapi.NewOptPolicyDocument(orchestratorapi.PolicyDocument(policies.Cookies)),
+		}
+	}
 	if h.capabilities.LogoURL != "" {
 		branding := orchestratorapi.CapabilitiesBranding{LogoURL: h.capabilities.LogoURL}
 		if h.capabilities.LogoLightURL != "" {

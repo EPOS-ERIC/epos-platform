@@ -21,6 +21,10 @@ data:
       logo_url: {{ .Values.components.orchestrator.branding.logo_url | quote }}
       logo_light_url: {{ .Values.components.orchestrator.branding.logo_light_url | quote }}
       favicon_url: {{ .Values.components.orchestrator.branding.favicon_url | quote }}
+    {{- with .Values.components.orchestrator.policies }}
+    policies:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     services:
       scientific-metadata:
         url: "scientific-metadata:5000"

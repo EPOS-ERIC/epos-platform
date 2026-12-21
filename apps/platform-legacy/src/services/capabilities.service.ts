@@ -3,6 +3,18 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { shareReplay, tap } from 'rxjs';
 
+interface PolicyDocument {
+  url: string;
+  description: string;
+}
+
+export interface PolicySettings {
+  enabled: true;
+  terms: PolicyDocument;
+  privacy: PolicyDocument;
+  cookies: PolicyDocument;
+}
+
 /* eslint-disable @typescript-eslint/naming-convention -- API response fields use snake_case. */
 interface Capabilities {
   branding?: {
@@ -13,6 +25,7 @@ interface Capabilities {
   issue_tracker?: {
     open_new: string;
   };
+  policies?: PolicySettings | { enabled: false };
 }
 /* eslint-enable @typescript-eslint/naming-convention */
 

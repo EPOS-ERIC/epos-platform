@@ -35,6 +35,7 @@ import { CrsIncompatDataIn, CrsIncompatDialogComponent, WmsCrsIncompat } from '.
 import { environment } from 'environments/environment';
 import { GisExportDialogComponent, GisExportDialogDataIn } from './gisExportDialog/gisExportDialog.component';
 import { MapLayer } from 'utility/eposLeaflet/eposLeaflet';
+import { PolicySettings } from 'services/capabilities.service';
 
 
 /**
@@ -382,13 +383,13 @@ export class DialogService extends BaseDialogService {
     );
   }
 
-  public openCookiesBanner(): Promise<null | DialogData> {
+  public openCookiesBanner(policies: PolicySettings): Promise<null | DialogData> {
     return this.openDialog(
       'Cookie Policies',
       PoliciesComponent,
       'no-resize',
       false,
-      null,
+      { policies },
       {
         width: '600px',
         position: {

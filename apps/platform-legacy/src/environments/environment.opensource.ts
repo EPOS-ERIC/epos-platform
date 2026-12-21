@@ -13,7 +13,6 @@ export const environment = {
     shareSalt: 'fxUoIlLqLVuN',
     authRootUrl: authRootUrl.startsWith('http') ? authRootUrl : 'http://localhost:35000',
     matomoTrackEvent: false,
-    showPoliciesPopup: false,
     showWelcomePopup: false,
     showGuidedTourNotificationOnStart: false,
     showScientificExamples: true,

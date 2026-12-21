@@ -934,6 +934,9 @@ type Capabilities struct {
 	Branding OptCapabilitiesBranding `json:"branding"`
 	// Issue tracker for feedback and issues, when configured.
 	IssueTracker OptCapabilitiesIssueTracker `json:"issue_tracker"`
+	// Deployment settings for the welcome and policies dialog. Policy documents are present only when
+	// enabled is true.
+	Policies CapabilitiesPolicies `json:"policies"`
 }
 
 // GetMetadataSync returns the value of MetadataSync.
@@ -961,6 +964,11 @@ func (s *Capabilities) GetIssueTracker() OptCapabilitiesIssueTracker {
 	return s.IssueTracker
 }
 
+// GetPolicies returns the value of Policies.
+func (s *Capabilities) GetPolicies() CapabilitiesPolicies {
+	return s.Policies
+}
+
 // SetMetadataSync sets the value of MetadataSync.
 func (s *Capabilities) SetMetadataSync(val CapabilitiesMetadataSync) {
 	s.MetadataSync = val
@@ -984,6 +992,11 @@ func (s *Capabilities) SetBranding(val OptCapabilitiesBranding) {
 // SetIssueTracker sets the value of IssueTracker.
 func (s *Capabilities) SetIssueTracker(val OptCapabilitiesIssueTracker) {
 	s.IssueTracker = val
+}
+
+// SetPolicies sets the value of Policies.
+func (s *Capabilities) SetPolicies(val CapabilitiesPolicies) {
+	s.Policies = val
 }
 
 type CapabilitiesAuthentication struct {
@@ -1149,6 +1162,55 @@ func (s *CapabilitiesNotifications) GetEmailEnabled() bool {
 // SetEmailEnabled sets the value of EmailEnabled.
 func (s *CapabilitiesNotifications) SetEmailEnabled(val bool) {
 	s.EmailEnabled = val
+}
+
+// Deployment settings for the welcome and policies dialog. Policy documents are present only when
+// enabled is true.
+type CapabilitiesPolicies struct {
+	Enabled bool              `json:"enabled"`
+	Terms   OptPolicyDocument `json:"terms"`
+	Privacy OptPolicyDocument `json:"privacy"`
+	Cookies OptPolicyDocument `json:"cookies"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *CapabilitiesPolicies) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetTerms returns the value of Terms.
+func (s *CapabilitiesPolicies) GetTerms() OptPolicyDocument {
+	return s.Terms
+}
+
+// GetPrivacy returns the value of Privacy.
+func (s *CapabilitiesPolicies) GetPrivacy() OptPolicyDocument {
+	return s.Privacy
+}
+
+// GetCookies returns the value of Cookies.
+func (s *CapabilitiesPolicies) GetCookies() OptPolicyDocument {
+	return s.Cookies
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *CapabilitiesPolicies) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetTerms sets the value of Terms.
+func (s *CapabilitiesPolicies) SetTerms(val OptPolicyDocument) {
+	s.Terms = val
+}
+
+// SetPrivacy sets the value of Privacy.
+func (s *CapabilitiesPolicies) SetPrivacy(val OptPolicyDocument) {
+	s.Privacy = val
+}
+
+// SetCookies sets the value of Cookies.
+func (s *CapabilitiesPolicies) SetCookies(val OptPolicyDocument) {
+	s.Cookies = val
 }
 
 // Ref: #/components/schemas/Category
@@ -12705,6 +12767,52 @@ func (o OptOrganizationAddress) Or(d OrganizationAddress) OrganizationAddress {
 	return d
 }
 
+// NewOptPolicyDocument returns new OptPolicyDocument with value set to v.
+func NewOptPolicyDocument(v PolicyDocument) OptPolicyDocument {
+	return OptPolicyDocument{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPolicyDocument is optional PolicyDocument.
+type OptPolicyDocument struct {
+	Value PolicyDocument
+	Set   bool
+}
+
+// IsSet returns true if OptPolicyDocument was set.
+func (o OptPolicyDocument) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPolicyDocument) Reset() {
+	var v PolicyDocument
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPolicyDocument) SetTo(v PolicyDocument) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPolicyDocument) Get() (v PolicyDocument, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPolicyDocument) Or(d PolicyDocument) PolicyDocument {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptProblemUpstreamResponse returns new OptProblemUpstreamResponse with value set to v.
 func NewOptProblemUpstreamResponse(v ProblemUpstreamResponse) OptProblemUpstreamResponse {
 	return OptProblemUpstreamResponse{
@@ -13756,6 +13864,34 @@ func (s *PermissionScope) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/PolicyDocument
+type PolicyDocument struct {
+	// Browser-accessible HTTPS URL for the policy document.
+	URL string `json:"url"`
+	// Plain-text summary shown in the dialog.
+	Description string `json:"description"`
+}
+
+// GetURL returns the value of URL.
+func (s *PolicyDocument) GetURL() string {
+	return s.URL
+}
+
+// GetDescription returns the value of Description.
+func (s *PolicyDocument) GetDescription() string {
+	return s.Description
+}
+
+// SetURL sets the value of URL.
+func (s *PolicyDocument) SetURL(val string) {
+	s.URL = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PolicyDocument) SetDescription(val string) {
+	s.Description = val
 }
 
 type PrepareDistributionOKCacheControl string

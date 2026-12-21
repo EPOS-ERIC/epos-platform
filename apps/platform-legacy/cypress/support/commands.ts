@@ -71,7 +71,17 @@ Cypress.Commands.add('newFeatures', () => {
 });
 
 Cypress.Commands.add('policyAcceptAndWelcomePopup', () => {
+  cy.intercept('GET', '**/api/v1/capabilities', {
+    policies: {
+      enabled: true,
+      terms: { url: 'https://example.org/terms', description: 'Conditions for using this platform.' },
+      privacy: { url: 'https://example.org/privacy', description: 'How we handle personal data.' },
+      cookies: { url: 'https://example.org/cookies', description: 'How we use optional cookies.' },
+    },
+  });
   cy.visit('/');
+  cy.contains('How we handle personal data.').should('be.visible');
+  cy.get('[aria-label="Read the Privacy Policy"]').should('have.attr', 'href', 'https://example.org/privacy');
   cy.policyAccept();
   cy.newFeatures();
 });

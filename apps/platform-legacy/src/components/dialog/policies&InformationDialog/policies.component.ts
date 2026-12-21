@@ -1,11 +1,13 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntypedFormBuilder, UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from 'environments/environment';
 import moment from 'moment-es6';
 import { PoliciesService } from 'services/policiesService.service';
 import { InformationsService } from 'services/informationsService.service';
-import { CapabilitiesService } from 'services/capabilities.service';
+import { CapabilitiesService, PolicySettings } from 'services/capabilities.service';
+import { DialogData } from '../baseDialogService.abstract';
 
 
 @Component({
@@ -38,12 +40,17 @@ export class PoliciesComponent implements OnInit, OnDestroy {
     : environment.eposSiteApiRestKey;
 
   constructor(
+    @Inject(MAT_DIALOG_DATA) public readonly data: DialogData<{ policies: PolicySettings }>,
     private readonly policiesService: PoliciesService,
     private readonly informationsService: InformationsService,
     private readonly formBuilder: UntypedFormBuilder,
     private readonly http: HttpClient,
     public readonly capabilities: CapabilitiesService,
   ) {
+  }
+
+  get emailSignupAvailable(): boolean {
+    return Boolean(this.EPOS_SITE_API_URL && this.EPOS_SITE_API_REST_KEY);
   }
 
   get firstName(): UntypedFormControl {

@@ -20,7 +20,6 @@ export const environmentBase = {
   matomoSiteId: '', // populated during pipeline on env files
   matomoTokenAuth: '', // populated during pipeline
   matomoTrackEvent: true,
-  showPoliciesPopup: true,
   showWelcomePopup: true,
   showGuidedTourNotificationOnStart: true,
   showScientificExamples: true,

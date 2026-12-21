@@ -22,7 +22,7 @@ import { MetaDataStatusService } from 'services/metaDataStatus.service';
 import { AAAIUser } from 'api/aaai/aaaiUser.interface';
 import { ApiService } from 'api/api.service';
 import { BackofficeUserService } from 'services/backofficeUserService';
-import { CapabilitiesService } from 'services/capabilities.service';
+import { CapabilitiesService, PolicySettings } from 'services/capabilities.service';
 
 /**
  * This is the standard Angular root component that is included by the index.html file.
@@ -56,6 +56,7 @@ export class AppComponent implements OnInit {
   public mobile = false;
   private readonly subscriptions: Array<Subscription> = new Array<Subscription>();
   private wasAuthenticatedUser = false;
+  private policiesPopupEnabled: boolean | undefined;
 
   constructor(
     private readonly aaaiService: AaaiService,
@@ -78,24 +79,6 @@ export class AppComponent implements OnInit {
   ) {
 
     this.wasAuthenticatedUser = this.aaaiService.getUser() !== null;
-
-    const shouldShowPoliciesPopup = (window.location.href.indexOf('policy-index') < 0)
-      && environment.showPoliciesPopup
-      && (!policiesService.hasConsents);
-
-    if (shouldShowPoliciesPopup) {
-      // Open the merged welcome + policies dialog
-      void this.dialogService.openCookiesBanner();
-    } else {
-      this.checkMobile();
-      // Consent already given — open New Features dialog
-      this.newFeaturesService.openNewFeatures();
-
-      const guidedTourSnackbarCheck = this.localStoragePersister.getValue(LocalStorageVariables.LS_GUIDE_TOUR_SNACKBAR_CHECK);
-      if (environment.showGuidedTourNotificationOnStart && (guidedTourSnackbarCheck === false || guidedTourSnackbarCheck === null)) {
-        void this.notificationService.sendAvailableGuidedTourNotification('Start Guided Tour', 'assets/img/guided_tour_snack_logo_orange.svg');
-      }
-    }
 
     if (policiesService.cookiesEnabled) {
       initHotjarFunc();
@@ -135,7 +118,11 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.subscriptions.push(
       this.capabilities.capabilities$.subscribe({
-        error: () => console.warn('Unable to load platform capabilities.'),
+        next: ({ policies }) => this.openStartupDialogs(policies?.enabled === true ? policies : undefined),
+        error: () => {
+          console.warn('Unable to load platform capabilities.');
+          this.openStartupDialogs();
+        },
       }),
       this.aaaiService.watchUser().subscribe((user: null | AAAIUser) => {
 
@@ -201,13 +188,30 @@ export class AppComponent implements OnInit {
 
   }
 
+  private openStartupDialogs(policies?: PolicySettings): void {
+    this.policiesPopupEnabled = policies !== undefined;
+    if (policies && !window.location.href.includes('policy-index') && !this.policiesService.hasConsents) {
+      void this.dialogService.openCookiesBanner(policies);
+      return;
+    }
+
+    this.checkMobile();
+    this.newFeaturesService.openNewFeatures();
+
+    const guidedTourSnackbarCheck = this.localStoragePersister.getValue(LocalStorageVariables.LS_GUIDE_TOUR_SNACKBAR_CHECK);
+    if (environment.showGuidedTourNotificationOnStart && (guidedTourSnackbarCheck === false || guidedTourSnackbarCheck === null)) {
+      void this.notificationService.sendAvailableGuidedTourNotification('Start Guided Tour', 'assets/img/guided_tour_snack_logo_orange.svg');
+    }
+  }
+
   /**
    * It checks if the user is on a mobile device and if so, it opens a dialog box
    */
   private checkMobile(): void {
 
     this.mobile = (window.innerWidth < environment.minWidth) ? true : false;
-    const canShowMobileDisclaimer = this.policiesService.hasConsents || !environment.showPoliciesPopup;
+    const canShowMobileDisclaimer = this.policiesPopupEnabled === false
+      || (this.policiesPopupEnabled === true && this.policiesService.hasConsents);
 
     // show mobile disclaimer
     if (this.mobile) {

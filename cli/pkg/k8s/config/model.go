@@ -46,6 +46,7 @@ type Orchestrator struct {
 	MetadataSync common.MetadataSync `yaml:"metadata_sync"`
 	IssueTracker common.IssueTracker `yaml:"issue_tracker"`
 	Branding     common.Branding     `yaml:"branding"`
+	Policies     common.Policies     `yaml:"policies"`
 }
 
 type Mailgun struct {
