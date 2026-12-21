@@ -10,7 +10,6 @@ import { ResultsPanelService } from 'pages/dataPortal/services/resultsPanel.serv
 import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
 import { NotificationService } from 'services/notification.service';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
-import { LocalStorageVariables } from 'services/model/persisters/localStorageVariables.enum';
 import { LandingService } from '../services/landing.service';
 import { DataSearchConfigurablesServiceRegistry } from '../services/dataSearchConfigurables.service';
 import { CONTEXT_FACILITY } from 'api/api.service.factory';
@@ -89,14 +88,6 @@ export class ResultsPanelComponent extends BaseResultsPanelComponent implements 
         }
       }),
     );
-
-    const activeDomainCode = this.localStoragePersister.getValue(LocalStorageVariables.LS_CONFIGURABLES, LocalStorageVariables.LS_DOMAIN_OPEN + CONTEXT_FACILITY) as string | boolean ?? false;
-    if (activeDomainCode !== false && activeDomainCode !== '') {
-      this.loadingService.showLoading(true);
-      this.toggleDomain(activeDomainCode, false);
-
-      this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, activeDomainCode as string, 'code');
-    }
   }
   public select(itemSelected: DistributionItem, event: Event | null = null): void {
 

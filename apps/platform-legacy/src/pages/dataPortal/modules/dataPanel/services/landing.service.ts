@@ -53,7 +53,7 @@ export class LandingService extends BaseLandingService {
           color: '#fff',
         });
 
-        this.domainsSrc.next(r);
+        this.setDomains(r, this.localStoragePersister, LocalStorageVariables.LS_DOMAIN_OPEN);
       }
 
     });

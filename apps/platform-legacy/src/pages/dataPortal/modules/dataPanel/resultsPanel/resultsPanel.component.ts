@@ -13,7 +13,6 @@ import { TourService } from 'services/tour.service';
 import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
 import { NotificationService } from 'services/notification.service';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
-import { LocalStorageVariables } from 'services/model/persisters/localStorageVariables.enum';
 import { Environment } from 'api/webApi/data/environments/environment.interface';
 import { AnalysisConfigurablesService } from 'pages/dataPortal/services/analysisConfigurables.service';
 import { DistributionItem } from 'api/webApi/data/distributionItem.interface';
@@ -106,14 +105,6 @@ export class ResultsPanelComponent extends BaseResultsPanelComponent implements 
         }
       })
     );
-
-    const activeDomainCode = this.localStoragePersister.getValue(LocalStorageVariables.LS_CONFIGURABLES, LocalStorageVariables.LS_DOMAIN_OPEN) as string | boolean ?? false;
-    if (activeDomainCode !== false && activeDomainCode !== '') {
-      this.loadingService.showLoading(true);
-      this.toggleDomain(activeDomainCode, false);
-
-      this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, activeDomainCode as string, 'code');
-    }
   }
 
   public addServiceItemTourStep(): void {

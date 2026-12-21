@@ -11,7 +11,6 @@ import { LandingServiceSoftware } from '../services/landing.service';
 import { LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
 import { NotificationService } from 'services/notification.service';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
-import { LocalStorageVariables } from 'services/model/persisters/localStorageVariables.enum';
 import { CONTEXT_SOFTWARE } from 'api/api.service.factory';
 import { BaseResultsPanelComponent } from 'components/baseResultsPanel/baseResultsPanel.component';
 import { SearchService } from '../../../../../services/search.service';
@@ -88,14 +87,6 @@ export class ResultsPanelComponent extends BaseResultsPanelComponent implements 
         }
       }),
     );
-
-    const activeDomainCode = (this.localStoragePersister.getValue(LocalStorageVariables.LS_CONFIGURABLES, LocalStorageVariables.LS_DOMAIN_OPEN + CONTEXT_SOFTWARE) as string | boolean) ?? false;
-    if (activeDomainCode !== false && activeDomainCode !== '') {
-      this.loadingService.showLoading(true);
-      this.toggleDomain(activeDomainCode, false);
-
-      this.activeDomainData = this.configurables.getDomainInfoBy(this.domains, activeDomainCode as string, 'code');
-    }
   }
 
   /**
