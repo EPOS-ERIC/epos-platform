@@ -56,6 +56,7 @@ function capabilities(branding?: NonNullable<Capabilities['branding']>): Capabil
     authentication: { root_url: 'https://auth.example.org' },
     notifications: { email_enabled: true },
     metadata_sync: { management: 'local' },
+    policies: { enabled: false },
     ...(branding ? { branding } : {})
   };
 }

@@ -4,13 +4,50 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"gopkg.in/yaml.v3"
 )
+
+func TestDockerMainMenu(t *testing.T) {
+	cfg := newConfig(t)
+	for _, test := range []struct {
+		menu *common.MainMenu
+		want string
+	}{
+		{},
+		{menu: new(common.MainMenu{}), want: "main_menu: []"},
+		{
+			menu: new(common.MainMenu{{Name: "$Help", URL: "https://example.org/help"}}),
+			want: "main_menu:\n          - name: $$Help\n            url: https://example.org/help",
+		},
+	} {
+		cfg.Components.Orchestrator.MainMenu = test.menu
+		files, err := cfg.Render()
+		if err != nil {
+			t.Fatal(err)
+		}
+		compose := files["docker-compose.yaml"]
+		if test.want == "" {
+			if strings.Contains(compose, "main_menu:") {
+				t.Fatal("omitted menu was rendered")
+			}
+		} else if !strings.Contains(compose, test.want) {
+			t.Errorf("missing from rendered config: %s", test.want)
+		}
+	}
+}
 
 func TestDockerEnvConfig_Render(t *testing.T) {
 	cfg := newConfig(t)
 	cfg.Images.CaddyImage = "caddy:custom"
 	cfg.Components.Orchestrator.Branding.LogoURL = "https://example.org/logo.png"
+	cfg.Components.Orchestrator.Policies.Enabled = true
+	cfg.Components.Orchestrator.Policies.Terms.URL = "https://example.org/terms"
+	cfg.Components.Orchestrator.Policies.Terms.Description = "Terms of use."
+	cfg.Components.Orchestrator.Policies.Privacy.URL = "https://example.org/privacy"
+	cfg.Components.Orchestrator.Policies.Privacy.Description = "How we handle personal data."
+	cfg.Components.Orchestrator.Policies.Cookies.URL = "https://example.org/cookies"
+	cfg.Components.Orchestrator.Policies.Cookies.Description = "Cookie policy."
 	files, err := cfg.Render()
 	if err != nil {
 		t.Fatal(err)
@@ -26,6 +63,11 @@ func TestDockerEnvConfig_Render(t *testing.T) {
 	}
 	if !strings.Contains(files["docker-compose.yaml"], `logo_url: "https://example.org/logo.png"`) {
 		t.Error("branding logo missing from Orchestrator configuration")
+	}
+	for _, want := range []string{"policies:\n        enabled: true", `url: "https://example.org/terms"`, `description: "How we handle personal data."`} {
+		if !strings.Contains(files["docker-compose.yaml"], want) {
+			t.Errorf("missing from Orchestrator configuration: %s", want)
+		}
 	}
 	if strings.Contains(files["docker-compose.yaml"], "      metadata_sync:") {
 		t.Error("disabled metadata sync rendered in orchestrator config")

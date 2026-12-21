@@ -926,6 +926,8 @@ func (s *CanonicalOrganization) SetParents(val []uuid.UUID) {
 
 // Ref: #/components/schemas/Capabilities
 type Capabilities struct {
+	// Ordered main header menu override. Omitted when unconfigured. An empty list hides the menu.
+	MainMenu []MainMenuItem `json:"main_menu"`
 	// Shared management mode for organizations and contact points.
 	MetadataSync   CapabilitiesMetadataSync   `json:"metadata_sync"`
 	Authentication CapabilitiesAuthentication `json:"authentication"`
@@ -934,6 +936,14 @@ type Capabilities struct {
 	Branding OptCapabilitiesBranding `json:"branding"`
 	// Issue tracker for feedback and issues, when configured.
 	IssueTracker OptCapabilitiesIssueTracker `json:"issue_tracker"`
+	// Deployment settings for the welcome and policies dialog. Policy documents are present only when
+	// enabled is true.
+	Policies CapabilitiesPolicies `json:"policies"`
+}
+
+// GetMainMenu returns the value of MainMenu.
+func (s *Capabilities) GetMainMenu() []MainMenuItem {
+	return s.MainMenu
 }
 
 // GetMetadataSync returns the value of MetadataSync.
@@ -961,6 +971,16 @@ func (s *Capabilities) GetIssueTracker() OptCapabilitiesIssueTracker {
 	return s.IssueTracker
 }
 
+// GetPolicies returns the value of Policies.
+func (s *Capabilities) GetPolicies() CapabilitiesPolicies {
+	return s.Policies
+}
+
+// SetMainMenu sets the value of MainMenu.
+func (s *Capabilities) SetMainMenu(val []MainMenuItem) {
+	s.MainMenu = val
+}
+
 // SetMetadataSync sets the value of MetadataSync.
 func (s *Capabilities) SetMetadataSync(val CapabilitiesMetadataSync) {
 	s.MetadataSync = val
@@ -984,6 +1004,11 @@ func (s *Capabilities) SetBranding(val OptCapabilitiesBranding) {
 // SetIssueTracker sets the value of IssueTracker.
 func (s *Capabilities) SetIssueTracker(val OptCapabilitiesIssueTracker) {
 	s.IssueTracker = val
+}
+
+// SetPolicies sets the value of Policies.
+func (s *Capabilities) SetPolicies(val CapabilitiesPolicies) {
+	s.Policies = val
 }
 
 type CapabilitiesAuthentication struct {
@@ -1149,6 +1174,55 @@ func (s *CapabilitiesNotifications) GetEmailEnabled() bool {
 // SetEmailEnabled sets the value of EmailEnabled.
 func (s *CapabilitiesNotifications) SetEmailEnabled(val bool) {
 	s.EmailEnabled = val
+}
+
+// Deployment settings for the welcome and policies dialog. Policy documents are present only when
+// enabled is true.
+type CapabilitiesPolicies struct {
+	Enabled bool              `json:"enabled"`
+	Terms   OptPolicyDocument `json:"terms"`
+	Privacy OptPolicyDocument `json:"privacy"`
+	Cookies OptPolicyDocument `json:"cookies"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *CapabilitiesPolicies) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetTerms returns the value of Terms.
+func (s *CapabilitiesPolicies) GetTerms() OptPolicyDocument {
+	return s.Terms
+}
+
+// GetPrivacy returns the value of Privacy.
+func (s *CapabilitiesPolicies) GetPrivacy() OptPolicyDocument {
+	return s.Privacy
+}
+
+// GetCookies returns the value of Cookies.
+func (s *CapabilitiesPolicies) GetCookies() OptPolicyDocument {
+	return s.Cookies
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *CapabilitiesPolicies) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetTerms sets the value of Terms.
+func (s *CapabilitiesPolicies) SetTerms(val OptPolicyDocument) {
+	s.Terms = val
+}
+
+// SetPrivacy sets the value of Privacy.
+func (s *CapabilitiesPolicies) SetPrivacy(val OptPolicyDocument) {
+	s.Privacy = val
+}
+
+// SetCookies sets the value of Cookies.
+func (s *CapabilitiesPolicies) SetCookies(val OptPolicyDocument) {
+	s.Cookies = val
 }
 
 // Ref: #/components/schemas/Category
@@ -10024,6 +10098,139 @@ func (s *ListConfigurationsScope) UnmarshalText(data []byte) error {
 	}
 }
 
+// An entry has exactly one of url, action, or a nonempty children list.
+// Ref: #/components/schemas/MainMenuItem
+type MainMenuItem struct {
+	Name string `json:"name"`
+	// Optional Material icon name.
+	Icon OptString `json:"icon"`
+	// Absolute HTTP(S) URL or a path resolved against the Platform base URL.
+	URL OptString `json:"url"`
+	// Built-in Platform action identifier.
+	Action   OptMainMenuItemAction `json:"action"`
+	Children []MainMenuItem        `json:"children"`
+}
+
+// GetName returns the value of Name.
+func (s *MainMenuItem) GetName() string {
+	return s.Name
+}
+
+// GetIcon returns the value of Icon.
+func (s *MainMenuItem) GetIcon() OptString {
+	return s.Icon
+}
+
+// GetURL returns the value of URL.
+func (s *MainMenuItem) GetURL() OptString {
+	return s.URL
+}
+
+// GetAction returns the value of Action.
+func (s *MainMenuItem) GetAction() OptMainMenuItemAction {
+	return s.Action
+}
+
+// GetChildren returns the value of Children.
+func (s *MainMenuItem) GetChildren() []MainMenuItem {
+	return s.Children
+}
+
+// SetName sets the value of Name.
+func (s *MainMenuItem) SetName(val string) {
+	s.Name = val
+}
+
+// SetIcon sets the value of Icon.
+func (s *MainMenuItem) SetIcon(val OptString) {
+	s.Icon = val
+}
+
+// SetURL sets the value of URL.
+func (s *MainMenuItem) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetAction sets the value of Action.
+func (s *MainMenuItem) SetAction(val OptMainMenuItemAction) {
+	s.Action = val
+}
+
+// SetChildren sets the value of Children.
+func (s *MainMenuItem) SetChildren(val []MainMenuItem) {
+	s.Children = val
+}
+
+// Built-in Platform action identifier.
+type MainMenuItemAction string
+
+const (
+	MainMenuItemActionFeedback        MainMenuItemAction = "feedback"
+	MainMenuItemActionStartGuidedTour MainMenuItemAction = "startGuidedTour"
+	MainMenuItemActionVideoguide      MainMenuItemAction = "videoguide"
+	MainMenuItemActionShareUrl        MainMenuItemAction = "shareUrl"
+	MainMenuItemActionStats           MainMenuItemAction = "stats"
+	MainMenuItemActionResetall        MainMenuItemAction = "resetall"
+)
+
+// AllValues returns all MainMenuItemAction values.
+func (MainMenuItemAction) AllValues() []MainMenuItemAction {
+	return []MainMenuItemAction{
+		MainMenuItemActionFeedback,
+		MainMenuItemActionStartGuidedTour,
+		MainMenuItemActionVideoguide,
+		MainMenuItemActionShareUrl,
+		MainMenuItemActionStats,
+		MainMenuItemActionResetall,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MainMenuItemAction) MarshalText() ([]byte, error) {
+	switch s {
+	case MainMenuItemActionFeedback:
+		return []byte(s), nil
+	case MainMenuItemActionStartGuidedTour:
+		return []byte(s), nil
+	case MainMenuItemActionVideoguide:
+		return []byte(s), nil
+	case MainMenuItemActionShareUrl:
+		return []byte(s), nil
+	case MainMenuItemActionStats:
+		return []byte(s), nil
+	case MainMenuItemActionResetall:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MainMenuItemAction) UnmarshalText(data []byte) error {
+	switch MainMenuItemAction(data) {
+	case MainMenuItemActionFeedback:
+		*s = MainMenuItemActionFeedback
+		return nil
+	case MainMenuItemActionStartGuidedTour:
+		*s = MainMenuItemActionStartGuidedTour
+		return nil
+	case MainMenuItemActionVideoguide:
+		*s = MainMenuItemActionVideoguide
+		return nil
+	case MainMenuItemActionShareUrl:
+		*s = MainMenuItemActionShareUrl
+		return nil
+	case MainMenuItemActionStats:
+		*s = MainMenuItemActionStats
+		return nil
+	case MainMenuItemActionResetall:
+		*s = MainMenuItemActionResetall
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ManagedConversionPlugin
 type ManagedConversionPlugin struct {
 	ID          uuid.UUID         `json:"id"`
@@ -11639,6 +11846,52 @@ func (o OptListConfigurationsScope) Or(d ListConfigurationsScope) ListConfigurat
 	return d
 }
 
+// NewOptMainMenuItemAction returns new OptMainMenuItemAction with value set to v.
+func NewOptMainMenuItemAction(v MainMenuItemAction) OptMainMenuItemAction {
+	return OptMainMenuItemAction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMainMenuItemAction is optional MainMenuItemAction.
+type OptMainMenuItemAction struct {
+	Value MainMenuItemAction
+	Set   bool
+}
+
+// IsSet returns true if OptMainMenuItemAction was set.
+func (o OptMainMenuItemAction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMainMenuItemAction) Reset() {
+	var v MainMenuItemAction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMainMenuItemAction) SetTo(v MainMenuItemAction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMainMenuItemAction) Get() (v MainMenuItemAction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMainMenuItemAction) Or(d MainMenuItemAction) MainMenuItemAction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilBool returns new OptNilBool with value set to v.
 func NewOptNilBool(v bool) OptNilBool {
 	return OptNilBool{
@@ -12705,6 +12958,52 @@ func (o OptOrganizationAddress) Or(d OrganizationAddress) OrganizationAddress {
 	return d
 }
 
+// NewOptPolicyDocument returns new OptPolicyDocument with value set to v.
+func NewOptPolicyDocument(v PolicyDocument) OptPolicyDocument {
+	return OptPolicyDocument{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPolicyDocument is optional PolicyDocument.
+type OptPolicyDocument struct {
+	Value PolicyDocument
+	Set   bool
+}
+
+// IsSet returns true if OptPolicyDocument was set.
+func (o OptPolicyDocument) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPolicyDocument) Reset() {
+	var v PolicyDocument
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPolicyDocument) SetTo(v PolicyDocument) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPolicyDocument) Get() (v PolicyDocument, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPolicyDocument) Or(d PolicyDocument) PolicyDocument {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptProblemUpstreamResponse returns new OptProblemUpstreamResponse with value set to v.
 func NewOptProblemUpstreamResponse(v ProblemUpstreamResponse) OptProblemUpstreamResponse {
 	return OptProblemUpstreamResponse{
@@ -13756,6 +14055,34 @@ func (s *PermissionScope) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/PolicyDocument
+type PolicyDocument struct {
+	// Browser-accessible HTTPS URL for the policy document.
+	URL string `json:"url"`
+	// Plain-text summary shown in the dialog.
+	Description string `json:"description"`
+}
+
+// GetURL returns the value of URL.
+func (s *PolicyDocument) GetURL() string {
+	return s.URL
+}
+
+// GetDescription returns the value of Description.
+func (s *PolicyDocument) GetDescription() string {
+	return s.Description
+}
+
+// SetURL sets the value of URL.
+func (s *PolicyDocument) SetURL(val string) {
+	s.URL = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PolicyDocument) SetDescription(val string) {
+	s.Description = val
 }
 
 type PrepareDistributionOKCacheControl string

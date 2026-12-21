@@ -24,12 +24,9 @@
             <mat-icon class="chevron">expand_more</mat-icon>
           </summary>
           <p class="policy-description">
-            Here you will find the conditions under which you use the EPOS Platform. This includes acceptable use
-            and liability disclaimer. If you do not consent to such use of the platform, further access to the platform
-            is
-            denied.
-            <a target="_blank" rel="noopener noreferrer"
-              href="https://www.epos-eu.org/sites/default/files/2026-02/Terms_and_ConditionsJan26_1.pdf">
+             {{ data.dataIn.policies.terms.description }}
+             <a target="_blank" rel="noopener noreferrer"
+               [href]="data.dataIn.policies.terms.url" aria-label="Read the Terms and Conditions">
               <mat-icon aria-hidden="false">description</mat-icon>
             </a>
           </p>
@@ -47,11 +44,9 @@
             <mat-icon class="chevron">expand_more</mat-icon>
           </summary>
           <p class="policy-description">
-            The Privacy policy explains how EPOS ERIC manages and protects personal data, particularly in the sense of
-            GDPR (General Data Protection Regulation).
-            If you do not consent to such use of your personal data, further access to the platform is denied.
-            <a target="_blank" rel="noopener noreferrer"
-              href="https://www.epos-eu.org/sites/default/files/Privacy_Policy.pdf">
+             {{ data.dataIn.policies.privacy.description }}
+             <a target="_blank" rel="noopener noreferrer"
+               [href]="data.dataIn.policies.privacy.url" aria-label="Read the Privacy Policy">
               <mat-icon aria-hidden="false">description</mat-icon>
             </a>
           </p>
@@ -69,7 +64,7 @@
 
 
     <!-- Email form -->
-    <div class="policy-item email-section">
+    <div class="policy-item email-section" *ngIf="emailSignupAvailable">
       <details class="policy-details" #emailDetails>
         <summary class="policy-header">
           <mat-slide-toggle #emailToggle (click)="$event.stopPropagation()"
@@ -114,11 +109,9 @@
           <mat-icon class="chevron">expand_more</mat-icon>
         </summary>
         <p class="policy-description">
-          Websites utilise cookies to store certain information. EPOS Platform uses cookies only to monitor
-          performance anonymously, information used in improving the platform. You may choose to allow these cookies or
-          not. Either choice does not prevent use of the platform.
-          <a target="_blank" rel="noopener noreferrer"
-            href="https://www.epos-eu.org/sites/default/files/Cookie_Policy.pdf">
+           {{ data.dataIn.policies.cookies.description }}
+           <a target="_blank" rel="noopener noreferrer"
+             [href]="data.dataIn.policies.cookies.url" aria-label="Read the Cookie Policy">
             <mat-icon aria-hidden="false">description</mat-icon>
           </a>
         </p>

@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 	"text/template"
+
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
+	"gopkg.in/yaml.v3"
 )
 
 //go:embed templates/*.tmpl
@@ -14,6 +17,13 @@ var templateFS embed.FS
 // Render renders docker-compose and .env templates from the current configuration.
 func (e *EnvConfig) Render() (map[string]string, error) {
 	tmpl, err := template.New("").Funcs(template.FuncMap{
+		"menuYAML": func(menu *common.MainMenu) (string, error) {
+			data, err := yaml.Marshal(map[string]*common.MainMenu{"main_menu": menu})
+			if err != nil {
+				return "", err
+			}
+			return strings.NewReplacer("\n", "\n      ", "$", "$$").Replace(strings.TrimSuffix(string(data), "\n")), nil
+		},
 		"yamlString": func(value string) string {
 			return fmt.Sprintf("%q", strings.ReplaceAll(value, "$", "$$"))
 		},
