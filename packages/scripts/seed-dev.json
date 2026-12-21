@@ -1,0 +1,224 @@
+{
+  "concept": "DATA",
+  "group": {
+    "name": "Local development examples",
+    "description": "Example catalog for local development.",
+    "logo": "https://github.com/epos-eu/platform-gui-icons/blob/main/example.png?raw=true"
+  },
+  "provider": {
+    "name": "EPOS Example Provider",
+    "address": {
+      "street": "Via di Vigna Murata 605",
+      "locality": "Rome",
+      "postal_code": "00143",
+      "country": "IT"
+    },
+    "identifiers": [{"type": "local-dev-seed", "value": "example-provider"}]
+  },
+  "contact_point": {"email": "epos-seed@example.org"},
+  "categories": ["Geospatial examples", "Downloads", "Software", "Seismology"],
+  "resources": [
+    {
+      "category": "Geospatial examples",
+      "resource_type": "dataset",
+      "metadata": {
+        "title": "Sample GeoJSON Dataset",
+        "description": "Sample locations and attributes delivered as GeoJSON.",
+        "persistent_identifiers": [{"type": "local-dev-seed", "value": "geojson"}],
+        "distributions": [
+          {
+            "title": "GeoJSON Sample Dataset Distribution",
+            "description": "Sample geospatial features with attributes.",
+            "type": "WEB_SERVICE",
+            "web_service": {
+              "type": "HTTP",
+              "template_url": "https://raw.githubusercontent.com/EPOS-ERIC/opensource-docs/refs/heads/main/static/examples/epos-geo.json",
+              "method": "GET",
+              "format": "application/geo+json",
+              "visible_on": ["MAP", "TABLE"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "Geospatial examples",
+      "resource_type": "dataset",
+      "metadata": {
+        "title": "Sample CovJSON Dataset",
+        "description": "Geospatial coverage with sample locations and attribute values.",
+        "persistent_identifiers": [{"type": "local-dev-seed", "value": "covjson"}],
+        "distributions": [
+          {
+            "title": "CovJSON Sample Dataset Distribution",
+            "description": "Sample coverage with locations and range values.",
+            "type": "WEB_SERVICE",
+            "web_service": {
+              "type": "HTTP",
+              "template_url": "https://raw.githubusercontent.com/EPOS-ERIC/opensource-docs/refs/heads/main/static/examples/coverage.json",
+              "method": "GET",
+              "format": "covjson",
+              "visible_on": ["MAP", "GRAPH"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "Downloads",
+      "resource_type": "dataset",
+      "metadata": {
+        "title": "Downloadable File Dataset",
+        "description": "Sample dataset with a direct Turtle file download.",
+        "persistent_identifiers": [{"type": "local-dev-seed", "value": "download"}],
+        "distributions": [
+          {
+            "title": "Example Dataset Downloadable File",
+            "description": "Download the sample metadata as a Turtle file.",
+            "type": "DOWNLOADABLE_FILE",
+            "downloadable_file": {
+              "url": "https://raw.githubusercontent.com/EPOS-ERIC/opensource-docs/refs/heads/main/static/examples/example-downloadablefile.ttl",
+              "format": "text/turtle"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "Geospatial examples",
+      "resource_type": "dataset",
+      "metadata": {
+        "title": "European Seismic Risk Index (ESRM20)",
+        "description": "Geographic distribution of seismic risk across Europe.",
+        "persistent_identifiers": [{"type": "local-dev-seed", "value": "wms"}],
+        "distributions": [
+          {
+            "title": "European Seismic Risk Index (OGC WMS)",
+            "description": "Map layer showing the European seismic risk index.",
+            "type": "WEB_SERVICE",
+            "web_service": {
+              "type": "WMS",
+              "capabilities_url": "https://maps.eu-risk.eucentre.it/mapproxy/European_Risk_Index_Gridded/ows?service=WMS&request=GetCapabilities",
+              "default_layer": "seismic-risk",
+              "layers": [{"name": "seismic-risk", "default_style": "default", "styles": ["default"]}],
+              "transparency_editable": true,
+              "default_transparency": true,
+              "get_map_parameters": [],
+              "get_feature_info_parameters": [],
+              "visible_on": ["MAP"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "Geospatial examples",
+      "resource_type": "dataset",
+      "metadata": {
+        "title": "European Fault Source Model 2020",
+        "description": "Crustal fault traces and attributes from the European Fault Source Model.",
+        "persistent_identifiers": [{"type": "local-dev-seed", "value": "wfs"}],
+        "distributions": [
+          {
+            "title": "European Fault Source Model 2020 - Crustal Faults (OGC WFS)",
+            "description": "Fault traces with queryable attributes.",
+            "type": "WEB_SERVICE",
+            "web_service": {
+              "type": "WFS",
+              "get_feature_template_url": "https://services.seismofaults.eu/EFSM20/ows",
+              "version": "2.0.0",
+              "feature_types": ["efsm20_cf_top"],
+              "default_feature_type": "efsm20_cf_top",
+              "format": "application/geo+json",
+              "visible_on": ["MAP", "TABLE"],
+              "parameters": [
+                {
+                  "kind": "STRING", "position": 0, "name": "outputFormat", "label": "Output format",
+                  "location": "QUERY", "role": "FORMAT", "required": true, "read_only": true,
+                  "explode": false, "multiple_values": false, "default": ["json"]
+                },
+                {
+                  "kind": "TEMPLATE", "position": 1, "name": "bbox", "label": "Bounding box",
+                  "location": "QUERY", "required": true, "read_only": false, "explode": false,
+                  "template": "{{.west}},{{.south}},{{.east}},{{.north}},EPSG:4326",
+                  "parameters": [
+                    {"kind": "FLOAT", "position": 0, "name": "west", "label": "West", "role": "MIN_LON", "required": true, "read_only": false, "minimum": -180, "maximum": 180, "default": [5]},
+                    {"kind": "FLOAT", "position": 1, "name": "south", "label": "South", "role": "MIN_LAT", "required": true, "read_only": false, "minimum": -90, "maximum": 90, "default": [40]},
+                    {"kind": "FLOAT", "position": 2, "name": "east", "label": "East", "role": "MAX_LON", "required": true, "read_only": false, "minimum": -180, "maximum": 180, "default": [20]},
+                    {"kind": "FLOAT", "position": 3, "name": "north", "label": "North", "role": "MAX_LAT", "required": true, "read_only": false, "minimum": -90, "maximum": 90, "default": [50]}
+                  ]
+                },
+                {
+                  "kind": "STRING", "position": 2, "name": "srsName", "label": "Coordinate reference system",
+                  "location": "QUERY", "required": false, "read_only": true,
+                  "explode": false, "multiple_values": false, "default": ["EPSG:4326"]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "category": "Software",
+      "resource_type": "software-application",
+      "metadata": {
+        "name": "Catalog to XLS converter",
+        "description": "Exports a MATLAB catalog as an XLSX spreadsheet.",
+        "identifiers": [{"type": "local-dev-seed", "value": "catalog-to-xls"}],
+        "download_url": "https://epos-eu.org/anthropogenic_hazards/software/CatalogToXls/v1.0/download",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "version": "1.0",
+        "operating_system": "Windows 7"
+      }
+    },
+    {
+      "category": "Software",
+      "resource_type": "software-source-code",
+      "metadata": {
+        "name": "EPOS data and services: basic workflows in JupyterLab",
+        "description": "Jupyter notebook demonstrating discovery, integration, and visualization of multidisciplinary EPOS data.",
+        "identifiers": [{"type": "local-dev-seed", "value": "jupyter-workflows"}],
+        "repository": "https://github.com/daoane/epos-multidisciplinary-service-integration",
+        "main_entity_of_page": "https://doi.org/10.5281/zenodo.17598403",
+        "programming_language": "Python",
+        "license": "https://spdx.org/licenses/GPL-3.0-or-later.html"
+      }
+    },
+    {
+      "category": "Seismology",
+      "resource_type": "dataset",
+      "metadata": {
+        "title": "Historical earthquakes 1000–1899",
+        "description": "Event data from the European Archive of Historical Earthquake Data.",
+        "persistent_identifiers": [{"type": "local-dev-seed", "value": "historical-earthquakes"}],
+        "temporal_coverage": {"start": "1000-01-01T00:00:00Z", "end": "1899-12-31T23:59:59Z"},
+        "distributions": [
+          {
+            "title": "Historical earthquake parameters (FDSN event)",
+            "description": "Historical earthquake events filtered by start and end time.",
+            "type": "WEB_SERVICE",
+            "web_service": {
+              "type": "HTTP",
+              "template_url": "https://www.emidius.eu/fdsnws/event/1/query",
+              "method": "GET",
+              "format": "application/xml",
+              "parameters": [
+                {
+                  "kind": "DATETIME", "position": 0, "name": "starttime", "label": "Start time",
+                  "location": "QUERY", "role": "START_DATE", "required": true, "read_only": false,
+                  "explode": false, "default": "1000-01-01T00:00:00Z", "layout": "YYYY-MM-DDThh:mm:ss"
+                },
+                {
+                  "kind": "DATETIME", "position": 1, "name": "endtime", "label": "End time",
+                  "location": "QUERY", "role": "END_DATE", "required": true, "read_only": false,
+                  "explode": false, "default": "1899-12-31T23:59:59Z", "layout": "YYYY-MM-DDThh:mm:ss"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

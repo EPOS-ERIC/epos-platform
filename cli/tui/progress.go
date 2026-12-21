@@ -16,11 +16,9 @@ const (
 )
 
 const (
-	opDelete   = "Delete"
-	opDeploy   = "Deploy"
-	opPopulate = "Populate"
-	opClean    = "Clean"
-	opUpdate   = "Update"
+	opDelete = "Delete"
+	opDeploy = "Deploy"
+	opUpdate = "Update"
 )
 
 var ansiRegex = regexp.MustCompile(`\x1b\[[0-9;]*[A-Za-z]`)
@@ -304,7 +302,6 @@ func (op *OperationProgress) returnToHome() {
 	op.app.ResetToHome(ResetOptions{
 		PageNames:     []string{pageName, "completion-overlay"},
 		ClearDetails:  op.operation == opDelete && op.state == StateSuccess,
-		RefreshFiles:  op.operation == opUpdate || ((op.operation == opPopulate || op.operation == opClean) && op.state == StateSuccess),
 		RestoreFocus:  op.operation != opDeploy || op.state != StateSuccess,
 		ForceEnvFocus: op.operation == opDeploy && op.state == StateSuccess,
 	})

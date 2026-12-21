@@ -506,15 +506,6 @@ func (el *EnvList) setupRootInput(envsFlex *tview.Flex) {
 				el.app.showRenderForm(el.GetSelected())
 				return nil
 			}
-		case event.Rune() == 'p':
-			if el.IsDockerActive() && el.docker.GetItemCount() > 0 {
-				el.app.showPopulateForm(el.GetSelected())
-				return nil
-			}
-			if !el.IsDockerActive() && el.k8s.GetItemCount() > 0 {
-				el.app.showPopulateForm(el.GetSelected())
-				return nil
-			}
 		}
 		return event
 	}

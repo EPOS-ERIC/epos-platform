@@ -1,3 +1,4 @@
+//nolint:unused // Retained for a future Turtle import flow; the picker has no active entry point.
 package tui
 
 import (

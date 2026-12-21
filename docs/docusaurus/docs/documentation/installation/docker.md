@@ -56,7 +56,7 @@ Use `--recover-on-failure` on `docker deploy` or `docker update` to accept failu
 epos-cli docker clean my-epos-platform
 ```
 
-`docker clean` removes managed Scientific Metadata, Data Accessor, Portal Configurator, and telemetry volumes, clears tracked ingested-file records, and restarts the environment. It preserves the Converter database, AAI data, and external resources. Use it to reset managed data without deleting the deployment.
+`docker clean` removes managed Scientific Metadata, Data Accessor, Portal Configurator, and telemetry volumes, then restarts the environment. It preserves the Converter database, AAI data, and external resources. Use it to reset managed data without deleting the deployment.
 
 :::warning
 

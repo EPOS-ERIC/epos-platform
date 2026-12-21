@@ -19,25 +19,19 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/discovery"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/groups"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/grpcapi"
-	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/metadataimport"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/metadatasync"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/notifications"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/organizations"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/softwareapplications"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/softwaresourcecodes"
-	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/turtle"
 	"github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/users"
 	"google.golang.org/grpc"
 )
-
-const maxImportTurtleMessageSize = 10<<20 + 5
 
 func Run(ctx context.Context, cfg config.Config, log *slog.Logger, db *db.PostgresDB) error {
 	authorizer := authz.New(log, db.Authorization)
 	notificationsSvc := notifications.New(log, db.Notifications, authorizer, cfg.BackofficeURL)
 	usersSvc := users.New(log, db.Users, authorizer, notificationsSvc)
-	importSvc := metadataimport.New(log, db.Imports, authorizer)
-	turtler := turtle.New(log)
 	groupsSvc := groups.New(log, db.Groups, authorizer)
 	conceptsSvc := concepts.New(db.Concepts, authorizer)
 	categoriesSvc := categories.New(log, db.Categories, authorizer)
@@ -54,7 +48,6 @@ func Run(ctx context.Context, cfg config.Config, log *slog.Logger, db *db.Postgr
 		HealthCheck:  db.Ping,
 		Address:      ":" + cfg.ServerPort,
 		Logger:       log,
-		Options:      []grpc.ServerOption{grpc.MaxRecvMsgSize(maxImportTurtleMessageSize)},
 		Interceptors: []grpc.UnaryServerInterceptor{grpcapi.ActorTracingInterceptor()},
 		ValidationError: func(info *grpc.UnaryServerInfo, err error) error {
 			if appErr := grpcapi.ValidationAppError(info.FullMethod, err); appErr != nil {
@@ -66,7 +59,6 @@ func Run(ctx context.Context, cfg config.Config, log *slog.Logger, db *db.Postgr
 			scientificmetadatav1.RegisterIdentityServiceServer(server, grpcapi.NewIdentity(usersSvc))
 			scientificmetadatav1.RegisterUserServiceServer(server, grpcapi.NewUser(usersSvc))
 			scientificmetadatav1.RegisterAuthorizationServiceServer(server, grpcapi.NewAuthorization(authorizer))
-			scientificmetadatav1.RegisterImportServiceServer(server, grpcapi.NewImport(importSvc, turtler))
 			scientificmetadatav1.RegisterGroupServiceServer(server, grpcapi.NewGroup(groupsSvc))
 			scientificmetadatav1.RegisterConceptServiceServer(server, grpcapi.NewConcept(conceptsSvc))
 			scientificmetadatav1.RegisterCategoryServiceServer(server, grpcapi.NewCategory(categoriesSvc))

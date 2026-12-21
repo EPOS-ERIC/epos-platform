@@ -55,8 +55,6 @@ tags:
     description: Trigger synchronization of remote metadata.
   - name: Memberships
     description: Request, review, and administer group membership and access.
-  - name: Imports
-    description: Import RDF Turtle metadata into published resources.
   - name: Sharing
     description: Store and retrieve shared workspace configurations.
   - name: Notifications
@@ -573,34 +571,6 @@ paths:
                     upstream_response:
                       status: 404
                       body: Requested station was not found.
-  /imports/turtle:
-    post:
-      tags:
-        - Imports
-      summary: Import Turtle metadata
-      description: Imports valid RDF Turtle metadata and publishes new resources. Existing resources, invalid entities, and invalid optional relations are skipped and reported in warnings. Requires global administrator access.
-      operationId: importTurtleMetadata
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          text/turtle:
-            schema:
-              type: string
-      responses:
-        "200":
-          description: Import completed. Counts include persisted entities; warnings include skipped entities and omitted relations.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ImportResult"
-        default:
-          description: Orchestrator error
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
   /configurations:
     get:
       tags: [Sharing]
@@ -5275,40 +5245,6 @@ components:
     # -------------------------------------------------------------------------
     # Resource write schemas
     # -------------------------------------------------------------------------
-    ImportResult:
-      type: object
-      required:
-        [
-          groups,
-          categories,
-          organizations,
-          contact_points,
-          datasets,
-          software_applications,
-          software_source_codes,
-          warnings,
-        ]
-      properties:
-        groups: { type: integer }
-        categories: { type: integer }
-        organizations: { type: integer }
-        contact_points: { type: integer }
-        datasets: { type: integer }
-        software_applications: { type: integer }
-        software_source_codes: { type: integer }
-        warnings:
-          type: array
-          items:
-            $ref: "#/components/schemas/ImportDiagnostic"
-    ImportDiagnostic:
-      type: object
-      required: [severity, subject, predicate, message]
-      properties:
-        severity: { type: string }
-        subject: { type: string }
-        predicate: { type: string }
-        message: { type: string }
-
     WriteResourceType:
       type: string
       description: Resource type identifier returned by lifecycle write endpoints.

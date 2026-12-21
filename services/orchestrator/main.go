@@ -53,7 +53,6 @@ func main() {
 		log,
 		cfg.Services.ScientificMetadata.URL,
 		dispatcher,
-		cfg.MetadataSync.Enabled,
 	)
 	if err != nil {
 		log.Error("invalid scientific-metadata service configuration", "error", err)

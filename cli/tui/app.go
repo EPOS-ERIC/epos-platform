@@ -55,7 +55,6 @@ type App struct {
 type ResetOptions struct {
 	PageNames     []string // Pages to remove
 	ClearDetails  bool     // Clear details panel (e.g., after delete)
-	RefreshFiles  bool     // Refresh files list (e.g., after populate)
 	RestoreFocus  bool     // Restore focus from stack
 	ForceEnvFocus bool     // Explicitly focus environment list
 }
@@ -393,10 +392,6 @@ func (a *App) ResetToHome(opts ResetOptions) {
 	a.pages.SwitchToPage(homePageName)
 	a.currentPage = homePageName
 	a.refreshEnvListsAsync()
-
-	if opts.RefreshFiles {
-		a.detailsPanel.RefreshFiles()
-	}
 
 	switch {
 	case opts.ClearDetails:

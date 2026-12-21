@@ -2410,24 +2410,6 @@ export type ResourceVersionReference = {
   name: string;
 };
 
-export type ImportResult = {
-  groups: number;
-  categories: number;
-  organizations: number;
-  contact_points: number;
-  datasets: number;
-  software_applications: number;
-  software_source_codes: number;
-  warnings: ImportDiagnostic[];
-};
-
-export type ImportDiagnostic = {
-  severity: string;
-  subject: string;
-  predicate: string;
-  message: string;
-};
-
 /**
  * Resource type identifier returned by lifecycle write endpoints.
  */

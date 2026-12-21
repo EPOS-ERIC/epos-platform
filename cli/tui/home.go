@@ -17,7 +17,6 @@ func (a *App) createHome() *tview.Flex {
 	a.envList.SetupInput()
 	a.detailsPanel.SetupInput()
 	a.envList.setupFocusHandlers()
-	a.detailsPanel.setupFocusHandlers()
 
 	return home
 }

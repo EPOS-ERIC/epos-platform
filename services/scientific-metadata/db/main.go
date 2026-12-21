@@ -19,7 +19,6 @@ import (
 	datasetdb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/dataset"
 	discoverydb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/discovery"
 	groupdb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/groups"
-	importdb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/metadataimport"
 	notificationdb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/notifications"
 	organizationdb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/organizations"
 	softwareapplicationsdb "github.com/EPOS-ERIC/epos-platform/services/scientific-metadata/db/softwareapplications"
@@ -46,7 +45,6 @@ type PostgresDB struct {
 	ContactRequests      *contactrequestdb.Repo
 	Discovery            *discoverydb.Repo
 	Datasets             *datasetdb.Repo
-	Imports              *importdb.Repo
 	SoftwareApplications *softwareapplicationsdb.Repo
 	SoftwareSourceCodes  *softwaresourcecodesdb.Repo
 	Notifications        *notificationdb.Repo
@@ -109,7 +107,6 @@ func Open(ctx context.Context, log *slog.Logger, cfg config.Config) (*PostgresDB
 		ContactRequests:      contactrequestdb.New(db),
 		Discovery:            discoverydb.New(log, db),
 		Datasets:             datasetdb.New(log, db),
-		Imports:              importdb.New(db),
 		SoftwareApplications: softwareapplicationsdb.New(db),
 		SoftwareSourceCodes:  softwaresourcecodesdb.New(db),
 		Notifications:        notificationdb.New(db),

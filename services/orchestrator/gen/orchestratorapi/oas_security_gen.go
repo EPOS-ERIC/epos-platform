@@ -72,7 +72,6 @@ var operationRolesBearerAuth = map[string][]string{
 	GetUserOperation:                             []string{},
 	GrantGlobalPermissionOperation:               []string{},
 	GrantGroupPermissionOperation:                []string{},
-	ImportTurtleMetadataOperation:                []string{},
 	IssueUserAPITokenOperation:                   []string{},
 	ListConfigurationsOperation:                  []string{},
 	ListContactPointsOperation:                   []string{},
