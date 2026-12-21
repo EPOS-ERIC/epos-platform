@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { AaaiService } from 'api/aaai.service';
 import { AAAIUser } from 'api/aaai/aaaiUser.interface';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
-import { Subscription } from 'rxjs';
+import { catchError, map, of, Subscription } from 'rxjs';
 import { environment } from 'environments/environment';
 import { RouteInfoService } from 'services/routeInfo.service';
 import { MapInteractionService } from 'utility/eposLeaflet/services/mapInteraction.service';
@@ -11,7 +11,7 @@ import { SimpleBoundingBox } from 'api/webApi/data/impl/simpleBoundingBox';
 import { TourService } from 'services/tour.service';
 import { PanelsEmitterService } from 'services/panelsEventEmitter.service';
 import { DataSearchConfigurablesServiceResource } from 'pages/dataPortal/modules/dataPanel/services/dataSearchConfigurables.service';
-import { MenuItem, MenuService } from 'components/menu/menu.service';
+import { DEFAULT_MAIN_MENU } from 'components/menu/menu.model';
 import { Tracker } from 'utility/tracker/tracker.service';
 import { TrackerAction, TrackerCategory } from 'utility/tracker/tracker.enum';
 import { DialogService } from 'components/dialog/dialog.service';
@@ -40,8 +40,10 @@ export class HeaderComponent implements OnInit {
   public version: unknown;
   public readonly urlHomepage = environment.homepage;
   public readonly urlAboutpage = environment.aboutpage;
-  public initialMenuData: MenuItem[] = [];
-  public shareMenu: MenuItem[] = [];
+  public readonly mainMenu$ = this.capabilities.capabilities$.pipe(
+    map(capabilities => capabilities.main_menu ?? DEFAULT_MAIN_MENU),
+    catchError(() => of(DEFAULT_MAIN_MENU)),
+  );
 
   public environment = environment;
 
@@ -74,7 +76,6 @@ export class HeaderComponent implements OnInit {
     private dataConfigSearchService: DataSearchConfigurablesServiceResource,
     private tourService: TourService,
     private panelsEvent: PanelsEmitterService,
-    private menuService: MenuService,
     private loadingService: LoadingService,
     private readonly model: Model,
     private readonly dataSearchService: DataSearchService,
@@ -84,18 +85,7 @@ export class HeaderComponent implements OnInit {
     private readonly newFeaturesService: NewFeaturesService,
     private readonly backofficeUserService: BackofficeUserService,
     public readonly capabilities: CapabilitiesService,
-  ) {
-    this.initialMenuData = this.menuService.rootLevelNodes;
-
-    // used if app-menu component is enabled
-    /* this.shareMenu = [
-      {
-        name: 'Url',
-        action: 'shareUrl',
-        icon: 'link'
-      }
-    ]; */
-  }
+  ) { }
 
   public ngOnInit(): void {
     this.subscriptions.push(
@@ -140,13 +130,7 @@ export class HeaderComponent implements OnInit {
     );
   }
 
-  /**
-   * The function toggles the visibility of a dropdown menu by setting the dropdown property to the
-   * specified dropdown name or an empty string.
-   * @param [dropdownName=menu] - The `dropdownName` parameter is a string that represents the name of
-   * the dropdown. By default, it is set to `'menu'`.
-   */
-  public toggleDropdown(dropdownName = 'menu'): void {
+  public toggleDropdown(dropdownName: string): void {
     if (this.dropdown === dropdownName) {
       this.dropdown = '';
     } else {

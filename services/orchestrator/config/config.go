@@ -6,20 +6,36 @@ import (
 	"net/mail"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/robfig/cron/v3"
 	"go.yaml.in/yaml/v3"
 )
 
 type Config struct {
-	Server         Server         `yaml:"server"`
-	Services       Services       `yaml:"services"`
-	Notifications  Notifications  `yaml:"notifications"`
-	MetadataSync   MetadataSync   `yaml:"metadata_sync"`
-	Authentication Authentication `yaml:"authentication"`
-	IssueTracker   IssueTracker   `yaml:"issue_tracker"`
-	Branding       Branding       `yaml:"branding"`
+	Server         Server            `yaml:"server"`
+	Services       Services          `yaml:"services"`
+	Notifications  Notifications     `yaml:"notifications"`
+	MetadataSync   MetadataSync      `yaml:"metadata_sync"`
+	Authentication Authentication    `yaml:"authentication"`
+	IssueTracker   IssueTracker      `yaml:"issue_tracker"`
+	Branding       Branding          `yaml:"branding"`
+	Policies       Policies          `yaml:"policies"`
+	MainMenu       []domain.MenuItem `yaml:"main_menu"`
+}
+
+type Policies struct {
+	Enabled bool           `yaml:"enabled"`
+	Terms   PolicyDocument `yaml:"terms"`
+	Privacy PolicyDocument `yaml:"privacy"`
+	Cookies PolicyDocument `yaml:"cookies"`
+}
+
+type PolicyDocument struct {
+	URL         string `yaml:"url"`
+	Description string `yaml:"description"`
 }
 
 type Branding struct {
@@ -122,6 +138,32 @@ func Load(cfgPath string) (*Config, error) {
 
 // Validate validates the configuration
 func (c *Config) Validate() error {
+	if err := validateMenu(c.MainMenu, "main_menu"); err != nil {
+		return err
+	}
+
+	if c.Policies.Enabled {
+		for _, policy := range []struct {
+			name     string
+			document PolicyDocument
+		}{
+			{"terms", c.Policies.Terms},
+			{"privacy", c.Policies.Privacy},
+			{"cookies", c.Policies.Cookies},
+		} {
+			if strings.TrimSpace(policy.document.URL) == "" {
+				return fmt.Errorf("policies.%s.url is required when policies are enabled", policy.name)
+			}
+			uri, err := url.Parse(policy.document.URL)
+			if err != nil || uri.Scheme != "https" || uri.Hostname() == "" || uri.User != nil {
+				return fmt.Errorf("policies.%s.url must be an HTTPS URL without credentials", policy.name)
+			}
+			if strings.TrimSpace(policy.document.Description) == "" {
+				return fmt.Errorf("policies.%s.description is required when policies are enabled", policy.name)
+			}
+		}
+	}
+
 	if c.Branding.LogoURL == "" && (c.Branding.LogoLightURL != "" || c.Branding.FaviconURL != "") {
 		return fmt.Errorf("branding.logo_url is required when branding is configured")
 	}

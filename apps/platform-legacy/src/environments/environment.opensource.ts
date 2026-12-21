@@ -13,7 +13,6 @@ export const environment = {
     shareSalt: 'fxUoIlLqLVuN',
     authRootUrl: authRootUrl.startsWith('http') ? authRootUrl : 'http://localhost:35000',
     matomoTrackEvent: false,
-    showPoliciesPopup: false,
     showWelcomePopup: false,
     showGuidedTourNotificationOnStart: false,
     showScientificExamples: true,
@@ -27,37 +26,5 @@ export const environment = {
       registry: true,
       software: true
     },
-    mainMenu: [
-      {
-        name: 'About',
-        children: [
-          {
-            name: 'About EPOS Platform',
-            url: 'https://www.epos-eu.org/dataportal',
-            icon: 'info',
-          },
-          {
-            name: 'Open Source project',
-            url: 'https://epos-eu.github.io/epos-open-source/',
-            icon: 'shopping_basket',
-          },
-        ],
-      },
-      {
-        name: 'Feedback',
-        action: 'feedback',
-        icon: 'feedback',
-      },
-      {
-        name: 'Video Guides',
-        action: 'videoguide',
-        icon: 'movie',
-      },
-      {
-        name: 'EPOS API ',
-        url: window.location.href + '/scalar/',
-        icon: 'cloud',
-      },
-    ],
   },
 };

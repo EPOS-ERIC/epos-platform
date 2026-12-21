@@ -1,13 +1,14 @@
-<button *ngIf="isRootNode" mat-button [matMenuTriggerFor]="menu" class="menu-item-root">
-  <mat-icon>{{ root.icon }}</mat-icon>
-  {{ root.name }}
+<button *ngIf="!trigger" mat-button [matMenuTriggerFor]="menu" class="menu-item-root">
+  <mat-icon>menu</mat-icon>
+  Menu
 </button>
-<button *ngIf="!isRootNode" mat-menu-item [matMenuTriggerFor]="menu" (menuOpened)="getData(trigger)">
-  {{ trigger!.name }}
+<button *ngIf="trigger as item" mat-menu-item [matMenuTriggerFor]="menu">
+  <mat-icon *ngIf="item.icon as icon" class="menu-icon">{{ icon }}</mat-icon>
+  {{ item.name }}
 </button>
 <mat-menu #menu="matMenu" yPosition="above">
-  <ng-container *ngFor="let node of data; let i = index">
-    <app-menu [trigger]="node" *ngIf="isExpandable(node); else menuItem"></app-menu>
+  <ng-container *ngFor="let node of trigger?.children ?? data">
+    <app-menu [trigger]="node" *ngIf="node.children?.length; else menuItem"></app-menu>
     <ng-template #menuItem>
       <button mat-menu-item (click)="click(node, $event)" class="menu-item">
         <mat-icon *ngIf="node.icon !== undefined" class="menu-icon">{{ node.icon }}</mat-icon>

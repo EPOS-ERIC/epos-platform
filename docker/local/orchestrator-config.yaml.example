@@ -10,6 +10,27 @@ issue_tracker:
   url: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items"
   open_new: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items/new?type=Issue"
 
+# Omit main_menu to use the open-source menu, or set it to [] to hide the menu.
+# main_menu:
+#   - name: "Help"
+#     icon: "help"
+#     url: "https://platform.example.org/help"
+#   - name: "API reference"
+#     url: "scalar/"
+
+policies:
+  enabled: false
+  # When enabled, uncomment and set both fields for all three policies.
+  # terms:
+  #   url: "https://platform.example.org/terms"
+  #   description: "Read the conditions for using this platform."
+  # privacy:
+  #   url: "https://platform.example.org/privacy"
+  #   description: "See how we handle your personal data."
+  # cookies:
+  #   url: "https://platform.example.org/cookies"
+  #   description: "See how we use optional cookies."
+
 # EPOS's own external organizations back office tool
 metadata_sync:
   enabled: false

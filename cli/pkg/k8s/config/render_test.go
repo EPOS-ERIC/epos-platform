@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/EPOS-ERIC/epos-platform/cli/common"
 	"github.com/EPOS-ERIC/epos-platform/cli/pkg/k8s/config"
 )
 
@@ -27,6 +28,24 @@ func TestConfigRender(t *testing.T) {
 		notContains  map[string][]string
 	}{
 		{
+			name: "custom main menu",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-menu"
+				cfg.Components.Orchestrator.MainMenu = new(common.MainMenu{{Name: "API docs", URL: "scalar/"}})
+			},
+			wantContains: map[string][]string{
+				"templates/orchestrator.yaml": {"main_menu:\n    - name: API docs\n      url: scalar/"},
+			},
+		},
+		{
+			name: "hidden main menu",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-hidden-menu"
+				cfg.Components.Orchestrator.MainMenu = new(common.MainMenu{})
+			},
+			wantContains: map[string][]string{"templates/orchestrator.yaml": {"main_menu: []"}},
+		},
+		{
 			name: "branding",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-branding"
@@ -34,6 +53,22 @@ func TestConfigRender(t *testing.T) {
 			},
 			wantContains: map[string][]string{
 				"templates/orchestrator.yaml": {`logo_url: "https://example.org/logo.png"`},
+			},
+		},
+		{
+			name: "policies",
+			mutate: func(cfg *config.Config) {
+				cfg.Name = "test-policies"
+				cfg.Components.Orchestrator.Policies.Enabled = true
+				cfg.Components.Orchestrator.Policies.Terms.URL = "https://example.org/terms"
+				cfg.Components.Orchestrator.Policies.Terms.Description = "Terms of use."
+				cfg.Components.Orchestrator.Policies.Privacy.URL = "https://example.org/privacy"
+				cfg.Components.Orchestrator.Policies.Privacy.Description = "Privacy policy."
+				cfg.Components.Orchestrator.Policies.Cookies.URL = "https://example.org/cookies"
+				cfg.Components.Orchestrator.Policies.Cookies.Description = "How we use cookies."
+			},
+			wantContains: map[string][]string{
+				"templates/orchestrator.yaml": {"policies:", "enabled: true", "url: https://example.org/cookies", "description: How we use cookies."},
 			},
 		},
 		{
