@@ -56,6 +56,22 @@ func TestConfigRender(t *testing.T) {
 			},
 		},
 		{
+			name: "custom powered by footer",
+			mutate: func(cfg *config.Config) {
+				cfg.Components.Orchestrator.PoweredBy = new(common.PoweredBy{Text: "Research portal", URL: "https://example.org/research"})
+			},
+			wantContains: map[string][]string{
+				"templates/orchestrator.yaml": {"powered_by:\n      text: Research portal\n      url: https://example.org/research"},
+			},
+		},
+		{
+			name: "hidden powered by footer",
+			mutate: func(cfg *config.Config) {
+				cfg.Components.Orchestrator.PoweredBy = nil
+			},
+			notContains: map[string][]string{"templates/orchestrator.yaml": {"powered_by:"}},
+		},
+		{
 			name: "policies",
 			mutate: func(cfg *config.Config) {
 				cfg.Name = "test-policies"
@@ -100,7 +116,7 @@ func TestConfigRender(t *testing.T) {
 			},
 			wantContains: map[string][]string{
 				"templates/dataportal.yaml":          {"name: dataportal", `value: "http://localhost/test-default/aai"`},
-				"templates/orchestrator.yaml":        {"name: orchestrator", `url: "http://aai-service:8080/oauth2/userinfo"`, `url: "converter:8200"`, "imagePullPolicy: IfNotPresent", `nginx.ingress.kubernetes.io/proxy-body-size: "10m"`},
+				"templates/orchestrator.yaml":        {"name: orchestrator", `url: "http://aai-service:8080/oauth2/userinfo"`, `url: "converter:8200"`, "imagePullPolicy: IfNotPresent", `nginx.ingress.kubernetes.io/proxy-body-size: "10m"`, "powered_by:\n      text: This Platform is Powered By EPOS Open Source\n      url: https://epos-eu.github.io/epos-open-source/#/"},
 				"templates/scientific-metadata.yaml": {"name: scientific-metadata", "claimName: scientific-metadata-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: scientific-metadata-db", "grpc:\n              port: 5000\n            timeoutSeconds: 3"},
 				"templates/data-accessor.yaml":       {"name: data-accessor", "claimName: data-accessor-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: data-accessor-db", "grpc:\n              port: 8100\n            timeoutSeconds: 3"},
 				"templates/converter.yaml":           {"name: converter", "claimName: converter-plugins", "type: Recreate", "fsGroup: 1000", "kind: PersistentVolumeClaim\nmetadata:\n  name: converter-db", "kind: PersistentVolumeClaim\nmetadata:\n  name: converter-plugins", "grpc:\n              port: 8200\n            timeoutSeconds: 3"},

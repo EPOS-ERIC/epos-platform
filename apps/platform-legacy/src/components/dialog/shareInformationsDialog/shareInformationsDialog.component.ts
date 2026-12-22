@@ -1,7 +1,7 @@
 import { Component, Inject, Injector, OnInit } from '@angular/core';
 import { DialogData } from '../baseDialogService.abstract';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import {  startWith, Subscription } from 'rxjs';
+import { startWith, Subscription } from 'rxjs';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { LocalStorageItem, LocalStoragePersister } from 'services/model/persisters/localStoragePersister';
@@ -106,8 +106,8 @@ export class ShareInformationsDialogComponent implements OnInit {
               this.cancel();
             }
           }),
-          this.loadingService.showLoadingObs.pipe(startWith(true)).subscribe((isLoading: boolean) => {
-            this.isLoaded = isLoading;
+        this.loadingService.showLoadingObs.pipe(startWith(true)).subscribe((isLoading: boolean) => {
+          this.isLoaded = isLoading;
         })
       );
     }
@@ -124,21 +124,21 @@ export class ShareInformationsDialogComponent implements OnInit {
 
   public async confirm(): Promise<void> {
     if (this.step === 'createUrl') {
-        this.data.dataOut = true;
-        this.share.createDataPortalUrl(this.shareTitle, this.shareDescription);
-        this.data.close();
+      this.data.dataOut = true;
+      this.share.createDataPortalUrl(this.shareTitle, this.shareDescription);
+      this.data.close();
     } else {
-        try {
-            // Wait for triggerRemoveFavorites to finish before proceeding
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call,, @typescript-eslint/await-thenable
-            await this.share.triggerRemoveFavorites();
-            // After triggerRemoveFavorites completes, call confirmRetrive
-            this.confirmRetrive();
-        } catch (error) {
-            console.error('Error during favorites removal:', error);
-        }
+      try {
+        // Wait for triggerRemoveFavorites to finish before proceeding
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call,, @typescript-eslint/await-thenable
+        await this.share.triggerRemoveFavorites();
+        // After triggerRemoveFavorites completes, call confirmRetrive
+        this.confirmRetrive();
+      } catch (error) {
+        console.error('Error during favorites removal:', error);
+      }
     }
-}
+  }
 
 
   /**
@@ -157,14 +157,29 @@ export class ShareInformationsDialogComponent implements OnInit {
     // get 'new feature popup seen' if already saved in localStorage
     const newFeaturePopupSeen = localStorage.getItem('newFeaturePopupSeen');
 
-    // remove all storage
-    this.localStoragePersister.resetAllVariables(false);
+    // Keep the sign-in state shared with other tabs while resetting the workspace.
+    const signInStorageKeys = new Set([
+      'access_token',
+      'granted_scopes',
+      'access_token_stored_at',
+      'expires_at',
+      'id_token',
+      'id_token_claims_obj',
+      'id_token_expires_at',
+      'id_token_stored_at',
+      'session_state',
+    ]);
+    for (const key of Object.keys(localStorage)) {
+      if (!signInStorageKeys.has(key)) {
+        localStorage.removeItem(key);
+      }
+    }
 
     // set previous cookie consent
     this.policy.setCookieConsent(cookiesEnabled);
     this.policy.setConsentGivenString(consentGivenString);
     // set previous 'new feature popup seen' value
-    if(newFeaturePopupSeen != null){
+    if (newFeaturePopupSeen != null) {
       localStorage.setItem('newFeaturePopupSeen', newFeaturePopupSeen as string);
     }
 
@@ -206,7 +221,7 @@ export class ShareInformationsDialogComponent implements OnInit {
       this.pageLoadingService.setLoadingEnd();
       this.cancel();
     }
-}
+  }
 
   /**
    * The function `removeParams` removes a parameter from the query string in a TypeScript application.
