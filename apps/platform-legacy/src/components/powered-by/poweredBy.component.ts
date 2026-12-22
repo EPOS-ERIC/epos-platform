@@ -1,5 +1,4 @@
 import { Component, Input } from '@angular/core';
-import { environment } from 'environments/environment';
 
 @Component({
   selector: 'app-powered-by',
@@ -8,9 +7,7 @@ import { environment } from 'environments/environment';
 })
 export class PoweredByComponent {
 
-  @Input() text = environment.poweredByText;
-  @Input() url = 'https://epos-eu.github.io/epos-open-source/#/';
-
-  constructor() { }
+  @Input() text!: string;
+  @Input() url!: string;
 
 }

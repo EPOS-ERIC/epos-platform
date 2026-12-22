@@ -2,7 +2,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { ModelPrimer } from 'services/model/modelPrimer.service';
 import { ActivatedRoute, Event, NavigationEnd, Params, Route, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { catchError, map, of, Subscription } from 'rxjs';
 import { RouteInfoService } from 'services/routeInfo.service';
 import { AaaiService } from 'api/aaai.service';
 import { Unsubscriber } from 'decorators/unsubscriber.decorator';
@@ -54,6 +54,10 @@ export class AppComponent implements OnInit {
   public pageCssClass: '';
   public hideHeader = false;
   public mobile = false;
+  public readonly poweredBy$ = this.capabilities.capabilities$.pipe(
+    map(capabilities => capabilities.powered_by),
+    catchError(() => of(undefined)),
+  );
   private readonly subscriptions: Array<Subscription> = new Array<Subscription>();
   private wasAuthenticatedUser = false;
   private policiesPopupEnabled: boolean | undefined;

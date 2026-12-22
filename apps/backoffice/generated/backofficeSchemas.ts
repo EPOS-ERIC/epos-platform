@@ -49,6 +49,23 @@ export type Capabilities = {
     favicon_url?: string;
   };
   /**
+   * Platform Legacy desktop footer link. Omitted when unconfigured.
+   */
+  powered_by?: {
+    /**
+     * Plain-text footer message.
+     *
+     * @minLength 1
+     */
+    text: string;
+    /**
+     * Absolute HTTPS link without credentials.
+     *
+     * @format uri
+     */
+    url: string;
+  };
+  /**
    * Issue tracker for feedback and issues, when configured.
    */
   issue_tracker?: {

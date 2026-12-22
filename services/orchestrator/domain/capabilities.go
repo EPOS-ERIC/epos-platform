@@ -12,8 +12,14 @@ type Capabilities struct {
 	LogoURL             string
 	LogoLightURL        string
 	FaviconURL          string
+	PoweredBy           *PoweredBy
 	Policies            Policies
 	MainMenu            []MenuItem
+}
+
+type PoweredBy struct {
+	Text string
+	URL  url.URL
 }
 
 type MenuItem struct {

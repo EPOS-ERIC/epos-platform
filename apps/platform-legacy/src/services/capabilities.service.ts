@@ -26,6 +26,10 @@ interface Capabilities {
   issue_tracker?: {
     open_new: string;
   };
+  powered_by?: {
+    text: string;
+    url: string;
+  };
   policies?: PolicySettings | { enabled: false };
   main_menu?: MenuItem[];
 }

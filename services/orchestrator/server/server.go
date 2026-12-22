@@ -62,6 +62,9 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 			Cookies: domain.PolicyDocument(cfg.Policies.Cookies),
 		},
 	}
+	if footer := cfg.PoweredBy; footer != nil {
+		capabilities.PoweredBy = &domain.PoweredBy{Text: footer.Text, URL: footer.ParsedURL}
+	}
 
 	var worker *metadatasync.Worker
 	if cfg.MetadataSync.Enabled {
