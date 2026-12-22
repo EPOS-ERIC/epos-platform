@@ -414,4 +414,5 @@ Enter a direct, working URL to the downloadable file, such as `https://example.o
 ### Format
 
 Enter the media type of the linked file, such as `text/csv` or `application/geo+json`; use the actual file format, not a file name or URL. Keep it consistent with the bytes returned by the **URL**. It maps to [`dct:format`](https://epos-eu.github.io/EPOS-DCAT-AP/v3/#distribution.format).
+The Platform displays this value in the **File Format** column of the download dialog.
 ![Backoffice Format field highlighted](/img/backoffice/distribution-field-downloadable-file-format.png)

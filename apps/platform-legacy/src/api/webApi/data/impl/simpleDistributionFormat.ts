@@ -39,6 +39,10 @@ export class SimpleDistributionFormat implements DistributionFormat {
     Confirm.requiresValidString(originalFormat);
     Confirm.requiresValidString(type);
     Confirm.requiresValidString(url);
+    const mediaType = format.split(';', 1)[0].trim();
+    if (/^(?:(?:application|text)\/(?:vnd\.|x-|epos\.)?)?geo[-+_. ]?json$/i.test(mediaType)) {
+      format = DistributionFormatType.APP_EPOS_GEOJSON;
+    }
     return new SimpleDistributionFormat(label, format, originalFormat, url, type);
   }
 

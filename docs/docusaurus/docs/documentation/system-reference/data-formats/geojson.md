@@ -11,6 +11,8 @@ import MermaidFullScreen from '@site/src/components/MermaidFullScreen';
 
 The EPOS Platform extends the standard GeoJSON format to support additional features required for enhanced visualization and functionality within the EPOS GUI. These EPOS-specific extensions allow for richer representation of geographic data, enabling capabilities beyond the standard GeoJSON specification without introducing entirely new data formats.
 
+The Platform treats service formats such as `application/geo+json`, `GeoJSON`, and `geo-json` as `application/epos.geo+json` in the GUI. Requests for the original response still use the provider's configured format.
+
 ## @epos JSON Objects
 
 All new root JSON objects introduced to support EPOS functionality will be accessible via attribute names that start with `@epos_`. This is to avoid name clashes and false positives parsing the GeoJSON for EPOS specific information. All EPOS specific JSON objects are optional; if any are missing, sensible default behaviour will be followed, ensuring the raw GeoJSON can still be rendered.
