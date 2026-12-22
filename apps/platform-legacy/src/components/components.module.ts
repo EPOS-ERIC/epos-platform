@@ -38,7 +38,6 @@ import { VisibleOnComponent } from './visibleOn/visibleOn.component';
 import { BaseResultsPanelComponent } from './baseResultsPanel/baseResultsPanel.component';
 import { BaseLandingService } from 'pages/dataPortal/services/baseLanding.service';
 import { MenuComponent } from './menu/menu.component';
-import { PoweredByComponent } from './powered-by/poweredBy.component';
 
 /**
  * Module for registering new components that may be used anywhere in the app.
@@ -62,7 +61,6 @@ import { PoweredByComponent } from './powered-by/poweredBy.component';
     VisibleOnComponent,
     BaseResultsPanelComponent,
     MenuComponent,
-    PoweredByComponent,
   ],
   imports: [
     RouterModule,
@@ -103,7 +101,6 @@ import { PoweredByComponent } from './powered-by/poweredBy.component';
     MultiSelectComponent,
     VisibleOnComponent,
     BaseResultsPanelComponent,
-    PoweredByComponent
   ],
 })
 

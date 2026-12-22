@@ -39,10 +39,7 @@ func (h *ogenHandler) GetCapabilities(context.Context) (*orchestratorapi.Capabil
 		capabilities.Branding = orchestratorapi.NewOptCapabilitiesBranding(branding)
 	}
 	if footer := h.capabilities.PoweredBy; footer != nil {
-		capabilities.PoweredBy = orchestratorapi.NewOptCapabilitiesPoweredBy(orchestratorapi.CapabilitiesPoweredBy{
-			Text: footer.Text,
-			URL:  footer.URL,
-		})
+		capabilities.PoweredBy = orchestratorapi.NewOptCapabilitiesPoweredBy(orchestratorapi.CapabilitiesPoweredBy(*footer))
 	}
 	if h.capabilities.IssueTrackerURL != nil && h.capabilities.IssueTrackerOpenNew != nil {
 		capabilities.IssueTracker = orchestratorapi.NewOptCapabilitiesIssueTracker(orchestratorapi.CapabilitiesIssueTracker{
