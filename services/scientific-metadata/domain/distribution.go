@@ -101,43 +101,43 @@ func (value *DistributionInput) Normalize() error {
 	return nil
 }
 
-func (value *Distribution) Normalize() (err error) {
+func (d *Distribution) Normalize() (err error) {
 	defer func() {
 		if err != nil {
 			err = internalValidationError(err)
 		}
 	}()
-	value.License = optionalTrimmedString(value.License)
-	if isTypedNilWebService(value.WebService) {
+	d.License = optionalTrimmedString(d.License)
+	if isTypedNilWebService(d.WebService) {
 		return apperror.Default(apperror.CodeInternal)
 	}
-	if value.ID == uuid.Nil || strings.TrimSpace(value.Title) == "" {
+	if d.ID == uuid.Nil || strings.TrimSpace(d.Title) == "" {
 		return fmt.Errorf("ID and title are required: %w", apperror.Default(apperror.CodeValidationFailed))
 	}
-	if strings.TrimSpace(value.Description) == "" {
+	if strings.TrimSpace(d.Description) == "" {
 		return fmt.Errorf("distribution description is required: %w", apperror.Default(apperror.CodeValidationFailed))
 	}
-	if !value.Type.Valid() {
+	if !d.Type.Valid() {
 		return fmt.Errorf("distribution type is invalid: %w", apperror.Default(apperror.CodeValidationFailed))
 	}
-	expected, err := value.DeliveryType()
+	expected, err := d.DeliveryType()
 	if err != nil {
 		return fmt.Errorf("%w: %w", err, apperror.Default(apperror.CodeValidationFailed))
 	}
-	if value.Type != expected {
+	if d.Type != expected {
 		return fmt.Errorf("distribution type does not match delivery method: %w", apperror.Default(apperror.CodeValidationFailed))
 	}
-	if value.DownloadableFile != nil {
-		if err := normalizeHTTPSURL(&value.DownloadableFile.URL, "downloadable_file.url"); err != nil {
+	if d.DownloadableFile != nil {
+		if err := normalizeHTTPSURL(&d.DownloadableFile.URL, "downloadable_file.url"); err != nil {
 			return err
 		}
 		// TODO this should become a mime type validation when the metadata is aligned
-		if strings.TrimSpace(value.DownloadableFile.Format) == "" {
+		if strings.TrimSpace(d.DownloadableFile.Format) == "" {
 			return fmt.Errorf("downloadable file format is required: %w", apperror.Default(apperror.CodeValidationFailed))
 		}
 	}
-	if value.WebService != nil {
-		if err := value.WebService.Normalize(); err != nil {
+	if d.WebService != nil {
+		if err := d.WebService.Normalize(); err != nil {
 			return fmt.Errorf("web service: %w", err)
 		}
 	}
