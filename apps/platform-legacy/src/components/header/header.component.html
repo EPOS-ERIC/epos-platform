@@ -7,7 +7,7 @@
       <p class="main"></p>
       <p class="version">
         {{ title }}
-        <sup (click)="openNewFeaturesDialog()">{{ version }}</sup>
+        <sup (click)="openNewFeaturesDialog()">{{ version === 'dev' ? 'platform' : version }}</sup>
       </p>
     </div>
   </div>

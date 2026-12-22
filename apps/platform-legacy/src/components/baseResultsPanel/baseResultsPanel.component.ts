@@ -234,6 +234,9 @@ export class BaseResultsPanelComponent implements OnInit, AfterContentInit {
     this.loadFacetCategories();
 
     this.refresh(this.activeDomain);
+    if (this.expandedElementOutsideResults !== null) {
+      this.configurables.setSelected(null, true);
+    }
     this.totalFacetsSelected = 0;
 
     this.basicItemList.emit(this.data);
