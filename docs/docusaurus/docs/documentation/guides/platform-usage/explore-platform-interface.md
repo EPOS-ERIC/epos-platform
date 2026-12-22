@@ -156,6 +156,8 @@ Once the workspace contains the services and filters you care about, it is worth
 
 The link preserves the map extent, selected services, and active filters so you can share or reopen the workspace. Unlike `Scientific Examples`, it captures the current session state.
 
+When you open a shared link and choose **Yes**, EPOS Platform replaces the current workspace and keeps you signed in.
+
 ## Use Scientific Examples as a prepared starting point
 
 `Scientific Examples` are deployment-provided workspaces prepared for specific use cases.

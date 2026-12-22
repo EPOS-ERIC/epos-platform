@@ -157,8 +157,24 @@ export class ShareInformationsDialogComponent implements OnInit {
     // get 'new feature popup seen' if already saved in localStorage
     const newFeaturePopupSeen = localStorage.getItem('newFeaturePopupSeen');
 
-    // remove all storage
-    this.localStoragePersister.resetAllVariables(false);
+    // Keep the sign-in state shared with other tabs while resetting the workspace.
+    const signInStorageKeys = new Set([
+      'access_token',
+      'granted_scopes',
+      'access_token_stored_at',
+      'expires_at',
+      'id_token',
+      'id_token_claims_obj',
+      'id_token_expires_at',
+      'id_token_stored_at',
+      'session_state',
+      'last_navigated_page',
+    ]);
+    for (const key of Object.keys(localStorage)) {
+      if (!signInStorageKeys.has(key)) {
+        localStorage.removeItem(key);
+      }
+    }
 
     // set previous cookie consent
     this.policy.setCookieConsent(cookiesEnabled);
