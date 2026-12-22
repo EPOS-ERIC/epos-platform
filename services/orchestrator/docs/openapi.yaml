@@ -2933,6 +2933,19 @@ components:
             favicon_url:
               type: string
               description: Optional icon URL; defaults to logo_url.
+        powered_by:
+          type: object
+          description: Platform Legacy desktop footer link. Omitted when unconfigured.
+          required: [text, url]
+          properties:
+            text:
+              type: string
+              minLength: 1
+              description: Plain-text footer message.
+            url:
+              type: string
+              format: uri
+              description: Absolute HTTPS link without credentials.
         issue_tracker:
           type: object
           description: Issue tracker for feedback and issues, when configured.

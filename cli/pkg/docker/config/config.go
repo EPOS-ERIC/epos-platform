@@ -215,6 +215,9 @@ func (e *EnvConfig) Validate() error {
 	if err := e.Components.Orchestrator.Branding.Validate(); err != nil {
 		return err
 	}
+	if err := e.Components.Orchestrator.PoweredBy.Validate(); err != nil {
+		return err
+	}
 	if err := e.Components.Orchestrator.Policies.Validate(); err != nil {
 		return err
 	}

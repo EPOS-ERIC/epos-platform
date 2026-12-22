@@ -22,6 +22,7 @@ type Config struct {
 	Authentication Authentication    `yaml:"authentication"`
 	IssueTracker   IssueTracker      `yaml:"issue_tracker"`
 	Branding       Branding          `yaml:"branding"`
+	PoweredBy      *PoweredBy        `yaml:"powered_by"`
 	Policies       Policies          `yaml:"policies"`
 	MainMenu       []domain.MenuItem `yaml:"main_menu"`
 }
@@ -42,6 +43,12 @@ type Branding struct {
 	LogoURL      string `yaml:"logo_url"`
 	LogoLightURL string `yaml:"logo_light_url"`
 	FaviconURL   string `yaml:"favicon_url"`
+}
+
+type PoweredBy struct {
+	Text      string  `yaml:"text"`
+	URL       string  `yaml:"url"`
+	ParsedURL url.URL `yaml:"-"`
 }
 
 type IssueTracker struct {
@@ -179,6 +186,17 @@ func (c *Config) Validate() error {
 		if err != nil || uri.Scheme != "https" || uri.Host == "" || uri.User != nil {
 			return fmt.Errorf("branding.%s must be an HTTPS URL without credentials", name)
 		}
+	}
+
+	if footer := c.PoweredBy; footer != nil {
+		if strings.TrimSpace(footer.Text) == "" {
+			return fmt.Errorf("powered_by.text is required")
+		}
+		uri, err := url.Parse(footer.URL)
+		if err != nil || uri.Scheme != "https" || uri.Hostname() == "" || uri.User != nil {
+			return fmt.Errorf("powered_by.url must be an HTTPS URL without credentials")
+		}
+		footer.ParsedURL = *uri
 	}
 
 	c.IssueTracker.ParsedURL = nil

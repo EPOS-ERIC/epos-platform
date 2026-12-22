@@ -30,6 +30,9 @@ components:
       logo_url: ""
       logo_light_url: ""
       favicon_url: ""
+    powered_by:
+      text: "This Platform is Powered By EPOS Open Source"
+      url: "https://epos-eu.github.io/epos-open-source/#/"
     policies:
       enabled: false
       terms:

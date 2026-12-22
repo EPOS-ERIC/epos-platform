@@ -5,8 +5,10 @@
     <div appRouterOutlet></div>
   </div>
 
-  <!-- Powered by EPOS (desktop only) -->
-  <app-powered-by *ngIf="!mobile"></app-powered-by>
+  <a *ngIf="!mobile && (poweredBy$ | async) as footer" class="powered-by-epos"
+      [href]="footer.url" target="_blank" rel="noopener noreferrer">
+    <b>{{ footer.text }}</b>
+  </a>
 
   <div class="no-view" *ngIf="mobile">
   </div>

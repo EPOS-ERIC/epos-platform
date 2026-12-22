@@ -86,6 +86,7 @@ type Orchestrator struct {
 	MetadataSync common.MetadataSync `yaml:"metadata_sync"`
 	IssueTracker common.IssueTracker `yaml:"issue_tracker"`
 	Branding     common.Branding     `yaml:"branding"`
+	PoweredBy    *common.PoweredBy   `yaml:"powered_by,omitempty"`
 	Policies     common.Policies     `yaml:"policies"`
 	MainMenu     *common.MainMenu    `yaml:"main_menu,omitempty"`
 }

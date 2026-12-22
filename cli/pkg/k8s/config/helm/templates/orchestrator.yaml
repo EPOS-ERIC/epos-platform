@@ -21,7 +21,7 @@ data:
       logo_url: {{ .Values.components.orchestrator.branding.logo_url | quote }}
       logo_light_url: {{ .Values.components.orchestrator.branding.logo_light_url | quote }}
       favicon_url: {{ .Values.components.orchestrator.branding.favicon_url | quote }}
-    {{- with pick .Values.components.orchestrator "main_menu" }}
+    {{- with pick .Values.components.orchestrator "main_menu" "powered_by" }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
     {{- with .Values.components.orchestrator.policies }}

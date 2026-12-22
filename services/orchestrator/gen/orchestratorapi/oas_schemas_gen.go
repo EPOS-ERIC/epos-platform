@@ -934,6 +934,8 @@ type Capabilities struct {
 	Notifications  CapabilitiesNotifications  `json:"notifications"`
 	// Deployment branding, absent when bundled open-source branding is used.
 	Branding OptCapabilitiesBranding `json:"branding"`
+	// Platform Legacy desktop footer link. Omitted when unconfigured.
+	PoweredBy OptCapabilitiesPoweredBy `json:"powered_by"`
 	// Issue tracker for feedback and issues, when configured.
 	IssueTracker OptCapabilitiesIssueTracker `json:"issue_tracker"`
 	// Deployment settings for the welcome and policies dialog. Policy documents are present only when
@@ -964,6 +966,11 @@ func (s *Capabilities) GetNotifications() CapabilitiesNotifications {
 // GetBranding returns the value of Branding.
 func (s *Capabilities) GetBranding() OptCapabilitiesBranding {
 	return s.Branding
+}
+
+// GetPoweredBy returns the value of PoweredBy.
+func (s *Capabilities) GetPoweredBy() OptCapabilitiesPoweredBy {
+	return s.PoweredBy
 }
 
 // GetIssueTracker returns the value of IssueTracker.
@@ -999,6 +1006,11 @@ func (s *Capabilities) SetNotifications(val CapabilitiesNotifications) {
 // SetBranding sets the value of Branding.
 func (s *Capabilities) SetBranding(val OptCapabilitiesBranding) {
 	s.Branding = val
+}
+
+// SetPoweredBy sets the value of PoweredBy.
+func (s *Capabilities) SetPoweredBy(val OptCapabilitiesPoweredBy) {
+	s.PoweredBy = val
 }
 
 // SetIssueTracker sets the value of IssueTracker.
@@ -1223,6 +1235,34 @@ func (s *CapabilitiesPolicies) SetPrivacy(val OptPolicyDocument) {
 // SetCookies sets the value of Cookies.
 func (s *CapabilitiesPolicies) SetCookies(val OptPolicyDocument) {
 	s.Cookies = val
+}
+
+// Platform Legacy desktop footer link. Omitted when unconfigured.
+type CapabilitiesPoweredBy struct {
+	// Plain-text footer message.
+	Text string `json:"text"`
+	// Absolute HTTPS link without credentials.
+	URL url.URL `json:"url"`
+}
+
+// GetText returns the value of Text.
+func (s *CapabilitiesPoweredBy) GetText() string {
+	return s.Text
+}
+
+// GetURL returns the value of URL.
+func (s *CapabilitiesPoweredBy) GetURL() url.URL {
+	return s.URL
+}
+
+// SetText sets the value of Text.
+func (s *CapabilitiesPoweredBy) SetText(val string) {
+	s.Text = val
+}
+
+// SetURL sets the value of URL.
+func (s *CapabilitiesPoweredBy) SetURL(val url.URL) {
+	s.URL = val
 }
 
 // Ref: #/components/schemas/Category
@@ -11518,6 +11558,52 @@ func (o OptCapabilitiesIssueTracker) Get() (v CapabilitiesIssueTracker, ok bool)
 
 // Or returns value if set, or given parameter if does not.
 func (o OptCapabilitiesIssueTracker) Or(d CapabilitiesIssueTracker) CapabilitiesIssueTracker {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCapabilitiesPoweredBy returns new OptCapabilitiesPoweredBy with value set to v.
+func NewOptCapabilitiesPoweredBy(v CapabilitiesPoweredBy) OptCapabilitiesPoweredBy {
+	return OptCapabilitiesPoweredBy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCapabilitiesPoweredBy is optional CapabilitiesPoweredBy.
+type OptCapabilitiesPoweredBy struct {
+	Value CapabilitiesPoweredBy
+	Set   bool
+}
+
+// IsSet returns true if OptCapabilitiesPoweredBy was set.
+func (o OptCapabilitiesPoweredBy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCapabilitiesPoweredBy) Reset() {
+	var v CapabilitiesPoweredBy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCapabilitiesPoweredBy) SetTo(v CapabilitiesPoweredBy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCapabilitiesPoweredBy) Get() (v CapabilitiesPoweredBy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCapabilitiesPoweredBy) Or(d CapabilitiesPoweredBy) CapabilitiesPoweredBy {
 	if v, ok := o.Get(); ok {
 		return v
 	}
