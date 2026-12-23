@@ -540,6 +540,7 @@ export class JSONDistributionFactory {
             ObjectAccessUtility.getObjectValueString(paramObj, 'readOnlyValue', false, ''),
             ObjectAccessUtility.getObjectValueString(paramObj, 'multipleValue', false, ''),
             ObjectAccessUtility.getObjectValue(paramObj, 'defaultValue', false),
+            typeof paramObj.position === 'number' ? paramObj.position : undefined,
           );
 
           params.push(createdParam);
@@ -867,6 +868,7 @@ export class JSONDistributionFactory {
     return {
       name: ObjectAccessUtility.getObjectValueString(parameter, 'name', true),
       label: ObjectAccessUtility.getObjectValueString(parameter, 'label', false, ''),
+      position: parameter.position,
       type: ObjectAccessUtility.getObjectValueString(parameter, 'kind', false, 'STRING'),
       property: propertiesByRole[role] ?? ObjectAccessUtility.getObjectValueString(parameter, 'property', false, null),
       required: ObjectAccessUtility.getObjectValueBoolean(parameter, 'required', false, false),
