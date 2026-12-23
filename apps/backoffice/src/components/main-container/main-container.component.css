@@ -71,7 +71,11 @@
   animation: landing-orbit-glide 14s ease-in-out infinite;
 }
 
-.content--management-landing > app-backoffice-header,
+.content--management-landing > app-backoffice-header {
+  position: relative;
+  z-index: 2;
+}
+
 .content--management-landing > .content-spacer {
   position: relative;
   z-index: 1;
