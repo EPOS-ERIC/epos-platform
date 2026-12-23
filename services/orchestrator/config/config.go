@@ -19,6 +19,7 @@ type Config struct {
 	Services       Services          `yaml:"services"`
 	Notifications  Notifications     `yaml:"notifications"`
 	MetadataSync   MetadataSync      `yaml:"metadata_sync"`
+	Chat           Chat              `yaml:"chat"`
 	Authentication Authentication    `yaml:"authentication"`
 	IssueTracker   IssueTracker      `yaml:"issue_tracker"`
 	Branding       Branding          `yaml:"branding"`
@@ -69,6 +70,14 @@ type MetadataSync struct {
 	PasswordEnv string        `yaml:"password_env"`
 	Cron        string        `yaml:"cron"`
 	Timeout     time.Duration `yaml:"timeout"`
+}
+
+type Chat struct {
+	Enabled   bool          `yaml:"enabled"`
+	BaseURL   string        `yaml:"base_url"`
+	Model     string        `yaml:"model"`
+	APIKeyEnv string        `yaml:"api_key_env"`
+	Timeout   time.Duration `yaml:"timeout"`
 }
 
 type Server struct {
@@ -233,6 +242,27 @@ func (c *Config) Validate() error {
 		}
 		if schedule.Next(time.Now().UTC()).IsZero() {
 			return fmt.Errorf("metadata_sync.cron has no future execution time")
+		}
+	}
+
+	if c.Chat.Enabled {
+		chat := c.Chat
+		u, err := url.Parse(chat.BaseURL)
+		if err != nil || u.Hostname() == "" || (u.Scheme != "http" && u.Scheme != "https") ||
+			u.User != nil || u.RawQuery != "" || u.ForceQuery || strings.Contains(chat.BaseURL, "#") {
+			return fmt.Errorf("chat.base_url must be an absolute HTTP(S) URL without credentials, query or fragment")
+		}
+		if strings.TrimSpace(chat.Model) == "" {
+			return fmt.Errorf("chat.model is required when chat is enabled")
+		}
+		if strings.TrimSpace(chat.APIKeyEnv) == "" {
+			return fmt.Errorf("chat.api_key_env is required when chat is enabled")
+		}
+		if strings.TrimSpace(os.Getenv(chat.APIKeyEnv)) == "" {
+			return fmt.Errorf("chat API key environment variable %q is empty or not set", chat.APIKeyEnv)
+		}
+		if chat.Timeout <= 0 {
+			return fmt.Errorf("chat.timeout must be greater than zero")
 		}
 	}
 

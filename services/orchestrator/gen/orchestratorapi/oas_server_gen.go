@@ -564,6 +564,14 @@ type Handler interface {
 	//
 	// POST /resources/{resourceType}/{id}/contact-requests
 	RequestResourceContact(ctx context.Context, req *ContactRequestMessage, params RequestResourceContactParams) (RequestResourceContactRes, error)
+	// ResourceChat implements resourceChat operation.
+	//
+	// Requires the global ADMIN role. Answers questions about the resource supplied in the request. Draft
+	// context can also return a validated JSON Patch for the caller to review and apply locally. Stored
+	// version context is read-only. This operation does not save changes.
+	//
+	// POST /chat/backoffice
+	ResourceChat(ctx context.Context, req *ResourceChatRequest) (ResourceChatRes, error)
 	// RevokeGlobalPermission implements revokeGlobalPermission operation.
 	//
 	// Revoke a global permission from a user. Requires global.permission.manage or global ADMIN.

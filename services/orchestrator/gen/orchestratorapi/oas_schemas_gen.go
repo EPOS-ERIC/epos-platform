@@ -15187,6 +15187,458 @@ type RequestResourceContactServiceUnavailable Problem
 
 func (*RequestResourceContactServiceUnavailable) requestResourceContactRes() {}
 
+// Ref: #/components/schemas/ResourceChatContext
+// ResourceChatContext represents sum type.
+type ResourceChatContext struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                       ResourceChatContextType
+	ResourceChatDraftContext   ResourceChatDraftContext
+	ResourceChatVersionContext ResourceChatVersionContext
+}
+
+// ResourceChatContextType is oneOf type of ResourceChatContext.
+type ResourceChatContextType string
+
+// Possible values for ResourceChatContextType.
+const (
+	ResourceChatDraftContextResourceChatContext   ResourceChatContextType = "draft"
+	ResourceChatVersionContextResourceChatContext ResourceChatContextType = "version"
+)
+
+// IsResourceChatDraftContext reports whether ResourceChatContext is ResourceChatDraftContext.
+func (s ResourceChatContext) IsResourceChatDraftContext() bool {
+	return s.Type == ResourceChatDraftContextResourceChatContext
+}
+
+// IsResourceChatVersionContext reports whether ResourceChatContext is ResourceChatVersionContext.
+func (s ResourceChatContext) IsResourceChatVersionContext() bool {
+	return s.Type == ResourceChatVersionContextResourceChatContext
+}
+
+// SetResourceChatDraftContext sets ResourceChatContext to ResourceChatDraftContext.
+func (s *ResourceChatContext) SetResourceChatDraftContext(v ResourceChatDraftContext) {
+	s.Type = ResourceChatDraftContextResourceChatContext
+	s.ResourceChatDraftContext = v
+}
+
+// GetResourceChatDraftContext returns ResourceChatDraftContext and true boolean if ResourceChatContext is ResourceChatDraftContext.
+func (s ResourceChatContext) GetResourceChatDraftContext() (v ResourceChatDraftContext, ok bool) {
+	if !s.IsResourceChatDraftContext() {
+		return v, false
+	}
+	return s.ResourceChatDraftContext, true
+}
+
+// NewResourceChatDraftContextResourceChatContext returns new ResourceChatContext from ResourceChatDraftContext.
+func NewResourceChatDraftContextResourceChatContext(v ResourceChatDraftContext) ResourceChatContext {
+	var s ResourceChatContext
+	s.SetResourceChatDraftContext(v)
+	return s
+}
+
+// SetResourceChatVersionContext sets ResourceChatContext to ResourceChatVersionContext.
+func (s *ResourceChatContext) SetResourceChatVersionContext(v ResourceChatVersionContext) {
+	s.Type = ResourceChatVersionContextResourceChatContext
+	s.ResourceChatVersionContext = v
+}
+
+// GetResourceChatVersionContext returns ResourceChatVersionContext and true boolean if ResourceChatContext is ResourceChatVersionContext.
+func (s ResourceChatContext) GetResourceChatVersionContext() (v ResourceChatVersionContext, ok bool) {
+	if !s.IsResourceChatVersionContext() {
+		return v, false
+	}
+	return s.ResourceChatVersionContext, true
+}
+
+// NewResourceChatVersionContextResourceChatContext returns new ResourceChatContext from ResourceChatVersionContext.
+func NewResourceChatVersionContextResourceChatContext(v ResourceChatVersionContext) ResourceChatContext {
+	var s ResourceChatContext
+	s.SetResourceChatVersionContext(v)
+	return s
+}
+
+// Ref: #/components/schemas/ResourceChatDraftContext
+type ResourceChatDraftContext struct {
+	Kind  ResourceChatDraftContextKind `json:"kind"`
+	Draft ReplaceResourceDraftRequest  `json:"draft"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ResourceChatDraftContext) GetKind() ResourceChatDraftContextKind {
+	return s.Kind
+}
+
+// GetDraft returns the value of Draft.
+func (s *ResourceChatDraftContext) GetDraft() ReplaceResourceDraftRequest {
+	return s.Draft
+}
+
+// SetKind sets the value of Kind.
+func (s *ResourceChatDraftContext) SetKind(val ResourceChatDraftContextKind) {
+	s.Kind = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *ResourceChatDraftContext) SetDraft(val ReplaceResourceDraftRequest) {
+	s.Draft = val
+}
+
+type ResourceChatDraftContextKind string
+
+const (
+	ResourceChatDraftContextKindDraft ResourceChatDraftContextKind = "draft"
+)
+
+// AllValues returns all ResourceChatDraftContextKind values.
+func (ResourceChatDraftContextKind) AllValues() []ResourceChatDraftContextKind {
+	return []ResourceChatDraftContextKind{
+		ResourceChatDraftContextKindDraft,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ResourceChatDraftContextKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ResourceChatDraftContextKindDraft:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ResourceChatDraftContextKind) UnmarshalText(data []byte) error {
+	switch ResourceChatDraftContextKind(data) {
+	case ResourceChatDraftContextKindDraft:
+		*s = ResourceChatDraftContextKindDraft
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ResourceChatForbidden Problem
+
+func (*ResourceChatForbidden) resourceChatRes() {}
+
+// Ref: #/components/schemas/ResourceChatMessage
+type ResourceChatMessage struct {
+	Role    ResourceChatMessageRole `json:"role"`
+	Content string                  `json:"content"`
+}
+
+// GetRole returns the value of Role.
+func (s *ResourceChatMessage) GetRole() ResourceChatMessageRole {
+	return s.Role
+}
+
+// GetContent returns the value of Content.
+func (s *ResourceChatMessage) GetContent() string {
+	return s.Content
+}
+
+// SetRole sets the value of Role.
+func (s *ResourceChatMessage) SetRole(val ResourceChatMessageRole) {
+	s.Role = val
+}
+
+// SetContent sets the value of Content.
+func (s *ResourceChatMessage) SetContent(val string) {
+	s.Content = val
+}
+
+type ResourceChatMessageRole string
+
+const (
+	ResourceChatMessageRoleUser      ResourceChatMessageRole = "user"
+	ResourceChatMessageRoleAssistant ResourceChatMessageRole = "assistant"
+)
+
+// AllValues returns all ResourceChatMessageRole values.
+func (ResourceChatMessageRole) AllValues() []ResourceChatMessageRole {
+	return []ResourceChatMessageRole{
+		ResourceChatMessageRoleUser,
+		ResourceChatMessageRoleAssistant,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ResourceChatMessageRole) MarshalText() ([]byte, error) {
+	switch s {
+	case ResourceChatMessageRoleUser:
+		return []byte(s), nil
+	case ResourceChatMessageRoleAssistant:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ResourceChatMessageRole) UnmarshalText(data []byte) error {
+	switch ResourceChatMessageRole(data) {
+	case ResourceChatMessageRoleUser:
+		*s = ResourceChatMessageRoleUser
+		return nil
+	case ResourceChatMessageRoleAssistant:
+		*s = ResourceChatMessageRoleAssistant
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ResourceChatPatchOperation
+type ResourceChatPatchOperation struct {
+	Op ResourceChatPatchOperationOp `json:"op"`
+	// JSON Pointer to a field or array entry below /metadata.
+	Path string `json:"path"`
+	// Any JSON value, including null. Required for add, replace, and test.
+	Value           jx.Raw `json:"value"`
+	AdditionalProps ResourceChatPatchOperationAdditional
+}
+
+// GetOp returns the value of Op.
+func (s *ResourceChatPatchOperation) GetOp() ResourceChatPatchOperationOp {
+	return s.Op
+}
+
+// GetPath returns the value of Path.
+func (s *ResourceChatPatchOperation) GetPath() string {
+	return s.Path
+}
+
+// GetValue returns the value of Value.
+func (s *ResourceChatPatchOperation) GetValue() jx.Raw {
+	return s.Value
+}
+
+// GetAdditionalProps returns the value of AdditionalProps.
+func (s *ResourceChatPatchOperation) GetAdditionalProps() ResourceChatPatchOperationAdditional {
+	return s.AdditionalProps
+}
+
+// SetOp sets the value of Op.
+func (s *ResourceChatPatchOperation) SetOp(val ResourceChatPatchOperationOp) {
+	s.Op = val
+}
+
+// SetPath sets the value of Path.
+func (s *ResourceChatPatchOperation) SetPath(val string) {
+	s.Path = val
+}
+
+// SetValue sets the value of Value.
+func (s *ResourceChatPatchOperation) SetValue(val jx.Raw) {
+	s.Value = val
+}
+
+// SetAdditionalProps sets the value of AdditionalProps.
+func (s *ResourceChatPatchOperation) SetAdditionalProps(val ResourceChatPatchOperationAdditional) {
+	s.AdditionalProps = val
+}
+
+type ResourceChatPatchOperationAdditional map[string]jx.Raw
+
+func (s *ResourceChatPatchOperationAdditional) init() ResourceChatPatchOperationAdditional {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+type ResourceChatPatchOperationOp string
+
+const (
+	ResourceChatPatchOperationOpAdd     ResourceChatPatchOperationOp = "add"
+	ResourceChatPatchOperationOpRemove  ResourceChatPatchOperationOp = "remove"
+	ResourceChatPatchOperationOpReplace ResourceChatPatchOperationOp = "replace"
+	ResourceChatPatchOperationOpTest    ResourceChatPatchOperationOp = "test"
+)
+
+// AllValues returns all ResourceChatPatchOperationOp values.
+func (ResourceChatPatchOperationOp) AllValues() []ResourceChatPatchOperationOp {
+	return []ResourceChatPatchOperationOp{
+		ResourceChatPatchOperationOpAdd,
+		ResourceChatPatchOperationOpRemove,
+		ResourceChatPatchOperationOpReplace,
+		ResourceChatPatchOperationOpTest,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ResourceChatPatchOperationOp) MarshalText() ([]byte, error) {
+	switch s {
+	case ResourceChatPatchOperationOpAdd:
+		return []byte(s), nil
+	case ResourceChatPatchOperationOpRemove:
+		return []byte(s), nil
+	case ResourceChatPatchOperationOpReplace:
+		return []byte(s), nil
+	case ResourceChatPatchOperationOpTest:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ResourceChatPatchOperationOp) UnmarshalText(data []byte) error {
+	switch ResourceChatPatchOperationOp(data) {
+	case ResourceChatPatchOperationOpAdd:
+		*s = ResourceChatPatchOperationOpAdd
+		return nil
+	case ResourceChatPatchOperationOpRemove:
+		*s = ResourceChatPatchOperationOpRemove
+		return nil
+	case ResourceChatPatchOperationOpReplace:
+		*s = ResourceChatPatchOperationOpReplace
+		return nil
+	case ResourceChatPatchOperationOpTest:
+		*s = ResourceChatPatchOperationOpTest
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ResourceChatRequest
+type ResourceChatRequest struct {
+	// Latest user message.
+	Message string `json:"message"`
+	// Previous turns in chronological order, excluding the latest user message.
+	History []ResourceChatMessage `json:"history"`
+	Context ResourceChatContext   `json:"context"`
+}
+
+// GetMessage returns the value of Message.
+func (s *ResourceChatRequest) GetMessage() string {
+	return s.Message
+}
+
+// GetHistory returns the value of History.
+func (s *ResourceChatRequest) GetHistory() []ResourceChatMessage {
+	return s.History
+}
+
+// GetContext returns the value of Context.
+func (s *ResourceChatRequest) GetContext() ResourceChatContext {
+	return s.Context
+}
+
+// SetMessage sets the value of Message.
+func (s *ResourceChatRequest) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetHistory sets the value of History.
+func (s *ResourceChatRequest) SetHistory(val []ResourceChatMessage) {
+	s.History = val
+}
+
+// SetContext sets the value of Context.
+func (s *ResourceChatRequest) SetContext(val ResourceChatContext) {
+	s.Context = val
+}
+
+// Ref: #/components/schemas/ResourceChatResponse
+type ResourceChatResponse struct {
+	// Latest assistant reply.
+	Message string `json:"message"`
+	// Ordered RFC 6902 operations validated against the draft supplied in this request. Apply all
+	// operations together to that draft. Omitted for replies without a proposal and for stored version
+	// context.
+	Patch []ResourceChatPatchOperation `json:"patch"`
+}
+
+// GetMessage returns the value of Message.
+func (s *ResourceChatResponse) GetMessage() string {
+	return s.Message
+}
+
+// GetPatch returns the value of Patch.
+func (s *ResourceChatResponse) GetPatch() []ResourceChatPatchOperation {
+	return s.Patch
+}
+
+// SetMessage sets the value of Message.
+func (s *ResourceChatResponse) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetPatch sets the value of Patch.
+func (s *ResourceChatResponse) SetPatch(val []ResourceChatPatchOperation) {
+	s.Patch = val
+}
+
+func (*ResourceChatResponse) resourceChatRes() {}
+
+type ResourceChatServiceUnavailable Problem
+
+func (*ResourceChatServiceUnavailable) resourceChatRes() {}
+
+// Ref: #/components/schemas/ResourceChatVersionContext
+type ResourceChatVersionContext struct {
+	Kind    ResourceChatVersionContextKind `json:"kind"`
+	Version ResourceVersion                `json:"version"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ResourceChatVersionContext) GetKind() ResourceChatVersionContextKind {
+	return s.Kind
+}
+
+// GetVersion returns the value of Version.
+func (s *ResourceChatVersionContext) GetVersion() ResourceVersion {
+	return s.Version
+}
+
+// SetKind sets the value of Kind.
+func (s *ResourceChatVersionContext) SetKind(val ResourceChatVersionContextKind) {
+	s.Kind = val
+}
+
+// SetVersion sets the value of Version.
+func (s *ResourceChatVersionContext) SetVersion(val ResourceVersion) {
+	s.Version = val
+}
+
+type ResourceChatVersionContextKind string
+
+const (
+	ResourceChatVersionContextKindVersion ResourceChatVersionContextKind = "version"
+)
+
+// AllValues returns all ResourceChatVersionContextKind values.
+func (ResourceChatVersionContextKind) AllValues() []ResourceChatVersionContextKind {
+	return []ResourceChatVersionContextKind{
+		ResourceChatVersionContextKindVersion,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ResourceChatVersionContextKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ResourceChatVersionContextKindVersion:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ResourceChatVersionContextKind) UnmarshalText(data []byte) error {
+	switch ResourceChatVersionContextKind(data) {
+	case ResourceChatVersionContextKindVersion:
+		*s = ResourceChatVersionContextKindVersion
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ResourceVersion
 type ResourceVersion struct {
 	// Logical resource identity shared across versions.

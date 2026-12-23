@@ -35,6 +35,8 @@ tags:
     description: Search public catalogue records and authenticated records you may access.
   - name: Resources
     description: Read resource versions and manage their draft-to-publication lifecycle.
+  - name: Chat
+    description: Chat about resource drafts and stored versions.
   - name: Access
     description: Access distribution data through the platform.
   - name: Monitoring
@@ -2032,6 +2034,50 @@ paths:
       responses:
         "204":
           description: Global role removed
+        default:
+          description: Orchestrator error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /chat/backoffice:
+    post:
+      tags:
+        - Chat
+      summary: Chat about a resource draft or stored version
+      description: >
+        Requires the global ADMIN role. Answers questions about the resource supplied in the request. Draft context
+        can also return a validated JSON Patch for the caller to review and apply
+        locally. Stored version context is read-only. This operation does not
+        save changes.
+      operationId: resourceChat
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceChatRequest"
+      responses:
+        "200":
+          description: Latest assistant reply and optional draft patch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResourceChatResponse"
+        "403":
+          description: The caller does not have the global ADMIN role.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Resource chat is disabled or the provider is unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         default:
           description: Orchestrator error
           content:
@@ -4720,6 +4766,87 @@ components:
           dataset: "#/components/schemas/ReplaceDatasetDraftRequest"
           software-application: "#/components/schemas/ReplaceSoftwareApplicationDraftRequest"
           software-source-code: "#/components/schemas/ReplaceSoftwareSourceCodeDraftRequest"
+
+    ResourceChatRequest:
+      type: object
+      additionalProperties: false
+      required: [message, context]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          description: Latest user message.
+        history:
+          type: array
+          description: Previous turns in chronological order, excluding the latest user message.
+          items:
+            $ref: "#/components/schemas/ResourceChatMessage"
+        context:
+          $ref: "#/components/schemas/ResourceChatContext"
+
+    ResourceChatMessage:
+      type: object
+      additionalProperties: false
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1 }
+
+    ResourceChatContext:
+      oneOf:
+        - $ref: "#/components/schemas/ResourceChatDraftContext"
+        - $ref: "#/components/schemas/ResourceChatVersionContext"
+      discriminator:
+        propertyName: kind
+        mapping:
+          draft: "#/components/schemas/ResourceChatDraftContext"
+          version: "#/components/schemas/ResourceChatVersionContext"
+
+    ResourceChatDraftContext:
+      type: object
+      additionalProperties: false
+      required: [kind, draft]
+      properties:
+        kind: { type: string, enum: [draft] }
+        draft:
+          $ref: "#/components/schemas/ReplaceResourceDraftRequest"
+
+    ResourceChatVersionContext:
+      type: object
+      additionalProperties: false
+      required: [kind, version]
+      properties:
+        kind: { type: string, enum: [version] }
+        version:
+          $ref: "#/components/schemas/ResourceVersion"
+
+    ResourceChatResponse:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, description: Latest assistant reply. }
+        patch:
+          type: array
+          description: >
+            Ordered RFC 6902 operations validated against the draft supplied in
+            this request. Apply all operations together to that draft. Omitted
+            for replies without a proposal and for stored version context.
+          items:
+            $ref: "#/components/schemas/ResourceChatPatchOperation"
+
+    ResourceChatPatchOperation:
+      type: object
+      additionalProperties: true
+      required: [op, path]
+      properties:
+        op: { type: string, enum: [add, remove, replace, test] }
+        path:
+          type: string
+          pattern: "^/metadata/"
+          description: JSON Pointer to a field or array entry below /metadata.
+        value:
+          description: Any JSON value, including null. Required for add, replace, and test.
 
     RejectResourceRequest:
       type: object

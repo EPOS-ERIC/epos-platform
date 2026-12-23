@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/chat"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/contactpoints"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/contactrequest"
@@ -41,6 +42,7 @@ type ogenHandler struct {
 	organizations            *organizations.Service
 	contactPoints            *contactpoints.Service
 	metadataSync             *metadatasync.Worker
+	chat                     *chat.Service
 	capabilities             domain.Capabilities
 }
 
@@ -56,6 +58,7 @@ func NewOgenHandler(
 	organizationService *organizations.Service,
 	contactPointService *contactpoints.Service,
 	metadataSync *metadatasync.Worker,
+	chatService *chat.Service,
 	capabilities domain.Capabilities,
 ) *ogenHandler {
 	return &ogenHandler{
@@ -70,6 +73,7 @@ func NewOgenHandler(
 		organizations:            organizationService,
 		contactPoints:            contactPointService,
 		metadataSync:             metadataSync,
+		chat:                     chatService,
 		capabilities:             capabilities,
 	}
 }

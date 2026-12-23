@@ -103,6 +103,7 @@ var operationRolesBearerAuth = map[string][]string{
 	RequestGroupMembershipOperation:              []string{},
 	RequestGroupRoleOperation:                    []string{},
 	RequestResourceContactOperation:              []string{},
+	ResourceChatOperation:                        []string{},
 	RevokeGlobalPermissionOperation:              []string{},
 	RevokeGroupPermissionOperation:               []string{},
 	RevokeSelfUserAPITokenOperation:              []string{},

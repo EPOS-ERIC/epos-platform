@@ -13,11 +13,13 @@ import (
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/observability"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/auth"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/chat"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/config"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/contactrequest"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/identity"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/mcp"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/metadatasync"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/organizations"
 	portalconfigurator "github.com/EPOS-ERIC/epos-platform/services/orchestrator/portalconfigurator"
@@ -77,7 +79,22 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 		go worker.Run(ctx)
 	}
 
-	router := NewRouter(baseLog, identitySvc, scientificMetadataClient, contactRequestSender, dataAccessorClient, converterClient, portalConfiguratorSvc, authService, cfg.Server.CORSAllowOrigin, cfg.Server.RequestTimeout, organizationSvc, worker, capabilities)
+	mcpServer := mcp.NewServer()
+	var chatService *chat.Service
+	if cfg.Chat.Enabled {
+		chatService, err = chat.NewService(
+			cfg.Chat.BaseURL,
+			cfg.Chat.Model,
+			os.Getenv(cfg.Chat.APIKeyEnv),
+			cfg.Chat.Timeout,
+			mcpServer,
+		)
+		if err != nil {
+			return fmt.Errorf("configure resource chat: %w", err)
+		}
+	}
+
+	router := NewRouter(baseLog, identitySvc, scientificMetadataClient, contactRequestSender, dataAccessorClient, converterClient, portalConfiguratorSvc, authService, cfg.Server.CORSAllowOrigin, cfg.Server.RequestTimeout, organizationSvc, worker, chatService, mcpServer, capabilities)
 
 	// WriteTimeout stays disabled because distribution downloads stream large responses.
 	srv := &http.Server{

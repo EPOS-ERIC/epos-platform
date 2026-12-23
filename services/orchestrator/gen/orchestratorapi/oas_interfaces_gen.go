@@ -8,3 +8,7 @@ type RequestDistributionContactRes interface {
 type RequestResourceContactRes interface {
 	requestResourceContactRes()
 }
+
+type ResourceChatRes interface {
+	resourceChatRes()
+}

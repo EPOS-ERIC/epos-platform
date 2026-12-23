@@ -812,6 +812,17 @@ func (UnimplementedHandler) RequestResourceContact(ctx context.Context, req *Con
 	return r, ht.ErrNotImplemented
 }
 
+// ResourceChat implements resourceChat operation.
+//
+// Requires the global ADMIN role. Answers questions about the resource supplied in the request. Draft
+// context can also return a validated JSON Patch for the caller to review and apply locally. Stored
+// version context is read-only. This operation does not save changes.
+//
+// POST /chat/backoffice
+func (UnimplementedHandler) ResourceChat(ctx context.Context, req *ResourceChatRequest) (r ResourceChatRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // RevokeGlobalPermission implements revokeGlobalPermission operation.
 //
 // Revoke a global permission from a user. Requires global.permission.manage or global ADMIN.

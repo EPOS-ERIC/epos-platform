@@ -1891,6 +1891,70 @@ export type ReplaceResourceDraftRequest =
   | ReplaceSoftwareApplicationDraftRequest
   | ReplaceSoftwareSourceCodeDraftRequest;
 
+export type ResourceChatRequest = {
+  /**
+   * Latest user message.
+   *
+   * @minLength 1
+   */
+  message: string;
+  /**
+   * Previous turns in chronological order, excluding the latest user message.
+   */
+  history?: ResourceChatMessage[];
+  context: ResourceChatContext;
+};
+
+export type ResourceChatMessage = {
+  role: "user" | "assistant";
+  /**
+   * @minLength 1
+   */
+  content: string;
+};
+
+export type ResourceChatContext =
+  ResourceChatDraftContext | ResourceChatVersionContext;
+
+export type ResourceChatDraftContext = {
+  kind: "draft";
+  draft: ReplaceResourceDraftRequest;
+};
+
+export type ResourceChatVersionContext = {
+  kind: "version";
+  version: ResourceVersion;
+};
+
+export type ResourceChatResponse = {
+  /**
+   * Latest assistant reply.
+   *
+   * @minLength 1
+   */
+  message: string;
+  /**
+   * Ordered RFC 6902 operations validated against the draft supplied in this request. Apply all operations together to that draft. Omitted for replies without a proposal and for stored version context.
+   */
+  patch?: ResourceChatPatchOperation[];
+};
+
+export type ResourceChatPatchOperation = {
+  op: "add" | "remove" | "replace" | "test";
+  /**
+   * JSON Pointer to a field or array entry below /metadata.
+   *
+   * @pattern ^/metadata/
+   */
+  path: string;
+  /**
+   * Any JSON value, including null. Required for add, replace, and test.
+   */
+  value?: void;
+} & {
+  [key: string]: any;
+};
+
 export type RejectResourceRequest = {
   note: string;
 };
