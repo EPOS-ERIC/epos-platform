@@ -130,6 +130,7 @@ export class JSONDistributionFactory {
     const type = ObjectAccessUtility.getObjectValueString(distribution, 'type', true);
     const webService = ObjectAccessUtility.getObjectValue<Record<string, unknown>>(distribution, 'web_service', false);
     const downloadableFile = ObjectAccessUtility.getObjectValue<Record<string, unknown>>(distribution, 'downloadable_file', false);
+    const downloadUrl = downloadableFile == null ? '' : ObjectAccessUtility.getObjectValueString(downloadableFile, 'url');
     const tileService = webService?.type === 'WMS' || webService?.type === 'WMTS';
     const inputName = (parameter: Record<string, unknown>): string => tileService
       ? `customLayerOptionParameter_${String(parameter.id)}` : String(parameter.name);
@@ -261,6 +262,12 @@ export class JSONDistributionFactory {
       };
       formats.push(format);
     }
+    if (downloadableFile != null) {
+      const format = ObjectAccessUtility.getObjectValueString(downloadableFile, 'format');
+      if (format.trim() !== '' && downloadUrl !== '') {
+        formats.push(SimpleDistributionFormat.make(format, format, format, downloadUrl, 'file'));
+      }
+    }
     summary.getFormats().splice(0, summary.getFormats().length, ...formats);
     const webServiceTemporalCoverage = webService == null ? null
       : ObjectAccessUtility.getObjectValue<Record<string, unknown>>(webService, 'temporal_coverage', false);
@@ -276,7 +283,7 @@ export class JSONDistributionFactory {
     const endpoint = webService != null
       ? ObjectAccessUtility.getObjectValueString(webService, webService.type === 'WFS' ? 'get_feature_template_url'
         : webService.type === 'WMS' || webService.type === 'WMTS' ? 'capabilities_url' : 'template_url', false, '')
-      : downloadableFile != null ? ObjectAccessUtility.getObjectValueString(downloadableFile, 'url', false, '') : '';
+      : downloadUrl;
     const normalizedDetails: Record<string, unknown> = {
       id: distributionId,
       datasetMetadata: {
@@ -300,7 +307,7 @@ export class JSONDistributionFactory {
       license: ObjectAccessUtility.getObjectValueString(distribution, 'license', false, ''),
       type,
       endpoint,
-      downloadURL: downloadableFile == null ? '' : ObjectAccessUtility.getObjectValueString(downloadableFile, 'url', false, ''),
+      downloadURL: downloadUrl,
       availableFormats: [],
       serviceEndpoint: endpoint,
       serviceName: webService == null ? '' : ObjectAccessUtility.getObjectValueString(webService, 'name', false, ''),

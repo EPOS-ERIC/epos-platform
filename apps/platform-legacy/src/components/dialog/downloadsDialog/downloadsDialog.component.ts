@@ -808,13 +808,15 @@ export class DownloadsDialogComponent implements OnInit, AfterViewInit, AfterCon
    */
   private getServiceTableData(): void {
 
-    if (this.onlyDownload && this.distributionFormat.length === 0) {
-      const url = this.distributionDetails.getDownloadURL();
+    const fileFormat = this.distributionFormat.find(format => format.getType() === 'file');
+    if (this.onlyDownload && (fileFormat != null || this.distributionFormat.length === 0)) {
+      const url = fileFormat?.getUrl() ?? this.distributionDetails.getDownloadURL();
       if (url) {
+        const format = fileFormat?.getOriginalFormat() ?? '';
         this.dataSource.data.push({
           name: this.getFilenameFromUrl(url),
-          format: '',
-          originalFormat: '',
+          format,
+          originalFormat: format,
           position: 0,
           url,
           type: 'file',
