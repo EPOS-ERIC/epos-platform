@@ -4,6 +4,7 @@ import { ParameterProperty } from './parameterProperty.enum';
 
 export interface ParameterDefinition extends Parameter {
   label: string;
+  position?: number;
   property: ParameterProperty;
   type: ParameterType;
   optional: boolean;

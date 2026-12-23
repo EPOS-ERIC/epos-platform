@@ -22,6 +22,7 @@ export class SimpleParameterDefinition implements ParameterDefinition {
     public readonly readOnlyValue: string,
     public readonly multipleValue: string,
     defaultValue: null | string,
+    public readonly position?: number,
   ) {
     // ensure a default value set, defaulted to empty string
     this.defaultValue = (null != defaultValue) ? defaultValue : (type === ParameterType.BOOLEAN ? 'false' : '');
@@ -55,6 +56,7 @@ export class SimpleParameterDefinition implements ParameterDefinition {
     readOnlyValue: string,
     multipleValue: string,
     defaultValue: null | string,
+    position?: number,
   ): SimpleParameterDefinition {
     // create param
     return new SimpleParameterDefinition(
@@ -72,6 +74,7 @@ export class SimpleParameterDefinition implements ParameterDefinition {
       readOnlyValue,
       multipleValue,
       defaultValue,
+      position,
     );
   }
 

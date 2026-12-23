@@ -298,6 +298,9 @@ export class DataConfigurationComponent implements OnInit, AfterViewInit {
     const otherParams = this.parameterDefinitions.getOtherParameters();
     this.otherParameters = ((null != otherParams) ? otherParams : [])
       .sort((a: ParameterDefinition, b: ParameterDefinition) => {
+        if (a.position !== b.position) {
+          return (a.position ?? Infinity) - (b.position ?? Infinity);
+        }
         if (a.optional !== b.optional) {
           return (a.optional ? 1 : -1);
         } else {
