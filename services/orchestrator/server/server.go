@@ -94,7 +94,7 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 		}
 	}
 
-	router := NewRouter(baseLog, identitySvc, scientificMetadataClient, contactRequestSender, dataAccessorClient, converterClient, portalConfiguratorSvc, authService, cfg.Server.CORSAllowOrigin, cfg.Server.RequestTimeout, organizationSvc, worker, chatService, mcpServer, capabilities)
+	router := NewRouter(baseLog, identitySvc, scientificMetadataClient, contactRequestSender, dataAccessorClient, converterClient, portalConfiguratorSvc, authService, cfg.Server.CORSAllowOrigin, cfg.Server.RequestTimeout, cfg.Chat.Timeout, organizationSvc, worker, chatService, mcpServer, capabilities)
 
 	// WriteTimeout stays disabled because distribution downloads stream large responses.
 	srv := &http.Server{

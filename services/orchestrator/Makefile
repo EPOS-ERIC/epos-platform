@@ -5,7 +5,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || git rev-p
 BUILDFLAGS = -trimpath
 LDFLAGS = -s -w -X main.version=$(VERSION)
 
-build:
+build: generate
 	CGO_ENABLED=0 go build $(BUILDFLAGS) -ldflags "$(LDFLAGS)" -o $(BIN) .
 
 docker: build
@@ -25,7 +25,7 @@ fix:
 	go fix ./...
 
 generate:
-	go generate .
+	go generate ./...
 
 ORCHESTRATOR_SERVER_GEN_DIR := gen/orchestratorapi
 clean:

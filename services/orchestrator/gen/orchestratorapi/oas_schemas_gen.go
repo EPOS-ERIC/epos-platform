@@ -319,6 +319,7 @@ func (s *BooleanParameter) SetDefault(val OptNilBool) {
 	s.Default = val
 }
 
+// True/false input. A null default means the Platform must not assume either value.
 // Ref: #/components/schemas/BooleanParameterDraft
 type BooleanParameterDraft struct {
 	ResourceID  OptUUID                   `json:"resource_id"`
@@ -3069,33 +3070,57 @@ func (s *DatasetDiscoveryItemType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/DatasetDraftMetadata
 type DatasetDraftMetadata struct {
-	Title              string                          `json:"title"`
-	Description        string                          `json:"description"`
-	Keywords           []Keyword                       `json:"keywords"`
-	DataSource         []url.URL                       `json:"data_source"`
+	// Human-readable catalogue name for the dataset.
+	Title string `json:"title"`
+	// What the dataset contains; describe the data.
+	Description string    `json:"description"`
+	Keywords    []Keyword `json:"keywords"`
+	// URLs identifying source material for the dataset. These are not distribution access endpoints.
+	DataSource []url.URL `json:"data_source"`
+	// How often the dataset is updated. This is separate from the Backoffice draft or publication status.
 	AccrualPeriodicity OptNilDatasetAccrualPeriodicity `json:"accrual_periodicity"`
 	// Absolute HTTP(S) URL with a host.
-	QualityAnnotation         OptNilURI         `json:"quality_annotation"`
-	ConformsTo                OptNilString      `json:"conforms_to"`
-	Provenance                OptNilString      `json:"provenance"`
-	Type                      OptNilDatasetType `json:"type"`
-	Version                   OptNilString      `json:"version"`
-	SpatialResolutionInMeters OptNilFloat64     `json:"spatial_resolution_in_meters"`
+	QualityAnnotation OptNilURI `json:"quality_annotation"`
+	// URI or identifier of a standard or specification the dataset conforms to.
+	ConformsTo OptNilString `json:"conforms_to"`
+	// Information about the dataset's origin or production history.
+	Provenance OptNilString `json:"provenance"`
+	// Broad kind of dataset; choose the closest supported dataset type.
+	Type OptNilDatasetType `json:"type"`
+	// Version assigned to the dataset's data by its owner; not the Backoffice resource revision.
+	Version OptNilString `json:"version"`
+	// Approximate spatial resolution of the dataset in meters.
+	SpatialResolutionInMeters OptNilFloat64 `json:"spatial_resolution_in_meters"`
 	// Resolution in seconds.
-	TemporalResolution OptNilFloat64            `json:"temporal_resolution"`
-	AccessRight        OptNilDatasetAccessRight `json:"access_right"`
-	Distributions      []DistributionDraft      `json:"distributions"`
+	TemporalResolution OptNilFloat64 `json:"temporal_resolution"`
+	// Whether the dataset is public or restricted. This does not publish the draft or grant Backoffice
+	// permissions.
+	AccessRight OptNilDatasetAccessRight `json:"access_right"`
+	// Ways users can access the dataset, such as a web service or downloadable file. A distribution is not
+	// the dataset itself.
+	Distributions []DistributionDraft `json:"distributions"`
 	// WKT POINT or POLYGON geometry in EPSG:4326.
-	SpatialCoverage  OptNilString        `json:"spatial_coverage"`
+	SpatialCoverage OptNilString `json:"spatial_coverage"`
+	// Calendar date range represented by the dataset, in UTC. Use geological_temporal_coverage instead,
+	// not both.
 	TemporalCoverage OptTemporalCoverage `json:"temporal_coverage"`
 	// Mutually exclusive with temporal_coverage.
 	GeologicalTemporalCoverage OptGeologicalTemporalCoverage `json:"geological_temporal_coverage"`
-	PersistentIdentifiers      []VersionedIdentifierInput    `json:"persistent_identifiers"`
-	ContactPoints              []uuid.UUID                   `json:"contact_points"`
-	Providers                  []uuid.UUID                   `json:"providers"`
-	Categories                 []uuid.UUID                   `json:"categories"`
-	Created                    OptNilDateTime                `json:"created"`
-	Updated                    OptNilDateTime                `json:"updated"`
+	// Stable external identifiers for the dataset, each recorded as a scheme and value.
+	PersistentIdentifiers []VersionedIdentifierInput `json:"persistent_identifiers"`
+	// IDs of existing people or organizations users can contact about this dataset. Select catalogue
+	// entries; do not invent IDs.
+	ContactPoints []uuid.UUID `json:"contact_points"`
+	// IDs of existing organizations responsible for producing the dataset. These differ from a web
+	// service's provider.
+	Providers []uuid.UUID `json:"providers"`
+	// IDs of existing group categories describing the dataset's subject. Select catalogue entries; do not
+	// invent IDs.
+	Categories []uuid.UUID `json:"categories"`
+	// Date and time the dataset was first created.
+	Created OptNilDateTime `json:"created"`
+	// Date and time the dataset was most recently changed.
+	Updated OptNilDateTime `json:"updated"`
 }
 
 // GetTitle returns the value of Title.
@@ -4129,6 +4154,8 @@ func (s *DateTimeParameter) SetLayout(val OptNilString) {
 	s.Layout = val
 }
 
+// Date/time input. Values are UTC timestamps; layout controls how the value is serialized for the
+// endpoint.
 // Ref: #/components/schemas/DateTimeParameterDraft
 type DateTimeParameterDraft struct {
 	ResourceID  OptUUID                    `json:"resource_id"`
@@ -4145,7 +4172,8 @@ type DateTimeParameterDraft struct {
 	Minimum     OptNilDateTime             `json:"minimum"`
 	Maximum     OptNilDateTime             `json:"maximum"`
 	Default     OptNilDateTime             `json:"default"`
-	Layout      OptNilString               `json:"layout"`
+	// Date/time serialization layout expected by the endpoint.
+	Layout OptNilString `json:"layout"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -5729,6 +5757,8 @@ func (s *DistributionConversionRelation) SetDistributionID(val uuid.UUID) {
 	s.DistributionID = val
 }
 
+// One way users can access a dataset: through a web service or a downloadable file. This is separate
+// from the dataset's descriptive metadata.
 // Ref: #/components/schemas/DistributionDraft
 // DistributionDraft represents sum type.
 type DistributionDraft struct {
@@ -6085,11 +6115,15 @@ func (s *DownloadableFileDistribution) SetDownloadableFile(val DownloadableFile)
 	s.DownloadableFile = val
 }
 
+// Dataset access option whose URL points directly to a downloadable file.
 // Ref: #/components/schemas/DownloadableFileDistributionDraft
 type DownloadableFileDistributionDraft struct {
-	ResourceID       OptUUID                               `json:"resource_id"`
-	Title            string                                `json:"title"`
-	Description      OptString                             `json:"description"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Short name that distinguishes this file access option from other distributions.
+	Title string `json:"title"`
+	// What the downloadable file contains and any important limits or prerequisites.
+	Description OptString `json:"description"`
+	// License or terms applying to this distribution.
 	License          OptNilString                          `json:"license"`
 	Type             DownloadableFileDistributionDraftType `json:"type"`
 	ByteSize         OptNilInt64                           `json:"byte_size"`
@@ -6688,23 +6722,40 @@ func (s *DynamicWebService) SetSupportsTemporalRange(val bool) {
 // Merged schema.
 // Ref: #/components/schemas/DynamicWebServiceDraft
 type DynamicWebServiceDraft struct {
-	ResourceID OptUUID                        `json:"resource_id"`
-	VisibleOn  OptNilWebServiceVisibleOnArray `json:"visible_on"`
-	Provider   OptUUID                        `json:"provider"`
-	// Absolute HTTP(S) URL with a host.
-	DocumentationURI OptURI           `json:"documentation_uri"`
-	ContactPoints    []uuid.UUID      `json:"contact_points"`
-	TemplateURL      string           `json:"template_url"`
-	Method           WebServiceMethod `json:"method"`
-	Parameters       []ParameterDraft `json:"parameters"`
-	BodyContentType  OptString        `json:"body_content_type"`
-	BodyTemplate     OptString        `json:"body_template"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Platform views where this service should be offered. This controls presentation, not the service
+	// response or its conversion.
+	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
+	// ID of the existing organization responsible for providing this service; distinct from the dataset
+	// provider.
+	Provider OptUUID `json:"provider"`
+	// Public HTTP(S) documentation for this service.
+	DocumentationURI OptURI `json:"documentation_uri"`
+	// IDs of existing contacts for questions about this service. Select catalogue entries; do not invent
+	// IDs.
+	ContactPoints []uuid.UUID `json:"contact_points"`
+	// Service endpoint URL. Put path placeholders here; configure query and header inputs separately as
+	// parameters.
+	TemplateURL string `json:"template_url"`
+	// HTTP method required by the endpoint. Request bodies are supported only with POST or PUT.
+	Method WebServiceMethod `json:"method"`
+	// Inputs sent with the request. Match each name, location, type, and constraints to the service
+	// contract.
+	Parameters []ParameterDraft `json:"parameters"`
+	// Media type of the request body.
+	BodyContentType OptString `json:"body_content_type"`
+	// Request body content with placeholders for body_parameters. Substituted values must produce content
+	// accepted by the endpoint.
+	BodyTemplate OptString `json:"body_template"`
 	// Defaults to true when a request body is configured. Must be omitted when no body is configured.
 	// Optional bodies are omitted only when unresolved and no child values were supplied.
-	BodyRequired   OptBool                    `json:"body_required"`
-	BodyParameters []ScalarParameterDraft     `json:"body_parameters"`
-	Format         string                     `json:"format"`
-	Type           DynamicWebServiceDraftType `json:"type"`
+	BodyRequired OptBool `json:"body_required"`
+	// Scalar inputs substituted into body_template; they are not sent as separate query, path, or header
+	// parameters.
+	BodyParameters []ScalarParameterDraft `json:"body_parameters"`
+	// Media type returned by the endpoint.
+	Format string                     `json:"format"`
+	Type   DynamicWebServiceDraftType `json:"type"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -7132,6 +7183,7 @@ func (s *FloatParameter) SetEnum(val []FloatEnumOption) {
 	s.Enum = val
 }
 
+// Decimal-number input. Minimum, maximum, enum, and default values must match the endpoint contract.
 // Ref: #/components/schemas/FloatParameterDraft
 type FloatParameterDraft struct {
 	ResourceID     OptUUID                 `json:"resource_id"`
@@ -8926,23 +8978,40 @@ func (s *HttpWebService) SetSupportsTemporalRange(val bool) {
 // Merged schema.
 // Ref: #/components/schemas/HttpWebServiceDraft
 type HttpWebServiceDraft struct {
-	ResourceID OptUUID                        `json:"resource_id"`
-	VisibleOn  OptNilWebServiceVisibleOnArray `json:"visible_on"`
-	Provider   OptUUID                        `json:"provider"`
-	// Absolute HTTP(S) URL with a host.
-	DocumentationURI OptURI           `json:"documentation_uri"`
-	ContactPoints    []uuid.UUID      `json:"contact_points"`
-	TemplateURL      string           `json:"template_url"`
-	Method           WebServiceMethod `json:"method"`
-	Parameters       []ParameterDraft `json:"parameters"`
-	BodyContentType  OptString        `json:"body_content_type"`
-	BodyTemplate     OptString        `json:"body_template"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Platform views where this service should be offered. This controls presentation, not the service
+	// response or its conversion.
+	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
+	// ID of the existing organization responsible for providing this service; distinct from the dataset
+	// provider.
+	Provider OptUUID `json:"provider"`
+	// Public HTTP(S) documentation for this service.
+	DocumentationURI OptURI `json:"documentation_uri"`
+	// IDs of existing contacts for questions about this service. Select catalogue entries; do not invent
+	// IDs.
+	ContactPoints []uuid.UUID `json:"contact_points"`
+	// Service endpoint URL. Put path placeholders here; configure query and header inputs separately as
+	// parameters.
+	TemplateURL string `json:"template_url"`
+	// HTTP method required by the endpoint. Request bodies are supported only with POST or PUT.
+	Method WebServiceMethod `json:"method"`
+	// Inputs sent with the request. Match each name, location, type, and constraints to the service
+	// contract.
+	Parameters []ParameterDraft `json:"parameters"`
+	// Media type of the request body.
+	BodyContentType OptString `json:"body_content_type"`
+	// Request body content with placeholders for body_parameters. Substituted values must produce content
+	// accepted by the endpoint.
+	BodyTemplate OptString `json:"body_template"`
 	// Defaults to true when a request body is configured. Must be omitted when no body is configured.
 	// Optional bodies are omitted only when unresolved and no child values were supplied.
-	BodyRequired   OptBool                 `json:"body_required"`
-	BodyParameters []ScalarParameterDraft  `json:"body_parameters"`
-	Format         string                  `json:"format"`
-	Type           HttpWebServiceDraftType `json:"type"`
+	BodyRequired OptBool `json:"body_required"`
+	// Scalar inputs substituted into body_template; they are not sent as separate query, path, or header
+	// parameters.
+	BodyParameters []ScalarParameterDraft `json:"body_parameters"`
+	// Media type returned by the endpoint.
+	Format string                  `json:"format"`
+	Type   HttpWebServiceDraftType `json:"type"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -9433,6 +9502,7 @@ func (s *IntegerParameter) SetEnum(val []IntegerEnumOption) {
 	s.Enum = val
 }
 
+// Whole-number input. Minimum, maximum, enum, and default values must match the endpoint contract.
 // Ref: #/components/schemas/IntegerParameterDraft
 type IntegerParameterDraft struct {
 	ResourceID     OptUUID                   `json:"resource_id"`
@@ -10273,7 +10343,8 @@ func (s *MainMenuItemAction) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ManagedConversionPlugin
 type ManagedConversionPlugin struct {
-	ID          uuid.UUID         `json:"id"`
+	ID uuid.UUID `json:"id"`
+	// Exact layer name exposed by the WMTS provider.
 	Name        string            `json:"name"`
 	Description string            `json:"description"`
 	Repository  string            `json:"repository"`
@@ -13727,6 +13798,14 @@ func NewTemplateParameterParameter(v TemplateParameter) Parameter {
 	return s
 }
 
+// Input sent with a web-service request. Name is the exact key expected by the endpoint; label is the
+// user-facing wording. Position controls display order. Location chooses PATH, QUERY, or HEADER for
+// top-level inputs. Required means a request value must resolve; a configured default is used when the
+// user supplies none. Read-only values are still sent but users cannot change them in the Platform.
+// Multiple values and explode apply only where the parameter type and location support them. A
+// semantic role connects recognized values to Platform behavior; it does not change the request key or
+// guarantee the endpoint's meaning. TEMPLATE combines nested scalar inputs into one request value;
+// nested inputs have no independent location.
 // Ref: #/components/schemas/ParameterDraft
 // ParameterDraft represents sum type.
 type ParameterDraft struct {
@@ -16416,6 +16495,9 @@ func NewDateTimeScalarParameterScalarParameter(v DateTimeScalarParameter) Scalar
 	return s
 }
 
+// Typed value substituted into a request-body or TEMPLATE expression. Name must match the
+// corresponding placeholder. Scalar parameters do not have a request location; they are substituted
+// into the parent template.
 // Ref: #/components/schemas/ScalarParameterDraft
 // ScalarParameterDraft represents sum type.
 type ScalarParameterDraft struct {
@@ -16747,21 +16829,31 @@ func (s *SoftwareApplicationDiscoveryItemType) UnmarshalText(data []byte) error 
 
 // Ref: #/components/schemas/SoftwareApplicationDraftMetadata
 type SoftwareApplicationDraftMetadata struct {
-	Name        string       `json:"name"`
-	Description string       `json:"description"`
-	Keywords    []Keyword    `json:"keywords"`
-	License     OptNilString `json:"license"`
-	Version     OptNilString `json:"version"`
-	// Absolute HTTP(S) URL with a host.
-	DownloadURL     OptURI       `json:"download_url"`
-	Requirements    OptNilString `json:"requirements"`
+	// Human-readable name of the software application users can download or run.
+	Name string `json:"name"`
+	// What the application does.
+	Description string    `json:"description"`
+	Keywords    []Keyword `json:"keywords"`
+	// License or usage terms applying to this application.
+	License OptNilString `json:"license"`
+	// Release identifier for the application.
+	Version OptNilString `json:"version"`
+	// Direct HTTP(S) link to the application package or installer.
+	DownloadURL OptURI `json:"download_url"`
+	// Prerequisites for installing or running the application.
+	Requirements OptNilString `json:"requirements"`
+	// Operating systems on which this application is supported; use recognizable names.
 	OperatingSystem OptNilString `json:"operating_system"`
-	// Absolute HTTP(S) URL with a host.
-	MainEntityOfPage OptURI                     `json:"main_entity_of_page"`
-	Creators         []uuid.UUID                `json:"creators"`
-	Identifiers      []VersionedIdentifierInput `json:"identifiers"`
-	Categories       []uuid.UUID                `json:"categories"`
-	ContactPoints    []uuid.UUID                `json:"contact_points"`
+	// Public HTTP(S) information page for the application.
+	MainEntityOfPage OptURI `json:"main_entity_of_page"`
+	// IDs of existing organizations that created the application. Select catalogue entries; do not invent
+	// IDs.
+	Creators    []uuid.UUID                `json:"creators"`
+	Identifiers []VersionedIdentifierInput `json:"identifiers"`
+	// IDs of existing group categories describing the application's subject or purpose.
+	Categories []uuid.UUID `json:"categories"`
+	// IDs of existing people or organizations users can contact about the application.
+	ContactPoints []uuid.UUID `json:"contact_points"`
 }
 
 // GetName returns the value of Name.
@@ -17250,22 +17342,35 @@ func (s *SoftwareSourceCodeDiscoveryItemType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/SoftwareSourceCodeDraftMetadata
 type SoftwareSourceCodeDraftMetadata struct {
-	Name        string    `json:"name"`
+	// Human-readable name of the source-code project or codebase.
+	Name string `json:"name"`
+	// What the code does and what it is used to build or run.
 	Description string    `json:"description"`
 	Keywords    []Keyword `json:"keywords"`
-	// Absolute HTTP(S) URL with a host.
-	Repository           OptURI       `json:"repository"`
-	ProgrammingLanguage  OptString    `json:"programming_language"`
-	License              OptNilString `json:"license"`
+	// Direct HTTP(S) URL to the source-code repository users can inspect or clone; distinct from a project
+	// information page.
+	Repository OptURI `json:"repository"`
+	// Programming language or languages used by the code.
+	ProgrammingLanguage OptString `json:"programming_language"`
+	// License or usage terms applying to the source code.
+	License OptNilString `json:"license"`
+	// Software packages.
 	SoftwareRequirements OptNilString `json:"software_requirements"`
-	RuntimePlatform      OptNilString `json:"runtime_platform"`
-	// Absolute HTTP(S) URL with a host.
-	MainEntityOfPage OptURI                     `json:"main_entity_of_page"`
-	Version          OptNilString               `json:"version"`
-	Creators         []uuid.UUID                `json:"creators"`
-	Identifiers      []VersionedIdentifierInput `json:"identifiers"`
-	Categories       []uuid.UUID                `json:"categories"`
-	ContactPoints    []uuid.UUID                `json:"contact_points"`
+	// Runtime.
+	RuntimePlatform OptNilString `json:"runtime_platform"`
+	// Public HTTP(S) information page for the source-code project.
+	MainEntityOfPage OptURI `json:"main_entity_of_page"`
+	// Release identifier assigned to the source code.
+	Version OptNilString `json:"version"`
+	// IDs of existing organizations that created the source code. Select catalogue entries; do not invent
+	// IDs.
+	Creators    []uuid.UUID                `json:"creators"`
+	Identifiers []VersionedIdentifierInput `json:"identifiers"`
+	// IDs of existing group categories describing the source code's subject or purpose.
+	Categories []uuid.UUID `json:"categories"`
+	// IDs of existing people or organizations users can contact about the source code, repository, or
+	// build process.
+	ContactPoints []uuid.UUID `json:"contact_points"`
 }
 
 // GetName returns the value of Name.
@@ -17819,23 +17924,26 @@ func (s *StringParameter) SetPattern(val OptNilString) {
 	s.Pattern = val
 }
 
+// Text input. Use pattern to constrain syntax and enum to offer a finite set of accepted values.
 // Ref: #/components/schemas/StringParameterDraft
 type StringParameterDraft struct {
-	ResourceID     OptUUID                  `json:"resource_id"`
-	Kind           StringParameterDraftKind `json:"kind"`
-	Position       int32                    `json:"position"`
-	Name           string                   `json:"name"`
-	Label          string                   `json:"label"`
-	Description    OptNilString             `json:"description"`
-	Required       bool                     `json:"required"`
-	Role           OptNilParameterRole      `json:"role"`
-	Location       ParameterLocation        `json:"location"`
-	Explode        bool                     `json:"explode"`
-	MultipleValues bool                     `json:"multiple_values"`
-	ReadOnly       bool                     `json:"read_only"`
-	Default        OptNilStringArray        `json:"default"`
-	Enum           []StringEnumOption       `json:"enum"`
-	Pattern        OptNilString             `json:"pattern"`
+	ResourceID OptUUID                  `json:"resource_id"`
+	Kind       StringParameterDraftKind `json:"kind"`
+	Position   int32                    `json:"position"`
+	// Exact layer name exposed by the WMS provider.
+	Name           string              `json:"name"`
+	Label          string              `json:"label"`
+	Description    OptNilString        `json:"description"`
+	Required       bool                `json:"required"`
+	Role           OptNilParameterRole `json:"role"`
+	Location       ParameterLocation   `json:"location"`
+	Explode        bool                `json:"explode"`
+	MultipleValues bool                `json:"multiple_values"`
+	ReadOnly       bool                `json:"read_only"`
+	Default        OptNilStringArray   `json:"default"`
+	Enum           []StringEnumOption  `json:"enum"`
+	// Regular expression restricting text values to the endpoint's accepted syntax.
+	Pattern OptNilString `json:"pattern"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -18571,6 +18679,8 @@ func (s *TemplateParameter) SetParameters(val []ScalarParameter) {
 	s.Parameters = val
 }
 
+// Combines nested scalar inputs into one request value, for example a comma-separated bounding box.
+// Placeholders must match nested parameter names exactly.
 // Ref: #/components/schemas/TemplateParameterDraft
 type TemplateParameterDraft struct {
 	ResourceID  OptUUID                    `json:"resource_id"`
@@ -19303,11 +19413,15 @@ func (s *VersionedIdentifier) SetValue(val string) {
 	s.Value = val
 }
 
+// External identifier attached to a versioned resource. The scheme and identifier value together
+// identify the resource.
 // Ref: #/components/schemas/VersionedIdentifierInput
 type VersionedIdentifierInput struct {
 	ResourceID OptUUID `json:"resource_id"`
-	Type       string  `json:"type"`
-	Value      string  `json:"value"`
+	// Identifier scheme.
+	Type string `json:"type"`
+	// Identifier issued under the selected scheme.
+	Value string `json:"value"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -19715,15 +19829,20 @@ func (s *WebServiceDistribution) SetWebService(val DatasetWebService) {
 	s.WebService = val
 }
 
+// Dataset access option backed by an API or OGC web service.
 // Ref: #/components/schemas/WebServiceDistributionDraft
 type WebServiceDistributionDraft struct {
-	ResourceID  OptUUID                         `json:"resource_id"`
-	Title       string                          `json:"title"`
-	Description OptString                       `json:"description"`
-	License     OptNilString                    `json:"license"`
-	Type        WebServiceDistributionDraftType `json:"type"`
-	ByteSize    OptNilInt64                     `json:"byte_size"`
-	WebService  WebServiceDraft                 `json:"web_service"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Short name that distinguishes this access option from the dataset and its other distributions.
+	Title string `json:"title"`
+	// What users can access through this distribution and any important limits or prerequisites.
+	Description OptString `json:"description"`
+	// License or terms applying to this distribution.
+	License OptNilString                    `json:"license"`
+	Type    WebServiceDistributionDraftType `json:"type"`
+	// File size in bytes; leave unset when unknown.
+	ByteSize   OptNilInt64     `json:"byte_size"`
+	WebService WebServiceDraft `json:"web_service"`
 }
 
 // GetResourceID returns the value of ResourceID.
@@ -19864,9 +19983,10 @@ func (s *WebServiceDistributionType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Every service configuration must produce a default request without caller-supplied values. Required
-// scalar parameters, including template children and body parameters, must have defaults. Active
-// templates must render with those defaults.
+// Describes a web service used to access a dataset. Choose the configuration matching the actual
+// service protocol. Every service configuration must produce a default request without caller-supplied
+// values. Required scalar parameters, including template children and body parameters, must have
+// defaults. Active templates must render with those defaults.
 // Ref: #/components/schemas/WebServiceDraft
 // WebServiceDraft represents sum type.
 type WebServiceDraft struct {
@@ -20380,20 +20500,29 @@ func (s *WfsWebService) SetSupportsTemporalRange(val bool) {
 // Merged schema.
 // Ref: #/components/schemas/WfsWebServiceDraft
 type WfsWebServiceDraft struct {
-	ResourceID OptUUID                        `json:"resource_id"`
-	VisibleOn  OptNilWebServiceVisibleOnArray `json:"visible_on"`
-	Provider   OptUUID                        `json:"provider"`
-	// Absolute HTTP(S) URL with a host.
-	DocumentationURI OptURI                 `json:"documentation_uri"`
-	ContactPoints    []uuid.UUID            `json:"contact_points"`
-	Type             WfsWebServiceDraftType `json:"type"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Platform views where this service should be offered. This controls presentation, not the service
+	// response or its conversion.
+	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
+	// ID of the existing organization responsible for providing this service; distinct from the dataset
+	// provider.
+	Provider OptUUID `json:"provider"`
+	// Public HTTP(S) documentation for this service.
+	DocumentationURI OptURI `json:"documentation_uri"`
+	// IDs of existing contacts for questions about this service. Select catalogue entries; do not invent
+	// IDs.
+	ContactPoints []uuid.UUID            `json:"contact_points"`
+	Type          WfsWebServiceDraftType `json:"type"`
 	// Absolute HTTP(S) GetFeature URL. Placeholders are allowed only in the path; nonstandard provider
 	// query parameters are retained.
-	GetFeatureTemplateURL string                    `json:"get_feature_template_url"`
-	Version               WfsWebServiceDraftVersion `json:"version"`
-	FeatureTypes          []string                  `json:"feature_types"`
-	DefaultFeatureType    string                    `json:"default_feature_type"`
-	// Provider's native format when no FORMAT role is configured.
+	GetFeatureTemplateURL string `json:"get_feature_template_url"`
+	// WFS protocol version supported by the endpoint.
+	Version WfsWebServiceDraftVersion `json:"version"`
+	// Feature type names exposed by the service, copied exactly from its capabilities or documentation.
+	FeatureTypes []string `json:"feature_types"`
+	// Initial feature type for the Platform; must exactly match one entry in feature_types.
+	DefaultFeatureType string `json:"default_feature_type"`
+	// Response media type requested when no parameter with the FORMAT role supplies a format.
 	Format string `json:"format"`
 	// Optional WFS and provider parameters. A query parameter named outputFormat must use the FORMAT role.
 	Parameters []ParameterDraft `json:"parameters"`
@@ -20553,6 +20682,7 @@ func (s *WfsWebServiceDraftType) UnmarshalText(data []byte) error {
 	}
 }
 
+// WFS protocol version supported by the endpoint.
 type WfsWebServiceDraftVersion string
 
 const (
@@ -20740,7 +20870,8 @@ func (s *WmsLayer) SetStyles(val []string) {
 // Ref: #/components/schemas/WmsLayerDraft
 type WmsLayerDraft struct {
 	ResourceID OptUUID `json:"resource_id"`
-	Name       string  `json:"name"`
+	// Exact layer name exposed by the WMS provider.
+	Name string `json:"name"`
 	// Default configured style. Empty string uses the provider default.
 	DefaultStyle string `json:"default_style"`
 	// Allowed styles in display order. Empty string uses the provider default; a single style fixes
@@ -20958,21 +21089,28 @@ func (s *WmsWebService) SetGetFeatureInfoParameters(val []Parameter) {
 // Merged schema.
 // Ref: #/components/schemas/WmsWebServiceDraft
 type WmsWebServiceDraft struct {
-	ResourceID OptUUID                        `json:"resource_id"`
-	VisibleOn  OptNilWebServiceVisibleOnArray `json:"visible_on"`
-	Provider   OptUUID                        `json:"provider"`
-	// Absolute HTTP(S) URL with a host.
-	DocumentationURI OptURI                 `json:"documentation_uri"`
-	ContactPoints    []uuid.UUID            `json:"contact_points"`
-	Type             WmsWebServiceDraftType `json:"type"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Platform views where this service should be offered. This controls presentation, not the service
+	// response or its conversion.
+	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
+	// ID of the existing organization responsible for providing this service; distinct from the dataset
+	// provider.
+	Provider OptUUID `json:"provider"`
+	// Public HTTP(S) documentation for this service.
+	DocumentationURI OptURI `json:"documentation_uri"`
+	// IDs of existing contacts for questions about this service. Select catalogue entries; do not invent
+	// IDs.
+	ContactPoints []uuid.UUID            `json:"contact_points"`
+	Type          WmsWebServiceDraftType `json:"type"`
 	// Absolute HTTP(S) capabilities URL, including provider query parameters.
 	CapabilitiesURL url.URL `json:"capabilities_url"`
-	// Must name one configured layer.
+	// Initial layer for Platform users; must name one configured layer.
 	DefaultLayer string `json:"default_layer"`
 	// Allowed layers in display order. A single layer fixes selection.
-	Layers               []WmsLayerDraft `json:"layers"`
-	TransparencyEditable bool            `json:"transparency_editable"`
-	// Fixed when transparency_editable is false.
+	Layers []WmsLayerDraft `json:"layers"`
+	// Whether Platform users can change map-image transparency.
+	TransparencyEditable bool `json:"transparency_editable"`
+	// Initial map transparency. Fixed when transparency_editable is false.
 	DefaultTransparency bool `json:"default_transparency"`
 	// Custom GetMap parameters. Standard WMS names are reserved, ignoring case.
 	GetMapParameters []ParameterDraft `json:"get_map_parameters"`
@@ -21431,18 +21569,28 @@ func (s *WmtsWebService) SetGetFeatureInfoParameters(val []Parameter) {
 // Merged schema.
 // Ref: #/components/schemas/WmtsWebServiceDraft
 type WmtsWebServiceDraft struct {
-	ResourceID OptUUID                        `json:"resource_id"`
-	VisibleOn  OptNilWebServiceVisibleOnArray `json:"visible_on"`
-	Provider   OptUUID                        `json:"provider"`
-	// Absolute HTTP(S) URL with a host.
-	DocumentationURI OptURI                  `json:"documentation_uri"`
-	ContactPoints    []uuid.UUID             `json:"contact_points"`
-	Type             WmtsWebServiceDraftType `json:"type"`
+	ResourceID OptUUID `json:"resource_id"`
+	// Platform views where this service should be offered. This controls presentation, not the service
+	// response or its conversion.
+	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
+	// ID of the existing organization responsible for providing this service; distinct from the dataset
+	// provider.
+	Provider OptUUID `json:"provider"`
+	// Public HTTP(S) documentation for this service.
+	DocumentationURI OptURI `json:"documentation_uri"`
+	// IDs of existing contacts for questions about this service. Select catalogue entries; do not invent
+	// IDs.
+	ContactPoints []uuid.UUID             `json:"contact_points"`
+	Type          WmtsWebServiceDraftType `json:"type"`
 	// Absolute HTTP(S) capabilities URL including provider query parameters.
-	CapabilitiesURL          url.URL          `json:"capabilities_url"`
-	DefaultLayer             string           `json:"default_layer"`
-	Layers                   []WmtsLayerDraft `json:"layers"`
-	GetTileParameters        []ParameterDraft `json:"get_tile_parameters"`
+	CapabilitiesURL url.URL `json:"capabilities_url"`
+	// Initial layer for Platform users; must match one configured layer name.
+	DefaultLayer string `json:"default_layer"`
+	// Layers users may access, in display order.
+	Layers []WmtsLayerDraft `json:"layers"`
+	// Additional parameters for WMTS GetTile requests.
+	GetTileParameters []ParameterDraft `json:"get_tile_parameters"`
+	// Additional parameters for WMTS GetFeatureInfo requests, independent of GetTile parameters.
 	GetFeatureInfoParameters []ParameterDraft `json:"get_feature_info_parameters"`
 }
 

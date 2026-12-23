@@ -38,6 +38,7 @@ func NewRouter(
 	authService *auth.Service,
 	corsAllowOrigin string,
 	requestTimeout time.Duration,
+	chatTimeout time.Duration,
 	organizationService *organizations.Service,
 	metadataSync *metadatasync.Worker,
 	chatService *chat.Service,
@@ -113,7 +114,13 @@ func NewRouter(
 
 	r.Group(func(r chi.Router) {
 		r.Use(func(next http.Handler) http.Handler {
-			return handlers.RequestTimeout(next, requestTimeout)
+			return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				timeout := requestTimeout
+				if req.Method == http.MethodPost && req.URL.Path == "/v1/chat/backoffice" {
+					timeout = chatTimeout
+				}
+				handlers.RequestTimeout(next, timeout).ServeHTTP(w, req)
+			})
 		})
 		r.Handle("/v1/mcp", mcpHTTPProtected)
 		r.Mount("/v1", generatedServer)
