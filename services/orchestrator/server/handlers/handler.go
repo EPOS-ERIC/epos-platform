@@ -20,6 +20,7 @@ import (
 	orchestratorapi "github.com/EPOS-ERIC/epos-platform/services/orchestrator/gen/orchestratorapi"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/identity"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/metadatasync"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/ogenvalidation"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/organizations"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/portalconfigurator"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/resource"
@@ -129,8 +130,8 @@ func applicationError(err error) *apperror.AppError {
 	}
 
 	if paramErr, ok := errors.AsType[*ogenerrors.DecodeParamError](err); ok {
-		target, fieldErr := validationLeaf(paramErr.Err, paramErr.Name)
-		return apperror.Field(target, validationDetail(fieldErr), err)
+		target, fieldErr := ogenvalidation.Leaf(paramErr.Err, paramErr.Name)
+		return apperror.Field(target, ogenvalidation.Detail(fieldErr), err)
 	}
 
 	requestErr, decodeRequest := errors.AsType[*ogenerrors.DecodeRequestError](err)
@@ -138,19 +139,19 @@ func applicationError(err error) *apperror.AppError {
 	if decodeRequest {
 		switch orchestratorapi.OperationName(requestErr.OperationName()) {
 		case orchestratorapi.AccessDistributionOperation, orchestratorapi.PrepareDistributionOperation:
-			bodyTarget = strings.Join(decodedBodyFields(err), ".")
+			bodyTarget = strings.Join(ogenvalidation.DecodeFields(err), ".")
 		}
 	}
 
 	validationErr, ok := errors.AsType[*validate.Error](err)
 	if ok && len(validationErr.Fields) > 0 {
-		target, fieldErr := validationLeaf(validationErr, bodyTarget)
-		return apperror.Field(target, validationDetail(fieldErr), err)
+		target, fieldErr := ogenvalidation.Leaf(validationErr, bodyTarget)
+		return apperror.Field(target, ogenvalidation.Detail(fieldErr), err)
 	}
 
 	_, decodeParams := errors.AsType[*ogenerrors.DecodeParamsError](err)
 	if decodeRequest || decodeParams {
-		if target := decodedURITarget(err); target != "" {
+		if target := ogenvalidation.URITarget(nil, err); target != "" {
 			return apperror.Field(target, "Value must be a valid URI.", err)
 		}
 		if bodyTarget != "" {
@@ -170,43 +171,4 @@ func applicationError(err error) *apperror.AppError {
 	default:
 		return apperror.Default(apperror.CodeInternal)
 	}
-}
-
-func validationLeaf(err error, target string) (string, error) {
-	validationErr, ok := errors.AsType[*validate.Error](err)
-	if !ok || len(validationErr.Fields) == 0 {
-		return target, err
-	}
-	field := validationErr.Fields[0]
-	switch {
-	case strings.HasPrefix(field.Name, "["):
-		target += field.Name
-	case target == "":
-		target = field.Name
-	default:
-		target += "." + field.Name
-	}
-	return validationLeaf(field.Error, target)
-}
-
-func validationDetail(err error) string {
-	if errors.Is(err, validate.ErrFieldRequired) {
-		return "Field is required."
-	}
-	if minLengthErr, ok := errors.AsType[*validate.MinLengthError](err); ok {
-		if minLengthErr.Len == 0 {
-			return "Field must not be blank."
-		}
-		return fmt.Sprintf("Must contain at least %d characters.", minLengthErr.MinLength)
-	}
-	if maxLengthErr, ok := errors.AsType[*validate.MaxLengthError](err); ok {
-		return fmt.Sprintf("Must contain no more than %d characters.", maxLengthErr.MaxLength)
-	}
-	if _, ok := errors.AsType[*validate.NoRegexMatchError](err); ok {
-		return "Value has an invalid format."
-	}
-	if _, ok := errors.AsType[*validate.DuplicateItemsError](err); ok {
-		return "Items must be unique."
-	}
-	return "Value is invalid."
 }

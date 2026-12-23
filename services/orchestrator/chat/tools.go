@@ -108,39 +108,35 @@ func bindDraftSchema(input any) (jsontext.Value, error) {
 }
 
 // callDraftTool separates model-correctable rejections from MCP call failures.
-func callDraftTool(ctx context.Context, session *sdk.ClientSession, draft jsontext.Value, calls []toolCall) (*sdk.CallToolResult, *apperror.AppError, error) {
-	args, rejection := draftToolArguments(draft, calls)
-	if rejection != nil {
+func callDraftTool(ctx context.Context, session *sdk.ClientSession, draft jsontext.Value, call toolCall) (*sdk.CallToolResult, string, error) {
+	args, rejection := draftToolArguments(draft, call)
+	if rejection != "" {
 		return nil, rejection, nil
 	}
 
 	result, err := session.CallTool(ctx, args)
 	if err != nil {
-		return nil, nil, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("call MCP draft tool: %w", err))
+		return nil, "", apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("call MCP draft tool: %w", err))
 	}
 
 	if result.IsError {
-		return nil, toolRejection(result), nil
+		var details []string
+		for _, content := range result.Content {
+			if text, ok := content.(*sdk.TextContent); ok && text.Text != "" {
+				details = append(details, text.Text)
+			}
+		}
+		return nil, strings.Join(details, "\n"), nil
 	}
 
-	return result, nil, nil
+	return result, "", nil
 }
 
 // draftToolArguments validates the model's single proposal call and binds the
 // original draft to its patch before invoking the MCP tool.
-// NOTE: this assumes the only available tool is `propose_draft_edits`
-func draftToolArguments(draft jsontext.Value, calls []toolCall) (*sdk.CallToolParams, *apperror.AppError) {
-	if len(calls) != 1 {
-		return nil, apperror.Field("tool_calls", "Send exactly one propose_draft_edits call containing all patch operations.", nil)
-	}
-
-	call := calls[0]
+func draftToolArguments(draft jsontext.Value, call toolCall) (*sdk.CallToolParams, string) {
 	if call.Type != "function" || call.Function.Name != mcp.ProposeDraftEditsName {
-		return nil, apperror.Field("tool_calls[0].function.name", "The only available tool is propose_draft_edits.", nil)
-	}
-
-	if call.ID == "" {
-		return nil, apperror.Field("tool_calls[0].id", "Tool call ID is required.", nil)
+		return nil, "the edit used the wrong tool; use propose_draft_edits for edits or ask_clarification for a question"
 	}
 
 	var args struct {
@@ -149,7 +145,7 @@ func draftToolArguments(draft jsontext.Value, calls []toolCall) (*sdk.CallToolPa
 
 	err := json.Unmarshal([]byte(call.Function.Arguments), &args, json.RejectUnknownMembers(true))
 	if err != nil {
-		return nil, apperror.Field("tool_calls[0].function.arguments", "Tool arguments must be a JSON object containing only patch.", err)
+		return nil, "the edit tool expects a JSON object containing only patch"
 	}
 
 	return &sdk.CallToolParams{
@@ -158,20 +154,5 @@ func draftToolArguments(draft jsontext.Value, calls []toolCall) (*sdk.CallToolPa
 			"draft": draft,
 			"patch": args.Patch,
 		},
-	}, nil
-}
-
-func toolRejection(result *sdk.CallToolResult) *apperror.AppError {
-	var details []string
-	for _, content := range result.Content {
-		if text, ok := content.(*sdk.TextContent); ok && text.Text != "" {
-			details = append(details, text.Text)
-		}
-	}
-
-	if len(details) == 0 {
-		return apperror.Field("patch", "The tool rejected the proposed patch.", nil)
-	}
-
-	return apperror.Field("patch", strings.Join(details, "\n"), nil)
+	}, ""
 }

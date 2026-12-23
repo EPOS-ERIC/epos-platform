@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	orchestratorapi "github.com/EPOS-ERIC/epos-platform/services/orchestrator/gen/orchestratorapi"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/ogenvalidation"
 	jsonpatch "github.com/evanphx/json-patch/v5"
 )
 
@@ -28,20 +29,21 @@ type draftOperation struct {
 // It does not update the draft or write to any platform service.
 func ProposeDraftEdits(draft, patch jsontext.Value) (DraftProposal, error) {
 	if err := validateDraft(draft); err != nil {
-		return DraftProposal{}, fmt.Errorf("invalid input draft: %w", err)
+		if target := ogenvalidation.URITarget(draft, err); target != "" {
+			return DraftProposal{}, fmt.Errorf("the original draft is invalid (%s): Value must be a valid URI", target)
+		}
+
+		return DraftProposal{}, fmt.Errorf("the original draft is invalid: %w", err)
 	}
 
 	var operations []draftOperation
-	if err := json.Unmarshal(patch, &operations); err != nil {
-		return DraftProposal{}, fmt.Errorf("decode JSON Patch: %w", err)
-	}
-	if operations == nil {
-		return DraftProposal{}, errors.New("patch must be an array")
+	if err := json.Unmarshal(patch, &operations); err != nil || operations == nil {
+		return DraftProposal{}, errors.New("the edit must contain an array of patch operations")
 	}
 
 	decoded, err := jsonpatch.DecodePatch(patch)
 	if err != nil {
-		return DraftProposal{}, fmt.Errorf("decode JSON Patch: %w", err)
+		return DraftProposal{}, errors.New("the patch could not be decoded")
 	}
 
 	options := jsonpatch.NewApplyOptions()
@@ -51,12 +53,16 @@ func ProposeDraftEdits(draft, patch jsontext.Value) (DraftProposal, error) {
 	for i, op := range operations {
 		candidate, err = applyDraftOperation(candidate, op, decoded[i:i+1], options)
 		if err != nil {
-			return DraftProposal{}, fmt.Errorf("patch operation %d at %q: %w", i, op.Path, err)
+			return DraftProposal{}, fmt.Errorf("patch operation %d: %w", i+1, err)
 		}
 	}
 
 	if err := validateDraft(candidate); err != nil {
-		return DraftProposal{}, fmt.Errorf("invalid patched draft: %w", err)
+		if target := ogenvalidation.URITarget(candidate, err); target != "" {
+			return DraftProposal{}, fmt.Errorf("the edited draft is invalid (%s): Value must be a valid URI", target)
+		}
+
+		return DraftProposal{}, fmt.Errorf("the edited draft is invalid: %w", err)
 	}
 
 	return DraftProposal{Patch: patch.Clone()}, nil
@@ -79,7 +85,7 @@ func validateDraft(data jsontext.Value) error {
 
 func applyDraftOperation(data jsontext.Value, op draftOperation, patch jsonpatch.Patch, options *jsonpatch.ApplyOptions) (jsontext.Value, error) {
 	if !op.Path.IsValid() || !strings.HasPrefix(string(op.Path), "/metadata/") {
-		return nil, errors.New("path must be a JSON Pointer below /metadata")
+		return nil, errors.New("the target must be a field inside the draft metadata")
 	}
 
 	switch op.Op {
@@ -89,8 +95,18 @@ func applyDraftOperation(data jsontext.Value, op draftOperation, patch jsonpatch
 		}
 	case "remove":
 	default:
-		return nil, fmt.Errorf("unsupported operation %q", op.Op)
+		return nil, errors.New("only add, remove, replace, and test are supported")
 	}
 
-	return patch.ApplyWithOptions(data, options)
+	updated, err := patch.ApplyWithOptions(data, options)
+	if err != nil {
+		if errors.Is(err, jsonpatch.ErrTestFailed) {
+			return nil, errors.New("the draft value did not match the test")
+		}
+
+		// The patch library's error can include the submitted path or value.
+		return nil, errors.New("the edit could not be applied at the requested path")
+	}
+
+	return updated, nil
 }

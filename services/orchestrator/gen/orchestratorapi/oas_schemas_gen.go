@@ -13253,6 +13253,52 @@ func (o OptReference) Or(d Reference) Reference {
 	return d
 }
 
+// NewOptResourceChatClarification returns new OptResourceChatClarification with value set to v.
+func NewOptResourceChatClarification(v ResourceChatClarification) OptResourceChatClarification {
+	return OptResourceChatClarification{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptResourceChatClarification is optional ResourceChatClarification.
+type OptResourceChatClarification struct {
+	Value ResourceChatClarification
+	Set   bool
+}
+
+// IsSet returns true if OptResourceChatClarification was set.
+func (o OptResourceChatClarification) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptResourceChatClarification) Reset() {
+	var v ResourceChatClarification
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptResourceChatClarification) SetTo(v ResourceChatClarification) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptResourceChatClarification) Get() (v ResourceChatClarification, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptResourceChatClarification) Or(d ResourceChatClarification) ResourceChatClarification {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptResourceVersionReference returns new OptResourceVersionReference with value set to v.
 func NewOptResourceVersionReference(v ResourceVersionReference) OptResourceVersionReference {
 	return OptResourceVersionReference{
@@ -15266,6 +15312,63 @@ type RequestResourceContactServiceUnavailable Problem
 
 func (*RequestResourceContactServiceUnavailable) requestResourceContactRes() {}
 
+// Answer choices for the question in message. The client also offers a free-text answer.
+// Ref: #/components/schemas/ResourceChatClarification
+type ResourceChatClarification struct {
+	// Select one option or send free text as the next user message. At most one option is recommended.
+	Options []ResourceChatClarificationOption `json:"options"`
+}
+
+// GetOptions returns the value of Options.
+func (s *ResourceChatClarification) GetOptions() []ResourceChatClarificationOption {
+	return s.Options
+}
+
+// SetOptions sets the value of Options.
+func (s *ResourceChatClarification) SetOptions(val []ResourceChatClarificationOption) {
+	s.Options = val
+}
+
+// Ref: #/components/schemas/ResourceChatClarificationOption
+type ResourceChatClarificationOption struct {
+	// Answer text sent as the next user message if selected.
+	Label string `json:"label"`
+	// Optional explanation of the choice.
+	Description OptString `json:"description"`
+	// Whether the assistant recommends this choice.
+	Recommended OptBool `json:"recommended"`
+}
+
+// GetLabel returns the value of Label.
+func (s *ResourceChatClarificationOption) GetLabel() string {
+	return s.Label
+}
+
+// GetDescription returns the value of Description.
+func (s *ResourceChatClarificationOption) GetDescription() OptString {
+	return s.Description
+}
+
+// GetRecommended returns the value of Recommended.
+func (s *ResourceChatClarificationOption) GetRecommended() OptBool {
+	return s.Recommended
+}
+
+// SetLabel sets the value of Label.
+func (s *ResourceChatClarificationOption) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetDescription sets the value of Description.
+func (s *ResourceChatClarificationOption) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetRecommended sets the value of Recommended.
+func (s *ResourceChatClarificationOption) SetRecommended(val OptBool) {
+	s.Recommended = val
+}
+
 // Ref: #/components/schemas/ResourceChatContext
 // ResourceChatContext represents sum type.
 type ResourceChatContext struct {
@@ -15624,17 +15727,23 @@ func (s *ResourceChatRequest) SetContext(val ResourceChatContext) {
 
 // Ref: #/components/schemas/ResourceChatResponse
 type ResourceChatResponse struct {
-	// Latest assistant reply.
-	Message string `json:"message"`
+	// Latest assistant reply or the question to ask when clarification is present.
+	Message       string                       `json:"message"`
+	Clarification OptResourceChatClarification `json:"clarification"`
 	// Ordered RFC 6902 operations validated against the draft supplied in this request. Apply all
-	// operations together to that draft. Omitted for replies without a proposal and for stored version
-	// context.
+	// operations together to that draft. Omitted for replies without a proposal, for clarification
+	// questions, and for stored version context.
 	Patch []ResourceChatPatchOperation `json:"patch"`
 }
 
 // GetMessage returns the value of Message.
 func (s *ResourceChatResponse) GetMessage() string {
 	return s.Message
+}
+
+// GetClarification returns the value of Clarification.
+func (s *ResourceChatResponse) GetClarification() OptResourceChatClarification {
+	return s.Clarification
 }
 
 // GetPatch returns the value of Patch.
@@ -15645,6 +15754,11 @@ func (s *ResourceChatResponse) GetPatch() []ResourceChatPatchOperation {
 // SetMessage sets the value of Message.
 func (s *ResourceChatResponse) SetMessage(val string) {
 	s.Message = val
+}
+
+// SetClarification sets the value of Clarification.
+func (s *ResourceChatResponse) SetClarification(val OptResourceChatClarification) {
+	s.Clarification = val
 }
 
 // SetPatch sets the value of Patch.
@@ -17940,8 +18054,10 @@ type StringParameterDraft struct {
 	Explode        bool                `json:"explode"`
 	MultipleValues bool                `json:"multiple_values"`
 	ReadOnly       bool                `json:"read_only"`
-	Default        OptNilStringArray   `json:"default"`
-	Enum           []StringEnumOption  `json:"enum"`
+	// Default text values; even a single value must be an array, such as ["MODEL"]. Use multiple entries
+	// only when the parameter supports multiple values.
+	Default OptNilStringArray  `json:"default"`
+	Enum    []StringEnumOption `json:"enum"`
 	// Regular expression restricting text values to the endpoint's accepted syntax.
 	Pattern OptNilString `json:"pattern"`
 }

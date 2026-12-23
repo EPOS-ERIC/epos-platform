@@ -112,8 +112,12 @@ func (s *Service) complete(ctx context.Context, messages []modelMessage, tools [
 			return modelMessage{}, completionError(errors.New("provider returned an invalid text reply"))
 		}
 	case "tool_calls":
-		if len(reply.Message.ToolCalls) == 0 || choice == "none" || len(tools) == 0 {
+		if len(reply.Message.ToolCalls) != 1 || choice == "none" || len(tools) == 0 {
 			return modelMessage{}, completionError(errors.New("provider returned an unexpected tool call"))
+		}
+
+		if reply.Message.ToolCalls[0].ID == "" {
+			return modelMessage{}, completionError(errors.New("provider returned a missing tool call ID"))
 		}
 	default:
 		return modelMessage{}, completionError(fmt.Errorf("provider did not complete its reply: %q", reply.FinishReason))

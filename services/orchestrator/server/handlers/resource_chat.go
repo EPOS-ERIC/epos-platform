@@ -45,6 +45,20 @@ func (h *ogenHandler) ResourceChat(ctx context.Context, req *orchestratorapi.Res
 	}
 
 	response := &orchestratorapi.ResourceChatResponse{Message: result.Message}
+	if len(result.ClarificationOptions) > 0 {
+		options := make([]orchestratorapi.ResourceChatClarificationOption, 0, len(result.ClarificationOptions))
+		for _, option := range result.ClarificationOptions {
+			choice := orchestratorapi.ResourceChatClarificationOption{Label: option.Label}
+			if option.Description != "" {
+				choice.Description.SetTo(option.Description)
+			}
+			if option.Recommended {
+				choice.Recommended.SetTo(true)
+			}
+			options = append(options, choice)
+		}
+		response.Clarification.SetTo(orchestratorapi.ResourceChatClarification{Options: options})
+	}
 	if result.Patch != nil {
 		if err := json.Unmarshal(result.Patch, &response.Patch); err != nil {
 			return nil, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("decode chat patch: %w", err))

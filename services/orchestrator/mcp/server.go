@@ -42,7 +42,11 @@ func NewServer() *sdk.Server {
 		},
 		func(_ context.Context, _ *sdk.CallToolRequest, input draftEditsInput) (*sdk.CallToolResult, DraftProposal, error) {
 			proposal, err := ProposeDraftEdits(input.Draft, input.Patch)
-			return nil, proposal, err
+			if err != nil {
+				return nil, DraftProposal{}, err
+			}
+
+			return nil, proposal, nil
 		},
 	)
 

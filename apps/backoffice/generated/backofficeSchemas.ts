@@ -180,6 +180,9 @@ export type ManagedConversionPlugin = {
    * @format uuid
    */
   id: string;
+  /**
+   * Exact layer name exposed by the WMTS provider.
+   */
   name: string;
   description: string;
   repository: string;
@@ -745,10 +748,22 @@ export type DatasetType =
   | null;
 
 export type DatasetDraftMetadata = {
+  /**
+   * Human-readable catalogue name for the dataset.
+   */
   title: string;
+  /**
+   * What the dataset contains; describe the data
+   */
   description: string;
   keywords?: Keyword[];
+  /**
+   * URLs identifying source material for the dataset. These are not distribution access endpoints.
+   */
   data_source?: string[];
+  /**
+   * How often the dataset is updated. This is separate from the Backoffice draft or publication status.
+   */
   accrual_periodicity?: DatasetAccrualPeriodicity;
   /**
    * Absolute HTTP(S) URL with a host.
@@ -757,11 +772,25 @@ export type DatasetDraftMetadata = {
    * @minLength 1
    */
   quality_annotation?: string | null;
+  /**
+   * URI or identifier of a standard or specification the dataset conforms to.
+   */
   conforms_to?: string | null;
+  /**
+   * Information about the dataset's origin or production history.
+   */
   provenance?: string | null;
+  /**
+   * Broad kind of dataset; choose the closest supported dataset type.
+   */
   type?: DatasetType;
+  /**
+   * Version assigned to the dataset's data by its owner; not the Backoffice resource revision.
+   */
   version?: string | null;
   /**
+   * Approximate spatial resolution of the dataset in meters
+   *
    * @format double
    * @minimum 0
    */
@@ -773,7 +802,13 @@ export type DatasetDraftMetadata = {
    * @minimum 0
    */
   temporal_resolution?: number | null;
+  /**
+   * Whether the dataset is public or restricted. This does not publish the draft or grant Backoffice permissions.
+   */
   access_right?: DatasetAccessRight;
+  /**
+   * Ways users can access the dataset, such as a web service or downloadable file. A distribution is not the dataset itself.
+   */
   distributions?: DistributionDraft[];
   /**
    * WKT POINT or POLYGON geometry in EPSG:4326.
@@ -782,84 +817,169 @@ export type DatasetDraftMetadata = {
    * @example POINT (12.5 41.9)
    */
   spatial_coverage?: string | null;
+  /**
+   * Calendar date range represented by the dataset, in UTC. Use geological_temporal_coverage instead, not both.
+   */
   temporal_coverage?: TemporalCoverage;
   /**
    * Mutually exclusive with temporal_coverage.
    */
   geological_temporal_coverage?: GeologicalTemporalCoverage;
+  /**
+   * Stable external identifiers for the dataset, each recorded as a scheme and value.
+   */
   persistent_identifiers?: VersionedIdentifierInput[];
+  /**
+   * IDs of existing people or organizations users can contact about this dataset. Select catalogue entries; do not invent IDs.
+   */
   contact_points?: string[];
+  /**
+   * IDs of existing organizations responsible for producing the dataset. These differ from a web service's provider.
+   */
   providers?: string[];
+  /**
+   * IDs of existing group categories describing the dataset's subject. Select catalogue entries; do not invent IDs.
+   */
   categories?: string[];
   /**
+   * Date and time the dataset was first created
+   *
    * @format date-time
    */
   created?: string | null;
   /**
+   * Date and time the dataset was most recently changed
+   *
    * @format date-time
    */
   updated?: string | null;
 };
 
 export type SoftwareApplicationDraftMetadata = {
+  /**
+   * Human-readable name of the software application users can download or run.
+   */
   name: string;
+  /**
+   * What the application does
+   */
   description: string;
   keywords?: Keyword[];
+  /**
+   * License or usage terms applying to this application
+   */
   license?: string | null;
+  /**
+   * Release identifier for the application
+   */
   version?: string | null;
   /**
-   * Absolute HTTP(S) URL with a host.
+   * Direct HTTP(S) link to the application package or installer
    *
    * @format uri
    */
   download_url?: string;
+  /**
+   * Prerequisites for installing or running the application
+   */
   requirements?: string | null;
+  /**
+   * Operating systems on which this application is supported; use recognizable names.
+   */
   operating_system?: string | null;
   /**
-   * Absolute HTTP(S) URL with a host.
+   * Public HTTP(S) information page for the application
    *
    * @format uri
    */
   main_entity_of_page?: string;
+  /**
+   * IDs of existing organizations that created the application. Select catalogue entries; do not invent IDs.
+   */
   creators?: string[];
   identifiers?: VersionedIdentifierInput[];
+  /**
+   * IDs of existing group categories describing the application's subject or purpose.
+   */
   categories?: string[];
+  /**
+   * IDs of existing people or organizations users can contact about the application.
+   */
   contact_points?: string[];
 };
 
 export type SoftwareSourceCodeDraftMetadata = {
+  /**
+   * Human-readable name of the source-code project or codebase
+   */
   name: string;
+  /**
+   * What the code does and what it is used to build or run.
+   */
   description: string;
   keywords?: Keyword[];
   /**
-   * Absolute HTTP(S) URL with a host.
+   * Direct HTTP(S) URL to the source-code repository users can inspect or clone; distinct from a project information page.
    *
    * @format uri
    */
   repository?: string;
+  /**
+   * Programming language or languages used by the code
+   */
   programming_language?: string;
+  /**
+   * License or usage terms applying to the source code
+   */
   license?: string | null;
+  /**
+   * Software packages
+   */
   software_requirements?: string | null;
+  /**
+   * Runtime
+   */
   runtime_platform?: string | null;
   /**
-   * Absolute HTTP(S) URL with a host.
+   * Public HTTP(S) information page for the source-code project
    *
    * @format uri
    */
   main_entity_of_page?: string;
+  /**
+   * Release identifier assigned to the source code
+   */
   version?: string | null;
+  /**
+   * IDs of existing organizations that created the source code. Select catalogue entries; do not invent IDs.
+   */
   creators?: string[];
   identifiers?: VersionedIdentifierInput[];
+  /**
+   * IDs of existing group categories describing the source code's subject or purpose.
+   */
   categories?: string[];
+  /**
+   * IDs of existing people or organizations users can contact about the source code, repository, or build process.
+   */
   contact_points?: string[];
 };
 
+/**
+ * External identifier attached to a versioned resource. The scheme and identifier value together identify the resource.
+ */
 export type VersionedIdentifierInput = {
   /**
    * @format uuid
    */
   resource_id?: string;
+  /**
+   * Identifier scheme
+   */
   type: string;
+  /**
+   * Identifier issued under the selected scheme
+   */
   value: string;
 };
 
@@ -868,19 +988,36 @@ export type IdentifierInput = {
   value: string;
 };
 
+/**
+ * One way users can access a dataset: through a web service or a downloadable file. This is separate from the dataset's descriptive metadata.
+ */
 export type DistributionDraft =
   WebServiceDistributionDraft | DownloadableFileDistributionDraft;
 
+/**
+ * Dataset access option backed by an API or OGC web service.
+ */
 export type WebServiceDistributionDraft = {
   /**
    * @format uuid
    */
   resource_id?: string;
+  /**
+   * Short name that distinguishes this access option from the dataset and its other distributions.
+   */
   title: string;
+  /**
+   * What users can access through this distribution and any important limits or prerequisites.
+   */
   description?: string;
+  /**
+   * License or terms applying to this distribution.
+   */
   license?: string | null;
   type: "WEB_SERVICE";
   /**
+   * File size in bytes; leave unset when unknown.
+   *
    * @format int64
    * @minimum 1
    */
@@ -888,13 +1025,25 @@ export type WebServiceDistributionDraft = {
   web_service: WebServiceDraft;
 };
 
+/**
+ * Dataset access option whose URL points directly to a downloadable file.
+ */
 export type DownloadableFileDistributionDraft = {
   /**
    * @format uuid
    */
   resource_id?: string;
+  /**
+   * Short name that distinguishes this file access option from other distributions.
+   */
   title: string;
+  /**
+   * What the downloadable file contains and any important limits or prerequisites.
+   */
   description?: string;
+  /**
+   * License or terms applying to this distribution.
+   */
   license?: string | null;
   type: "DOWNLOADABLE_FILE";
   /**
@@ -906,6 +1055,7 @@ export type DownloadableFileDistributionDraft = {
 };
 
 /**
+ * Describes a web service used to access a dataset. Choose the configuration matching the actual service protocol.
  * Every service configuration must produce a default request without caller-supplied values.
  * Required scalar parameters, including template children and body parameters, must have defaults.
  * Active templates must render with those defaults.
@@ -932,18 +1082,26 @@ export type WebServiceDraftCommon = {
    * @format uuid
    */
   resource_id?: string;
+  /**
+   * Platform views where this service should be offered. This controls presentation, not the service response or its conversion.
+   */
   visible_on?: WebServiceVisibleOn[] | null;
   /**
+   * ID of the existing organization responsible for providing this service; distinct from the dataset provider.
+   *
    * @format uuid
    */
   provider?: string;
   /**
-   * Absolute HTTP(S) URL with a host.
+   * Public HTTP(S) documentation for this service
    *
    * @format uri
    * @minLength 1
    */
   documentation_uri?: string;
+  /**
+   * IDs of existing contacts for questions about this service. Select catalogue entries; do not invent IDs.
+   */
   contact_points?: string[];
 };
 
@@ -956,6 +1114,9 @@ export type HttpWebServiceDraft = WebServiceDraftCommon &
 export type DynamicWebServiceDraft = WebServiceDraftCommon &
   DynamicWebServiceConfigurationDraft;
 
+/**
+ * Configuration for a Web Feature Service that returns geographic features.
+ */
 export type WfsWebServiceDraft = WebServiceDraftCommon &
   WfsWebServiceConfigurationDraft;
 
@@ -985,19 +1146,43 @@ export type DynamicWebServiceConfigurationDraft =
   };
 
 export type SharedWebServiceConfigurationDraft = {
+  /**
+   * Service endpoint URL. Put path placeholders here; configure query and header inputs separately as parameters.
+   */
   template_url: string;
+  /**
+   * HTTP method required by the endpoint. Request bodies are supported only with POST or PUT.
+   */
   method: WebServiceMethod;
+  /**
+   * Inputs sent with the request. Match each name, location, type, and constraints to the service contract.
+   */
   parameters?: ParameterDraft[];
+  /**
+   * Media type of the request body
+   */
   body_content_type?: string;
+  /**
+   * Request body content with placeholders for body_parameters. Substituted values must produce content accepted by the endpoint.
+   */
   body_template?: string;
   /**
    * Defaults to true when a request body is configured. Must be omitted when no body is configured. Optional bodies are omitted only when unresolved and no child values were supplied.
    */
   body_required?: boolean;
+  /**
+   * Scalar inputs substituted into body_template; they are not sent as separate query, path, or header parameters.
+   */
   body_parameters?: ScalarParameterDraft[];
+  /**
+   * Media type returned by the endpoint
+   */
   format: string;
 };
 
+/**
+ * Configuration for a Web Feature Service that returns geographic features.
+ */
 export type WfsWebServiceConfigurationDraft = {
   type: "WFS";
   /**
@@ -1006,15 +1191,23 @@ export type WfsWebServiceConfigurationDraft = {
    * @minLength 1
    */
   get_feature_template_url: string;
+  /**
+   * WFS protocol version supported by the endpoint.
+   */
   version: "1.1.0" | "2.0.0";
   /**
+   * Feature type names exposed by the service, copied exactly from its capabilities or documentation.
+   *
    * @minItems 1
    * @uniqueItems true
    */
   feature_types: string[];
+  /**
+   * Initial feature type for the Platform; must exactly match one entry in feature_types.
+   */
   default_feature_type: string;
   /**
-   * Provider's native format when no FORMAT role is configured.
+   * Response media type requested when no parameter with the FORMAT role supplies a format.
    *
    * @minLength 1
    */
@@ -1038,7 +1231,7 @@ export type WmsWebServiceConfigurationDraft = {
    */
   capabilities_url: string;
   /**
-   * Must name one configured layer.
+   * Initial layer for Platform users; must name one configured layer.
    */
   default_layer: string;
   /**
@@ -1047,9 +1240,12 @@ export type WmsWebServiceConfigurationDraft = {
    * @minItems 1
    */
   layers: WmsLayerDraft[];
+  /**
+   * Whether Platform users can change map-image transparency.
+   */
   transparency_editable: boolean;
   /**
-   * Fixed when transparency_editable is false.
+   * Initial map transparency. Fixed when transparency_editable is false.
    */
   default_transparency: boolean;
   /**
@@ -1074,12 +1270,23 @@ export type WmtsWebServiceConfigurationDraft = {
    * @minLength 1
    */
   capabilities_url: string;
+  /**
+   * Initial layer for Platform users; must match one configured layer name.
+   */
   default_layer: string;
   /**
+   * Layers users may access, in display order.
+   *
    * @minItems 1
    */
   layers: WmtsLayerDraft[];
+  /**
+   * Additional parameters for WMTS GetTile requests.
+   */
   get_tile_parameters: ParameterDraft[];
+  /**
+   * Additional parameters for WMTS GetFeatureInfo requests, independent of GetTile parameters.
+   */
   get_feature_info_parameters: ParameterDraft[];
 };
 
@@ -1106,6 +1313,9 @@ export type WmsLayerDraft = {
    * @format uuid
    */
   resource_id?: string;
+  /**
+   * Exact layer name exposed by the WMS provider.
+   */
   name: string;
   /**
    * Default configured style. Empty string uses the provider default.
@@ -1128,6 +1338,15 @@ export type Parameter =
   | DateTimeParameter
   | TemplateParameter;
 
+/**
+ * Input sent with a web-service request. Name is the exact key expected by the endpoint; label is the user-facing wording.
+ * Position controls display order. Location chooses PATH, QUERY, or HEADER for top-level inputs.
+ * Required means a request value must resolve; a configured default is used when the user supplies none.
+ * Read-only values are still sent but users cannot change them in the Platform.
+ * Multiple values and explode apply only where the parameter type and location support them.
+ * A semantic role connects recognized values to Platform behavior; it does not change the request key or guarantee the endpoint's meaning.
+ * TEMPLATE combines nested scalar inputs into one request value; nested inputs have no independent location.
+ */
 export type ParameterDraft =
   | StringParameterDraft
   | BooleanParameterDraft
@@ -1143,6 +1362,10 @@ export type ScalarParameter =
   | FloatScalarParameter
   | DateTimeScalarParameter;
 
+/**
+ * Typed value substituted into a request-body or TEMPLATE expression. Name must match the corresponding placeholder.
+ * Scalar parameters do not have a request location; they are substituted into the parent template.
+ */
 export type ScalarParameterDraft =
   | StringScalarParameterDraft
   | BooleanScalarParameterDraft
@@ -1150,6 +1373,9 @@ export type ScalarParameterDraft =
   | FloatScalarParameterDraft
   | DateTimeScalarParameterDraft;
 
+/**
+ * Text input. Use pattern to constrain syntax and enum to offer a finite set of accepted values.
+ */
 export type StringParameterDraft = {
   /**
    * @format uuid
@@ -1160,6 +1386,9 @@ export type StringParameterDraft = {
    * @format int32
    */
   position: number;
+  /**
+   * Exact layer name exposed by the WMS provider.
+   */
   name: string;
   label: string;
   description?: string | null;
@@ -1169,11 +1398,20 @@ export type StringParameterDraft = {
   explode: boolean;
   multiple_values: boolean;
   read_only: boolean;
+  /**
+   * Default text values; even a single value must be an array, such as ["MODEL"]. Use multiple entries only when the parameter supports multiple values.
+   */
   ["default"]?: string[] | null;
   ["enum"]?: StringEnumOption[];
+  /**
+   * Regular expression restricting text values to the endpoint's accepted syntax.
+   */
   pattern?: string | null;
 };
 
+/**
+ * True/false input. A null default means the Platform must not assume either value.
+ */
 export type BooleanParameterDraft = {
   /**
    * @format uuid
@@ -1195,6 +1433,9 @@ export type BooleanParameterDraft = {
   ["default"]?: boolean | null;
 };
 
+/**
+ * Whole-number input. Minimum, maximum, enum, and default values must match the endpoint contract.
+ */
 export type IntegerParameterDraft = {
   /**
    * @format uuid
@@ -1226,6 +1467,9 @@ export type IntegerParameterDraft = {
   ["enum"]?: IntegerEnumOption[];
 };
 
+/**
+ * Decimal-number input. Minimum, maximum, enum, and default values must match the endpoint contract.
+ */
 export type FloatParameterDraft = {
   /**
    * @format uuid
@@ -1257,6 +1501,9 @@ export type FloatParameterDraft = {
   ["enum"]?: FloatEnumOption[];
 };
 
+/**
+ * Date/time input. Values are UTC timestamps; layout controls how the value is serialized for the endpoint.
+ */
 export type DateTimeParameterDraft = {
   /**
    * @format uuid
@@ -1287,6 +1534,9 @@ export type DateTimeParameterDraft = {
    * @format date-time
    */
   ["default"]?: string | null;
+  /**
+   * Date/time serialization layout expected by the endpoint.
+   */
   layout?: string | null;
 };
 
@@ -1450,6 +1700,9 @@ export type DateTimeParameter = {
   layout?: string | null;
 };
 
+/**
+ * Combines nested scalar inputs into one request value, for example a comma-separated bounding box. Placeholders must match nested parameter names exactly.
+ */
 export type TemplateParameterDraft = {
   /**
    * @format uuid
@@ -1928,15 +2181,46 @@ export type ResourceChatVersionContext = {
 
 export type ResourceChatResponse = {
   /**
-   * Latest assistant reply.
+   * Latest assistant reply or the question to ask when clarification is present.
    *
    * @minLength 1
    */
   message: string;
+  clarification?: ResourceChatClarification;
   /**
-   * Ordered RFC 6902 operations validated against the draft supplied in this request. Apply all operations together to that draft. Omitted for replies without a proposal and for stored version context.
+   * Ordered RFC 6902 operations validated against the draft supplied in this request. Apply all operations together to that draft. Omitted for replies without a proposal, for clarification questions, and for stored version context.
    */
   patch?: ResourceChatPatchOperation[];
+};
+
+/**
+ * Answer choices for the question in message. The client also offers a free-text answer.
+ */
+export type ResourceChatClarification = {
+  /**
+   * Select one option or send free text as the next user message. At most one option is recommended.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  options: ResourceChatClarificationOption[];
+};
+
+export type ResourceChatClarificationOption = {
+  /**
+   * Answer text sent as the next user message if selected.
+   *
+   * @minLength 1
+   */
+  label: string;
+  /**
+   * Optional explanation of the choice.
+   */
+  description?: string;
+  /**
+   * Whether the assistant recommends this choice.
+   */
+  recommended?: boolean;
 };
 
 export type ResourceChatPatchOperation = {

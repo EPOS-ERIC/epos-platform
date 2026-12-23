@@ -2061,7 +2061,7 @@ paths:
               $ref: "#/components/schemas/ResourceChatRequest"
       responses:
         "200":
-          description: Latest assistant reply and optional draft patch
+          description: Latest assistant reply, optionally with clarification options or a draft patch
           content:
             application/json:
               schema:
@@ -4166,7 +4166,11 @@ components:
         explode: { type: boolean }
         multiple_values: { type: boolean }
         read_only: { type: boolean }
-        default: { type: array, nullable: true, items: { type: string } }
+        default:
+          type: array
+          nullable: true
+          description: Default text values; even a single value must be an array, such as ["MODEL"]. Use multiple entries only when the parameter supports multiple values.
+          items: { type: string }
         enum: { type: array, items: { $ref: "#/components/schemas/StringEnumOption" } }
         pattern: { type: string, nullable: true, description: Regular expression restricting text values to the endpoint's accepted syntax. }
 
@@ -4899,15 +4903,41 @@ components:
       additionalProperties: false
       required: [message]
       properties:
-        message: { type: string, minLength: 1, description: Latest assistant reply. }
+        message: { type: string, minLength: 1, description: Latest assistant reply or the question to ask when clarification is present. }
+        clarification:
+          $ref: "#/components/schemas/ResourceChatClarification"
         patch:
           type: array
           description: >
             Ordered RFC 6902 operations validated against the draft supplied in
             this request. Apply all operations together to that draft. Omitted
-            for replies without a proposal and for stored version context.
+            for replies without a proposal, for clarification questions, and
+            for stored version context.
           items:
             $ref: "#/components/schemas/ResourceChatPatchOperation"
+
+    ResourceChatClarification:
+      type: object
+      additionalProperties: false
+      required: [options]
+      description: Answer choices for the question in message. The client also offers a free-text answer.
+      properties:
+        options:
+          type: array
+          minItems: 1
+          maxItems: 3
+          description: Select one option or send free text as the next user message. At most one option is recommended.
+          items:
+            $ref: "#/components/schemas/ResourceChatClarificationOption"
+
+    ResourceChatClarificationOption:
+      type: object
+      additionalProperties: false
+      required: [label]
+      properties:
+        label: { type: string, minLength: 1, description: Answer text sent as the next user message if selected. }
+        description: { type: string, description: Optional explanation of the choice. }
+        recommended: { type: boolean, description: Whether the assistant recommends this choice. }
 
     ResourceChatPatchOperation:
       type: object

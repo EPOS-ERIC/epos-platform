@@ -15,6 +15,8 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/mcp"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 )
 
 type Service struct {
@@ -32,8 +34,9 @@ type Message struct {
 }
 
 type Result struct {
-	Message string
-	Patch   jsontext.Value
+	Message              string
+	Patch                jsontext.Value
+	ClarificationOptions []ClarificationOption
 }
 
 func NewService(baseURL, model, apiKey string, timeout time.Duration, toolServer *sdk.Server) (*Service, error) {
@@ -92,10 +95,13 @@ func (s *Service) ChatDraft(ctx context.Context, message string, history []Messa
 		return Result{}, err
 	}
 
+	tools = append(tools, clarificationTool)
 	const maxAttempts = 2
 	toolChoice := "auto"
 	var accepted *sdk.CallToolResult
 	var acceptedCallID string
+	var lastRejection string
+	span := trace.SpanFromContext(ctx)
 
 	for attempt := range maxAttempts {
 		reply, err := s.complete(ctx, messages, tools, toolChoice)
@@ -111,41 +117,48 @@ func (s *Service) ChatDraft(ctx context.Context, message string, history []Messa
 			break
 		}
 
+		call := reply.ToolCalls[0]
+		if call.Function.Name == askClarification {
+			return clarificationResult(call)
+		}
+
 		messages = append(messages, reply)
-		result, rejection, err := callDraftTool(ctx, session, draft, reply.ToolCalls)
+		result, rejection, err := callDraftTool(ctx, session, draft, call)
 		if err != nil {
 			return Result{}, err
 		}
 
-		if rejection == nil {
+		if rejection == "" {
 			accepted = result
-			acceptedCallID = reply.ToolCalls[0].ID
+			acceptedCallID = call.ID
 			break
 		}
 
+		lastRejection = rejection
+		span.AddEvent("chat.patch_rejected", trace.WithAttributes(
+			attribute.Int("attempt", attempt+1),
+			attribute.String("error.message", rejection),
+		))
 		if attempt == maxAttempts-1 {
 			break
 		}
 
-		ids := make(map[string]bool, len(reply.ToolCalls))
-		for _, call := range reply.ToolCalls {
-			if call.ID == "" || ids[call.ID] {
-				return Result{}, completionError(errors.New("provider returned a missing or duplicate tool call ID"))
-			}
-
-			ids[call.ID] = true
-			messages = append(messages, modelMessage{
-				Role:       "tool",
-				ToolCallID: call.ID,
-				Content:    "Patch rejected: " + rejection.Detail,
-			})
-		}
+		messages = append(messages, modelMessage{
+			Role:       "tool",
+			ToolCallID: call.ID,
+			Content:    "Patch rejected: " + rejection,
+		})
 
 		toolChoice = "required"
 	}
 
 	if accepted == nil {
-		return Result{Message: "I couldn’t propose a valid edit. The draft is unchanged."}, nil
+		message := "The draft is unchanged: " + lastRejection + "."
+		if id := span.SpanContext().TraceID(); id.IsValid() {
+			message += "\n\nTrace ID: `" + id.String() + "`"
+		}
+
+		return Result{Message: message}, nil
 	}
 
 	toolResult, err := json.Marshal(accepted.StructuredContent)
@@ -173,9 +186,13 @@ func (s *Service) ChatVersion(ctx context.Context, message string, history []Mes
 		return Result{}, err
 	}
 
-	reply, err := s.complete(ctx, messages, nil, "")
+	reply, err := s.complete(ctx, messages, []modelTool{clarificationTool}, "auto")
 	if err != nil {
 		return Result{}, err
+	}
+
+	if len(reply.ToolCalls) > 0 {
+		return clarificationResult(reply.ToolCalls[0])
 	}
 
 	return Result{Message: strings.TrimSpace(reply.Content)}, nil
@@ -214,7 +231,7 @@ func (s *Service) explainProposal(ctx context.Context, messages []modelMessage, 
 
 	if err != nil {
 		return Result{
-			Message: "The draft edits are ready to review. The assistant couldn’t provide a summary.",
+			Message: "Backoffice applies these edits to the open draft. Click **Save** to persist them.",
 			Patch:   proposal.Patch,
 		}, nil
 	}
