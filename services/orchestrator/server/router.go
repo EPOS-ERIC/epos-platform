@@ -18,6 +18,7 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	orchestratorapi "github.com/EPOS-ERIC/epos-platform/services/orchestrator/gen/orchestratorapi"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/identity"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/mcp"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/metadatasync"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/organizations"
 	portalconfigurator "github.com/EPOS-ERIC/epos-platform/services/orchestrator/portalconfigurator"
@@ -42,7 +43,7 @@ func NewRouter(
 	organizationService *organizations.Service,
 	metadataSync *metadatasync.Worker,
 	chatService *chat.Service,
-	mcpServer *sdk.Server,
+	mcpService *mcp.Service,
 	capabilities domain.Capabilities,
 ) http.Handler {
 	log = log.With("component", "http")
@@ -75,7 +76,7 @@ func NewRouter(
 	securityHandler := handlers.NewSecurityHandler(authService, identityService)
 	handleError := handlers.NewErrorHandler(log)
 	mcpHTTP := sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server {
-		return mcpServer
+		return mcpService.Server
 	}, &sdk.StreamableHTTPOptions{
 		Stateless:    true,
 		JSONResponse: true,

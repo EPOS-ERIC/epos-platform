@@ -12,8 +12,6 @@ import (
 	jsonpatch "github.com/evanphx/json-patch/v5"
 )
 
-const ProposeDraftEditsName = "propose_draft_edits"
-
 // DraftProposal contains the exact RFC 6902 operations that passed validation.
 type DraftProposal struct {
 	Patch jsontext.Value `json:"patch"`

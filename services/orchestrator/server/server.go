@@ -79,7 +79,7 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 		go worker.Run(ctx)
 	}
 
-	mcpServer := mcp.NewServer()
+	mcpServer := mcp.NewServer(scientificMetadataClient, organizationSvc)
 	var chatService *chat.Service
 	if cfg.Chat.Enabled {
 		chatService, err = chat.NewService(

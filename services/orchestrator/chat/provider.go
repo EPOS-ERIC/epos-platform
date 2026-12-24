@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
@@ -118,6 +119,13 @@ func (s *Service) complete(ctx context.Context, messages []modelMessage, tools [
 
 		if reply.Message.ToolCalls[0].ID == "" {
 			return modelMessage{}, completionError(errors.New("provider returned a missing tool call ID"))
+		}
+
+		call := reply.Message.ToolCalls[0]
+		if call.Type != "function" || !slices.ContainsFunc(tools, func(tool modelTool) bool {
+			return tool.Function.Name == call.Function.Name
+		}) {
+			return modelMessage{}, completionError(errors.New("provider called a tool that was not offered"))
 		}
 	default:
 		return modelMessage{}, completionError(fmt.Errorf("provider did not complete its reply: %q", reply.FinishReason))

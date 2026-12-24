@@ -2,6 +2,8 @@ package chat
 
 import (
 	_ "embed"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"strings"
 	"text/template"
@@ -23,10 +25,25 @@ var backofficeDocs string
 type backofficePrompts struct {
 	drafts  map[domain.ResourceType]string
 	version string
+	turn    *template.Template
+}
+
+// ResourceChatContext identifies the signed-in user and the current resource's owning group.
+type ResourceChatContext struct {
+	UserGivenName  string
+	UserFamilyName string
+	UserEmail      string
+	GroupID        string
+	GroupName      string
 }
 
 func makeBackofficePrompts() (backofficePrompts, error) {
-	promptTemplate, err := template.New("backoffice_prompt.md").Parse(backofficePromptTemplate)
+	promptTemplate, err := template.New("backoffice_prompt.md").Funcs(template.FuncMap{
+		"json": func(value any) (string, error) {
+			encoded, err := json.Marshal(value)
+			return string(encoded), err
+		},
+	}).Parse(backofficePromptTemplate)
 	if err != nil {
 		return backofficePrompts{}, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("parse Backoffice prompt template: %w", err))
 	}
@@ -70,12 +87,16 @@ func makeBackofficePrompts() (backofficePrompts, error) {
 		drafts[resourceType] = prompt
 	}
 
-	return backofficePrompts{drafts: drafts, version: version}, nil
+	return backofficePrompts{
+		drafts:  drafts,
+		version: version,
+		turn:    promptTemplate,
+	}, nil
 }
 
 func renderBackofficePrompt(tmpl *template.Template, rootSchema, schemaYAML string) (string, error) {
 	var prompt strings.Builder
-	if err := tmpl.Execute(&prompt, struct {
+	if err := tmpl.ExecuteTemplate(&prompt, "system", struct {
 		BackofficeDocs string
 		RootSchema     string
 		SchemaYAML     string
@@ -88,6 +109,38 @@ func renderBackofficePrompt(tmpl *template.Template, rootSchema, schemaYAML stri
 	}
 
 	return prompt.String(), nil
+}
+
+// conversation combines the pre-rendered system instructions, history, and current turn.
+func (p backofficePrompts) conversation(system, message string, history []Message, resource jsontext.Value, chatContext ResourceChatContext) ([]modelMessage, error) {
+	if strings.TrimSpace(message) == "" {
+		return nil, apperror.Field("message", "Chat message is required.", nil)
+	}
+
+	messages := make([]modelMessage, 0, len(history)+2)
+	messages = append(messages, modelMessage{Role: "system", Content: system})
+	for i, turn := range history {
+		if turn.Role != "user" && turn.Role != "assistant" {
+			return nil, apperror.Field(fmt.Sprintf("history[%d].role", i), "Role must be user or assistant.", nil)
+		}
+
+		messages = append(messages, modelMessage{Role: turn.Role, Content: turn.Content})
+	}
+
+	var currentTurn strings.Builder
+	if err := p.turn.ExecuteTemplate(&currentTurn, "currentTurn", struct {
+		Context  ResourceChatContext
+		Resource jsontext.Value
+		Message  string
+	}{
+		Context:  chatContext,
+		Resource: resource,
+		Message:  message,
+	}); err != nil {
+		return nil, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("render Backoffice current turn: %w", err))
+	}
+
+	return append(messages, modelMessage{Role: "user", Content: currentTurn.String()}), nil
 }
 
 func collectSchema(name string, all, selected map[string]any) error {

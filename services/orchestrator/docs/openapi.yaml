@@ -4883,9 +4883,11 @@ components:
     ResourceChatDraftContext:
       type: object
       additionalProperties: false
-      required: [kind, draft]
+      required: [kind, resource_id, version_id, draft]
       properties:
         kind: { type: string, enum: [draft] }
+        resource_id: { type: string, format: uuid, description: Resource whose draft is open in Backoffice. }
+        version_id: { type: string, format: uuid, description: Stored version that the open draft is based on. }
         draft:
           $ref: "#/components/schemas/ReplaceResourceDraftRequest"
 

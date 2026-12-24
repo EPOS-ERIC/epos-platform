@@ -18,6 +18,20 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def local_dataset(opener, base_url, token):
+    request = Request(f"{base_url}/search", headers={"Authorization": f"Bearer {token}"})
+    try:
+        with opener.open(request, timeout=30) as response:
+            items = json.load(response)
+    except (URLError, OSError, HTTPException, ValueError):
+        sys.exit("Could not discover a local dataset for chat eval. Check the local Orchestrator.")
+
+    for item in items:
+        if item["type"] == "dataset" and item["status"] == "PUBLISHED":
+            return item
+    sys.exit("No published dataset found for chat eval. Run make seed-local first.")
+
+
 def run_case(opener, url, token, case, context):
     context = deepcopy(context)
     history = []
@@ -163,7 +177,7 @@ def main():
     if not isinstance(token, str) or not token.strip():
         sys.exit("No local admin token returned. Check AAI and make get-dev-token.")
 
-    url = "http://host.docker.internal:33000/v1/chat/backoffice"
+    base_url = "http://host.docker.internal:33000/v1"
     suite = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
     selected = os.environ.get("EVAL_CASE")
     cases = [case for case in suite["cases"] if not selected or case["name"] == selected]
@@ -172,9 +186,17 @@ def main():
 
     print(f"Backoffice chat eval: {os.environ.get('EVAL_LABEL', 'unlabeled')}")
     opener = build_opener(NoRedirect())
+    dataset = local_dataset(opener, base_url, token)
+    # Use a real dataset only to resolve its owning group. Eval snapshots stay synthetic.
+    for context in suite["contexts"].values():
+        if context["kind"] == "draft":
+            context.update(resource_id=dataset["resource_id"], version_id=dataset["version_id"])
+        else:
+            context["version"].update(resource_id=dataset["resource_id"], id=dataset["version_id"])
+
     counts = {"passed checks": 0, "failed checks": 0, "request error": 0}
     for case in cases:
-        outcome = run_case(opener, url, token, case, suite["contexts"][case["context"]])
+        outcome = run_case(opener, f"{base_url}/chat/backoffice", token, case, suite["contexts"][case["context"]])
         counts[outcome] += 1
 
     print(

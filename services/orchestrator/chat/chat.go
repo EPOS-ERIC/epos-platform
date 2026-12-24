@@ -1,3 +1,4 @@
+// Package chat runs Backoffice conversations and coordinates model tool calls.
 package chat
 
 import (
@@ -7,12 +8,14 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/mcp"
+	"github.com/google/uuid"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel/attribute"
@@ -39,8 +42,8 @@ type Result struct {
 	ClarificationOptions []ClarificationOption
 }
 
-func NewService(baseURL, model, apiKey string, timeout time.Duration, toolServer *sdk.Server) (*Service, error) {
-	if toolServer == nil {
+func NewService(baseURL, model, apiKey string, timeout time.Duration, mcpSvc *mcp.Service) (*Service, error) {
+	if mcpSvc == nil {
 		return nil, apperror.Wrap(apperror.CodeInternal, "", errors.New("chat requires an MCP tool server"))
 	}
 
@@ -58,14 +61,14 @@ func NewService(baseURL, model, apiKey string, timeout time.Duration, toolServer
 			Timeout:   timeout,
 		},
 		prompts:    prompts,
-		toolServer: toolServer,
+		toolServer: mcpSvc.Server,
 	}, nil
 }
 
 // ChatDraft answers questions about an unsaved draft or returns a proposed patch.
 // The MCP tool validates edits against the supplied draft, with one retry for a
 // rejected proposal. ChatDraft never modifies or saves the draft.
-func (s *Service) ChatDraft(ctx context.Context, message string, history []Message, draft jsontext.Value) (Result, error) {
+func (s *Service) ChatDraft(ctx context.Context, message string, history []Message, draft jsontext.Value, chatContext ResourceChatContext) (Result, error) {
 	var envelope struct {
 		ResourceType domain.ResourceType `json:"resource_type"`
 	}
@@ -79,38 +82,50 @@ func (s *Service) ChatDraft(ctx context.Context, message string, history []Messa
 		return Result{}, apperror.Field("draft.resource_type", "Draft resource type is not supported.", nil)
 	}
 
-	messages, err := conversation(prompt, message, history, draft)
+	messages, err := s.prompts.conversation(prompt, message, history, draft, chatContext)
 	if err != nil {
 		return Result{}, err
 	}
 
+	return s.runTurn(ctx, messages, draft, chatContext.GroupID)
+}
+
+func (s *Service) ChatVersion(ctx context.Context, message string, history []Message, version jsontext.Value, chatContext ResourceChatContext) (Result, error) {
+	messages, err := s.prompts.conversation(s.prompts.version, message, history, version, chatContext)
+	if err != nil {
+		return Result{}, err
+	}
+
+	return s.runTurn(ctx, messages, nil, chatContext.GroupID)
+}
+
+// runTurn uses a nil draft for read-only chat. A lookup does not use a patch attempt.
+func (s *Service) runTurn(ctx context.Context, messages []modelMessage, draft jsontext.Value, groupID string) (Result, error) {
 	session, err := s.connectTools(ctx)
 	if err != nil {
 		return Result{}, err
 	}
 	defer session.Close()
 
-	tools, err := discoverDraftTools(ctx, session)
+	tools, err := discoverTools(ctx, session, draft != nil)
 	if err != nil {
 		return Result{}, err
 	}
 
-	tools = append(tools, clarificationTool)
 	const maxAttempts = 2
 	toolChoice := "auto"
-	var accepted *sdk.CallToolResult
-	var acceptedCallID string
 	var lastRejection string
+	var allowedCategories []uuid.UUID
 	span := trace.SpanFromContext(ctx)
 
-	for attempt := range maxAttempts {
+	for attempts := 0; attempts < maxAttempts; {
 		reply, err := s.complete(ctx, messages, tools, toolChoice)
 		if err != nil {
 			return Result{}, err
 		}
 
 		if len(reply.ToolCalls) == 0 {
-			if attempt == 0 {
+			if attempts == 0 {
 				return Result{Message: strings.TrimSpace(reply.Content)}, nil
 			}
 
@@ -118,8 +133,22 @@ func (s *Service) ChatDraft(ctx context.Context, message string, history []Messa
 		}
 
 		call := reply.ToolCalls[0]
-		if call.Function.Name == askClarification {
+		switch call.Function.Name {
+		case askClarification:
 			return clarificationResult(call)
+		case mcp.ListGroupCategoriesToolName:
+			// we override the category tool to always send the group id instead of having the model send it to the tool since the group is always known
+			content, ids, err := callCategoryTool(ctx, session, groupID)
+			if err != nil {
+				return Result{}, err
+			}
+
+			allowedCategories = ids
+			messages = append(messages, reply, modelMessage{Role: "tool", ToolCallID: call.ID, Content: content})
+			tools = slices.DeleteFunc(tools, func(tool modelTool) bool {
+				return tool.Function.Name == mcp.ListGroupCategoriesToolName
+			})
+			continue
 		}
 
 		messages = append(messages, reply)
@@ -129,17 +158,34 @@ func (s *Service) ChatDraft(ctx context.Context, message string, history []Messa
 		}
 
 		if rejection == "" {
-			accepted = result
-			acceptedCallID = call.ID
-			break
+			toolResult, err := json.Marshal(result.StructuredContent)
+			if err != nil {
+				return Result{}, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("encode MCP draft tool result: %w", err))
+			}
+
+			var proposal mcp.DraftProposal
+			if err := json.Unmarshal(toolResult, &proposal); err != nil {
+				return Result{}, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("decode MCP draft tool result: %w", err))
+			}
+
+			rejection, err = checkCategoryLinks(draft, proposal.Patch, allowedCategories)
+			if err != nil {
+				return Result{}, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("check category links: %w", err))
+			}
+
+			if rejection == "" {
+				messages = append(messages, modelMessage{Role: "tool", ToolCallID: call.ID, Content: string(toolResult)})
+				return s.explainProposal(ctx, messages, tools, proposal)
+			}
 		}
 
+		attempts++
 		lastRejection = rejection
 		span.AddEvent("chat.patch_rejected", trace.WithAttributes(
-			attribute.Int("attempt", attempt+1),
+			attribute.Int("attempt", attempts),
 			attribute.String("error.message", rejection),
 		))
-		if attempt == maxAttempts-1 {
+		if attempts == maxAttempts {
 			break
 		}
 
@@ -152,75 +198,16 @@ func (s *Service) ChatDraft(ctx context.Context, message string, history []Messa
 		toolChoice = "required"
 	}
 
-	if accepted == nil {
-		message := "The draft is unchanged: " + lastRejection + "."
-		if id := span.SpanContext().TraceID(); id.IsValid() {
-			message += "\n\nTrace ID: `" + id.String() + "`"
-		}
-
-		return Result{Message: message}, nil
+	// TODO: improve this message
+	message := "The draft is unchanged: " + lastRejection
+	if !strings.HasSuffix(message, ".") {
+		message += "."
+	}
+	if id := span.SpanContext().TraceID(); id.IsValid() {
+		message += "\n\nTrace ID: `" + id.String() + "`"
 	}
 
-	toolResult, err := json.Marshal(accepted.StructuredContent)
-	if err != nil {
-		return Result{}, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("encode MCP draft tool result: %w", err))
-	}
-
-	var proposal mcp.DraftProposal
-	if err := json.Unmarshal(toolResult, &proposal); err != nil {
-		return Result{}, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("decode MCP draft tool result: %w", err))
-	}
-
-	messages = append(messages, modelMessage{
-		Role:       "tool",
-		ToolCallID: acceptedCallID,
-		Content:    string(toolResult),
-	})
-
-	return s.explainProposal(ctx, messages, tools, proposal)
-}
-
-func (s *Service) ChatVersion(ctx context.Context, message string, history []Message, version jsontext.Value) (Result, error) {
-	messages, err := conversation(s.prompts.version, message, history, version)
-	if err != nil {
-		return Result{}, err
-	}
-
-	reply, err := s.complete(ctx, messages, []modelTool{clarificationTool}, "auto")
-	if err != nil {
-		return Result{}, err
-	}
-
-	if len(reply.ToolCalls) > 0 {
-		return clarificationResult(reply.ToolCalls[0])
-	}
-
-	return Result{Message: strings.TrimSpace(reply.Content)}, nil
-}
-
-// conversation builds the model's messages in order: system prompt, prior turns,
-// then the latest user message with the draft or stored resource version.
-func conversation(prompt, message string, history []Message, resource jsontext.Value) ([]modelMessage, error) {
-	if strings.TrimSpace(message) == "" {
-		return nil, apperror.Field("message", "Chat message is required.", nil)
-	}
-
-	messages := make([]modelMessage, 0, len(history)+2)
-	messages = append(messages, modelMessage{Role: "system", Content: prompt})
-	for i, turn := range history {
-		if turn.Role != "user" && turn.Role != "assistant" {
-			return nil, apperror.Field(fmt.Sprintf("history[%d].role", i), "Role must be user or assistant.", nil)
-		}
-
-		messages = append(messages, modelMessage{Role: turn.Role, Content: turn.Content})
-	}
-
-	content, err := json.Marshal(map[string]any{"message": message, "resource": resource})
-	if err != nil {
-		return nil, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("encode chat message and resource: %w", err))
-	}
-
-	return append(messages, modelMessage{Role: "user", Content: string(content)}), nil
+	return Result{Message: message}, nil
 }
 
 func (s *Service) explainProposal(ctx context.Context, messages []modelMessage, tools []modelTool, proposal mcp.DraftProposal) (Result, error) {

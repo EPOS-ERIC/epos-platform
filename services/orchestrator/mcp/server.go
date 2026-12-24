@@ -1,24 +1,38 @@
+// Package mcp registers Orchestrator tools for Model Context Protocol clients.
 package mcp
 
 import (
-	"context"
-	"encoding/json/jsontext"
-
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/organizations"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-type draftEditsInput struct {
-	Draft jsontext.Value `json:"draft"`
-	Patch jsontext.Value `json:"patch"`
+const (
+	ProposeDraftEditsToolName   = "propose_draft_edits"
+	ListGroupCategoriesToolName = "list_group_categories"
+	SearchOrganizationsToolName = "search_organizations"
+	SearchContactPointsToolName = "search_contact_points"
+)
+
+type Service struct {
+	metadata      *clients.ScientificMetadata
+	organizations *organizations.Service
+	Server        *sdk.Server
 }
 
-func NewServer() *sdk.Server {
+func NewServer(metadata *clients.ScientificMetadata, organizationService *organizations.Service) *Service {
 	server := sdk.NewServer(&sdk.Implementation{Name: "EPOS Orchestrator"}, nil)
+
+	service := &Service{
+		metadata:      metadata,
+		organizations: organizationService,
+		Server:        server,
+	}
 
 	sdk.AddTool(
 		server,
 		&sdk.Tool{
-			Name:        ProposeDraftEditsName,
+			Name:        ProposeDraftEditsToolName,
 			Description: "Validate a proposed JSON Patch against a complete replace-resource-draft request. Returns the accepted patch without saving anything.",
 			InputSchema: map[string]any{
 				"type":                 "object",
@@ -40,17 +54,28 @@ func NewServer() *sdk.Server {
 				},
 			},
 		},
-		func(_ context.Context, _ *sdk.CallToolRequest, input draftEditsInput) (*sdk.CallToolResult, DraftProposal, error) {
-			proposal, err := ProposeDraftEdits(input.Draft, input.Patch)
-			if err != nil {
-				return nil, DraftProposal{}, err
-			}
-
-			return nil, proposal, nil
-		},
+		proposeDraftEdits,
 	)
 
-	return server
+	sdk.AddTool(server, &sdk.Tool{
+		Name:        ListGroupCategoriesToolName,
+		Description: "List available categories in an EPOS group, or resolve existing category IDs to names. Parent IDs distinguish categories in different branches.",
+		Annotations: &sdk.ToolAnnotations{ReadOnlyHint: true},
+	}, service.listGroupCategories)
+
+	sdk.AddTool(server, &sdk.Tool{
+		Name:        SearchOrganizationsToolName,
+		Description: "Search reusable EPOS organizations by name, optionally narrowed by country code. Returns at most 25 matches.",
+		Annotations: &sdk.ToolAnnotations{ReadOnlyHint: true},
+	}, service.searchOrganizations)
+
+	sdk.AddTool(server, &sdk.Tool{
+		Name:        SearchContactPointsToolName,
+		Description: "Search reusable EPOS contact points by case-insensitive email substring. Returns at most 25 matches, with exact matches first.",
+		Annotations: &sdk.ToolAnnotations{ReadOnlyHint: true},
+	}, service.searchContactPoints)
+
+	return service
 }
 
 func draftPatchSchema() map[string]any {

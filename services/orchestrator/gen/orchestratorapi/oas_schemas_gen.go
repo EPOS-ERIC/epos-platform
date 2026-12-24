@@ -15441,13 +15441,27 @@ func NewResourceChatVersionContextResourceChatContext(v ResourceChatVersionConte
 
 // Ref: #/components/schemas/ResourceChatDraftContext
 type ResourceChatDraftContext struct {
-	Kind  ResourceChatDraftContextKind `json:"kind"`
-	Draft ReplaceResourceDraftRequest  `json:"draft"`
+	Kind ResourceChatDraftContextKind `json:"kind"`
+	// Resource whose draft is open in Backoffice.
+	ResourceID uuid.UUID `json:"resource_id"`
+	// Stored version that the open draft is based on.
+	VersionID uuid.UUID                   `json:"version_id"`
+	Draft     ReplaceResourceDraftRequest `json:"draft"`
 }
 
 // GetKind returns the value of Kind.
 func (s *ResourceChatDraftContext) GetKind() ResourceChatDraftContextKind {
 	return s.Kind
+}
+
+// GetResourceID returns the value of ResourceID.
+func (s *ResourceChatDraftContext) GetResourceID() uuid.UUID {
+	return s.ResourceID
+}
+
+// GetVersionID returns the value of VersionID.
+func (s *ResourceChatDraftContext) GetVersionID() uuid.UUID {
+	return s.VersionID
 }
 
 // GetDraft returns the value of Draft.
@@ -15458,6 +15472,16 @@ func (s *ResourceChatDraftContext) GetDraft() ReplaceResourceDraftRequest {
 // SetKind sets the value of Kind.
 func (s *ResourceChatDraftContext) SetKind(val ResourceChatDraftContextKind) {
 	s.Kind = val
+}
+
+// SetResourceID sets the value of ResourceID.
+func (s *ResourceChatDraftContext) SetResourceID(val uuid.UUID) {
+	s.ResourceID = val
+}
+
+// SetVersionID sets the value of VersionID.
+func (s *ResourceChatDraftContext) SetVersionID(val uuid.UUID) {
+	s.VersionID = val
 }
 
 // SetDraft sets the value of Draft.
