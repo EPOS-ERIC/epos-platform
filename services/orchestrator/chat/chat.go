@@ -136,18 +136,22 @@ func (s *Service) runTurn(ctx context.Context, messages []modelMessage, draft js
 		switch call.Function.Name {
 		case askClarification:
 			return clarificationResult(call)
+		case inspectURLToolName:
+			content, err := s.callInspectURLTool(ctx, call)
+			if err != nil {
+				return Result{}, err
+			}
+
+			messages, tools = recordReadToolResult(messages, tools, reply, content)
+			continue
 		case mcp.ListGroupCategoriesToolName:
-			// we override the category tool to always send the group id instead of having the model send it to the tool since the group is always known
 			content, ids, err := callCategoryTool(ctx, session, groupID)
 			if err != nil {
 				return Result{}, err
 			}
 
 			allowedCategories = ids
-			messages = append(messages, reply, modelMessage{Role: "tool", ToolCallID: call.ID, Content: content})
-			tools = slices.DeleteFunc(tools, func(tool modelTool) bool {
-				return tool.Function.Name == mcp.ListGroupCategoriesToolName
-			})
+			messages, tools = recordReadToolResult(messages, tools, reply, content)
 			continue
 		}
 
@@ -208,6 +212,19 @@ func (s *Service) runTurn(ctx context.Context, messages []modelMessage, draft js
 	}
 
 	return Result{Message: message}, nil
+}
+
+// recordReadToolResult adds the reply and result, then removes the tool for this turn.
+func recordReadToolResult(messages []modelMessage, tools []modelTool, reply modelMessage, content string) ([]modelMessage, []modelTool) {
+	call := reply.ToolCalls[0]
+
+	messages = append(messages, reply, modelMessage{Role: "tool", ToolCallID: call.ID, Content: content})
+
+	tools = slices.DeleteFunc(tools, func(tool modelTool) bool {
+		return tool.Function.Name == call.Function.Name
+	})
+
+	return messages, tools
 }
 
 func (s *Service) explainProposal(ctx context.Context, messages []modelMessage, tools []modelTool, proposal mcp.DraftProposal) (Result, error) {

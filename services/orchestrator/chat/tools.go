@@ -43,7 +43,7 @@ func discoverTools(ctx context.Context, session *sdk.ClientSession, editable boo
 		bindings[mcp.ProposeDraftEditsToolName] = "draft"
 	}
 
-	tools := []modelTool{clarificationTool}
+	tools := []modelTool{clarificationTool, inspectURLTool}
 	for tool, err := range session.Tools(ctx, nil) {
 		if err != nil {
 			return nil, apperror.Wrap(apperror.CodeInternal, "", fmt.Errorf("list MCP tools: %w", err))

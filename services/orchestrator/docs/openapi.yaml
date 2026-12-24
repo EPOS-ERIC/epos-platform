@@ -3867,7 +3867,7 @@ components:
         visible_on:
           type: array
           nullable: true
-          description: Platform views where this service should be offered. This controls presentation, not the service response or its conversion.
+          description: Explicit list of Platform views to offer for this service. Omit or send an empty array when no supported view is known. Views are not inferred from the response media type.
           items: { $ref: "#/components/schemas/WebServiceVisibleOn" }
         provider: { type: string, format: uuid, description: ID of the existing organization responsible for providing this service; distinct from the dataset provider. }
         documentation_uri: { type: string, format: uri, minLength: 1, description: Public HTTP(S) documentation for this service, such as an API reference; not the service endpoint. }
@@ -4725,6 +4725,7 @@ components:
     ParameterRole:
       type: string
       nullable: true
+      description: Optional EPOS Platform binding for a scalar parameter. Within one operation, each role may be assigned only once, including across template children and request body parameters.
       enum: [FORMAT, START_DATE, END_DATE, MIN_LON, MAX_LON, MIN_LAT, MAX_LAT, LONGITUDE, LATITUDE]
 
     WebServiceMethod:

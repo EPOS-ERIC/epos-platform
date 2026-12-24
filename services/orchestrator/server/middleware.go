@@ -86,7 +86,7 @@ func corsMiddleware(allowOrigin string) func(http.Handler) http.Handler {
 
 func requireMCPAdmin(next http.Handler, security *handlers.SecurityHandler, handleError ogenerrors.ErrorHandler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, err := security.AuthenticateMCP(r)
+		ctx, err := security.AuthenticateMCP(r.Context(), r.Header.Get("Authorization"))
 		if err != nil {
 			if apperror.IsCode(err, apperror.CodeUnauthenticated) {
 				w.Header().Set("WWW-Authenticate", "Bearer")

@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"net/http"
 	"slices"
 	"strings"
 
@@ -47,14 +46,14 @@ func (s *SecurityHandler) HandleBearerAuth(ctx context.Context, operation orches
 	return ctx, nil
 }
 
-func (s *SecurityHandler) AuthenticateMCP(r *http.Request) (context.Context, error) {
-	scheme, token, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+func (s *SecurityHandler) AuthenticateMCP(ctx context.Context, authorization string) (context.Context, error) {
+	scheme, token, ok := strings.Cut(authorization, " ")
 	token = strings.TrimSpace(token)
 	if !ok || !strings.EqualFold(scheme, "Bearer") || token == "" {
 		return nil, apperror.Default(apperror.CodeUnauthenticated)
 	}
 
-	ctx, err := s.authenticateBearer(r.Context(), "", token)
+	ctx, err := s.authenticateBearer(ctx, "", token)
 	if err != nil {
 		return nil, err
 	}

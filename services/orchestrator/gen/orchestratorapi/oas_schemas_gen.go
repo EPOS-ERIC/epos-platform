@@ -6723,8 +6723,8 @@ func (s *DynamicWebService) SetSupportsTemporalRange(val bool) {
 // Ref: #/components/schemas/DynamicWebServiceDraft
 type DynamicWebServiceDraft struct {
 	ResourceID OptUUID `json:"resource_id"`
-	// Platform views where this service should be offered. This controls presentation, not the service
-	// response or its conversion.
+	// Explicit list of Platform views to offer for this service. Omit or send an empty array when no
+	// supported view is known. Views are not inferred from the response media type.
 	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
 	// ID of the existing organization responsible for providing this service; distinct from the dataset
 	// provider.
@@ -8979,8 +8979,8 @@ func (s *HttpWebService) SetSupportsTemporalRange(val bool) {
 // Ref: #/components/schemas/HttpWebServiceDraft
 type HttpWebServiceDraft struct {
 	ResourceID OptUUID `json:"resource_id"`
-	// Platform views where this service should be offered. This controls presentation, not the service
-	// response or its conversion.
+	// Explicit list of Platform views to offer for this service. Omit or send an empty array when no
+	// supported view is known. Views are not inferred from the response media type.
 	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
 	// ID of the existing organization responsible for providing this service; distinct from the dataset
 	// provider.
@@ -14083,6 +14083,8 @@ func (s *ParameterLocation) UnmarshalText(data []byte) error {
 	}
 }
 
+// Optional EPOS Platform binding for a scalar parameter. Within one operation, each role may be
+// assigned only once, including across template children and request body parameters.
 // Ref: #/components/schemas/ParameterRole
 type ParameterRole string
 
@@ -20641,8 +20643,8 @@ func (s *WfsWebService) SetSupportsTemporalRange(val bool) {
 // Ref: #/components/schemas/WfsWebServiceDraft
 type WfsWebServiceDraft struct {
 	ResourceID OptUUID `json:"resource_id"`
-	// Platform views where this service should be offered. This controls presentation, not the service
-	// response or its conversion.
+	// Explicit list of Platform views to offer for this service. Omit or send an empty array when no
+	// supported view is known. Views are not inferred from the response media type.
 	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
 	// ID of the existing organization responsible for providing this service; distinct from the dataset
 	// provider.
@@ -21230,8 +21232,8 @@ func (s *WmsWebService) SetGetFeatureInfoParameters(val []Parameter) {
 // Ref: #/components/schemas/WmsWebServiceDraft
 type WmsWebServiceDraft struct {
 	ResourceID OptUUID `json:"resource_id"`
-	// Platform views where this service should be offered. This controls presentation, not the service
-	// response or its conversion.
+	// Explicit list of Platform views to offer for this service. Omit or send an empty array when no
+	// supported view is known. Views are not inferred from the response media type.
 	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
 	// ID of the existing organization responsible for providing this service; distinct from the dataset
 	// provider.
@@ -21710,8 +21712,8 @@ func (s *WmtsWebService) SetGetFeatureInfoParameters(val []Parameter) {
 // Ref: #/components/schemas/WmtsWebServiceDraft
 type WmtsWebServiceDraft struct {
 	ResourceID OptUUID `json:"resource_id"`
-	// Platform views where this service should be offered. This controls presentation, not the service
-	// response or its conversion.
+	// Explicit list of Platform views to offer for this service. Omit or send an empty array when no
+	// supported view is known. Views are not inferred from the response media type.
 	VisibleOn OptNilWebServiceVisibleOnArray `json:"visible_on"`
 	// ID of the existing organization responsible for providing this service; distinct from the dataset
 	// provider.
