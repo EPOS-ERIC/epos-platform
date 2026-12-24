@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/server/handlers"
+	"github.com/ogen-go/ogen/ogenerrors"
 )
 
 type responseWriter struct {
@@ -80,6 +82,20 @@ func corsMiddleware(allowOrigin string) func(http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+func requireMCPAdmin(next http.Handler, security *handlers.SecurityHandler, handleError ogenerrors.ErrorHandler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx, err := security.AuthenticateMCP(r.Context(), r.Header.Get("Authorization"))
+		if err != nil {
+			if apperror.IsCode(err, apperror.CodeUnauthenticated) {
+				w.Header().Set("WWW-Authenticate", "Bearer")
+			}
+			handleError(r.Context(), w, r, err)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
 }
 
 func recoverer(log *slog.Logger) func(http.Handler) http.Handler {

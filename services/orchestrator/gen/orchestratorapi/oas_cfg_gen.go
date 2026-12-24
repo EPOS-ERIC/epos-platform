@@ -17,6 +17,7 @@ import (
 )
 
 var regexMap = map[string]ogenregex.Regexp{
+	"^/metadata/":        ogenregex.MustCompile("^/metadata/"),
 	"^[A-Za-z0-9 _:-]+$": ogenregex.MustCompile("^[A-Za-z0-9 _:-]+$"),
 }
 var (

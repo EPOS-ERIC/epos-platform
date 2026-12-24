@@ -35,6 +35,8 @@ tags:
     description: Search public catalogue records and authenticated records you may access.
   - name: Resources
     description: Read resource versions and manage their draft-to-publication lifecycle.
+  - name: Chat
+    description: Chat about resource drafts and stored versions.
   - name: Access
     description: Access distribution data through the platform.
   - name: Monitoring
@@ -2038,6 +2040,50 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /chat/backoffice:
+    post:
+      tags:
+        - Chat
+      summary: Chat about a resource draft or stored version
+      description: >
+        Requires the global ADMIN role. Answers questions about the resource supplied in the request. Draft context
+        can also return a validated JSON Patch for the caller to review and apply
+        locally. Stored version context is read-only. This operation does not
+        save changes.
+      operationId: resourceChat
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceChatRequest"
+      responses:
+        "200":
+          description: Latest assistant reply, optionally with clarification options or a draft patch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResourceChatResponse"
+        "403":
+          description: The caller does not have the global ADMIN role.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Resource chat is disabled or the provider is unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          description: Orchestrator error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /groups/{groupId}/resources:
     parameters:
       - $ref: "#/components/parameters/GroupId"
@@ -3042,7 +3088,7 @@ components:
       required: [id, name, description, repository, branch, runtime, arguments, enabled, installed, installed_commit, created_by, updated_by]
       properties:
         id: { type: string, format: uuid }
-        name: { type: string }
+        name: { type: string, description: Exact layer name exposed by the WMTS provider. }
         description: { type: string }
         repository: { type: string }
         branch: { type: string }
@@ -3591,115 +3637,154 @@ components:
       additionalProperties: false
       required: [title, description]
       properties:
-        title: { type: string }
-        description: { type: string }
+        title: { type: string, description: Human-readable catalogue name for the dataset. }
+        description: { type: string, description: What the dataset contains; describe the data, not a way to access it. }
         keywords:
           type: array
           items: { $ref: "#/components/schemas/Keyword" }
         data_source:
           type: array
+          description: URLs identifying source material for the dataset. These are not distribution access endpoints.
           items: { type: string, format: uri }
-        accrual_periodicity: { $ref: "#/components/schemas/DatasetAccrualPeriodicity" }
+        accrual_periodicity:
+          allOf:
+            - $ref: "#/components/schemas/DatasetAccrualPeriodicity"
+          description: How often the dataset is updated. This is separate from the Backoffice draft or publication status.
         quality_annotation:
           type: string
           format: uri
           nullable: true
           minLength: 1
           description: Absolute HTTP(S) URL with a host.
-        conforms_to: { type: string, nullable: true }
-        provenance: { type: string, nullable: true }
-        type: { $ref: "#/components/schemas/DatasetType" }
-        version: { type: string, nullable: true }
-        spatial_resolution_in_meters: { type: number, format: double, minimum: 0, nullable: true }
+        conforms_to: { type: string, nullable: true, description: URI or identifier of a standard or specification the dataset conforms to. }
+        provenance: { type: string, nullable: true, description: Information about the dataset's origin or production history. }
+        type:
+          allOf:
+            - $ref: "#/components/schemas/DatasetType"
+          description: Broad kind of dataset; choose the closest supported dataset type.
+        version: { type: string, nullable: true, description: Version assigned to the dataset's data by its owner; not the Backoffice resource revision. }
+        spatial_resolution_in_meters: { type: number, format: double, minimum: 0, nullable: true, description: Approximate spatial resolution of the dataset in meters, when meaningful. }
         temporal_resolution: { type: number, format: double, minimum: 0, nullable: true, description: Resolution in seconds. }
-        access_right: { $ref: "#/components/schemas/DatasetAccessRight" }
+        access_right:
+          allOf:
+            - $ref: "#/components/schemas/DatasetAccessRight"
+          description: Whether the dataset is public or restricted. This does not publish the draft or grant Backoffice permissions.
         distributions:
-          {
-            type: array,
-            items: { $ref: "#/components/schemas/DistributionDraft" },
-          }
+          type: array
+          description: Ways users can access the dataset, such as a web service or downloadable file. A distribution is not the dataset itself.
+          items: { $ref: "#/components/schemas/DistributionDraft" }
         spatial_coverage:
           type: string
           nullable: true
           minLength: 1
           description: WKT POINT or POLYGON geometry in EPSG:4326.
           example: POINT (12.5 41.9)
-        temporal_coverage: { $ref: "#/components/schemas/TemporalCoverage" }
+        temporal_coverage:
+          allOf:
+            - $ref: "#/components/schemas/TemporalCoverage"
+          description: Calendar date range represented by the dataset, in UTC. Use geological_temporal_coverage instead, not both.
         geological_temporal_coverage:
           {
             $ref: "#/components/schemas/GeologicalTemporalCoverage",
             description: Mutually exclusive with temporal_coverage.
           }
         persistent_identifiers:
-          {
-            type: array,
-            items: { $ref: "#/components/schemas/VersionedIdentifierInput" },
-          }
-        contact_points: { type: array, items: { type: string, format: uuid } }
-        providers: { type: array, items: { type: string, format: uuid } }
-        categories: { type: array, items: { type: string, format: uuid } }
-        created: { type: string, format: date-time, nullable: true }
-        updated: { type: string, format: date-time, nullable: true }
+          type: array
+          description: Stable external identifiers for the dataset, each recorded as a scheme and value.
+          items: { $ref: "#/components/schemas/VersionedIdentifierInput" }
+        contact_points:
+          type: array
+          description: IDs of existing people or organizations users can contact about this dataset. Select catalogue entries; do not invent IDs.
+          items: { type: string, format: uuid }
+        providers:
+          type: array
+          description: IDs of existing organizations responsible for producing the dataset. These differ from a web service's provider.
+          items: { type: string, format: uuid }
+        categories:
+          type: array
+          description: IDs of existing group categories describing the dataset's subject. Select catalogue entries; do not invent IDs.
+          items: { type: string, format: uuid }
+        created: { type: string, format: date-time, nullable: true, description: Date and time the dataset was first created, in UTC. }
+        updated: { type: string, format: date-time, nullable: true, description: Date and time the dataset was most recently changed, in UTC. }
 
     SoftwareApplicationDraftMetadata:
       type: object
       additionalProperties: false
       required: [name, description]
       properties:
-        name: { type: string }
-        description: { type: string }
+        name: { type: string, description: Human-readable name of the software application users can download or run. }
+        description: { type: string, description: What the application does, who it is for, and what users can do with it. }
         keywords:
           type: array
           items: { $ref: "#/components/schemas/Keyword" }
-        license: { type: string, nullable: true }
-        version: { type: string, nullable: true }
-        download_url: { type: string, format: uri, description: Absolute HTTP(S) URL with a host. }
-        requirements: { type: string, nullable: true }
-        operating_system: { type: string, nullable: true }
-        main_entity_of_page: { type: string, format: uri, description: Absolute HTTP(S) URL with a host. }
-        creators: { type: array, items: { type: string, format: uuid } }
+        license: { type: string, nullable: true, description: License or usage terms applying to this application, not automatically to related data or source code. }
+        version: { type: string, nullable: true, description: Release identifier for the application, not the Backoffice resource revision. }
+        download_url: { type: string, format: uri, description: Direct HTTP(S) link to the application package or installer, not a general product page. }
+        requirements: { type: string, nullable: true, description: Prerequisites for installing or running the application, such as software or hardware requirements. }
+        operating_system: { type: string, nullable: true, description: Operating systems on which this application is supported; use recognizable names. }
+        main_entity_of_page: { type: string, format: uri, description: Public HTTP(S) information page for the application, such as a product page or user guide; not the download link. }
+        creators:
+          type: array
+          description: IDs of existing organizations that created the application. Select catalogue entries; do not invent IDs.
+          items: { type: string, format: uuid }
         identifiers:
           {
             type: array,
             items: { $ref: "#/components/schemas/VersionedIdentifierInput" },
           }
-        categories: { type: array, items: { type: string, format: uuid } }
-        contact_points: { type: array, items: { type: string, format: uuid } }
+        categories:
+          type: array
+          description: IDs of existing group categories describing the application's subject or purpose.
+          items: { type: string, format: uuid }
+        contact_points:
+          type: array
+          description: IDs of existing people or organizations users can contact about the application.
+          items: { type: string, format: uuid }
 
     SoftwareSourceCodeDraftMetadata:
       type: object
       additionalProperties: false
       required: [name, description]
       properties:
-        name: { type: string }
-        description: { type: string }
+        name: { type: string, description: Human-readable name of the source-code project or codebase, distinct from an application built from it. }
+        description: { type: string, description: What the code does and what it is used to build or run. }
         keywords:
           type: array
           items: { $ref: "#/components/schemas/Keyword" }
-        repository: { type: string, format: uri, description: Absolute HTTP(S) URL with a host. }
-        programming_language: { type: string }
-        license: { type: string, nullable: true }
-        software_requirements: { type: string, nullable: true }
-        runtime_platform: { type: string, nullable: true }
-        main_entity_of_page: { type: string, format: uri, description: Absolute HTTP(S) URL with a host. }
-        version: { type: string, nullable: true }
-        creators: { type: array, items: { type: string, format: uuid } }
+        repository: { type: string, format: uri, description: Direct HTTP(S) URL to the source-code repository users can inspect or clone; distinct from a project information page. }
+        programming_language: { type: string, description: Programming language or languages used by the code, not its runtime or framework. }
+        license: { type: string, nullable: true, description: License or usage terms applying to the source code, which may differ from related data or built applications. }
+        software_requirements: { type: string, nullable: true, description: Software packages, libraries, or tools needed to build or run the code. }
+        runtime_platform: { type: string, nullable: true, description: Runtime, framework, or execution environment needed by the code; list supporting packages under software_requirements. }
+        main_entity_of_page: { type: string, format: uri, description: Public HTTP(S) information page for the source-code project, not the repository URL. }
+        version: { type: string, nullable: true, description: Release identifier assigned to the source code, not the Backoffice resource revision. }
+        creators:
+          type: array
+          description: IDs of existing organizations that created the source code. Select catalogue entries; do not invent IDs.
+          items: { type: string, format: uuid }
         identifiers:
           {
             type: array,
             items: { $ref: "#/components/schemas/VersionedIdentifierInput" },
           }
-        categories: { type: array, items: { type: string, format: uuid } }
-        contact_points: { type: array, items: { type: string, format: uuid } }
+        categories:
+          type: array
+          description: IDs of existing group categories describing the source code's subject or purpose.
+          items: { type: string, format: uuid }
+        contact_points:
+          type: array
+          description: IDs of existing people or organizations users can contact about the source code, repository, or build process.
+          items: { type: string, format: uuid }
 
     VersionedIdentifierInput:
       type: object
       additionalProperties: false
+      description: External identifier attached to a versioned resource. The scheme and identifier value together identify the resource.
       required: [type, value]
       properties:
         resource_id: { type: string, format: uuid }
-        type: { type: string }
-        value: { type: string }
+        type: { type: string, description: Identifier scheme, such as DOI. Must match the supplied identifier value. }
+        value: { type: string, description: Identifier issued under the selected scheme, not a resolver URL unless that is the issued value. }
 
     IdentifierInput:
       type: object
@@ -3710,6 +3795,7 @@ components:
         value: { type: string }
 
     DistributionDraft:
+      description: "One way users can access a dataset: through a web service or a downloadable file. This is separate from the dataset's descriptive metadata."
       oneOf:
         - $ref: "#/components/schemas/WebServiceDistributionDraft"
         - $ref: "#/components/schemas/DownloadableFileDistributionDraft"
@@ -3722,28 +3808,30 @@ components:
     WebServiceDistributionDraft:
       type: object
       additionalProperties: false
+      description: Dataset access option backed by an API or OGC web service.
       required: [title, type, web_service]
       properties:
         resource_id: { type: string, format: uuid }
-        title: { type: string }
-        description: { type: string }
-        license: { type: string, nullable: true }
+        title: { type: string, description: Short name that distinguishes this access option from the dataset and its other distributions. }
+        description: { type: string, description: What users can access through this distribution and any important limits or prerequisites. }
+        license: { type: string, nullable: true, description: License or terms applying to this distribution. }
         type:
           type: string
           enum:
             - "WEB_SERVICE"
-        byte_size: { type: integer, format: int64, nullable: true, minimum: 1 }
+        byte_size: { type: integer, format: int64, nullable: true, minimum: 1, description: File size in bytes; leave unset when unknown. }
         web_service: { $ref: "#/components/schemas/WebServiceDraft" }
 
     DownloadableFileDistributionDraft:
       type: object
       additionalProperties: false
+      description: Dataset access option whose URL points directly to a downloadable file.
       required: [title, type, downloadable_file]
       properties:
         resource_id: { type: string, format: uuid }
-        title: { type: string }
-        description: { type: string }
-        license: { type: string, nullable: true }
+        title: { type: string, description: Short name that distinguishes this file access option from other distributions. }
+        description: { type: string, description: What the downloadable file contains and any important limits or prerequisites. }
+        license: { type: string, nullable: true, description: License or terms applying to this distribution. }
         type:
           type: string
           enum:
@@ -3753,6 +3841,7 @@ components:
 
     WebServiceDraft:
       description: |
+        Describes a web service used to access a dataset. Choose the configuration matching the actual service protocol.
         Every service configuration must produce a default request without caller-supplied values.
         Required scalar parameters, including template children and body parameters, must have defaults.
         Active templates must render with those defaults.
@@ -3778,10 +3867,14 @@ components:
         visible_on:
           type: array
           nullable: true
+          description: Explicit list of Platform views to offer for this service. Omit or send an empty array when no supported view is known. Views are not inferred from the response media type.
           items: { $ref: "#/components/schemas/WebServiceVisibleOn" }
-        provider: { type: string, format: uuid }
-        documentation_uri: { type: string, format: uri, minLength: 1, description: Absolute HTTP(S) URL with a host. }
-        contact_points: { type: array, items: { type: string, format: uuid } }
+        provider: { type: string, format: uuid, description: ID of the existing organization responsible for providing this service; distinct from the dataset provider. }
+        documentation_uri: { type: string, format: uri, minLength: 1, description: Public HTTP(S) documentation for this service, such as an API reference; not the service endpoint. }
+        contact_points:
+          type: array
+          description: IDs of existing contacts for questions about this service. Select catalogue entries; do not invent IDs.
+          items: { type: string, format: uuid }
 
     HttpWebServiceDraft:
       allOf:
@@ -3829,23 +3922,29 @@ components:
       type: object
       required: [template_url, method, format]
       properties:
-        template_url: { type: string }
-        method: { $ref: "#/components/schemas/WebServiceMethod" }
+        template_url: { type: string, description: Service endpoint URL. Put path placeholders here; configure query and header inputs separately as parameters. }
+        method:
+          allOf:
+            - $ref: "#/components/schemas/WebServiceMethod"
+          description: HTTP method required by the endpoint. Request bodies are supported only with POST or PUT.
         parameters:
           type: array
+          description: Inputs sent with the request. Match each name, location, type, and constraints to the service contract.
           items: { $ref: "#/components/schemas/ParameterDraft" }
-        body_content_type: { type: string }
-        body_template: { type: string }
+        body_content_type: { type: string, description: Media type of the request body, not the response format. Configure with body_template for POST or PUT. }
+        body_template: { type: string, description: Request body content with placeholders for body_parameters. Substituted values must produce content accepted by the endpoint. }
         body_required:
           type: boolean
           description: Defaults to true when a request body is configured. Must be omitted when no body is configured. Optional bodies are omitted only when unresolved and no child values were supplied.
         body_parameters:
           type: array
+          description: Scalar inputs substituted into body_template; they are not sent as separate query, path, or header parameters.
           items: { $ref: "#/components/schemas/ScalarParameterDraft" }
-        format: { type: string }
+        format: { type: string, description: Media type returned by the endpoint, not the request content type or a parameter value. }
 
     WfsWebServiceConfigurationDraft:
       type: object
+      description: Configuration for a Web Feature Service that returns geographic features.
       required:
         [type, get_feature_template_url, version, feature_types, default_feature_type, format, parameters]
       properties:
@@ -3854,17 +3953,18 @@ components:
           type: string
           minLength: 1
           description: Absolute HTTP(S) GetFeature URL. Placeholders are allowed only in the path; nonstandard provider query parameters are retained.
-        version: { type: string, enum: ["1.1.0", "2.0.0"] }
+        version: { type: string, enum: ["1.1.0", "2.0.0"], description: WFS protocol version supported by the endpoint. }
         feature_types:
           type: array
           minItems: 1
           uniqueItems: true
+          description: Feature type names exposed by the service, copied exactly from its capabilities or documentation.
           items: { type: string }
-        default_feature_type: { type: string }
+        default_feature_type: { type: string, description: Initial feature type for the Platform; must exactly match one entry in feature_types. }
         format:
           type: string
           minLength: 1
-          description: Provider's native format when no FORMAT role is configured.
+          description: Response media type requested when no parameter with the FORMAT role supplies a format.
         parameters:
           type: array
           description: Optional WFS and provider parameters. A query parameter named outputFormat must use the FORMAT role.
@@ -3884,16 +3984,16 @@ components:
           description: Absolute HTTP(S) capabilities URL, including provider query parameters.
         default_layer:
           type: string
-          description: Must name one configured layer.
+          description: Initial layer for Platform users; must name one configured layer.
         layers:
           type: array
           minItems: 1
           description: Allowed layers in display order. A single layer fixes selection.
           items: { $ref: "#/components/schemas/WmsLayerDraft" }
-        transparency_editable: { type: boolean }
+        transparency_editable: { type: boolean, description: Whether Platform users can change map-image transparency. }
         default_transparency:
           type: boolean
-          description: Fixed when transparency_editable is false.
+          description: Initial map transparency. Fixed when transparency_editable is false.
         get_map_parameters:
           type: array
           description: Custom GetMap parameters. Standard WMS names are reserved, ignoring case.
@@ -3910,16 +4010,19 @@ components:
       properties:
         type: { type: string, enum: [WMTS] }
         capabilities_url: { type: string, format: uri, minLength: 1, description: Absolute HTTP(S) capabilities URL including provider query parameters. }
-        default_layer: { type: string }
+        default_layer: { type: string, description: Initial layer for Platform users; must match one configured layer name. }
         layers:
           type: array
           minItems: 1
+          description: Layers users may access, in display order.
           items: { $ref: "#/components/schemas/WmtsLayerDraft" }
         get_tile_parameters:
           type: array
+          description: Additional parameters for WMTS GetTile requests.
           items: { $ref: "#/components/schemas/ParameterDraft" }
         get_feature_info_parameters:
           type: array
+          description: Additional parameters for WMTS GetFeatureInfo requests, independent of GetTile parameters.
           items: { $ref: "#/components/schemas/ParameterDraft" }
 
     WmtsLayerDraft:
@@ -3944,7 +4047,7 @@ components:
       required: [name, default_style, styles]
       properties:
         resource_id: { type: string, format: uuid }
-        name: { type: string }
+        name: { type: string, description: Exact layer name exposed by the WMS provider. }
         default_style:
           type: string
           description: Default configured style. Empty string uses the provider default.
@@ -3974,6 +4077,14 @@ components:
           TEMPLATE: "#/components/schemas/TemplateParameter"
 
     ParameterDraft:
+      description: |
+        Input sent with a web-service request. Name is the exact key expected by the endpoint; label is the user-facing wording.
+        Position controls display order. Location chooses PATH, QUERY, or HEADER for top-level inputs.
+        Required means a request value must resolve; a configured default is used when the user supplies none.
+        Read-only values are still sent but users cannot change them in the Platform.
+        Multiple values and explode apply only where the parameter type and location support them.
+        A semantic role connects recognized values to Platform behavior; it does not change the request key or guarantee the endpoint's meaning.
+        TEMPLATE combines nested scalar inputs into one request value; nested inputs have no independent location.
       oneOf:
         - $ref: "#/components/schemas/StringParameterDraft"
         - $ref: "#/components/schemas/BooleanParameterDraft"
@@ -4008,6 +4119,9 @@ components:
           DATETIME: "#/components/schemas/DateTimeScalarParameter"
 
     ScalarParameterDraft:
+      description: |
+        Typed value substituted into a request-body or TEMPLATE expression. Name must match the corresponding placeholder.
+        Scalar parameters do not have a request location; they are substituted into the parent template.
       oneOf:
         - $ref: "#/components/schemas/StringScalarParameterDraft"
         - $ref: "#/components/schemas/BooleanScalarParameterDraft"
@@ -4026,6 +4140,7 @@ components:
     StringParameterDraft:
       type: object
       additionalProperties: false
+      description: Text input. Use pattern to constrain syntax and enum to offer a finite set of accepted values.
       required:
         [
           kind,
@@ -4042,7 +4157,7 @@ components:
         resource_id: { type: string, format: uuid }
         kind: { type: string, enum: [STRING] }
         position: { type: integer, format: int32 }
-        name: { type: string }
+        name: { type: string, description: Exact layer name exposed by the WMS provider. }
         label: { type: string }
         description: { type: string, nullable: true }
         required: { type: boolean }
@@ -4051,13 +4166,18 @@ components:
         explode: { type: boolean }
         multiple_values: { type: boolean }
         read_only: { type: boolean }
-        default: { type: array, nullable: true, items: { type: string } }
+        default:
+          type: array
+          nullable: true
+          description: Default text values; even a single value must be an array, such as ["MODEL"]. Use multiple entries only when the parameter supports multiple values.
+          items: { type: string }
         enum: { type: array, items: { $ref: "#/components/schemas/StringEnumOption" } }
-        pattern: { type: string, nullable: true }
+        pattern: { type: string, nullable: true, description: Regular expression restricting text values to the endpoint's accepted syntax. }
 
     BooleanParameterDraft:
       type: object
       additionalProperties: false
+      description: True/false input. A null default means the Platform must not assume either value.
       required:
         [kind, position, name, label, required, read_only, location, explode]
       properties:
@@ -4077,6 +4197,7 @@ components:
     IntegerParameterDraft:
       type: object
       additionalProperties: false
+      description: Whole-number input. Minimum, maximum, enum, and default values must match the endpoint contract.
       required:
         [
           kind,
@@ -4110,6 +4231,7 @@ components:
     FloatParameterDraft:
       type: object
       additionalProperties: false
+      description: Decimal-number input. Minimum, maximum, enum, and default values must match the endpoint contract.
       required:
         [
           kind,
@@ -4143,6 +4265,7 @@ components:
     DateTimeParameterDraft:
       type: object
       additionalProperties: false
+      description: Date/time input. Values are UTC timestamps; layout controls how the value is serialized for the endpoint.
       required:
         [kind, position, name, label, required, read_only, location, explode]
       properties:
@@ -4160,7 +4283,7 @@ components:
         minimum: { type: string, format: date-time, nullable: true }
         maximum: { type: string, format: date-time, nullable: true }
         default: { type: string, format: date-time, nullable: true }
-        layout: { type: string, nullable: true }
+        layout: { type: string, nullable: true, description: Date/time serialization layout expected by the endpoint. }
 
     StringParameter:
       type: object
@@ -4337,6 +4460,7 @@ components:
     TemplateParameterDraft:
       type: object
       additionalProperties: false
+      description: Combines nested scalar inputs into one request value, for example a comma-separated bounding box. Placeholders must match nested parameter names exactly.
       required:
         [
           kind,
@@ -4601,6 +4725,7 @@ components:
     ParameterRole:
       type: string
       nullable: true
+      description: Optional EPOS Platform binding for a scalar parameter. Within one operation, each role may be assigned only once, including across template children and request body parameters.
       enum: [FORMAT, START_DATE, END_DATE, MIN_LON, MAX_LON, MIN_LAT, MAX_LAT, LONGITUDE, LATITUDE]
 
     WebServiceMethod:
@@ -4720,6 +4845,118 @@ components:
           dataset: "#/components/schemas/ReplaceDatasetDraftRequest"
           software-application: "#/components/schemas/ReplaceSoftwareApplicationDraftRequest"
           software-source-code: "#/components/schemas/ReplaceSoftwareSourceCodeDraftRequest"
+
+    ResourceChatRequest:
+      type: object
+      additionalProperties: false
+      required: [message, context, is_dirty]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          description: Latest user message.
+        history:
+          type: array
+          description: Previous turns in chronological order, excluding the latest user message.
+          items:
+            $ref: "#/components/schemas/ResourceChatMessage"
+        context:
+          $ref: "#/components/schemas/ResourceChatContext"
+        is_dirty:
+          type: boolean
+          description: Client-reported unsaved changes. Send true for drafts with unsaved edits, or false for stored versions and drafts without local changes. This does not verify the current database revision.
+
+    ResourceChatMessage:
+      type: object
+      additionalProperties: false
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1 }
+
+    ResourceChatContext:
+      oneOf:
+        - $ref: "#/components/schemas/ResourceChatDraftContext"
+        - $ref: "#/components/schemas/ResourceChatVersionContext"
+      discriminator:
+        propertyName: kind
+        mapping:
+          draft: "#/components/schemas/ResourceChatDraftContext"
+          version: "#/components/schemas/ResourceChatVersionContext"
+
+    ResourceChatDraftContext:
+      type: object
+      additionalProperties: false
+      required: [kind, resource_id, version_id, draft]
+      properties:
+        kind: { type: string, enum: [draft] }
+        resource_id: { type: string, format: uuid, description: Resource whose draft is open in Backoffice. }
+        version_id: { type: string, format: uuid, description: Stored version that the open draft is based on. }
+        draft:
+          $ref: "#/components/schemas/ReplaceResourceDraftRequest"
+
+    ResourceChatVersionContext:
+      type: object
+      additionalProperties: false
+      required: [kind, version]
+      properties:
+        kind: { type: string, enum: [version] }
+        version:
+          $ref: "#/components/schemas/ResourceVersion"
+
+    ResourceChatResponse:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, description: Latest assistant reply or the question to ask when clarification is present. }
+        clarification:
+          $ref: "#/components/schemas/ResourceChatClarification"
+        patch:
+          type: array
+          description: >
+            Ordered RFC 6902 operations validated against the draft supplied in
+            this request. Apply all operations together to that draft. Omitted
+            for replies without a proposal, for clarification questions, and
+            for stored version context.
+          items:
+            $ref: "#/components/schemas/ResourceChatPatchOperation"
+
+    ResourceChatClarification:
+      type: object
+      additionalProperties: false
+      required: [options]
+      description: Answer choices for the question in message. The client also offers a free-text answer.
+      properties:
+        options:
+          type: array
+          minItems: 1
+          maxItems: 3
+          description: Select one option or send free text as the next user message. At most one option is recommended.
+          items:
+            $ref: "#/components/schemas/ResourceChatClarificationOption"
+
+    ResourceChatClarificationOption:
+      type: object
+      additionalProperties: false
+      required: [label]
+      properties:
+        label: { type: string, minLength: 1, description: Answer text sent as the next user message if selected. }
+        description: { type: string, description: Optional explanation of the choice. }
+        recommended: { type: boolean, description: Whether the assistant recommends this choice. }
+
+    ResourceChatPatchOperation:
+      type: object
+      additionalProperties: true
+      required: [op, path]
+      properties:
+        op: { type: string, enum: [add, remove, replace, test] }
+        path:
+          type: string
+          pattern: "^/metadata/"
+          description: JSON Pointer to a field or array entry below /metadata.
+        value:
+          description: Any JSON value, including null. Required for add, replace, and test.
 
     RejectResourceRequest:
       type: object

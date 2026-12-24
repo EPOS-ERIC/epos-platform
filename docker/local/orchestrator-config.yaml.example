@@ -6,6 +6,15 @@ server:
 authentication:
   root_url: "http://localhost:35000"
 
+chat:
+  enabled: false
+  # OpenAI-compatible API base URL, without /chat/completions.
+  base_url: "https://llm.example.org/v1"
+  model: "gpt-oss-120b"
+  # Set this environment variable in the Orchestrator process before enabling chat.
+  api_key_env: "LLM_API_KEY"
+  timeout: "20s" # Per request to the model provider.
+
 issue_tracker:
   url: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items"
   open_new: "https://epos-ci.brgm.fr/epos-public/issuetracker/-/work_items/new?type=Issue"

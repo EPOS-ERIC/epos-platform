@@ -8,6 +8,7 @@ import (
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/observability"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/auth"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/chat"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/contactpoints"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/contactrequest"
@@ -17,12 +18,14 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	orchestratorapi "github.com/EPOS-ERIC/epos-platform/services/orchestrator/gen/orchestratorapi"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/identity"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/mcp"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/metadatasync"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/organizations"
 	portalconfigurator "github.com/EPOS-ERIC/epos-platform/services/orchestrator/portalconfigurator"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/resource"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/server/handlers"
 	"github.com/go-chi/chi/v5"
+	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 func NewRouter(
@@ -30,14 +33,17 @@ func NewRouter(
 	identityService *identity.Service,
 	scientificMetadataClient *clients.ScientificMetadata,
 	contactRequestSender contactrequest.EmailSender,
-	dataAccessorClient *clients.DataAccessor,
+	accessService *distributionaccess.Service,
 	converterClient *clients.Converter,
 	portalConfiguratorService *portalconfigurator.Service,
 	authService *auth.Service,
 	corsAllowOrigin string,
 	requestTimeout time.Duration,
+	chatTimeout time.Duration,
 	organizationService *organizations.Service,
 	metadataSync *metadatasync.Worker,
+	chatService *chat.Service,
+	mcpService *mcp.Service,
 	capabilities domain.Capabilities,
 ) http.Handler {
 	log = log.With("component", "http")
@@ -68,7 +74,16 @@ func NewRouter(
 	r.Handle("/swagger/*", http.StripPrefix("/swagger", http.FileServer(http.FS(docs.GetUI()))))
 
 	securityHandler := handlers.NewSecurityHandler(authService, identityService)
-	accessService := distributionaccess.NewService(scientificMetadataClient, dataAccessorClient, converterClient)
+	handleError := handlers.NewErrorHandler(log)
+	mcpHTTP := sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server {
+		return mcpService.Server
+	}, &sdk.StreamableHTTPOptions{
+		Stateless:    true,
+		JSONResponse: true,
+		Logger:       log.With("component", "mcp"),
+	})
+	mcpHTTPProtected := http.NewCrossOriginProtection().Handler(requireMCPAdmin(mcpHTTP, securityHandler, handleError))
+
 	contactRequestService := contactrequest.New(scientificMetadataClient, contactRequestSender)
 	converterService := converter.New(converterClient, scientificMetadataClient)
 	resourceService := resource.New(log, scientificMetadataClient, converterService)
@@ -84,19 +99,32 @@ func NewRouter(
 		organizationService,
 		contactpoints.New(scientificMetadataClient, capabilities.MetadataSyncBaseURL != ""),
 		metadataSync,
+		chatService,
 		capabilities,
 	)
 	generatedServer, err := orchestratorapi.NewServer(
 		generatedHandler,
 		securityHandler,
 		orchestratorapi.WithPathPrefix("/v1"),
-		orchestratorapi.WithErrorHandler(handlers.NewErrorHandler(log)),
+		orchestratorapi.WithErrorHandler(handleError),
 	)
 	if err != nil {
 		panic(fmt.Sprintf("create generated orchestrator server: %v", err))
 	}
 
-	r.Mount("/v1", handlers.RequestTimeout(generatedServer, requestTimeout))
+	r.Group(func(r chi.Router) {
+		r.Use(func(next http.Handler) http.Handler {
+			return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				timeout := requestTimeout
+				if req.Method == http.MethodPost && req.URL.Path == "/v1/chat/backoffice" {
+					timeout = chatTimeout
+				}
+				handlers.RequestTimeout(next, timeout).ServeHTTP(w, req)
+			})
+		})
+		r.Handle("/v1/mcp", mcpHTTPProtected)
+		r.Mount("/v1", generatedServer)
+	})
 
 	return observability.NewHTTPHandler(r, "/")
 }

@@ -124,6 +124,13 @@ test-integration:
 		--color=$(shell if test -t 2 && test -z "$$NO_COLOR"; then printf yes; else printf no; fi) \
 		$(if $(filter 1,$(DEBUG)),-v -s) $(TESTS)
 
+eval-backoffice-chat:
+	docker build -t epos-backoffice-chat-eval:local tests/chat-eval
+	@$(MAKE) --silent get-dev-token | docker run --rm -i \
+		--add-host host.docker.internal:host-gateway \
+		-e EVAL_LABEL -e EVAL_CASE \
+		epos-backoffice-chat-eval:local
+
 get-dev-token:
 	curl -s -X POST http://localhost:35000/oauth/token \
 		-u local-dev-client:dev-secret \
@@ -131,4 +138,4 @@ get-dev-token:
 		-d username=admin@admin.org \
 		-d password=adminadmin
 
-.PHONY: up ci ci-images ci-start ci-orchestrator-image ci-scientific-metadata-image ci-data-accessor-image ci-converter-image ci-portal-configurator-image ci-oss-aai-image down seed-local clean test test-orchestrator test-scientific-metadata test-portal-configurator test-data-accessor test-converter test-oss-aai-service test-cli test-backoffice test-platform-legacy lint lint-orchestrator lint-data-accessor lint-converter lint-oss-aai-service lint-scientific-metadata lint-portal-configurator lint-cli lint-platform-legacy test-integration get-dev-token generate generate-orchestrator generate-scientific-metadata generate-portal-configurator generate-data-accessor generate-converter generate-protobuf generate-cli
+.PHONY: up ci ci-images ci-start ci-orchestrator-image ci-scientific-metadata-image ci-data-accessor-image ci-converter-image ci-portal-configurator-image ci-oss-aai-image down seed-local clean test test-orchestrator test-scientific-metadata test-portal-configurator test-data-accessor test-converter test-oss-aai-service test-cli test-backoffice test-platform-legacy lint lint-orchestrator lint-data-accessor lint-converter lint-oss-aai-service lint-scientific-metadata lint-portal-configurator lint-cli lint-platform-legacy test-integration get-dev-token generate generate-orchestrator generate-scientific-metadata generate-portal-configurator generate-data-accessor generate-converter generate-protobuf generate-cli eval-backoffice-chat

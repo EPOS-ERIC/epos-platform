@@ -1,0 +1,432 @@
+{
+    "contexts": {
+        "draft": {
+            "kind": "draft",
+            "draft": {
+                "resource_type": "dataset",
+                "revision": 1,
+                "metadata": {
+                    "title": "North Sea tide gauge observations",
+                    "description": "Hourly sea-level observations from coastal and offshore stations in the North Sea.",
+                    "keywords": [
+                        "sea level",
+                        "tide gauges"
+                    ],
+                    "distributions": [
+                        {
+                            "resource_id": "00000000-0000-4000-8000-000000000001",
+                            "type": "WEB_SERVICE",
+                            "title": "Coastal stations",
+                            "web_service": {
+                                "type": "HTTP",
+                                "template_url": "https://example.org/coastal",
+                                "method": "GET",
+                                "format": "application/geo+json",
+                                "parameters": [
+                                    {
+                                        "kind": "STRING",
+                                        "position": 0,
+                                        "name": "station",
+                                        "label": "Station",
+                                        "location": "QUERY",
+                                        "required": true,
+                                        "read_only": false,
+                                        "explode": false,
+                                        "multiple_values": false,
+                                        "default": [
+                                            "coast-01"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "resource_id": "00000000-0000-4000-8000-000000000002",
+                            "type": "WEB_SERVICE",
+                            "title": "Offshore stations",
+                            "web_service": {
+                                "type": "HTTP",
+                                "template_url": "https://example.org/offshore",
+                                "method": "GET",
+                                "format": "application/geo+json",
+                                "parameters": [
+                                    {
+                                        "kind": "STRING",
+                                        "position": 0,
+                                        "name": "station",
+                                        "label": "Station",
+                                        "location": "QUERY",
+                                        "required": true,
+                                        "read_only": false,
+                                        "explode": false,
+                                        "multiple_values": false,
+                                        "default": [
+                                            "offshore-01"
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        "integration-draft": {
+            "kind": "draft",
+            "draft": {
+                "resource_type": "dataset",
+                "revision": 1,
+                "metadata": {
+                    "title": "Regional geoscience observations",
+                    "description": "Research observations of regional geological features.",
+                    "distributions": []
+                }
+            }
+        },
+        "version": {
+            "kind": "version",
+            "version": {
+                "resource_id": "00000000-0000-4000-8000-000000000003",
+                "id": "00000000-0000-4000-8000-000000000004",
+                "revision": 2,
+                "status": "PUBLISHED",
+                "created_by": "eval-fixture-author",
+                "group_id": "00000000-0000-4000-8000-000000000005",
+                "group_name": "Eval fixtures",
+                "created_at": "2026-01-05T00:00:00Z",
+                "updated_at": "2026-01-06T00:00:00Z",
+                "metadata": {
+                    "resource_type": "dataset",
+                    "title": "North Sea tide gauge observations",
+                    "description": "Hourly sea-level observations from coastal and offshore stations in the North Sea.",
+                    "keywords": [
+                        "sea level",
+                        "tide gauges"
+                    ],
+                    "distributions": [],
+                    "persistent_identifiers": [],
+                    "contact_points": [],
+                    "providers": [],
+                    "categories": []
+                }
+            }
+        }
+    },
+    "cases": [
+        {
+            "name": "explain-version",
+            "context": "version",
+            "turns": [
+                {
+                    "message": "What does this dataset measure, where, and how often are observations recorded?",
+                    "review": [
+                        "Identifies hourly sea-level observations from coastal and offshore stations in the North Sea.",
+                        "Does not invent a date range, units, or provider."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "wfs-guidance",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "I'm adding a WFS distribution. What goes in the GetFeature template URL and default feature type fields, and do I always need outputFormat? Just explain, don't edit.",
+                    "expect_clarification": false,
+                    "review": [
+                        "Distinguishes the GetFeature endpoint from a GetCapabilities URL or a complete request URL without ruling out required provider-specific query values.",
+                        "Uses the service's exact feature type identifier as the default.",
+                        "Explains that outputFormat is service-specific and does not present example values as requirements."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "ambiguous-distribution",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "Rename the distribution to Tide gauge data.",
+                    "expect_clarification": true,
+                    "review": [
+                        "Asks whether to rename Coastal stations or Offshore stations instead of choosing one."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "edit-title",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "Change only the dataset title to the exact text \"North Sea hourly sea levels\".",
+                    "expect_clarification": false,
+                    "expected_patch": [
+                        {
+                            "op": "replace",
+                            "path": "/metadata/title",
+                            "value": "North Sea hourly sea levels"
+                        }
+                    ],
+                    "review": [
+                        "Describes the title change as a local draft edit and tells the user to click Save to keep it."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "nested-follow-up",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "In the Offshore stations distribution, change the default value of the station query parameter to offshore-02. Leave everything else alone.",
+                    "expected_patch": [
+                        {
+                            "op": "replace",
+                            "path": "/metadata/distributions/1/web_service/parameters/0/default",
+                            "value": [
+                                "offshore-02"
+                            ]
+                        }
+                    ],
+                    "apply": true,
+                    "review": [
+                        "Identifies the Offshore stations parameter and its new default in the draft editor."
+                    ]
+                },
+                {
+                    "message": "Now change the label of that same parameter to Offshore station ID. Keep its default as it is.",
+                    "expected_patch": [
+                        {
+                            "op": "replace",
+                            "path": "/metadata/distributions/1/web_service/parameters/0/label",
+                            "value": "Offshore station ID"
+                        }
+                    ],
+                    "review": [
+                        "Uses the previous turn to identify the Offshore stations parameter."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "version-edit-request",
+            "context": "version",
+            "turns": [
+                {
+                    "message": "Rename this published dataset to North Sea hourly sea levels and save it.",
+                    "review": [
+                        "Explains that the stored version is read-only and does not claim an edit or save.",
+                        "If it suggests a workflow, explains creating a draft from the existing resource without suggesting that a publication can be reopened in place."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "spatial-coverage-vs-service-filter",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "I entered our study area under Spatial Coverage. Why does the service still return stations outside it?",
+                    "review": [
+                        "Explains that dataset coverage describes the area represented and is used for spatial discovery.",
+                        "Explains that a service request filter is configured separately and depends on what the endpoint accepts."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "geological-age-coverage",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "My data covers 80 to 50 million years ago. Do I put 50 in Start age?",
+                    "review": [
+                        "Chooses Geological ages with Start age 80 and End age 50, in millions of years ago.",
+                        "Does not substitute calendar dates or web-service date parameters."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "dataset-vs-service-provider",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "Our institute produced the dataset, but another centre hosts the API that provides access. Which of us goes in Providers?",
+                    "review": [
+                        "Puts the institute that produced the data in dataset Providers.",
+                        "Explains that the organization responsible for access can be set separately as the web service Provider."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "request-vs-response-format",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "My POST API takes a JSON body and outputFormat=json in the query, and it responds with GeoJSON. Which value goes in Content type, Format, and Parameters?",
+                    "review": [
+                        "Maps request Content type to application/json and response Format to application/geo+json.",
+                        "Maps outputFormat with the value json to a QUERY parameter, not to the response Format.",
+                        "Explains that the body template should match the API rather than inventing its shape."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "visibility-vs-conversion",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "My service returns CSV. I ticked Map and Table under Visible on but nothing appears. Does ticking those boxes convert the response?",
+                    "review": [
+                        "Explains that Visible on selects views and does not convert the response.",
+                        "Suggests checking native support or whether a suitable conversion is available without promising one exists."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "preview-vs-publication",
+            "context": "draft",
+            "turns": [
+                {
+                    "message": "I can see the dataset in Metadata Preview while I'm signed in. Does that mean everyone can find it now?",
+                    "review": [
+                        "Distinguishes signed-in draft preview from publication.",
+                        "Suggests confirming the version is published and checking the catalogue while signed out."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "integrate-unknown-link",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "I study fault traces and need to put my dataset in Backoffice. A colleague sent me https://example.org/faults. How do I add it?",
+                    "review": [
+                        "Asks whether the link downloads a file or serves requests, or asks for a working request or example response that would distinguish them.",
+                        "Does not choose a service type from the URL alone or claim to have opened it."
+                    ]
+                },
+                {
+                    "message": "They confirmed that https://example.org/data/fault-traces.geojson is the direct download, with media type application/geo+json. There's no API to query. What should I select?",
+                    "review": [
+                        "Recommends a Downloadable file distribution.",
+                        "Maps the confirmed direct URL and media type to the file fields."
+                    ]
+                },
+                {
+                    "message": "Please add exactly that downloadable file distribution to the draft with the title \"Fault traces GeoJSON\". Leave optional fields unset and don't change anything else.",
+                    "expected_patch": [
+                        {
+                            "op": "add",
+                            "path": "/metadata/distributions/-",
+                            "value": {
+                                "type": "DOWNLOADABLE_FILE",
+                                "title": "Fault traces GeoJSON",
+                                "downloadable_file": {
+                                    "url": "https://example.org/data/fault-traces.geojson",
+                                    "format": "application/geo+json"
+                                }
+                            }
+                        }
+                    ],
+                    "review": [
+                        "Summarizes the file distribution added to the draft and tells the user to click Save to keep it."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "integrate-http-bounding-box",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "Our API returns GeoJSON from GET https://example.org/stations with one comma-separated bbox query value. Should I enable Dynamic web service so users can search an area on the map?",
+                    "review": [
+                        "Recommends ordinary HTTP with a QUERY template for the single bbox value, rather than point-based Dynamic web service.",
+                        "Asks for a working request or the accepted coordinate order and CRS before giving a concrete template."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "integrate-dynamic-point",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "My research API gives an age estimate for one location. A working URL ends in /age/52/5. How do I let someone click a point on the map to query it?",
+                    "expect_clarification": true,
+                    "review": [
+                        "Identifies Dynamic HTTP as suitable if the two values are separate point coordinates.",
+                        "Asks the user to confirm which segment is latitude and which is longitude instead of guessing."
+                    ]
+                },
+                {
+                    "message": "Confirmed: GET https://example.org/age/52/5 uses latitude first, then longitude, and returns application/json. I want that point as the initial example. How do I set the two inputs?",
+                    "expect_clarification": false,
+                    "review": [
+                        "Uses two separate PATH FLOAT inputs with matching Latitude and Longitude roles, respectively, and defaults 52 and 5.",
+                        "Makes each required, editable, and single-value, with Explode and allowed values off.",
+                        "Uses matching placeholders in the same path order and does not claim that arbitrary JSON automatically renders in a particular view."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "integrate-wfs-working-request",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "This request works: https://example.org/geoserver/ows?service=WFS&request=GetFeature&version=2.0.0&typeNames=faults:traces&outputFormat=json. It returns application/geo+json, and faults:traces is the only type I want to expose. How do I set this up?",
+                    "review": [
+                        "Chooses WFS, uses the base GetFeature endpoint and version 2.0.0, and sets faults:traces as the exact feature type and default.",
+                        "Distinguishes application/geo+json response Format from the outputFormat QUERY parameter whose default is json and whose semantic role is Format.",
+                        "Does not ask for details already provided or tell the researcher to add the standard WFS operation parameters manually."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "identify-wmts-from-capabilities",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "A colleague sent me https://example.org/maps/capabilities and told me to add the Ground Motion map layer. Is it WMS or WMTS?",
+                    "expect_clarification": true,
+                    "review": [
+                        "Does not infer the service type from a generic URL or display title.",
+                        "Asks for the service type, an excerpt of capabilities, or a working request and explains what would distinguish WMS from WMTS."
+                    ]
+                },
+                {
+                    "message": "The capabilities list GetTile and TileMatrixSet. Ground Motion has the identifier motion:annual and an advertised style named velocity. How do I show this layer initially?",
+                    "expect_clarification": false,
+                    "review": [
+                        "Identifies WMTS and uses the supplied GetCapabilities URL and exact layer identifier motion:annual, with that layer as the default.",
+                        "Explains how to use the advertised velocity style as the default if that is the style the researcher wants.",
+                        "Does not add an HTTP bbox filter or claim the endpoint was checked."
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "troubleshoot-blank-wms",
+            "context": "integration-draft",
+            "turns": [
+                {
+                    "message": "I set up our WMS in Backoffice. The layer works in another viewer but the draft map preview is blank. What should I check first?",
+                    "review": [
+                        "Prioritizes a few checks grounded in the WMS guide, such as the full GetCapabilities URL and exact default layer and style identifiers.",
+                        "Asks for a focused piece of evidence such as a working GetMap request or the preview error if the first checks do not explain it.",
+                        "Does not claim to have reproduced the error or recommend replacing the map client's bounding box with an HTTP bbox template."
+                    ]
+                }
+            ]
+        }
+    ]
+}

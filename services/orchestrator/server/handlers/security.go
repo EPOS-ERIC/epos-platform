@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
@@ -17,24 +18,62 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 )
 
-type securityHandler struct {
+type SecurityHandler struct {
 	auth     *auth.Service
 	identity *identity.Service
 }
 
-func NewSecurityHandler(authService *auth.Service, identity *identity.Service) orchestratorapi.SecurityHandler {
-	return &securityHandler{
+func NewSecurityHandler(authService *auth.Service, identity *identity.Service) *SecurityHandler {
+	return &SecurityHandler{
 		auth:     authService,
 		identity: identity,
 	}
 }
 
-var _ orchestratorapi.SecurityHandler = (*securityHandler)(nil)
+var _ orchestratorapi.SecurityHandler = (*SecurityHandler)(nil)
 
-func (s *securityHandler) HandleBearerAuth(ctx context.Context, operation orchestratorapi.OperationName, token orchestratorapi.BearerAuth) (context.Context, error) {
+func (s *SecurityHandler) HandleBearerAuth(ctx context.Context, operation orchestratorapi.OperationName, token orchestratorapi.BearerAuth) (context.Context, error) {
+	ctx, err := s.authenticateBearer(ctx, operation, token.Token)
+	if err != nil {
+		return nil, err
+	}
+
+	// TODO: replace the global-admin gate when chat has a dedicated permission.
+	if operation == orchestratorapi.ResourceChatOperation {
+		return requireGlobalAdmin(ctx, "Backoffice chat requires the global ADMIN role.")
+	}
+
+	return ctx, nil
+}
+
+func (s *SecurityHandler) AuthenticateMCP(ctx context.Context, authorization string) (context.Context, error) {
+	scheme, token, ok := strings.Cut(authorization, " ")
+	token = strings.TrimSpace(token)
+	if !ok || !strings.EqualFold(scheme, "Bearer") || token == "" {
+		return nil, apperror.Default(apperror.CodeUnauthenticated)
+	}
+
+	ctx, err := s.authenticateBearer(ctx, "", token)
+	if err != nil {
+		return nil, err
+	}
+
+	return requireGlobalAdmin(ctx, "MCP requires the global ADMIN role.")
+}
+
+func requireGlobalAdmin(ctx context.Context, detail string) (context.Context, error) {
+	user, ok := authcontext.UserFromContext(ctx)
+	if !ok || !slices.Contains(user.GlobalRoles, domain.GlobalRoleAdmin) {
+		return nil, apperror.New(apperror.CodePermissionDenied, detail)
+	}
+
+	return ctx, nil
+}
+
+func (s *SecurityHandler) authenticateBearer(ctx context.Context, operation orchestratorapi.OperationName, token string) (context.Context, error) {
 	// check if the provided token is a pat and if so handle it as such
-	if strings.HasPrefix(token.Token, "epos_pat_") {
-		digest := sha256.Sum256([]byte(token.Token))
+	if strings.HasPrefix(token, "epos_pat_") {
+		digest := sha256.Sum256([]byte(token))
 
 		user, err := s.identity.UserForAPIToken(ctx, digest[:])
 		if err != nil {
@@ -65,7 +104,7 @@ func (s *securityHandler) HandleBearerAuth(ctx context.Context, operation orches
 
 	// handle normal bearer oauth token
 
-	identity, err := s.auth.Authenticate(ctx, token.Token)
+	identity, err := s.auth.Authenticate(ctx, token)
 	if err != nil {
 		if !apperror.IsCode(err, apperror.CodeUnauthenticated) {
 			return nil, fmt.Errorf("authenticate bearer token: %w", securityFailure(err))

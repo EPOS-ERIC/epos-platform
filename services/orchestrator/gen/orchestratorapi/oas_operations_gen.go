@@ -87,6 +87,7 @@ const (
 	RequestGroupMembershipOperation              OperationName = "RequestGroupMembership"
 	RequestGroupRoleOperation                    OperationName = "RequestGroupRole"
 	RequestResourceContactOperation              OperationName = "RequestResourceContact"
+	ResourceChatOperation                        OperationName = "ResourceChat"
 	RevokeGlobalPermissionOperation              OperationName = "RevokeGlobalPermission"
 	RevokeGroupPermissionOperation               OperationName = "RevokeGroupPermission"
 	RevokeSelfUserAPITokenOperation              OperationName = "RevokeSelfUserAPIToken"
