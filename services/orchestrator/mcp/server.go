@@ -2,7 +2,10 @@
 package mcp
 
 import (
+	"encoding/json"
+
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/distributionaccess"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/organizations"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -12,20 +15,23 @@ const (
 	ListGroupCategoriesToolName = "list_group_categories"
 	SearchOrganizationsToolName = "search_organizations"
 	SearchContactPointsToolName = "search_contact_points"
+	PrepareDistributionToolName = "prepare_distribution"
 )
 
 type Service struct {
 	metadata      *clients.ScientificMetadata
 	organizations *organizations.Service
+	access        *distributionaccess.Service
 	Server        *sdk.Server
 }
 
-func NewServer(metadata *clients.ScientificMetadata, organizationService *organizations.Service) *Service {
+func NewServer(metadata *clients.ScientificMetadata, organizationService *organizations.Service, access *distributionaccess.Service) *Service {
 	server := sdk.NewServer(&sdk.Implementation{Name: "EPOS Orchestrator"}, nil)
 
 	service := &Service{
 		metadata:      metadata,
 		organizations: organizationService,
+		access:        access,
 		Server:        server,
 	}
 
@@ -74,6 +80,14 @@ func NewServer(metadata *clients.ScientificMetadata, organizationService *organi
 		Description: "Search reusable EPOS contact points by case-insensitive email substring. Returns at most 25 matches, with exact matches first.",
 		Annotations: &sdk.ToolAnnotations{ReadOnlyHint: true},
 	}, service.searchContactPoints)
+
+	sdk.AddTool(server, &sdk.Tool{
+		Name:         PrepareDistributionToolName,
+		Description:  "Render the provider request for a stored HTTP, DYNAMIC or WFS distribution. Uses configured defaults for omitted values. Returns method, URL, headers and body without executing the request.",
+		Annotations:  &sdk.ToolAnnotations{ReadOnlyHint: true},
+		InputSchema:  json.RawMessage(prepareDistributionInputSchema),
+		OutputSchema: json.RawMessage(prepareDistributionOutputSchema),
+	}, service.prepareDistribution)
 
 	return service
 }

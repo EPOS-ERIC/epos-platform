@@ -5,10 +5,11 @@ import (
 
 	orchestratorapi "github.com/EPOS-ERIC/epos-platform/services/orchestrator/gen/orchestratorapi"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/internal/authcontext"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/internal/distributionapi"
 )
 
 func (h *ogenHandler) AccessDistribution(ctx context.Context, request orchestratorapi.DistributionAccessRequest, params orchestratorapi.AccessDistributionParams) (*orchestratorapi.AccessDistribution2XXStatusCode, error) {
-	input, err := fromAPIDistributionAccess(request, params.DistributionId)
+	input, err := distributionapi.FromAPIDistributionAccess(request, params.DistributionId)
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +35,7 @@ func (h *ogenHandler) AccessDistribution(ctx context.Context, request orchestrat
 }
 
 func (h *ogenHandler) PrepareDistribution(ctx context.Context, request orchestratorapi.DistributionPrepareRequest, params orchestratorapi.PrepareDistributionParams) (*orchestratorapi.PrepareDistributionOKHeaders, error) {
-	input, err := fromAPIDistributionPrepare(request, params.DistributionId)
+	input, err := distributionapi.FromAPIDistributionPrepare(request, params.DistributionId)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +47,7 @@ func (h *ogenHandler) PrepareDistribution(ctx context.Context, request orchestra
 		return nil, err
 	}
 
-	response, err := toAPIPreparedDistributionRequest(prepared)
+	response, err := distributionapi.ToAPIPreparedDistributionRequest(prepared)
 	if err != nil {
 		return nil, err
 	}

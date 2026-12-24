@@ -4849,7 +4849,7 @@ components:
     ResourceChatRequest:
       type: object
       additionalProperties: false
-      required: [message, context]
+      required: [message, context, is_dirty]
       properties:
         message:
           type: string
@@ -4862,6 +4862,9 @@ components:
             $ref: "#/components/schemas/ResourceChatMessage"
         context:
           $ref: "#/components/schemas/ResourceChatContext"
+        is_dirty:
+          type: boolean
+          description: Client-reported unsaved changes. Send true for drafts with unsaved edits, or false for stored versions and drafts without local changes. This does not verify the current database revision.
 
     ResourceChatMessage:
       type: object

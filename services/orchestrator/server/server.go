@@ -17,6 +17,7 @@ import (
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/clients"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/config"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/contactrequest"
+	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/distributionaccess"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/identity"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/mcp"
@@ -79,7 +80,8 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 		go worker.Run(ctx)
 	}
 
-	mcpServer := mcp.NewServer(scientificMetadataClient, organizationSvc)
+	accessService := distributionaccess.NewService(scientificMetadataClient, dataAccessorClient, converterClient)
+	mcpServer := mcp.NewServer(scientificMetadataClient, organizationSvc, accessService)
 	var chatService *chat.Service
 	if cfg.Chat.Enabled {
 		chatService, err = chat.NewService(
@@ -94,7 +96,7 @@ func Run(cfg config.Config, log *slog.Logger, scientificMetadataClient *clients.
 		}
 	}
 
-	router := NewRouter(baseLog, identitySvc, scientificMetadataClient, contactRequestSender, dataAccessorClient, converterClient, portalConfiguratorSvc, authService, cfg.Server.CORSAllowOrigin, cfg.Server.RequestTimeout, cfg.Chat.Timeout, organizationSvc, worker, chatService, mcpServer, capabilities)
+	router := NewRouter(baseLog, identitySvc, scientificMetadataClient, contactRequestSender, accessService, converterClient, portalConfiguratorSvc, authService, cfg.Server.CORSAllowOrigin, cfg.Server.RequestTimeout, cfg.Chat.Timeout, organizationSvc, worker, chatService, mcpServer, capabilities)
 
 	// WriteTimeout stays disabled because distribution downloads stream large responses.
 	srv := &http.Server{

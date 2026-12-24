@@ -40,7 +40,12 @@ def run_case(opener, url, token, case, context):
         request = Request(
             url,
             data=json.dumps(
-                {"message": turn["message"], "history": history, "context": context}
+                {
+                    "message": turn["message"],
+                    "history": history,
+                    "context": context,
+                    "is_dirty": context["kind"] == "draft",
+                }
             ).encode(),
             headers={
                 "Authorization": f"Bearer {token}",

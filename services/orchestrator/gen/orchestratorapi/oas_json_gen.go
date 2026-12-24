@@ -29371,12 +29371,17 @@ func (s *ResourceChatRequest) encodeFields(e *jx.Encoder) {
 		e.FieldStart("context")
 		s.Context.Encode(e)
 	}
+	{
+		e.FieldStart("is_dirty")
+		e.Bool(s.IsDirty)
+	}
 }
 
-var jsonFieldsNameOfResourceChatRequest = [3]string{
+var jsonFieldsNameOfResourceChatRequest = [4]string{
 	0: "message",
 	1: "history",
 	2: "context",
+	3: "is_dirty",
 }
 
 // Decode decodes ResourceChatRequest from json.
@@ -29427,6 +29432,18 @@ func (s *ResourceChatRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"context\"")
 			}
+		case "is_dirty":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.IsDirty = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"is_dirty\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -29437,7 +29454,7 @@ func (s *ResourceChatRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000101,
+		0b00001101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

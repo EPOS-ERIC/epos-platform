@@ -15719,6 +15719,9 @@ type ResourceChatRequest struct {
 	// Previous turns in chronological order, excluding the latest user message.
 	History []ResourceChatMessage `json:"history"`
 	Context ResourceChatContext   `json:"context"`
+	// Client-reported unsaved changes. Send true for drafts with unsaved edits, or false for stored
+	// versions and drafts without local changes. This does not verify the current database revision.
+	IsDirty bool `json:"is_dirty"`
 }
 
 // GetMessage returns the value of Message.
@@ -15736,6 +15739,11 @@ func (s *ResourceChatRequest) GetContext() ResourceChatContext {
 	return s.Context
 }
 
+// GetIsDirty returns the value of IsDirty.
+func (s *ResourceChatRequest) GetIsDirty() bool {
+	return s.IsDirty
+}
+
 // SetMessage sets the value of Message.
 func (s *ResourceChatRequest) SetMessage(val string) {
 	s.Message = val
@@ -15749,6 +15757,11 @@ func (s *ResourceChatRequest) SetHistory(val []ResourceChatMessage) {
 // SetContext sets the value of Context.
 func (s *ResourceChatRequest) SetContext(val ResourceChatContext) {
 	s.Context = val
+}
+
+// SetIsDirty sets the value of IsDirty.
+func (s *ResourceChatRequest) SetIsDirty(val bool) {
+	s.IsDirty = val
 }
 
 // Ref: #/components/schemas/ResourceChatResponse

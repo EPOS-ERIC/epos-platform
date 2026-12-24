@@ -33,7 +33,7 @@ func NewRouter(
 	identityService *identity.Service,
 	scientificMetadataClient *clients.ScientificMetadata,
 	contactRequestSender contactrequest.EmailSender,
-	dataAccessorClient *clients.DataAccessor,
+	accessService *distributionaccess.Service,
 	converterClient *clients.Converter,
 	portalConfiguratorService *portalconfigurator.Service,
 	authService *auth.Service,
@@ -84,7 +84,6 @@ func NewRouter(
 	})
 	mcpHTTPProtected := http.NewCrossOriginProtection().Handler(requireMCPAdmin(mcpHTTP, securityHandler, handleError))
 
-	accessService := distributionaccess.NewService(scientificMetadataClient, dataAccessorClient, converterClient)
 	contactRequestService := contactrequest.New(scientificMetadataClient, contactRequestSender)
 	converterService := converter.New(converterClient, scientificMetadataClient)
 	resourceService := resource.New(log, scientificMetadataClient, converterService)

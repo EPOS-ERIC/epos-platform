@@ -1,4 +1,5 @@
-package handlers
+// Package distributionapi maps distribution requests for the HTTP API and MCP.
+package distributionapi
 
 import (
 	"maps"
@@ -19,7 +20,7 @@ type distributionRequestFields interface {
 	GetTemporalRange() orchestratorapi.OptDistributionTemporalRange
 }
 
-func fromAPIDistributionAccess(request orchestratorapi.DistributionAccessRequest, id uuid.UUID) (domain.AccessRequest, error) {
+func FromAPIDistributionAccess(request orchestratorapi.DistributionAccessRequest, id uuid.UUID) (domain.AccessRequest, error) {
 	var fields distributionRequestFields
 	var variant domain.WebServiceAccessInput
 	var conversionID orchestratorapi.OptDistributionConversionID
@@ -49,7 +50,7 @@ func fromAPIDistributionAccess(request orchestratorapi.DistributionAccessRequest
 	return input, nil
 }
 
-func fromAPIDistributionPrepare(request orchestratorapi.DistributionPrepareRequest, id uuid.UUID) (domain.AccessRequest, error) {
+func FromAPIDistributionPrepare(request orchestratorapi.DistributionPrepareRequest, id uuid.UUID) (domain.AccessRequest, error) {
 	switch request.Type {
 	case orchestratorapi.HTTPDistributionPrepareRequestDistributionPrepareRequest:
 		return fromAPIDistributionRequest(id, &request.HTTPDistributionPrepareRequest, domain.HTTPAccessInput{})
@@ -105,7 +106,7 @@ func fromAPIDistributionRequest(id uuid.UUID, fields distributionRequestFields, 
 	return input, nil
 }
 
-func toAPIPreparedDistributionRequest(request domain.PreparedRequest) (orchestratorapi.PreparedDistributionRequest, error) {
+func ToAPIPreparedDistributionRequest(request domain.PreparedRequest) (orchestratorapi.PreparedDistributionRequest, error) {
 	endpoint, err := url.Parse(request.URL)
 	if err != nil || endpoint.Host == "" || (endpoint.Scheme != "http" && endpoint.Scheme != "https") {
 		return orchestratorapi.PreparedDistributionRequest{}, apperror.Default(apperror.CodeInternal)
@@ -120,20 +121,12 @@ func toAPIPreparedDistributionRequest(request domain.PreparedRequest) (orchestra
 		return orchestratorapi.PreparedDistributionRequest{}, apperror.Default(apperror.CodeInternal)
 	}
 
-	result := orchestratorapi.PreparedDistributionRequest{
+	return orchestratorapi.PreparedDistributionRequest{
 		Method:  method,
 		URL:     *endpoint,
 		Headers: maps.Clone(request.Headers),
-	}
-
-	var body *string
-	if request.Body != nil {
-		body = new(string(request.Body))
-	}
-
-	result.Body = toAPIRequiredNilString(body)
-
-	return result, nil
+		Body:    orchestratorapi.NilString{Value: string(request.Body), Null: request.Body == nil},
+	}, nil
 }
 
 func fromAPIAccessValue(value orchestratorapi.DistributionAccessParameterValue) (domain.AccessValue, error) {
