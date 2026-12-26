@@ -10,7 +10,7 @@ require (
 	github.com/EPOS-ERIC/epos-platform/packages/go/postgres v0.0.0
 	github.com/EPOS-ERIC/epos-platform/packages/protobuf v0.0.0-20261117151035-6bda3f3c5387
 	github.com/google/uuid v1.6.0
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/robfig/cron/v3 v3.0.1
 	go.opentelemetry.io/otel v1.48.0
