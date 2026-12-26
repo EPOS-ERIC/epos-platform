@@ -11,7 +11,7 @@ require (
 	github.com/EPOS-ERIC/epos-platform/packages/go/postgres v0.0.0
 	github.com/EPOS-ERIC/epos-platform/packages/protobuf v0.0.0
 	github.com/google/uuid v1.6.0
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0
 	go.opentelemetry.io/otel v1.48.0
