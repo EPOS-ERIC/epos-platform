@@ -36,24 +36,24 @@ type MonitoringTarget struct {
 	ContactPoints []ContactPoint
 }
 
-// MonitoringRequest prepares a provider request without contacting the provider.
-func (value Distribution) MonitoringRequest() (PreparedHTTPRequest, error) {
-	if value.Type == DistributionTypeDownloadableFile && value.DownloadableFile != nil {
-		return PreparedHTTPRequest{Method: HTTPMethodGet, URL: value.DownloadableFile.URL}, nil
+// DefaultRequest prepares a provider request without contacting the provider.
+func (d Distribution) DefaultRequest() (PreparedHTTPRequest, error) {
+	if d.Type == DistributionTypeDownloadableFile && d.DownloadableFile != nil {
+		return PreparedHTTPRequest{Method: HTTPMethodGet, URL: d.DownloadableFile.URL}, nil
 	}
 
-	switch service := value.WebService.(type) {
+	switch service := d.WebService.(type) {
 	case *HTTPWebService:
 		return service.PrepareAccess(DistributionAccessInput{Input: HTTPAccessInput{}})
 	case *WFSWebService:
 		return service.PrepareAccess(DistributionAccessInput{Input: WFSAccessInput{}})
 	case *DynamicWebService:
-		longitude, err := dynamicServiceMonitoringCoordinate(service.parameterWithRole(WebServiceParameterRoleLongitude))
+		longitude, err := dynamicServiceDefaultCoordinate(service.parameterWithRole(WebServiceParameterRoleLongitude))
 		if err != nil {
 			return PreparedHTTPRequest{}, fmt.Errorf("longitude default: %w", err)
 		}
 
-		latitude, err := dynamicServiceMonitoringCoordinate(service.parameterWithRole(WebServiceParameterRoleLatitude))
+		latitude, err := dynamicServiceDefaultCoordinate(service.parameterWithRole(WebServiceParameterRoleLatitude))
 		if err != nil {
 			return PreparedHTTPRequest{}, fmt.Errorf("latitude default: %w", err)
 		}
@@ -70,7 +70,7 @@ func (value Distribution) MonitoringRequest() (PreparedHTTPRequest, error) {
 	return PreparedHTTPRequest{}, fmt.Errorf("unsupported distribution configuration")
 }
 
-func dynamicServiceMonitoringCoordinate(parameter *Parameter) (float64, error) {
+func dynamicServiceDefaultCoordinate(parameter *Parameter) (float64, error) {
 	if parameter == nil {
 		return 0, fmt.Errorf("missing coordinate parameter")
 	}

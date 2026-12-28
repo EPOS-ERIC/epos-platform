@@ -146,7 +146,7 @@ func (h *ogenHandler) SubmitResourceVersion(ctx context.Context, p orchestratora
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.scientificMetadataClient.SubmitResource(ctx, a, resourceType, p.ID.String(), p.VersionId.String())
+	v, err := h.resource.Submit(ctx, a, resourceType, p.ID.String(), p.VersionId.String())
 	if err != nil {
 		return nil, fmt.Errorf("submit resource: %w", err)
 	}

@@ -49,6 +49,14 @@ func (c *DataAccessor) RetrieveDownload(ctx context.Context, target domain.Downl
 }
 
 func (c *DataAccessor) RetrieveAccess(ctx context.Context, request domain.PreparedRequest) (domain.RetrievalResponse, error) {
+	return c.retrieveAccess(ctx, request, false)
+}
+
+func (c *DataAccessor) CheckAccess(ctx context.Context, request domain.PreparedRequest) (domain.RetrievalResponse, error) {
+	return c.retrieveAccess(ctx, request, true)
+}
+
+func (c *DataAccessor) retrieveAccess(ctx context.Context, request domain.PreparedRequest, skipPersistence bool) (domain.RetrievalResponse, error) {
 	var method dataaccessorv1.HTTPMethod
 	switch request.Method {
 	case domain.HTTPMethodGET:
@@ -64,12 +72,13 @@ func (c *DataAccessor) RetrieveAccess(ctx context.Context, request domain.Prepar
 	}
 
 	return c.retrieve(ctx, &dataaccessorv1.RetrieveStreamRequest{
-		Method:     method,
-		Url:        request.URL,
-		Headers:    request.Headers,
-		Body:       request.Body,
-		ResourceId: request.ResourceID.String(),
-		VersionId:  request.VersionID.String(),
+		Method:          method,
+		Url:             request.URL,
+		Headers:         request.Headers,
+		Body:            request.Body,
+		ResourceId:      request.ResourceID.String(),
+		VersionId:       request.VersionID.String(),
+		SkipPersistence: skipPersistence,
 	})
 }
 

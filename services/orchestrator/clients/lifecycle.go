@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
 	scientificmetadatav1 "github.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1"
 	"github.com/EPOS-ERIC/epos-platform/services/orchestrator/domain"
 	"github.com/google/uuid"
@@ -174,11 +175,55 @@ func (c *ScientificMetadata) DiscardResourceDraft(ctx context.Context, actorID s
 	return ids, nil
 }
 
-func (c *ScientificMetadata) SubmitResource(ctx context.Context, actorID string, resourceType scientificmetadatav1.ResourceType, resourceID, versionID string) (*scientificmetadatav1.SubmitResourceResponse, error) {
+func (c *ScientificMetadata) PrepareDatasetSubmission(ctx context.Context, actorID, resourceID, versionID string) (int32, []domain.SubmissionDistribution, error) {
+	response, err := c.resources.PrepareDatasetSubmission(metadata.AppendToOutgoingContext(ctx, actorMetadataKey, actorID), &scientificmetadatav1.PrepareDatasetSubmissionRequest{
+		ResourceId: resourceID,
+		VersionId:  versionID,
+	})
+	if err != nil {
+		return 0, nil, c.wrapError(ctx, "prepare dataset submission", err)
+	}
+
+	resourceUUID, err := uuid.Parse(resourceID)
+	if err != nil {
+		return 0, nil, err
+	}
+
+	versionUUID, err := uuid.Parse(versionID)
+	if err != nil {
+		return 0, nil, err
+	}
+
+	targets := make([]domain.SubmissionDistribution, 0, len(response.GetDistributions()))
+	for _, value := range response.GetDistributions() {
+		id, err := uuid.Parse(value.GetDistributionId())
+		if err != nil || value.GetRequest() == nil {
+			return 0, nil, apperror.Default(apperror.CodeInternal)
+		}
+
+		request := value.GetRequest()
+		targets = append(targets, domain.SubmissionDistribution{
+			ID: id,
+			Request: domain.PreparedRequest{
+				ResourceID: resourceUUID,
+				VersionID:  versionUUID,
+				Method:     domain.HTTPMethod(request.GetMethod()),
+				URL:        request.GetUrl(),
+				Headers:    request.GetHeaders(),
+				Body:       request.GetBody(),
+			},
+		})
+	}
+
+	return response.GetRevision(), targets, nil
+}
+
+func (c *ScientificMetadata) SubmitResource(ctx context.Context, actorID string, resourceType scientificmetadatav1.ResourceType, resourceID, versionID string, revision *int32) (*scientificmetadatav1.SubmitResourceResponse, error) {
 	response, err := c.resources.SubmitResource(metadata.AppendToOutgoingContext(ctx, actorMetadataKey, actorID), &scientificmetadatav1.SubmitResourceRequest{
-		ResourceType: resourceType,
-		ResourceId:   resourceID,
-		VersionId:    versionID,
+		ResourceType:   resourceType,
+		ResourceId:     resourceID,
+		VersionId:      versionID,
+		TestedRevision: revision,
 	})
 	if err != nil {
 		return nil, c.wrapError(ctx, "submit scientific-metadata resource", err)

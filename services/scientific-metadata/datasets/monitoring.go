@@ -34,7 +34,7 @@ func (s *Service) MonitoringDistributions(ctx context.Context, actor string) ([]
 			return nil, err
 		}
 
-		request, err := row.Distribution.MonitoringRequest()
+		request, err := row.Distribution.DefaultRequest()
 		if err != nil {
 			id := row.Distribution.ID.String()
 			s.log.ErrorContext(ctx, "failed to prepare monitoring distribution", "distribution_id", id)

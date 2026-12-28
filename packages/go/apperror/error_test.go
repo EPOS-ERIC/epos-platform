@@ -80,6 +80,7 @@ func TestHTTPStatusMapping(t *testing.T) {
 		{CodeUpstreamTimeout, 504},
 		{CodeUpstreamUnavailable, 503},
 		{CodeUpstreamHTTPFailure, 503},
+		{CodeSubmissionCheckFailed, 400},
 		{CodeUnsupportedMedia, 415},
 		{CodeRequestTooLarge, 413},
 		{Code("unknown"), 500},

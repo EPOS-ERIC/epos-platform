@@ -359,12 +359,57 @@ func (s *ResourceServer) DiscardResourceDraft(ctx context.Context, request *scie
 	}, nil
 }
 
+func (s *ResourceServer) PrepareDatasetSubmission(ctx context.Context, request *scientificmetadatav1.PrepareDatasetSubmissionRequest) (*scientificmetadatav1.PrepareDatasetSubmissionResponse, error) {
+	if request == nil {
+		return nil, apperror.New(apperror.CodeValidationFailed, "Resource request is required.")
+	}
+
+	actor, err := actorFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	id, err := parseUUIDAt(request.GetResourceId(), "resource id", "resourceId")
+	if err != nil {
+		return nil, err
+	}
+
+	version, err := parseUUIDAt(request.GetVersionId(), "version id", "versionId")
+	if err != nil {
+		return nil, err
+	}
+
+	revision, targets, err := s.datasets.PrepareSubmission(ctx, actor, id, version)
+	if err != nil {
+		return nil, err
+	}
+
+	response := &scientificmetadatav1.PrepareDatasetSubmissionResponse{Revision: revision}
+	for _, target := range targets {
+		response.Distributions = append(response.Distributions, &scientificmetadatav1.SubmissionDistribution{
+			DistributionId: target.ID.String(),
+			Request: &scientificmetadatav1.MonitoringRequest{
+				Method:  string(target.Request.Method),
+				Url:     target.Request.URL,
+				Headers: target.Request.Headers,
+				Body:    target.Request.Body,
+			},
+		})
+	}
+
+	return response, nil
+}
+
 //nolint:dupl // Resource lifecycle transitions intentionally mirror per-resource services.
 func (s *ResourceServer) SubmitResource(ctx context.Context, request *scientificmetadatav1.SubmitResourceRequest) (*scientificmetadatav1.SubmitResourceResponse, error) {
 	record, notifications, err := s.lifecycleNotificationTransition(ctx, request, func(actor string, id, version uuid.UUID) (any, []domain.Notification, error) {
 		switch request.GetResourceType() {
 		case scientificmetadatav1.ResourceType_RESOURCE_TYPE_DATASET:
-			return s.datasets.Submit(ctx, actor, id, version)
+			if request.TestedRevision == nil {
+				return nil, nil, apperror.New(apperror.CodeValidationFailed, "Tested revision is required for dataset submission.")
+			}
+
+			return s.datasets.Submit(ctx, actor, id, version, request.GetTestedRevision())
 		case scientificmetadatav1.ResourceType_RESOURCE_TYPE_SOFTWARE_APPLICATION:
 			return s.applications.Submit(ctx, actor, id, version)
 		case scientificmetadatav1.ResourceType_RESOURCE_TYPE_SOFTWARE_SOURCE_CODE:

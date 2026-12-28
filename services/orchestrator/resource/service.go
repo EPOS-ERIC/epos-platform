@@ -4,7 +4,10 @@ package resource
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
+	"strings"
+	"sync"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
 	metadatav1 "github.com/EPOS-ERIC/epos-platform/packages/protobuf/gen/go/scientific_metadata/v1"
@@ -19,6 +22,12 @@ type scientificMetadata interface {
 	CreateResourceDraftFromArchive(context.Context, string, metadatav1.ResourceType, string, string) (*metadatav1.DraftResourceFromArchiveResponse, map[uuid.UUID]uuid.UUID, error)
 	ReplaceResourceDraft(context.Context, string, string, string, *metadatav1.ReplaceResourceDraftRequest) (*metadatav1.ReplaceResourceDraftResponse, []uuid.UUID, error)
 	DiscardResourceDraft(context.Context, string, metadatav1.ResourceType, string, string) ([]uuid.UUID, error)
+	PrepareDatasetSubmission(context.Context, string, string, string) (int32, []domain.SubmissionDistribution, error)
+	SubmitResource(context.Context, string, metadatav1.ResourceType, string, string, *int32) (*metadatav1.SubmitResourceResponse, error)
+}
+
+type dataAccessor interface {
+	CheckAccess(context.Context, domain.PreparedRequest) (domain.RetrievalResponse, error)
 }
 
 type converter interface {
@@ -28,17 +37,95 @@ type converter interface {
 }
 
 type Service struct {
-	metadata  scientificMetadata
-	converter converter
-	log       *slog.Logger
+	metadata     scientificMetadata
+	converter    converter
+	log          *slog.Logger
+	dataAccessor dataAccessor
 }
 
-func New(log *slog.Logger, metadata scientificMetadata, converter converter) *Service {
+func New(log *slog.Logger, metadata scientificMetadata, converter converter, dataAccessor dataAccessor) *Service {
 	return &Service{
-		metadata:  metadata,
-		converter: converter,
-		log:       log,
+		metadata:     metadata,
+		converter:    converter,
+		log:          log,
+		dataAccessor: dataAccessor,
 	}
+}
+
+// Submit returns the upstream response unchanged after distribution checks.
+func (s *Service) Submit(ctx context.Context, actor string, kind metadatav1.ResourceType, id, version string) (*metadatav1.SubmitResourceResponse, error) {
+	var testedRevision *int32
+	if kind == metadatav1.ResourceType_RESOURCE_TYPE_DATASET {
+		revision, targets, err := s.metadata.PrepareDatasetSubmission(ctx, actor, id, version)
+		if err != nil {
+			return nil, fmt.Errorf("prepare submission: %w", err)
+		}
+
+		failures := make([]string, len(targets))
+		var wg sync.WaitGroup
+		for i, target := range targets {
+			wg.Go(func() {
+				response, err := s.dataAccessor.CheckAccess(ctx, target.Request)
+				if err != nil {
+					reason := "request failed"
+					if apperror.IsCode(err, apperror.CodeUpstreamTimeout) {
+						reason = "request timed out"
+					} else if apperror.IsCode(err, apperror.CodeUpstreamUnavailable) {
+						reason = "could not connect to the provider"
+					}
+
+					failures[i] = fmt.Sprintf("Request for url '%s' failed: %s.", target.Request.URL, reason)
+
+					return
+				}
+
+				if response.Body != nil {
+					defer response.Body.Close()
+				}
+
+				if response.StatusCode < 200 || response.StatusCode >= 300 {
+					failures[i] = fmt.Sprintf("Request for url '%s' failed: HTTP %d.", target.Request.URL, response.StatusCode)
+					return
+				}
+
+				if response.Body == nil {
+					failures[i] = fmt.Sprintf("Request for url '%s' failed: empty response.", target.Request.URL)
+					return
+				}
+
+				var b [1]byte
+				n, readErr := response.Body.Read(b[:])
+				if n == 0 {
+					reason := "response read failed"
+					if readErr == io.EOF {
+						reason = "empty response"
+					}
+
+					failures[i] = fmt.Sprintf("Request for url '%s' failed: %s.", target.Request.URL, reason)
+				}
+			})
+		}
+
+		wg.Wait()
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+
+		details := make([]string, 0, len(failures))
+		for _, failure := range failures {
+			if failure != "" {
+				details = append(details, failure)
+			}
+		}
+
+		if len(details) > 0 {
+			return nil, apperror.New(apperror.CodeSubmissionCheckFailed, strings.Join(details, " "))
+		}
+
+		testedRevision = &revision
+	}
+
+	return s.metadata.SubmitResource(ctx, actor, kind, id, version, testedRevision)
 }
 
 func (s *Service) GetVersion(ctx context.Context, actor string, resourceType domain.ResourceType, resourceID, versionID uuid.UUID) (*metadatav1.GetResourceVersionResponse, domain.ResourceVersion, error) {

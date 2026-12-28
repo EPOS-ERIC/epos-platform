@@ -5,9 +5,9 @@ import (
 	"errors"
 
 	"github.com/EPOS-ERIC/epos-platform/packages/go/apperror"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/genproto/googleapis/rpc/errdetails"
 )
 
 const ErrorInfoDomain = "epos-platform"
@@ -29,7 +29,7 @@ func NormalizeError(err error) error {
 // Code returns the gRPC status code used for an application code.
 func Code(code apperror.Code) codes.Code {
 	switch code {
-	case apperror.CodeValidationFailed, apperror.CodeUnsupportedMedia, apperror.CodeRequestTooLarge:
+	case apperror.CodeValidationFailed, apperror.CodeSubmissionCheckFailed, apperror.CodeUnsupportedMedia, apperror.CodeRequestTooLarge:
 		return codes.InvalidArgument
 	case apperror.CodeUnauthenticated:
 		return codes.Unauthenticated

@@ -148,6 +148,21 @@ message PrepareDistributionAccessResponse {
 
 message ListMonitoringDistributionsRequest {}
 
+message PrepareDatasetSubmissionRequest {
+  string resource_id = 1 [(buf.validate.field).string.uuid = true];
+  string version_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message SubmissionDistribution {
+  string distribution_id = 1;
+  MonitoringRequest request = 2;
+}
+
+message PrepareDatasetSubmissionResponse {
+  int32 revision = 1;
+  repeated SubmissionDistribution distributions = 2;
+}
+
 message MonitoringContactPoint {
   string id = 1;
   string email = 2;
@@ -908,6 +923,7 @@ message SubmitResourceRequest {
   ResourceType resource_type = 1 [(buf.validate.field).enum.defined_only = true];
   string resource_id = 2 [(buf.validate.field).string.uuid = true];
   string version_id = 3 [(buf.validate.field).string.uuid = true];
+  optional int32 tested_revision = 4;
 }
 
 message WithdrawResourceRequest {
@@ -1016,6 +1032,9 @@ message ReplaceResourceDraftResponse {
 }
 
 service ResourceService {
+  rpc PrepareDatasetSubmission(PrepareDatasetSubmissionRequest) returns (PrepareDatasetSubmissionResponse) {
+    option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
+  }
   rpc ListMonitoringDistributions(ListMonitoringDistributionsRequest) returns (ListMonitoringDistributionsResponse) {
     option (scientific_metadata.v1.actor_requirement) = ACTOR_REQUIREMENT_REQUIRED;
   }

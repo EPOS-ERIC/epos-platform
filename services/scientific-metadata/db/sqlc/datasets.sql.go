@@ -3808,17 +3808,19 @@ SET
 WHERE
     id = $2
     AND STATUS = 'DRAFT'
+    AND revision = $3
 RETURNING
     id, dataset_id, status, revision, title, description, keywords, data_source, accrual_periodicity, quality_annotation, conforms_to, provenance, type, version, access_right, spatial_resolution_in_meters, temporal_resolution, source_created_at, source_updated_at, spatial_coverage, temporal_start, temporal_end, geological_temporal_start_mya, geological_temporal_end_mya, created_by, created_at, updated_at, submitted_by, submitted_at, published_by, published_at, archived_by, archived_at, rejected_by, rejected_at, rejection_note
 `
 
 type SubmitLifecycleDatasetVersionParams struct {
-	ActorID *string
-	ID      uuid.UUID
+	ActorID  *string
+	ID       uuid.UUID
+	Revision int32
 }
 
 func (q *Queries) SubmitLifecycleDatasetVersion(ctx context.Context, arg SubmitLifecycleDatasetVersionParams) (DatasetVersion, error) {
-	row := q.db.QueryRow(ctx, submitLifecycleDatasetVersion, arg.ActorID, arg.ID)
+	row := q.db.QueryRow(ctx, submitLifecycleDatasetVersion, arg.ActorID, arg.ID, arg.Revision)
 	var i DatasetVersion
 	err := row.Scan(
 		&i.ID,

@@ -11,15 +11,16 @@ import (
 type Code string
 
 const (
-	CodeValidationFailed    Code = "validation_failed"
-	CodeUnauthenticated     Code = "unauthenticated"
-	CodePermissionDenied    Code = "permission_denied"
-	CodeNotFound            Code = "not_found"
-	CodeConflict            Code = "conflict"
-	CodeInvalidTransition   Code = "invalid_transition"
-	CodeInternal            Code = "internal"
-	CodeUpstreamTimeout     Code = "upstream_timeout"
-	CodeUpstreamUnavailable Code = "upstream_unavailable"
+	CodeValidationFailed      Code = "validation_failed"
+	CodeSubmissionCheckFailed Code = "submission_check_failed"
+	CodeUnauthenticated       Code = "unauthenticated"
+	CodePermissionDenied      Code = "permission_denied"
+	CodeNotFound              Code = "not_found"
+	CodeConflict              Code = "conflict"
+	CodeInvalidTransition     Code = "invalid_transition"
+	CodeInternal              Code = "internal"
+	CodeUpstreamTimeout       Code = "upstream_timeout"
+	CodeUpstreamUnavailable   Code = "upstream_unavailable"
 	// CodeUpstreamHTTPFailure identifies an HTTP failure response from a Data Accessor upstream.
 	CodeUpstreamHTTPFailure Code = "upstream_http_failure"
 	CodeUnsupportedMedia    Code = "unsupported_media_type"
@@ -27,18 +28,19 @@ const (
 )
 
 var defaultDetails = map[Code]string{
-	CodeValidationFailed:    "The request is invalid.",
-	CodeUnauthenticated:     "Authentication is required.",
-	CodePermissionDenied:    "You are not permitted to perform this operation.",
-	CodeNotFound:            "The requested resource was not found.",
-	CodeConflict:            "The operation conflicts with the current state.",
-	CodeInvalidTransition:   "The operation is not allowed in the current state.",
-	CodeInternal:            "An unexpected error occurred.",
-	CodeUpstreamTimeout:     "The request timed out.",
-	CodeUpstreamUnavailable: "A required service is unavailable.",
-	CodeUpstreamHTTPFailure: "Upstream service returned an HTTP failure.",
-	CodeUnsupportedMedia:    "The request media type is not supported.",
-	CodeRequestTooLarge:     "The request body is too large.",
+	CodeValidationFailed:      "The request is invalid.",
+	CodeSubmissionCheckFailed: "A distribution submission check failed.",
+	CodeUnauthenticated:       "Authentication is required.",
+	CodePermissionDenied:      "You are not permitted to perform this operation.",
+	CodeNotFound:              "The requested resource was not found.",
+	CodeConflict:              "The operation conflicts with the current state.",
+	CodeInvalidTransition:     "The operation is not allowed in the current state.",
+	CodeInternal:              "An unexpected error occurred.",
+	CodeUpstreamTimeout:       "The request timed out.",
+	CodeUpstreamUnavailable:   "A required service is unavailable.",
+	CodeUpstreamHTTPFailure:   "Upstream service returned an HTTP failure.",
+	CodeUnsupportedMedia:      "The request media type is not supported.",
+	CodeRequestTooLarge:       "The request body is too large.",
 }
 
 // AppError marks an error as safe to describe to a caller. Cause remains
@@ -140,7 +142,7 @@ func (e *AppError) LogAttrs() []slog.Attr {
 // HTTPStatus returns the public HTTP status assigned to code.
 func HTTPStatus(code Code) int {
 	switch code {
-	case CodeValidationFailed:
+	case CodeValidationFailed, CodeSubmissionCheckFailed:
 		return http.StatusBadRequest
 	case CodeUnsupportedMedia:
 		return http.StatusUnsupportedMediaType
